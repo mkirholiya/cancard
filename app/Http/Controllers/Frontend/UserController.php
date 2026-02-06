@@ -1,0 +1,858 @@
+<?php
+
+namespace App\Http\Controllers\Frontend;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Backend\RegisterRequest;
+use App\Http\Requests\Frontend\ProfileRequest;
+use App\Http\Requests\Frontend\AddressRequest;
+use App\Http\Requests\Frontend\BillingAddressRequest;
+use App\Mail\RegisterMail;
+use App\Mail\NewsletterMail;
+use App\Models\Country;
+use App\Models\Province;
+use App\Models\Subscriber;
+use App\Models\User;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Quote;
+use App\Models\Quoteitem;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\Productoptions;
+use App\Models\Application;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Auth;
+use DB;
+use Mail;
+use Stripe\ShippingRate;
+use Validator;
+use App\Models\OrderPayment;
+use App\Models\PaymentSetting;
+use App\Models\Address;
+use App\Models\POupload;
+
+class UserController extends Controller
+{
+    protected function validator(array $data)
+    {
+        return Validator::make(
+            $data,
+            [
+                'username' => 'required|alpha_dash|unique:users,username',
+                'phoneno' => 'required|phone',
+                'customer_id' => 'required',
+                'company' => 'required',
+                'email' => 'required|email|max:255|unique:users',
+                'password' => 'required|confirmed|min:10|regex:/[A-Z]/|regex:/[0-9]/|regex:/[@$!%*#?&]/',
+            ],
+            [
+                'password.regex' => 'The password must be at least 10 characters and contain at least one uppercase character, one number, and one special character.',
+                'posttitle.required' => 'The Title field is required.',
+            ]
+        );
+    }
+    protected function create(array $data)
+    {
+        $pass = Hash::make(trim($data['password']));
+        return User::create([
+            'customer_id' => $data['customer_id'],
+            'username' => $data['username'],
+            'name' => $data['name'],
+            'phoneno' => $data['phoneno'],
+            'company' => $data['company'],
+            'posttitle' => $data['posttitle'],
+            'email' => $data['email'],
+            //'password' => bcrypt($data['password']),
+            'password' => $pass,
+            'status' => '0',
+        ]);
+    }
+
+    public function myorders(Request $request)
+    {
+        $user   = auth()->user();
+        $search = $request->input('search_order');
+
+        $orderlist = Order::where(function ($q) use ($user) {
+                $q->where('user_id', $user->id)
+                ->orWhere('email', $user->email);
+            })
+            ->when($search, function ($q) use ($search) {
+                $q->where(function ($q) use ($search) {
+                    $q->where('orderno', 'like', '%' . $search . '%')
+                    ->orWhere('purchaseno', 'like', '%' . $search . '%');
+                });
+            })
+            ->latest()
+            ->paginate(config('app.pagination_size'));
+
+        return view('frontend.myaccount.orders', compact('orderlist'));
+    }
+
+
+    public function orderdetail(Request $request, $id)
+    {
+        if (Auth::check()) {
+            $user = Auth::user();
+            $userid = $user->id;
+        } else {
+            return redirect()->route('login');
+        }
+
+        // Get order and ensure it belongs to the current user
+        $order = Order::where('id', $id)->where('user_id', $userid)->first();
+
+        if (!$order) {
+            return redirect()->route('orders')->with('error', 'Order not found or access denied');
+        }
+
+        $orderitems = array();
+        if ($order) {
+            $orderitems = OrderItem::with(['product'])
+                ->where('order_id', $id)
+                ->get();
+
+        }
+        $orderpaymentdetail = array();
+
+        if ($order->payment_id != NULL) {
+            $orderpaymentdetail = OrderPayment::find($order->payment_id);
+        }
+        return view('frontend.myaccount.orderdetail', compact('order', 'orderitems', 'orderpaymentdetail'));
+    }
+
+    public function invoice($id)
+    {
+        // echo "<pre>";
+        $order = Order::select('orders.*', 'users.name')
+            ->join('users', 'users.id', '=', 'orders.user_id')
+            ->with('order_items')->where('orders.id', $id)->first()->toArray();
+        // print_r($order);
+        // die;
+        return view('frontend.myaccount.invoice', compact('order'));
+    }
+    /**
+     * Summary of myquotes
+     * @param Request $request
+     */
+    public function myquotes(Request $request)
+    {
+        $user = auth()->user();
+        $search = $request->search;
+
+        $quotelist = Quote::where('email', $user->email)
+            ->when($search, function ($q) use ($search) {
+                $q->where(function ($q) use ($search) {
+                    $q->whereRaw("CONCAT(firstname,' ',lastname) LIKE ?", ["%{$search}%"])
+                    ->orWhere('quoteno', 'like', "%{$search}%")
+                    ->orWhereHas('quoteItems.product', function ($p) use ($search) {
+                        $p->where('productname', 'like', "%{$search}%");
+                    });
+                });
+            })
+            ->with('quoteItems.product')
+            ->latest()
+            ->paginate(10);
+
+        return view('frontend.myaccount.myquotes', compact('quotelist'));
+    }
+
+    public function myquotedetail(Request $request, $id)
+    {
+        if (Auth::check()) {
+            $user = Auth::user();
+            $userid = $user->id;
+        } else {
+            return redirect()->route('login');
+        }
+        $quote = Quote::where('id', $id)->first();
+        $quoteitems = array();
+        //quotelist=array();
+        if ($quote) {
+            $quoteids = array();
+            $quoteitems = DB::table('quoteitems')
+                ->join('products', 'quoteitems.productid', '=', 'products.id')
+                ->Where('quoteitems.quoteid', $id)
+                ->select('products.id', 'products.slug', 'products.productname', 'products.productimage', 'quoteitems.id', 'quoteitems.qty', 'quoteitems.optionid')
+                ->get();
+            foreach ($quoteitems as $item) {
+                $item->optionname = '';
+                if ($item->optionid != null || $item->optionid != '') {
+                    $itemoptiondetail = Productoptions::findorfail($item->optionid);
+                    if ($itemoptiondetail) {
+                        $item->optionname = $itemoptiondetail->optionname;
+                    }
+
+                }
+            }
+        }
+        return view('frontend.myaccount.myquotedetail', compact('quote', 'quoteitems'));
+    }
+    public function subscribe(Request $request)
+    {
+        $request->validate(
+            ['email' => 'required|email|unique:newsletter,email'],
+            ['email.unique' => 'This email is already subscribed to our newsletter.']
+        );
+
+        $newsletter = Subscriber::create([
+            'email'  => $request->email,
+            'status' => 1,
+        ]);
+
+        Mail::to(config('mail.admin_email'))->queue(new NewsletterMail([
+            'email' => $newsletter->email,
+        ]));
+
+        return response()->json([
+            'success' => 'Thank you for subscribing for our newsletter',
+        ]);
+    }
+
+    public function ajaxlogin(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required',
+            'password' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            $errors = implode('<br>', $validator->errors()->all());
+            return response()->json(['errors' => $errors]);
+        }
+
+        $email = $request->email;
+        $password = $request->password;
+
+        $user = User::where('email', $email)
+            ->orWhere('customer_id', $email)
+            ->first();
+
+        if (!$user) {
+            return response()->json(['errors' => 'User email and password do not match']);
+        }
+
+        if ($user->status != 1) {
+            $state = ($user->status == 2) ? 'pending for approval' : 'inactive';
+            return response()->json([
+                'errors' => "Your account is {$state}. Please contact us for further assistance."
+            ]);
+        }
+
+        $auth = Auth::attempt(['email' => $email, 'password' => $password]) ||
+            Auth::attempt(['customer_id' => $email, 'password' => $password]);
+
+        if (!$auth) {
+            return response()->json(['errors' => 'User email and password do not match']);
+        }
+
+        // Set user's currency preference in session
+        if ($user->currency) {
+            session(['user_currency' => $user->currency]);
+        }
+
+        return response()->json([
+            'success' => 'Login successful',
+            'redirecturl' => route('orders')
+        ]);
+    }
+
+    /**
+     * Generate a unique customer ID
+     */
+    public function getCustomerId()
+    {
+        $customer_id = "CI" . rand(100, 999999999);
+        $customerdata = User::where('customer_id', $customer_id)->first();
+        if ($customerdata) {
+            return $this->getCustomerId();
+        }
+        return $customer_id;
+    }
+
+    public function register(RegisterRequest $request)
+    {
+        // Add customer_id to the request
+        $customer_id = $this->getCustomerId();
+        $bill_country = Country::findorfail($request->bill_country)->title ?? '';
+        $bill_state = Province::findorfail($request->bill_state)->title ?? '';
+        // if same as billing is checked then ship country and state will be same as billing
+        if ($request->same_as_billing == 'on' || $request->same_as_billing == 1) {
+            $ship_country = $bill_country;
+            $ship_state = $bill_state;
+        } else {
+            $ship_country = Country::findorfail($request->ship_country)->title ?? '';
+            $ship_state = Province::findorfail($request->ship_state)->title ?? '';
+        }
+
+        DB::beginTransaction();
+        try {
+            // Create the user
+            $user = User::create([
+                'customer_id' => $customer_id,
+                'account_type' => $request->account_type,
+                'username' => $request->username,
+                'name' => $request->bill_firstname . ' ' . $request->bill_lastname,
+                'phoneno' => $request->phoneno,
+                'company' => $request->company,
+                'posttitle' => $request->posttitle,
+                'email' => $request->email,
+                'password' => Hash::make(trim($request->password)),
+                'status' => '2', // pending by default (0=inactive, 1=active, 2=pending)
+                'terms_check' => $request->terms_check ? 1 : 0,
+                'marketing_check' => $request->marketing_check ? 1 : 0,
+                'country_id' => $request->bill_country,
+                'province_id' => $request->bill_state,
+            ]);
+
+            // Attach multiple applications to user
+            if ($request->industry_type && is_array($request->industry_type)) {
+                $user->applications()->attach($request->industry_type);
+            }
+
+            // Create billing address
+            Address::create([
+                'user_id' => $user->id,
+                'firstname' => $request->bill_firstname,
+                'lastname' => $request->bill_lastname,
+                'address1' => $request->bill_address1,
+                'address2' => $request->bill_address2,
+                'city' => $request->bill_city,
+                'province_id' => $bill_state,
+                'zipcode' => $request->bill_zipcode,
+                'country_id' => $bill_country,
+                'address_type' => 'billing',
+                'is_default' => 1,
+            ]);
+
+            // Create shipping address if different from billing
+            if ($request->same_as_billing != 'on' && $request->same_as_billing != 1) {
+                Address::create([
+                    'user_id' => $user->id,
+                    'firstname' => $request->ship_firstname ?? '',
+                    'lastname' => $request->ship_lastname ?? '',
+                    'address1' => $request->ship_address1,
+                    'address2' => $request->ship_address2,
+                    'city' => $request->ship_city,
+                    'province_id' => $ship_state,
+                    'zipcode' => $request->ship_zipcode,
+                    'country_id' => $ship_country,
+                    'address_type' => 'shipping',
+                    'is_default' => 0,
+                ]);
+            }
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->withErrors(['error' => $e->getMessage()]);
+        }
+
+        // Prepare email details
+        $emailData = [
+            'customer_id' => $customer_id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'phoneno' => $user->phoneno,
+            'company' => $user->company,
+            'posttitle' => $user->posttitle,
+        ];
+
+        try {
+            // Send emails
+            Mail::to(env('ADMIN_EMAIL'))->send(new RegisterMail(array_merge($emailData, ['sendtocustomer' => 0])));
+            Mail::to($user->email)->send(new RegisterMail(array_merge($emailData, ['sendtocustomer' => 1])));
+        } catch (\Exception $ex) {
+            info($ex->getMessage());
+        }
+
+        // $successMessage = 'Registration successful. Once we approve you can login and check our products';
+        $successMessage = 'Thank you for submitting your registration request. You will receive a notification once your account has been approved by Cancard Admin team. We look forward to working with you!';
+
+        if ($request->ajax()) {
+            return response()->json(['success' => $successMessage]);
+        }
+        return redirect()->route('login')->with('success', $successMessage);
+    }
+
+    public function customlogin(Request $request)
+    {
+        $request->validate(
+            [
+                'email' => 'required',
+                'password' => 'required',
+            ],
+            [
+                'email.required' => 'Email Required',
+                'password.required' => 'Password Required',
+            ]
+        );
+
+        $email = $request->email;
+        $password = $request->password;
+
+        $user = User::where('email', $email)
+            ->orWhere('customer_id', $email)
+            ->first();
+
+        if (!$user) {
+            return back()->withErrors('User email and password do not match');
+        }
+
+        if ($user->status != 1) {
+            $state = $user->status == 2 ? 'pending for approval' : 'inactive';
+            return back()->withErrors("Your account is {$state}. Please contact us for further query");
+        }
+
+        if (!Hash::check($password, $user->password)) {
+            return back()->withErrors('User email and password do not match');
+        }
+
+        Auth::login($user);
+
+        // Set user's currency preference in session
+        if ($user->currency) {
+            session(['user_currency' => $user->currency]);
+        }
+
+        return redirect()->intended('orders');
+    }
+
+    public function CustomerProfile()
+    {
+        $customerdata = Auth::user();
+        $countries = Country::active()->get();
+        $provinces = Province::active()->get();
+        $applications = Application::where('status', '1')->latest()->get();
+        $customerApplications = $customerdata->applications->pluck('id')->toArray();
+        return view('frontend.myaccount.profile', compact('customerdata', 'countries', 'provinces', 'applications', 'customerApplications'));
+    }
+
+    public function CustomerProfileUpdate(ProfileRequest $request, User $user)
+    {
+        $user->name = $request->name;
+        $user->phoneno = $request->phoneno;
+        $user->posttitle = $request->posttitle;
+        $user->company = $request->company;
+        // $user->corporateaddress = $request->corporateaddress;
+        $user->office_no = $request->officeno;
+        $user->alt_email = $request->alt_email;
+        // $user->address2 = $request->address2;
+        $user->save();
+        // Update applications (industry types)
+        if ($request->has('applications') && is_array($request->applications)) {
+            $user->applications()->sync($request->applications);
+        } else {
+            $user->applications()->detach();
+        }
+
+        $user = Auth::user();
+
+        $notification = array(
+            'message' => "Profile Updated Successfully",
+            'action' => 'success'
+        );
+
+        if ($request->ajax()) {
+            return response()->json(['success' => "Profile Updated Successfully"]);
+        }
+
+        return redirect()->route('profile')->with($notification);
+    }
+
+    public function CustomerAddress()
+    {
+        $billingAddresses = Address::where('user_id', auth()->id())
+            ->where('address_type', 'billing')
+            ->orderBy('is_default', 'desc')
+            ->get();
+
+        $shippingAddresses = Address::where('user_id', auth()->id())
+            ->where('address_type', 'shipping')
+            ->orderBy('is_default', 'desc')
+            ->get();
+
+        return view('frontend.myaccount.addresses', compact('billingAddresses', 'shippingAddresses'));
+    }
+    public function CustomerBillingAddress()
+    {
+        $customerdata = Auth::user();
+        $countries = Country::active()->orderBy('title')->get();
+        $billingAddress = Address::where('user_id', $customerdata->id)
+            ->where('address_type', 'billing')
+            ->first();
+        return view('frontend.myaccount.billingaddress', compact('customerdata', 'countries', 'billingAddress'));
+    }
+    public function CustomerBillingAddressUpdate(AddressRequest $request)
+    {
+        $userid = Auth::user()->id;
+
+        // Use updateOrCreate to prevent duplicate addresses
+        Address::updateOrCreate(
+            ['user_id' => $userid, 'address_type' => 'billing'],
+            [
+                'firstname' => $request->firstname,
+                'lastname' => $request->lastname,
+                'address1' => $request->address1,
+                'address2' => $request->address2,
+                'city' => $request->city,
+                'province_id' => $request->province_id ?? $request->province,
+                'zipcode' => $request->zipcode,
+                'country_id' => $request->country_id ?? $request->country,
+                'is_default' => 1
+            ]
+        );
+
+        $notification = array(
+            'message' => "Billing Address Updated Successfully",
+            'action' => 'success'
+        );
+        return redirect()->route('billingaddress')->with($notification);
+    }
+
+    public function CustomerMoreAddress(AddressRequest $request)
+    {
+        $address = new Address;
+        $address->user_id = auth()->id();
+        $address->firstname = $request->firstname ?? '';
+        $address->lastname = $request->lastname ?? '';
+        $address->address1 = $request->address1;
+        $address->address2 = $request->address2;
+        $address->city = $request->city;
+        $address->country_id = $request->country_id ?? $request->country;
+        $address->province_id = $request->province_id ?? $request->province;
+        $address->zipcode = $request->zipcode;
+        $address->address_type = $request->address_type ?? 'shipping';
+        $address->is_default = 0;
+        $address->save();
+
+        if ($request->ajax()) {
+            return response()->json(['message' => 'New Address Added Successfully']);
+        }
+
+        return redirect()->back()->with('message', 'New Address Added Successfully');
+    }
+
+    public function AddShippingCustomerMoreAddress()
+    {
+        $customerdata = Auth::user();
+        $countries = Country::active()->orderBy('title')->get();
+        echo view('frontend.myaccount.addaddresses', compact('customerdata', 'countries'))->render();
+    }
+
+    public function editCustomerMoreAddress()
+    {
+        $id = request()->id;
+        $address = Address::find($id);
+        $countries = Country::active()->orderBy('title')->get();
+        echo view('frontend.myaccount.editaddresses', compact('address', 'countries'))->render();
+    }
+
+    public function updateCustomerMoreAddress(Request $request)
+    {
+        // Validate required fields based on address type
+        $rules = [
+            'address1' => 'required|string|max:255',
+            'city' => 'required|string|max:255',
+            'country_id' => 'required|exists:countries,id',
+            'province_id' => 'required|exists:provinces,id',
+            'zipcode' => 'required|string|max:255',
+            'address_type' => 'required|in:billing,shipping',
+        ];
+
+        // If billing address, require firstname and lastname
+        if ($request->address_type === 'billing') {
+            $rules['firstname'] = 'nullable|string|max:255';
+            $rules['lastname'] = 'nullable|string|max:255';
+        }
+
+        $request->validate($rules);
+
+        $address = Address::find($request->id);
+        $address->firstname = $request->firstname ?? $address->firstname;
+        $address->lastname = $request->lastname ?? $address->lastname;
+        $address->address1 = $request->address1;
+        $address->address2 = $request->address2;
+        $address->city = $request->city;
+        $address->country_id = $request->country_id;
+        $address->province_id = $request->province_id;
+        $address->zipcode = $request->zipcode;
+        $address->address_type = $request->address_type;
+        $address->save();
+
+        if ($request->ajax()) {
+            return response()->json(['message' => 'Address Updated Successfully']);
+        }
+
+        return redirect()->route('addresses')->with('message', 'Address Updated Successfully');
+    }
+
+    public function deleteCustomerMoreAddress($id)
+    {
+        $address = Address::findOrFail($id);
+        $userid = Auth::user()->id;
+
+        // Check if address belongs to user
+        if ($address->user_id != $userid) {
+            if (request()->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unauthorized access'
+                ], 403);
+            }
+            return redirect()->back()->with('error', 'Unauthorized access');
+        }
+
+        // Check if address is default
+        if ($address->is_default == 1) {
+            // Count other addresses of same type
+            $otherAddresses = Address::where('user_id', $userid)
+                ->where('address_type', $address->address_type)
+                ->where('id', '!=', $id)
+                ->count();
+
+            // If no other addresses, cannot delete
+            if ($otherAddresses == 0) {
+                if (request()->ajax()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Cannot delete the only ' . $address->address_type . ' address. Please set another address as default first.'
+                    ], 400);
+                }
+                return redirect()->back()->with('error', 'Cannot delete the only ' . $address->address_type . ' address. Please set another address as default first.');
+            }
+
+            // Set first other address as default
+            $newDefault = Address::where('user_id', $userid)
+                ->where('address_type', $address->address_type)
+                ->where('id', '!=', $id)
+                ->first();
+
+            if ($newDefault) {
+                $newDefault->is_default = 1;
+                $newDefault->save();
+            }
+        }
+
+        $address->delete();
+
+        if (request()->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Address Deleted Successfully'
+            ]);
+        }
+
+        return redirect()->back()->with('message', 'Address Deleted Successfully');
+    }
+    public function CustomerShippingAddress()
+    {
+        $customerdata = Auth::user();
+        $shippingAddress = Address::where('user_id', $customerdata->id)
+            ->where('address_type', 'shipping')
+            ->first();
+        return view('frontend.myaccount.shippingaddress', compact('customerdata', 'shippingAddress'));
+    }
+    public function CustomerShippingAddressUpdate(AddressRequest $request)
+    {
+        $userid = Auth::user()->id;
+
+        // Get or create shipping address
+        $shippingAddress = Address::where('user_id', $userid)
+            ->where('address_type', 'shipping')
+            ->first();
+
+        if (!$shippingAddress) {
+            $shippingAddress = new Address();
+            $shippingAddress->user_id = $userid;
+            $shippingAddress->address_type = 'shipping';
+            $shippingAddress->is_default = 1;
+        }
+
+        // Update address fields
+        $shippingAddress->firstname = $request->firstname;
+        $shippingAddress->lastname = $request->lastname;
+        $shippingAddress->address1 = $request->address1;
+        $shippingAddress->address2 = $request->address2;
+        $shippingAddress->city = $request->city;
+        $shippingAddress->zipcode = $request->zipcode;
+        $shippingAddress->country = $request->country;
+        $shippingAddress->province = $request->province;
+        $shippingAddress->save();
+
+        $notification = array(
+            'message' => "Shipping Address Updated Successfully",
+            'action' => 'success'
+        );
+        return redirect()->route('shippingaddress')->with($notification);
+    }
+
+    public function security()
+    {
+        $customerdata = Auth::user();
+        return view('frontend.myaccount.security', compact('customerdata'));
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $request->validate(
+            [
+                'new_password' => 'required_with:confirm_password|same:confirm_password|min:10|regex:/[A-Z]/|regex:/[0-9]/|regex:/[@$!%*#?&]/',
+                'confirm_password' => 'required|min:10|regex:/[A-Z]/|regex:/[0-9]/|regex:/[@$!%*#?&]/',
+            ],
+            [
+                'new_password.regex' => 'The password must be at least 10 characters and contain at least one uppercase character, one number, and one special character.',
+                'confirm_password.regex' => 'The password must be at least 10 characters and contain at least one uppercase character, one number, and one special character.',
+            ]
+        );
+        $user = User::find($request->user_id);
+        if (!empty($user)) {
+            if (Hash::check($request['current_password'], $user->password)) {
+                $user->password = Hash::make(trim($request['new_password']));
+                $user->save();
+                return redirect()->route('user.logout')->with('message', 'Password Changed Successfully');
+            } else {
+                return redirect()->back()->with('message', 'You have enter the wrong password');
+            }
+        } else {
+            return redirect()->back()->with('message', 'User Not Found');
+        }
+    }
+
+    public function paymentsetting()
+    {
+        $customerdata = Auth::user();
+        $paymentsetting = PaymentSetting::where('user_id', $customerdata->id)->orderBy('id', 'desc')->get();
+        return view('frontend.myaccount.payment_setting', compact('customerdata', 'paymentsetting'));
+    }
+
+    public function addpaymentsetting(Request $request)
+    {
+
+        $is_default = ($request->set_default == 1) ? 1 : 0;
+
+        if ($request->set_default == 1) {
+            $affected = DB::table('payment_setting')->update(array('set_default' => 0));
+        }
+
+        $payment = new PaymentSetting;
+        $payment->user_id = $request->input('user_id');
+        $payment->name = $request->input('name');
+        $payment->card_number = $request->input('card_number');
+        $payment->cvv = $request->input('cvv');
+        $payment->expiration_month = $request->input('expiration_month');
+        $payment->expiration_year = $request->input('expiration_year');
+        $payment->set_default = $is_default;
+        $payment->save();
+        return redirect()->back()->with('message', 'Payment Details Added Successfully');
+
+    }
+
+    public function editpayment($id)
+    {
+        $paymentsetting = PaymentSetting::where('id', $id)->first();
+        // return redirect()->back()->with('message','Payment Details Deleted Successfully');
+        return view('frontend.myaccount.payment_edit', compact('paymentsetting'));
+
+    }
+
+    public function updatepayment(Request $request)
+    {
+        $is_default = ($request->set_default == 1) ? 1 : 0;
+
+        if ($request->set_default == 1) {
+            $affected = DB::table('payment_setting')->update(array('set_default' => 0));
+        }
+
+        $payment = PaymentSetting::find($request->id);
+        $payment->name = $request->name;
+        $payment->card_number = $request->card_number;
+        $payment->cvv = $request->cvv;
+        $payment->expiration_month = $request->expiration_month;
+        $payment->expiration_year = $request->expiration_year;
+        $payment->set_default = $is_default;
+        $payment->save();
+        return redirect()->route('paymentsetting')->with('message', 'Payment Details Updated Successfully');
+
+    }
+
+    public function deletepayment($id)
+    {
+        $student = PaymentSetting::where('id', $id)->delete();
+        return redirect()->back()->with('message', 'Payment Details Deleted Successfully');
+
+    }
+
+    public function setDefaultCustomerAddress($id)
+    {
+        $user = Auth::user();
+        $userid = $user->id;
+
+        // Get the address being set as default
+        $address = DB::table('addresses')->where('id', $id)->where('user_id', $userid)->first();
+
+        if ($address) {
+            // Reset default for addresses of the same type only
+            DB::table('addresses')
+                ->where('user_id', $userid)
+                ->where('address_type', $address->address_type)
+                ->update(array('is_default' => 0));
+
+            // Set selected address as default for its type
+            DB::table('addresses')->where('id', $id)->update(array('is_default' => 1));
+        }
+
+        return redirect()->back()->with('message', 'Address Set Default Successfully');
+    }
+
+    public function uploadPo(Request $request)
+    {
+        $user = Auth::user();
+        $userid = $user->id;
+        // $fileName = time().'.'.$request->po_file->extension();
+        // $request->po_file->move(public_path('frontend/po_uploads'), $fileName);
+
+        $purchasedoc = null;
+        if ($request->hasFile('po_file')) {
+            $purchasedoc = 'ci' . hexdec(uniqid()) . '.' . request()->po_file->getClientOriginalExtension();
+            $request->po_file->storeAs('uploads/orders/', $purchasedoc, 'public');
+        }
+
+        $PO = new POUpload();
+        $PO->user_id = $userid;
+        $PO->pdf = $purchasedoc;
+        $PO->status = 0;
+        $PO->save();
+
+        /*try {
+            $details=[
+                    'customer_id' => $request->customer_id,
+                    'name' => $request->name,
+                    'email' => $user->email,
+                    'phoneno' => $user->phoneno,
+                    'company' => $user->company,
+                    'posttitle' => $user->posttitle,
+                    'sendtocustomer' => 0,
+                    'corporateaddress' => $user->corporateaddress,
+                 ];
+                Mail::to(env('ADMIN_EMAIL'))->send(new \App\Mail\RegisterMail($details));
+                $details=[
+                    'customer_id' => $request->customer_id,
+                    'name' => $request->name,
+                    'email' => $user->email,
+                    'phoneno' => $user->phoneno,
+                    'company' => $user->company,
+                    'posttitle' => $user->posttitle,
+                    'corporateaddress' => $user->corporateaddress,
+                    'sendtocustomer' => 1,
+                 ];
+                Mail::to($request->email)->send(new \App\Mail\RegisterMail($details));
+
+            } catch (Exception $ex) {
+                 return response()->json(['success' => 'Registration succesfull. Once we approve you can login and check our products']);
+            }*/
+
+        return redirect()->back()->with('success_message', 'PO Updated Successfully');
+    }
+}

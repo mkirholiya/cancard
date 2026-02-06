@@ -1,0 +1,10 @@
+User-agent: Googlebot
+Disallow: /nogooglebot/
+
+User-agent: *
+Disallow: /request-quote
+Allow: /
+
+Crawl-delay: 10
+
+Sitemap: https://cancard.com/sitemap.xml

@@ -1,0 +1,133 @@
+[19-Nov-2025 12:54:14 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.2.0". You are running 7.4.33. in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/customer/www/staging2.cancard.com/public_html/vendor/composer/autoload_real.php(25): require()
+#1 /home/customer/www/staging2.cancard.com/public_html/vendor/autoload.php(22): ComposerAutoloaderInitfc380de443fd006ac1ce1eba94654f04::getLoader()
+#2 /home/customer/www/staging2.cancard.com/public_html/public/index.php(34): require('/home/customer/...')
+#3 {main}
+  thrown in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php on line 22
+[19-Nov-2025 12:54:17 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.2.0". You are running 7.4.33. in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/customer/www/staging2.cancard.com/public_html/vendor/composer/autoload_real.php(25): require()
+#1 /home/customer/www/staging2.cancard.com/public_html/vendor/autoload.php(22): ComposerAutoloaderInitfc380de443fd006ac1ce1eba94654f04::getLoader()
+#2 /home/customer/www/staging2.cancard.com/public_html/public/index.php(34): require('/home/customer/...')
+#3 {main}
+  thrown in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php on line 22
+[19-Nov-2025 12:54:26 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.2.0". You are running 7.4.33. in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/customer/www/staging2.cancard.com/public_html/vendor/composer/autoload_real.php(25): require()
+#1 /home/customer/www/staging2.cancard.com/public_html/vendor/autoload.php(22): ComposerAutoloaderInitfc380de443fd006ac1ce1eba94654f04::getLoader()
+#2 /home/customer/www/staging2.cancard.com/public_html/public/index.php(34): require('/home/customer/...')
+#3 {main}
+  thrown in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php on line 22
+[19-Nov-2025 12:55:09 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.2.0". You are running 7.4.33. in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/customer/www/staging2.cancard.com/public_html/vendor/composer/autoload_real.php(25): require()
+#1 /home/customer/www/staging2.cancard.com/public_html/vendor/autoload.php(22): ComposerAutoloaderInitfc380de443fd006ac1ce1eba94654f04::getLoader()
+#2 /home/customer/www/staging2.cancard.com/public_html/public/index.php(34): require('/home/customer/...')
+#3 {main}
+  thrown in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php on line 22
+[19-Nov-2025 12:55:17 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.2.0". You are running 7.4.33. in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/customer/www/staging2.cancard.com/public_html/vendor/composer/autoload_real.php(25): require()
+#1 /home/customer/www/staging2.cancard.com/public_html/vendor/autoload.php(22): ComposerAutoloaderInitfc380de443fd006ac1ce1eba94654f04::getLoader()
+#2 /home/customer/www/staging2.cancard.com/public_html/public/index.php(34): require('/home/customer/...')
+#3 {main}
+  thrown in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php on line 22
+[19-Nov-2025 12:55:41 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.2.0". You are running 7.4.33. in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/customer/www/staging2.cancard.com/public_html/vendor/composer/autoload_real.php(25): require()
+#1 /home/customer/www/staging2.cancard.com/public_html/vendor/autoload.php(22): ComposerAutoloaderInitfc380de443fd006ac1ce1eba94654f04::getLoader()
+#2 /home/customer/www/staging2.cancard.com/public_html/public/index.php(34): require('/home/customer/...')
+#3 {main}
+  thrown in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php on line 22
+[19-Nov-2025 12:55:58 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.2.0". You are running 7.4.33. in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/customer/www/staging2.cancard.com/public_html/vendor/composer/autoload_real.php(25): require()
+#1 /home/customer/www/staging2.cancard.com/public_html/vendor/autoload.php(22): ComposerAutoloaderInitfc380de443fd006ac1ce1eba94654f04::getLoader()
+#2 /home/customer/www/staging2.cancard.com/public_html/public/index.php(34): require('/home/customer/...')
+#3 {main}
+  thrown in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php on line 22
+[19-Nov-2025 12:56:57 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.2.0". You are running 7.4.33. in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/customer/www/staging2.cancard.com/public_html/vendor/composer/autoload_real.php(25): require()
+#1 /home/customer/www/staging2.cancard.com/public_html/vendor/autoload.php(22): ComposerAutoloaderInitfc380de443fd006ac1ce1eba94654f04::getLoader()
+#2 /home/customer/www/staging2.cancard.com/public_html/public/index.php(34): require('/home/customer/...')
+#3 {main}
+  thrown in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php on line 22
+[19-Nov-2025 12:57:12 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.2.0". You are running 7.4.33. in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/customer/www/staging2.cancard.com/public_html/vendor/composer/autoload_real.php(25): require()
+#1 /home/customer/www/staging2.cancard.com/public_html/vendor/autoload.php(22): ComposerAutoloaderInitfc380de443fd006ac1ce1eba94654f04::getLoader()
+#2 /home/customer/www/staging2.cancard.com/public_html/public/index.php(34): require('/home/customer/...')
+#3 {main}
+  thrown in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php on line 22
+[19-Nov-2025 12:57:52 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.2.0". You are running 7.4.33. in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/customer/www/staging2.cancard.com/public_html/vendor/composer/autoload_real.php(25): require()
+#1 /home/customer/www/staging2.cancard.com/public_html/vendor/autoload.php(22): ComposerAutoloaderInitfc380de443fd006ac1ce1eba94654f04::getLoader()
+#2 /home/customer/www/staging2.cancard.com/public_html/public/index.php(34): require('/home/customer/...')
+#3 {main}
+  thrown in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php on line 22
+[19-Nov-2025 12:57:59 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.2.0". You are running 7.4.33. in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/customer/www/staging2.cancard.com/public_html/vendor/composer/autoload_real.php(25): require()
+#1 /home/customer/www/staging2.cancard.com/public_html/vendor/autoload.php(22): ComposerAutoloaderInitfc380de443fd006ac1ce1eba94654f04::getLoader()
+#2 /home/customer/www/staging2.cancard.com/public_html/public/index.php(34): require('/home/customer/...')
+#3 {main}
+  thrown in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php on line 22
+[19-Nov-2025 12:58:19 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.2.0". You are running 7.4.33. in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/customer/www/staging2.cancard.com/public_html/vendor/composer/autoload_real.php(25): require()
+#1 /home/customer/www/staging2.cancard.com/public_html/vendor/autoload.php(22): ComposerAutoloaderInitfc380de443fd006ac1ce1eba94654f04::getLoader()
+#2 /home/customer/www/staging2.cancard.com/public_html/public/index.php(34): require('/home/customer/...')
+#3 {main}
+  thrown in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php on line 22
+[19-Nov-2025 12:58:28 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.2.0". You are running 7.4.33. in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/customer/www/staging2.cancard.com/public_html/vendor/composer/autoload_real.php(25): require()
+#1 /home/customer/www/staging2.cancard.com/public_html/vendor/autoload.php(22): ComposerAutoloaderInitfc380de443fd006ac1ce1eba94654f04::getLoader()
+#2 /home/customer/www/staging2.cancard.com/public_html/public/index.php(34): require('/home/customer/...')
+#3 {main}
+  thrown in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php on line 22
+[19-Nov-2025 12:59:00 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.2.0". You are running 7.4.33. in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/customer/www/staging2.cancard.com/public_html/vendor/composer/autoload_real.php(25): require()
+#1 /home/customer/www/staging2.cancard.com/public_html/vendor/autoload.php(22): ComposerAutoloaderInitfc380de443fd006ac1ce1eba94654f04::getLoader()
+#2 /home/customer/www/staging2.cancard.com/public_html/public/index.php(34): require('/home/customer/...')
+#3 {main}
+  thrown in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php on line 22
+[19-Nov-2025 12:59:09 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.2.0". You are running 7.4.33. in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/customer/www/staging2.cancard.com/public_html/vendor/composer/autoload_real.php(25): require()
+#1 /home/customer/www/staging2.cancard.com/public_html/vendor/autoload.php(22): ComposerAutoloaderInitfc380de443fd006ac1ce1eba94654f04::getLoader()
+#2 /home/customer/www/staging2.cancard.com/public_html/public/index.php(34): require('/home/customer/...')
+#3 {main}
+  thrown in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php on line 22
+[19-Nov-2025 13:00:01 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.2.0". You are running 7.4.33. in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/customer/www/staging2.cancard.com/public_html/vendor/composer/autoload_real.php(25): require()
+#1 /home/customer/www/staging2.cancard.com/public_html/vendor/autoload.php(22): ComposerAutoloaderInitfc380de443fd006ac1ce1eba94654f04::getLoader()
+#2 /home/customer/www/staging2.cancard.com/public_html/public/index.php(34): require('/home/customer/...')
+#3 {main}
+  thrown in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php on line 22
+[19-Nov-2025 13:00:07 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.2.0". You are running 7.4.33. in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/customer/www/staging2.cancard.com/public_html/vendor/composer/autoload_real.php(25): require()
+#1 /home/customer/www/staging2.cancard.com/public_html/vendor/autoload.php(22): ComposerAutoloaderInitfc380de443fd006ac1ce1eba94654f04::getLoader()
+#2 /home/customer/www/staging2.cancard.com/public_html/public/index.php(34): require('/home/customer/...')
+#3 {main}
+  thrown in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php on line 22
+[19-Nov-2025 13:00:37 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.2.0". You are running 7.4.33. in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/customer/www/staging2.cancard.com/public_html/vendor/composer/autoload_real.php(25): require()
+#1 /home/customer/www/staging2.cancard.com/public_html/vendor/autoload.php(22): ComposerAutoloaderInitfc380de443fd006ac1ce1eba94654f04::getLoader()
+#2 /home/customer/www/staging2.cancard.com/public_html/public/index.php(34): require('/home/customer/...')
+#3 {main}
+  thrown in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php on line 22
+[19-Nov-2025 13:00:47 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.2.0". You are running 7.4.33. in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/customer/www/staging2.cancard.com/public_html/vendor/composer/autoload_real.php(25): require()
+#1 /home/customer/www/staging2.cancard.com/public_html/vendor/autoload.php(22): ComposerAutoloaderInitfc380de443fd006ac1ce1eba94654f04::getLoader()
+#2 /home/customer/www/staging2.cancard.com/public_html/public/index.php(34): require('/home/customer/...')
+#3 {main}
+  thrown in /home/customer/www/staging2.cancard.com/public_html/vendor/composer/platform_check.php on line 22

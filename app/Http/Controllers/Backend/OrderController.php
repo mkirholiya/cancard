@@ -1,0 +1,595 @@
+<?php
+
+namespace App\Http\Controllers\Backend;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Backend\QuoteRequest;
+use App\Models\User;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Quote;
+use App\Models\Quoteitem;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\Productoptions;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Auth;
+use DB;
+use Validator;
+use App\Models\OrderPayment;
+use Mail;
+
+class OrderController extends Controller
+{
+    public function __construct()
+    {
+        $this->middleware('permission:admin.orders.index')->only(['myorders']);
+        $this->middleware('permission:admin.orders.edit')->only(['orderupdate']);
+
+        $this->middleware('permission:admin.quotes.index')->only(['myquotes']);
+        $this->middleware('permission:admin.quotes.edit')->only(['myquotedetail']);
+        $this->middleware('permission:admin.quotes.upload')->only(['uploadQuote']);
+        $this->middleware('permission:admin.quotes.delete')->only(['deletequote']);
+    }
+
+    public function customerOrders(Request $request, $customerId)
+    {
+        if ($request->ajax()) {
+            $query = Order::with('user')->where('user_id', $customerId)->select('orders.*');
+
+            // Filter by status
+            if ($request->has('status') && $request->status != 'all') {
+                $query->where('status', $request->status);
+            }
+
+            // Filter by date range
+            if ($request->has('start_date') && !empty($request->start_date)) {
+                $query->whereDate('created_at', '>=', $request->start_date);
+            }
+            if ($request->has('end_date') && !empty($request->end_date)) {
+                $query->whereDate('created_at', '<=', $request->end_date);
+            }
+
+            // Search by order number or email
+            if ($request->has('search') && !empty($request->search['value'])) {
+                $search = $request->search['value'];
+                $query->where(function ($q) use ($search) {
+                    $q->where('orderno', 'like', '%' . $search . '%')
+                        ->orWhere('email', 'like', '%' . $search . '%');
+                });
+            }
+
+            // Handle sorting
+            if ($request->has('order')) {
+                $columns = ['id', 'orderno', 'total_amount', 'status', 'created_at'];
+                $column = $columns[$request->input('order.0.column')];
+                $dir = $request->input('order.0.dir');
+                $query->orderBy($column, $dir);
+            } else {
+                $query->latest('id');
+            }
+
+            $totalData = $query->count();
+            $limit = $request->input('length');
+            $start = $request->input('start');
+            $orders = $query->offset($start)
+                ->limit($limit)
+                ->get();
+
+            $data = [];
+            foreach ($orders as $order) {
+                $nestedData['id'] = $order->id;
+                $nestedData['orderno'] = '<a target="_blank" href="' . route('adminorderdetail', $order->id) . '">' . $order->orderno . '</a>';
+                $nestedData['total_amount'] = '$' . number_format($order->totalamount, 2);
+                $nestedData['status'] = '<span class="badge bg-' . $this->getStatusBadge($order->status) . '">' . ucfirst($order->status) . '</span>';
+                $nestedData['date'] = formatDate($order->created_at);
+                $data[] = $nestedData;
+            }
+
+            $json_data = [
+                'draw' => intval($request->input('draw')),
+                'recordsTotal' => intval($totalData),
+                'recordsFiltered' => intval($totalData),
+                'data' => $data,
+            ];
+
+            return response()->json($json_data);
+        }
+    }
+
+    public function customerQuotes(Request $request)
+    {
+        if ($request->ajax()) {
+            $query = Quote::where('email', $request->email)->with(['quoteItems.product'])->select('quotes.*');
+
+            // Search by user name or email
+            if ($request->has('search') && !empty($request->search['value'])) {
+                $search = $request->search['value'];
+                $query->where(DB::raw("CONCAT(firstname, ' ', lastname)"), 'like', '%' . $search . '%');
+            }
+
+            // Filter by status
+            if ($request->has('status') && $request->status != 'all') {
+                $query->where('status', $request->status);
+            }
+
+            // Filter by date range
+            if ($request->has('start_date') && !empty($request->start_date)) {
+                $query->whereDate('created_at', '>=', $request->start_date);
+            }
+            if ($request->has('end_date') && !empty($request->end_date)) {
+                $query->whereDate('created_at', '<=', $request->end_date);
+            }
+
+            // Get total records count
+            $totalRecords = $query->count();
+
+            // Apply pagination
+            $quotes = $query->orderBy('id', 'DESC')
+                ->skip($request->start)
+                ->take($request->length)
+                ->get();
+            $data = [];
+            foreach ($quotes as $quote) {
+                $products = '';
+                foreach ($quote->quoteItems as $item) {
+                    $products .= optional($item->product)->productname ?? 'N/A' . '<br>';
+                }
+
+                $actionButtons = '<div class="d-flex gap-2">';
+                if (Auth::guard('admin')->user()->can('admin.quotes.edit')) {
+                    $actionButtons .= '<a href="' . route('adminmyquotedetail', $quote->id) . '" class="btn btn-sm btn-success">
+                            <i class="mdi mdi-pencil"></i>
+                        </a>';
+                }
+                if (Auth::guard('admin')->user()->can('admin.quotes.delete')) {
+                    $actionButtons .= '<a href="' . route('deletequote', $quote->id) . '" class="btn btn-sm btn-danger deleteaction">
+                            <i class="mdi mdi-delete"></i>
+                        </a>';
+                }
+                if (Auth::guard('admin')->user()->can('admin.quotes.upload')) {
+                    if ($quote->status == 'pending') {
+                        $actionButtons .= '<a href="javascript:void(0)"
+                            class="btn btn-sm btn-info upload-quote-btn" data-bs-toggle="modal"
+                            data-bs-target="#uploadQuoteModal"
+                            data-quote-id="' . $quote->id . '"
+                            data-quote-number="' . $quote->quoteno . '">
+                            <i class="mdi mdi-upload"></i>
+                        </a>';
+                    } else {
+                        // storage/app/public/quotea/$quote->quot_file
+                           $fileUrl = \Illuminate\Support\Facades\Storage::disk('public')->url('' . $quote->quote_file);
+
+                            $actionButtons .= '<a href="' . $fileUrl . '"
+                                class="btn btn-sm btn-secondary" download>
+                                    <i class="mdi mdi-download"></i>
+                                </a>';
+                    }
+                }
+                $actionButtons .= '</div>';
+                $data[] = [
+                    'quoteno' => $quote->quoteno,
+                    'fullname' => $quote->firstname . ' ' . $quote->lastname,
+                    'products' => $products,
+                    'status' =>  '<span class="badge font-size-12 badge-soft-' . ($quote->status == 'pending' ? 'danger' : 'success') . '">' . ucfirst($quote->status) . '</span>',
+                    'created_at' => formatDate($quote->created_at),
+                    'actions' => $actionButtons
+                ];
+            }
+
+            return response()->json([
+                'draw' => intval($request->draw),
+                'recordsTotal' => $totalRecords,
+                'recordsFiltered' => $totalRecords,
+                'data' => $data
+            ]);
+        }
+
+        return view('backend.order.myquotes');
+    }
+
+    protected function getStatusBadge($status)
+    {
+        $statuses = [
+            'pending' => 'warning',
+            'processing' => 'info',
+            'completed' => 'success',
+            'cancelled' => 'danger',
+            'refunded' => 'secondary'
+        ];
+
+        return $statuses[strtolower($status)] ?? 'secondary';
+    }
+
+    public function myorders(Request $request)
+    {
+        if ($request->ajax()) {
+            $query = Order::with('user')->select('orders.*');
+
+            // Search by user name or email
+            if ($request->has('search') && !empty($request->search['value'])) {
+                $search = $request->search['value'];
+                $query->where(function ($q) use ($search) {
+                    $q->where('orderno', 'like', '%' . $search . '%')
+                        ->orWhere(DB::raw('CONCAT(bfirstname, " ", blastname)'), 'like', '%' . $search . '%')
+                        ->orWhere('email', 'like', '%' . $search . '%');
+                });
+            }
+
+            // Filter by status
+            if ($request->has('status') && $request->status != 'all') {
+                $query->where('status', $request->status);
+            }
+
+            // Filter by date range
+            if ($request->has('start_date') && !empty($request->start_date)) {
+                $query->whereDate('created_at', '>=', $request->start_date);
+            }
+            if ($request->has('end_date') && !empty($request->end_date)) {
+                $query->whereDate('created_at', '<=', $request->end_date);
+            }
+
+            // Get total records count
+            $totalRecords = $query->count();
+
+            // Apply pagination
+            $orders = $query->orderBy('id', 'DESC')
+                ->skip($request->start)
+                ->take($request->length)
+                ->get();
+
+            $data = [];
+            foreach ($orders as $order) {
+                $data[] = [
+                    'orderno' => $order->orderno . ($order->status == 'pending' ? '<span class="badge badge-soft-success">New</span>' : ''),
+                    'email' => $order->email,
+                    'name' => $order->bfirstname . ' ' . $order->blastname,
+                    'date' => formatDate($order->created_at),
+                    'status' => ucfirst($order->status),
+                    'total' => '$' . number_format($order->totalamount, 2),
+                    'actions' => '<div class="d-flex gap-3">' .
+                        '<a href="' . route('adminorderdetail', $order->id) . '" class="btn btn-success waves-effect waves-light btn-sm">' .
+                        '<i class="mdi mdi-pencil"></i></a></div>'
+                ];
+            }
+
+            return response()->json([
+                'draw' => intval($request->draw),
+                'recordsTotal' => $totalRecords,
+                'recordsFiltered' => $totalRecords,
+                'data' => $data
+            ]);
+        }
+
+        return view('backend.order.orders');
+    }
+    public function orderupdate($id, Request $request)
+    {
+        $orderdetail = Order::findOrFail($id);
+        $orderdetail->status = $request->status;
+        $orderdetail->spier_order_number = $request->spier_order_number;
+        $orderdetail->purchaseno = $request->po_no;
+        $orderdetail->totalamount = $request->price;
+        $status = $request->status;
+        $purchasedoc = $request->purchasedoc ?? null;
+        $email = $request->email;
+
+        $orderdetail->save();
+
+        if (!empty($purchasedoc) && $status == 'cancelled') {
+            $details = [
+                'name' => 'name',
+                'purchasedoc' => $purchasedoc,
+                'email' => $email,
+                'phoneno' => 'phone',
+                'sendtocustomer' => 1,
+            ];
+            Mail::to($email)->send(new \App\Mail\POMail($details));
+        }
+        $notification = array(
+            'message' => "Order Status Updated Successfully",
+            'action' => 'success'
+        );
+        return redirect()->back()->with($notification);
+    }
+
+    public function adminOrderInvoiceTypeUpdate($id, Request $request)
+    {
+        $validateData = $request->validate(
+            [
+                'invoice_type' => 'required',
+                'invoice_file' => 'nullable|mimes:pdf',
+
+            ]
+        );
+
+        $invoice_fileName = '';
+        if ($request->hasFile('invoice_file')) {
+            // Storage::disk('public')->delete('/uploads/invoice_file/' . $oldbanner);
+            $invoice_fileName = 'Invoice_' . $id . '.' . request()->invoice_file->getClientOriginalExtension();
+            $request->invoice_file->storeAs('uploads/invoice_file', $invoice_fileName, 'public');
+        }
+
+        $orderdetail = Order::find($id);
+        $orderdetail->invoice_type = $request->invoice_type;
+        $orderdetail->invoice_uploaded_file = $invoice_fileName;
+        $orderdetail->save();
+        $notification = array(
+            'message' => "Order Invoice created Successfully",
+            'action' => 'success'
+        );
+        return redirect()->back()->with($notification);
+    }
+
+    public function updatetrackingdetails($id, Request $request)
+    {
+        // return $request;
+        // die;
+        $orderdetail = Order::find($id);
+        $orderdetail->trackingno = $request->trackingno;
+        $orderdetail->trackingurl = $request->trackingurl;
+        $orderdetail->trackingdetails = $request->trackingdetails;
+        $orderdetail->ship_via = $request->ship_via;
+        $orderdetail->fob = $request->fob;
+        $orderdetail->terms = $request->terms;
+        $orderdetail->sls_rep = $request->sls_rep;
+        $orderdetail->um = $request->um;
+        $orderdetail->save();
+        $notification = array(
+            'message' => "Order tracking info Updated Successfully",
+            'action' => 'success'
+        );
+        return redirect()->back()->with($notification);
+    }
+    public function orderdetail($id, Request $request)
+    {
+        $order = DB::table('orders')->Where('id', '=', $id)->first();
+        $orderitems = array();
+        $orderpaymentdetail = array();
+        //orderlist=array();
+        if ($order) {
+            $orderids = array();
+            $orderitems = OrderItem::with(['product'])
+                ->where('order_id', $id)
+                ->get();
+        }
+        if ($order->payment_id != NULL) {
+            $orderpaymentdetail = OrderPayment::find($order->payment_id);
+        }
+
+        // $po_upload =DB::table('po_upload')->where('user_id',$order->user_id)->orderBy('id','DESC')->first();
+        // print_r($order);
+        // print_r($orderitems);
+        // print_r($orderpaymentdetail);
+        // die;
+
+        return view('backend.order.orderdetail', compact('order', 'orderitems', 'orderpaymentdetail'));
+    }
+    public function myquotes(Request $request)
+    {
+        if ($request->ajax()) {
+            $query = Quote::with(['quoteItems.product'])->select('quotes.*');
+
+            // Search by user name or email
+            if ($request->has('search') && !empty($request->search['value'])) {
+                $search = $request->search['value'];
+                $query->where(DB::raw("CONCAT(firstname, ' ', lastname)"), 'like', '%' . $search . '%');
+            }
+
+            // Filter by status
+            if ($request->has('status') && $request->status != 'all') {
+                $query->where('status', $request->status);
+            }
+
+            // Filter by date range
+            if ($request->has('start_date') && !empty($request->start_date)) {
+                $query->whereDate('created_at', '>=', $request->start_date);
+            }
+            if ($request->has('end_date') && !empty($request->end_date)) {
+                $query->whereDate('created_at', '<=', $request->end_date);
+            }
+
+            // Get total records count
+            $totalRecords = $query->count();
+
+            // Apply pagination
+            $quotes = $query->orderBy('id', 'DESC')
+                ->skip($request->start)
+                ->take($request->length)
+                ->get();
+            $data = [];
+            foreach ($quotes as $quote) {
+                $products = '';
+                foreach ($quote->quoteItems as $item) {
+                    $products .= optional($item->product)->productname ?? 'N/A' . '<br>';
+                }
+
+                $actionButtons = '<div class="d-flex gap-2">';
+                if (Auth::guard('admin')->user()->can('admin.quotes.edit')) {
+                    $actionButtons .= '<a href="' . route('adminmyquotedetail', $quote->id) . '" class="btn btn-sm btn-success">
+                            <i class="mdi mdi-pencil"></i>
+                        </a>';
+                }
+                if (Auth::guard('admin')->user()->can('admin.quotes.delete')) {
+                    $actionButtons .= '<a data-id="' . $quote->id . '" href="javascript:void(0)" class="btn btn-sm btn-danger deleteaction">
+                        <i class="mdi mdi-delete"></i>
+                    </a>';
+                }
+                if (Auth::guard('admin')->user()->can('admin.quotes.upload')) {
+                    if ($quote->status == 'pending') {
+                        $actionButtons .= '<a href="javascript:void(0)"
+                            class="btn btn-sm btn-info upload-quote-btn" data-bs-toggle="modal"
+                            data-bs-target="#uploadQuoteModal"
+                            data-quote-id="' . $quote->id . '"
+                            data-quote-number="' . $quote->quoteno . '">
+                            <i class="mdi mdi-upload"></i>
+                        </a>';
+                    } else {
+                        // storage/app/public/quotea/$quote->quot_file
+                           $fileUrl = \Illuminate\Support\Facades\Storage::disk('public')->url('' . $quote->quote_file);
+
+                            $actionButtons .= '<a href="' . $fileUrl . '"
+                                class="btn btn-sm btn-secondary" download>
+                                    <i class="mdi mdi-download"></i>
+                                </a>';
+                    }
+                }
+                $actionButtons .= '</div>';
+                $data[] = [
+                    'quoteno' => $quote->quoteno,
+                    'fullname' => $quote->firstname . ' ' . $quote->lastname,
+                    'products' => $products,
+                    'status' =>  '<span class="badge font-size-12 badge-soft-' . ($quote->status == 'pending' ? 'danger' : 'success') . '">' . ucfirst($quote->status) . '</span>',
+                    'created_at' => formatDate($quote->created_at),
+                    'actions' => $actionButtons
+                ];
+            }
+
+            return response()->json([
+                'draw' => intval($request->draw),
+                'recordsTotal' => $totalRecords,
+                'recordsFiltered' => $totalRecords,
+                'data' => $data
+            ]);
+        }
+
+        return view('backend.order.myquotes');
+    }
+
+    public function myquotedetail(Request $request, $id)
+    {
+        if (Auth::check()) {
+            $user = Auth::user();
+            $userid = $user->id;
+        } else {
+            return redirect()->route('login');
+        }
+        $quote = Quote::where('id', $id)->first();
+        $quoteitems = array();
+        //quotelist=array();
+        if ($quote) {
+            $quoteids = array();
+            $quoteitems = DB::table('quoteitems')
+                ->join('products', 'quoteitems.productid', '=', 'products.id')
+                ->Where('quoteitems.quoteid', $id)
+                ->select('products.id', 'products.slug', 'products.productname', 'products.productimage', 'quoteitems.id', 'quoteitems.qty', 'quoteitems.optionid')
+                ->get();
+            foreach ($quoteitems as $item) {
+                $item->optionname = '';
+                if ($item->optionid != null || $item->optionid != '') {
+                    $itemoptiondetail = Productoptions::findorfail($item->optionid);
+                    if ($itemoptiondetail) {
+                        $item->optionname = $itemoptiondetail->optionname;
+                    }
+                }
+            }
+        }
+        return view('backend.order.myquotedetail', compact('quote', 'quoteitems'));
+    }
+    public function deletequote($id)
+    {
+        $quote = Quote::findOrFail($id);
+
+        // Delete quote files if they exist
+        if ($quote->quote_file) {
+            $filePaths = json_decode($quote->quote_file, true);
+            if (is_array($filePaths)) {
+                foreach ($filePaths as $filePath) {
+                    $fullPath = storage_path('app/public/' . $filePath);
+                    if (file_exists($fullPath)) {
+                        unlink($fullPath);
+                    }
+                }
+            } else {
+                // Handle legacy single file (backward compatibility)
+                $fullPath = storage_path('app/public/' . $quote->quote_file);
+                if (file_exists($fullPath)) {
+                    unlink($fullPath);
+                }
+            }
+        }
+
+        Quoteitem::where('quoteid', $id)->delete();
+        $quote->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Quote deleted successfully'
+        ]);
+    }
+
+    /**
+     * Upload quote file and send email to customer
+     */
+    public function uploadQuote(QuoteRequest $request)
+    {
+        $quote = Quote::findOrFail($request->quote_id);
+
+        // Handle multiple file uploads
+        if ($request->hasFile('quote_files')) {
+            $filePaths = [];
+            $uploadedFiles = $request->file('quote_files');
+
+            // Filter out empty file inputs and process only actual files
+            foreach ($uploadedFiles as $index => $file) {
+                if ($file && $file->isValid()) {
+                    $fileName = 'quote_' . time() . '_' . $quote->id . '_' . ($index + 1) . '.' . $file->getClientOriginalExtension();
+
+                    // Store the file in storage/app/public/quotes
+                    $file->storeAs('public/quotes', $fileName);
+                    $filePaths[] = 'quotes/' . $fileName;
+                }
+            }
+
+            // Only proceed if at least one file was uploaded
+            if (empty($filePaths)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No valid files were uploaded.'
+                ], 400);
+            }
+
+            // Update quote with file paths as JSON
+            $quote->update([
+                'quote_file' => json_encode($filePaths),
+                'status' => 'quoted',
+            ]);
+
+            $details = [
+                'quote' => $quote,
+                'message' => $request->message ?? '',
+                'file_paths' => $filePaths,
+                'quote_number' => $quote->quoteno,
+            ];
+
+            try {
+                // Send email to customer
+                Mail::to($quote->email)->send(new \App\Mail\QuoteFileMail($details));
+                // Send to admin
+                Mail::to(env('ADMIN_EMAIL'))->send(new \App\Mail\QuoteFileMailAdmin($details));
+            } catch (\Exception $e) {
+                \Log::error('Quote upload error: ' . $e->getMessage());
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Quote submitted successfully!'
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'No files were uploaded.'
+        ], 400);
+    }
+
+
+    public function orderInvoice($id)
+    {
+        $order = Order::select('orders.*', 'users.name')
+            ->join('users', 'users.id', '=', 'orders.user_id')
+            ->with('order_items')->where('orders.id', $id)->first()->toArray();
+        return view('backend.order.orderinvoice', compact('order'));
+    }
+}

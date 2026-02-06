@@ -1,0 +1,645 @@
+<?php
+
+namespace App\Http\Controllers\Backend;
+
+use App\Http\Controllers\Controller;
+use GrahamCampbell\ResultType\Success;
+use Illuminate\Http\Request;
+use Auth;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\Order;
+use App\Models\User;
+use App\Models\Customertype;
+use App\Models\Application;
+use App\Models\Customerpricing;
+use DB;
+use Session;
+use Illuminate\Support\Facades\Hash;
+use Cviebrock\EloquentSluggable\Services\SlugService;
+use Illuminate\Support\Facades\Storage;
+use App\Models\Address;
+
+class CustomerController extends Controller
+{
+
+    public function __construct()
+    {
+        $this->middleware('permission:admin.customers.index', ['only' => ['customerlist']]);
+        $this->middleware('permission:admin.customers.show', ['only' => ['editcustomer']]);
+        $this->middleware('permission:admin.customers.create', ['only' => ['addcustomer']]);
+        $this->middleware('permission:admin.customers.edit', ['only' => ['updatecustomer']]);
+        $this->middleware('permission:admin.customers.delete', ['only' => ['deletecustomer']]);
+        $this->middleware('permission:admin.customers.export', ['only' => ['exportcustomers']]);
+        $this->middleware('permission:admin.products.import', ['only' => ['customerpricingimport','customerpricingimportprocess']]);
+
+        $this->middleware('permission:admin.customers.import', ['only' => ['customerimport', 'customerimportprocess']]);
+    }
+
+    public function customerlist(Request $request)
+    {
+        if ($request->ajax()) {
+            $query = User::with('orders', 'addresses');
+
+            // Global Search
+            if ($request->has('search') && !empty($request->search['value'])) {
+                $search = $request->search['value'];
+                $query->where(function($q) use ($search) {
+                    $q->where('email', 'like', "%$search%")
+                    ->orWhere('phoneno', 'like', "%$search%")
+                    ->orWhereHas('addresses', function($addr) use ($search) {
+                        $addr->where('firstname', 'like', "%$search%")
+                            ->orWhere('lastname', 'like', "%$search%")
+                            ->orWhere(DB::raw("CONCAT(firstname, ' ', lastname)"), 'like', "%$search%");
+                    })
+                    ->orWhereHas('orders', function($order) use ($search) {
+                        $order->where('orderno', 'like', "%$search%");
+                    });
+                });
+            }
+
+            // Status Filter
+            if ($request->has('status') && $request->status != 'all') {
+                $query->where('status', $request->status);
+            }
+
+            // Date Filters
+            if (!empty($request->start_date)) {
+                $query->whereDate('created_at', '>=', $request->start_date);
+            }
+            if (!empty($request->end_date)) {
+                $query->whereDate('created_at', '<=', $request->end_date);
+            }
+
+            // Total Counts
+            $recordsTotal = User::count();
+            $recordsFiltered = $query->count();
+
+            // Pagination - ensure length is not zero to avoid MariaDB OFFSET error
+            $start = isset($request->start) ? (int)$request->start : 0;
+            $length = isset($request->length) && (int)$request->length > 0 ? (int)$request->length : 10;
+
+            $users = $query->orderBy('id', 'DESC')
+                        ->limit($length)
+                        ->offset($start)
+                        ->get();
+
+            $data = [];
+            foreach ($users as $user) {
+                $latest_order = $user->orders->sortByDesc('id')->first();
+
+                $actions = '<div class="d-flex gap-2">';
+                if (auth()->user()->can('admin.users.edit')) {
+                    $actions .= '<a href="'.route('editcustomer', $user->id).'" class="btn btn-success btn-sm">
+                                    <i class="mdi mdi-pencil"></i>
+                                </a>';
+                }
+                if (auth()->user()->can('admin.users.delete')) {
+                    $actions .= '<button type="button" class="btn btn-danger btn-sm deletecustomer" data-id="'.$user->id.'">
+                        <i class="mdi mdi-delete"></i>
+                    </button>';
+                }
+                $actions .= '</div>';
+
+                $data[] = [
+                    'username'          => $user->username,
+                    'email'             => $user->email,
+                    'phone'             => $user->phoneno,
+                    'customer_number'   => $user->customer_id,
+                    'company_name'      => $user->company,
+                    'country'           => $user->country,
+                    'province'          => $user->province,
+                    'user_type'         => $user->account_type,
+                    'last_ordered_at'   => $latest_order ? formatDate($latest_order->created_at) : null,
+                    'last_order_amount' => $latest_order ? $latest_order->totalamount : null,
+                    'created_at'        => formatDate($user->created_at),
+                    'status'            => $user->status,
+                    'id'                => $user->id,
+                    'actions'           => $actions,
+                ];
+            }
+
+            return response()->json([
+                'draw' => intval($request->draw),
+                'recordsTotal' => $recordsTotal,
+                'recordsFiltered' => $recordsFiltered,
+                'data' => $data
+            ]);
+        }
+
+        return view('backend.customer.customerlist');
+    }
+
+
+    public function addcustomer(){
+        $customertypes=Customertype::latest()->get();
+        $applications=Application::where('status', '1')->latest()->get();
+        return view('backend.customer.addcustomer',compact('customertypes','applications'));
+    }
+    public function storecustomer(Request $request){
+        $validateData=$request->validate(
+            [
+                'name' => 'required',
+                'email' => 'required|unique:users',
+                'status' => 'required',
+                'password' => 'confirmed',
+            ],
+            [
+                'name.required'=>'Please enter customer name',
+                'email.required'=>'Please enter customer email'
+            ]
+        );
+
+        if(!isset($request['new_password']) || $request['new_password']==''){
+            $password=Hash::make('customer123$');
+        }
+        else{
+            $password=Hash::make($request['new_password']);
+        }
+        if($request['customertype']!=''){
+            $customertype=$request['customertype'];
+        }
+        else{
+            $customertype=NULL;
+        }
+        if($request['discount']!=''){
+            $discount=$request['discount'];
+        }
+        else{
+            $discount=NULL;
+        }
+        if($request['status']!=''){
+            $status=$request['status'];
+        }
+        else{
+            $status=0;
+        }
+
+        // Create user without address fields
+        $user = User::create([
+            'email' => $request['email'],
+            'name' => $request['name'],
+            'customerno' => $request['customerno'],
+            'phoneno' => $request['phoneno'],
+            'company' => $request['company'],
+            'customertype' => $customertype,
+            'status' => $status,
+            'password' => $password,
+        ]);
+
+        // Create billing address
+        if (!empty($request['bill_address1'])) {
+            Address::create([
+                'user_id' => $user->id,
+                'firstname' => $request['bill_firstname'],
+                'lastname' => $request['bill_lastname'],
+                'address1' => $request['bill_address1'],
+                'address2' => $request['bill_address2'],
+                'city' => $request['bill_city'],
+                'province_id' => $request['bill_state'],
+                'zipcode' => $request['bill_zipcode'],
+                'country_id' => $request['bill_country'],
+                'address_type' => 'billing',
+                'is_default' => 1,
+            ]);
+        }
+
+        // Create shipping address if provided
+        if (!empty($request['ship_address1'])) {
+            Address::create([
+                'user_id' => $user->id,
+                'firstname' => $request['ship_firstname'],
+                'lastname' => $request['ship_lastname'],
+                'address1' => $request['ship_address1'],
+                'address2' => $request['ship_address2'],
+                'city' => $request['ship_city'],
+                'province_id' => $request['ship_state'],
+                'zipcode' => $request['ship_zipcode'],
+                'country_id' => $request['ship_country'],
+                'address_type' => 'shipping',
+                'is_default' => 0,
+            ]);
+        }
+
+        // Attach applications (industry types)
+        if ($request->has('applications') && is_array($request->applications)) {
+            $user->applications()->attach($request->applications);
+        }
+
+        $notification = array(
+          'message'=> 'Customer added sucessfully',
+           'alert-type' =>'success'
+        );
+
+        return redirect()->route('allcustomers')->with($notification);
+    }
+    public function updatecustomer(Request $request){
+        $customerid=$request->id;
+        $validateData=$request->validate(
+            [
+                'name' => 'required',
+                'email' => 'required|unique:users,email,'.$customerid.',id',
+                'status' => 'required',
+                'password' => 'confirmed',
+            ],
+            [
+                'name.required'=>'Please enter customer name',
+                'email.required'=>'Please enter customer email'
+            ]
+        );
+        if(isset($request['new_password']) && !empty($request['new_password'])){
+            User::findorfail($customerid)->update([
+                'password' => Hash::make($request['new_password']),
+            ]);
+        }
+
+        if($request['customertype']!=''){
+            $customertype=$request['customertype'];
+        }
+        else{
+            $customertype=NULL;
+        }
+
+        if($request['discount']!=''){
+            $discount=$request['discount'];
+        }
+        else{
+            $discount=NULL;
+        }
+        if($request['status']!=''){
+            $status=$request['status'];
+        }
+        else{
+            $status=0;
+        }
+        User::findorfail($customerid)->update([
+            'email' => $request['email'],
+            'name' => $request['name'],
+            'customerno' => $request['customerno'],
+            'phoneno' => $request['phoneno'],
+            'company' => $request['company'],
+            'customertype' => $customertype,
+            'status' => $status,
+        ]);
+
+        // Update or create billing address
+        // if (!empty($request['bill_address1'])) {
+        //     Address::updateOrCreate(
+        //         [
+        //             'user_id' => $customerid,
+        //             'address_type' => 'billing',
+        //         ],
+        //         [
+        //             'firstname' => $request['bill_firstname'],
+        //             'lastname' => $request['bill_lastname'],
+        //             'address1' => $request['bill_address1'],
+        //             'address2' => $request['bill_address2'],
+        //             'city' => $request['bill_city'],
+        //             'province_id' => $request['bill_state'],
+        //             'zipcode' => $request['bill_zipcode'],
+        //             'country_id' => $request['bill_country'],
+        //             'is_default' => 1,
+        //         ]
+        //     );
+        // }
+
+        // Update or create shipping address
+        // if (!empty($request['ship_address1'])) {
+        //     Address::updateOrCreate(
+        //         [
+        //             'user_id' => $customerid,
+        //             'address_type' => 'shipping',
+        //         ],
+        //         [
+        //             'firstname' => $request['ship_firstname'],
+        //             'lastname' => $request['ship_lastname'],
+        //             'address1' => $request['ship_address1'],
+        //             'address2' => $request['ship_address2'],
+        //             'city' => $request['ship_city'],
+        //             'province_id' => $request['ship_state'],
+        //             'zipcode' => $request['ship_zipcode'],
+        //             'country_id' => $request['ship_country'],
+        //             'is_default' => 0,
+        //         ]
+        //     );
+        // }
+
+        // Update applications (industry types)
+        $user = User::findorfail($customerid);
+        if ($request->has('applications') && is_array($request->applications)) {
+            $user->applications()->sync($request->applications);
+        } else {
+            $user->applications()->detach();
+        }
+
+        $notification = array(
+          'message'=> 'Customer updated sucessfully',
+           'alert-type' =>'success'
+        );
+
+        return redirect()->route('allcustomers')->with($notification);
+    }
+    public function deletecustomer($id){
+
+        User::findorfail($id)->delete();
+
+        $notification = array(
+          'message'=> 'Customer deleted sucessfully',
+           'alert-type' =>'success'
+        );
+
+        return response()->json([
+            'success' => true,
+            'message'=> 'Customer deleted sucessfully',
+        ]);
+    }
+    public function editcustomer($id){
+        $customerdetails= User::findorfail($id);
+        $customertypes=Customertype::latest()->get();
+        $applications=Application::where('status', '1')->latest()->get();
+        $customerApplications = $customerdetails->applications->pluck('id')->toArray();
+        $billingAddress = Address::where('user_id', $id)
+            ->where('address_type', 'billing')
+            ->first();
+        $shippingAddress = Address::where('user_id', $id)
+            ->where('address_type', 'shipping')
+            ->first();
+        return view('backend.customer.editcustomer',compact('customerdetails','customertypes','applications','customerApplications','billingAddress','shippingAddress'));
+    }
+
+    function csvToArray($filename = '', $delimiter = ',')
+    {
+        if (!file_exists($filename) || !is_readable($filename))
+            return false;
+
+        $header = null;
+        $data = array();
+        if (($handle = fopen($filename, 'r')) !== false)
+        {
+            while (($row = fgetcsv($handle, 1000, $delimiter)) !== false)
+            {
+                if (!$header)
+                    $header = $row;
+                else
+                    $data[] = array_combine($header, $row);
+            }
+            fclose($handle);
+        }
+
+        return $data;
+    }
+
+    public function customerimport(){
+        return view('backend.customer.importcustomer');
+    }
+    public function customerimportprocess(Request $request)
+    {
+        //$file = public_path('file/test.csv');
+        $this->validate(request(), [
+            'customercsv' => ['required',function ($attribute, $value, $fail) {
+                if (!in_array($value->getClientOriginalExtension(), ['csv'])) {
+                    $fail('Incorrect File Format.');
+                }
+            }]
+        ]);
+
+       $file = $request->file('customercsv');
+        $filename = 'cif'.hexdec(uniqid()).'.'.request()->customercsv->getClientOriginalExtension();
+         $request->customercsv->storeAs('uploads/files',$filename,'public');
+         $exists = Storage::disk('public')->exists('/uploads/files/'.$filename);
+                $currentfile = Storage::disk('public')->path('/uploads/files/'.$filename);
+
+         if (!$exists)
+             return redirect()->back()->withErrors(['msg' => 'Something went wrong please try again']);
+           // return false;
+
+        $header = null;
+        $customerArr = array();
+        $delimiter=',';
+        if (($handle = fopen($currentfile, 'r')) !== false)
+        {
+            while (($row = fgetcsv($handle, 1000, $delimiter)) !== false)
+            {
+                if (!$header)
+                    $header = $row;
+                else
+                    $customerArr[] = array_combine($header, $row);
+            }
+            fclose($handle);
+        }
+
+        $data = [];
+        for ($i = 0; $i < count($customerArr); $i ++)
+        {
+            $users = User::where('email', '=', $customerArr[$i]['Email'])->first();
+            if ($users === null) {
+                $data[] = [
+                  'name' => $customerArr[$i]['Name'],
+                  'email' => $customerArr[$i]['Email'],
+                  'password' => Hash::make($customerArr[$i]['Password']),
+              ];
+            }
+
+            //User::firstOrCreate($customerArr[$i]);
+        }
+        //print_r($data);
+       // exit;
+        DB::table('users')->insert($data);
+         $notification = array(
+          'message'=> 'Customers added sucessfully',
+           'alert-type' =>'success'
+        );
+
+        return redirect()->back()->with($notification);
+    }
+
+    public function customerpricing($id){
+        $customerdetails= User::findorfail($id);
+        $customertypes=Customertype::latest()->get();
+        $customerpricing=Customerpricing::where('customerid',$id)->get();
+        $products=Product::latest()->get();
+        return view('backend.customer.customerpricing',compact('customerdetails','customertypes','products','customerpricing'));
+    }
+    public function updatecustomerpricing($id,Request $request){
+        Customerpricing::where('customerid', $request['cid'])->delete();
+        foreach ($request['price'] as $key =>$value) {
+            //echo $key.' -'.$value;
+            if($value!=''){
+
+                Customerpricing::insert([
+                    'productid' => $key,
+                    'customerid' => $request['cid'],
+                    'price'=>$value,
+                    'discountprice'=>$request['discountprice'][$key],
+                ]);
+            }
+        }
+        $notification = array(
+          'message'=> 'Customers Price Updated Successfully',
+           'alert-type' =>'success'
+        );
+
+        return redirect()->back()->with($notification);
+    }
+
+
+    public function customerpricingimport(){
+        $customers=User::orderBy('name')->get();
+        return view('backend.customer.importproductprice',compact('customers'));
+    }
+    public function customerpricingimportprocess(Request $request)
+    {
+        //$file = public_path('file/test.csv');
+        $this->validate(request(), [
+            'productpricingcsv' => ['required',function ($attribute, $value, $fail) {
+                if (!in_array($value->getClientOriginalExtension(), ['csv'])) {
+                    $fail('Incorrect File Format.');
+                }
+            }],
+            'customerid' => ['required'],
+        ]);
+        $customerid=$request->customerid;
+        $file = $request->file('productpricingcsv');
+        $filename = 'cif'.hexdec(uniqid()).'.'.request()->productpricingcsv->getClientOriginalExtension();
+         $request->productpricingcsv->storeAs('uploads/files',$filename,'public');
+         $exists = Storage::disk('public')->exists('/uploads/files/'.$filename);
+                $currentfile = Storage::disk('public')->path('/uploads/files/'.$filename);
+
+         if (!$exists)
+             return redirect()->back()->withErrors(['msg' => 'Something went wrong please try again']);
+           // return false;
+
+        $header = null;
+        $customerArr = array();
+        $delimiter=',';
+        if (($handle = fopen($currentfile, 'r')) !== false)
+        {
+            while (($row = fgetcsv($handle, 1000, $delimiter)) !== false)
+            {
+                if (!$header)
+                    $header = $row;
+                else
+                    $customerArr[] = array_combine($header, $row);
+            }
+            fclose($handle);
+        }
+
+
+        $data = [];
+        $invalidrows = [];
+        for ($i = 0; $i < count($customerArr); $i ++)
+        {
+            if(!array_key_exists("price",$customerArr[0])){
+             return redirect()->back()->withErrors(['msg' => 'Price column missing']);
+         }
+            //$users = User::where('email', '=', $customerArr[$i]['Email'])->first();
+            $product= DB::table('products')->where('id', '=', $customerArr[$i]['id'])->first();
+            if ($product) {
+                $validator = Validator::make ($customerArr[$i], [
+                    'price'=>'required|numeric|min:0',
+                    'discountprice'=>'numeric',
+                ]);
+                if ($validator->fails()) {
+                  $invalidrows[]=$i+1;
+                }
+                else{
+                    if(array_key_exists("discountprice",$customerArr[$i])){
+                       if($customerArr[$i]['discountprice']!='')
+                        {
+                           $discount=$customerArr[$i]['discountprice'];
+                           if($discount==0){
+                               $discount=null;
+                           }
+
+                            $user = Customerpricing::updateOrCreate(
+                                [
+                                    'productid'    => $customerArr[$i]['id'],
+                                    'customerid'  => $customerid,
+                                ],
+                                [
+                                    'price'=>$customerArr[$i]['price'],
+                                    'discountprice'=>$discount
+                            ]);
+                        }
+                        else{
+                             $user = Customerpricing::updateOrCreate(
+                                [
+                                    'productid'    => $customerArr[$i]['id'],
+                                    'customerid'  => $customerid,
+                                ],
+                                [
+                                    'price'=>$customerArr[$i]['price'],
+                            ]);
+                        }
+                    }
+                    else{
+                          $user = Customerpricing::updateOrCreate(
+                                [
+                                    'productid'    => $customerArr[$i]['id'],
+                                    'customerid'  => $customerid,
+                                ],
+                                [
+                                    'price'=>$customerArr[$i]['price'],
+                            ]);
+                    }
+
+                }
+
+            }
+            else{
+                $invalidrows[]=$i+1;
+            }
+
+            //User::firstOrCreate($customerArr[$i]);
+        }
+        $invalidrowstext='';
+        if(count($invalidrows)>0){
+            $invalidrowstext = implode(', ', $invalidrows);
+        }
+       // echo '<pre>';
+       // print_r($invalidrows);echo '-------<br>';
+       // print_r($data);
+       //exit;
+        //DB::table('users')->insert($data);
+         $notification = array(
+          'message'=> 'Prices Updated Successfully. ',
+          'invalidrows'=> $invalidrowstext,
+           'alert-type' =>'success'
+        );
+
+        return redirect()->back()->with($notification);
+    }
+
+
+    public function search(Request $request)
+    {
+        $query = User::query();
+
+        if ($request->filled('ids')) {
+            $ids = (array) $request->input('ids');
+            $customers = $query->whereIn('id', $ids)
+                ->get(['id', 'email as name']);
+
+            return response()->json(['data' => $customers]);
+        }
+
+        $term = $request->input('q');
+
+        $customers = $query->when($term, function ($q) use ($term) {
+                $q->where(function ($sub) use ($term) {
+                    $sub->where('name', 'like', "%{$term}%")
+                        ->orWhere('email', 'like', "%{$term}%");
+                });
+            })
+            ->select('id', 'email as name')
+            ->latest()
+            ->paginate(10);
+
+        return response()->json([
+            'data' => $customers->items(),
+            'pagination' => [
+                'more' => $customers->hasMorePages()
+            ]
+        ]);
+    }
+}

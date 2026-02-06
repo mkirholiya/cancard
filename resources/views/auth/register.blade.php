@@ -1,0 +1,466 @@
+@extends('layouts.frontend')
+@section('title', 'Login and New Register - Cancard Inc')
+@section('description', 'New Customer Registration for Cancard Inc')
+@push('styles')
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+@endpush
+
+@section('content')
+<div class="ps-home__content maininnerpage container">
+    <div class="row g-0 align-items-stretch">
+        <!-- Left Side Card -->
+        <div class="col-md-5 d-none d-md-block">
+            <div class="p-2 mt-2">
+                <div class="bg-primary benefits-card px-5 pt-4 pb-5 d-flex flex-column mt-5" style="border-radius: 40px">
+                    <div class="text-center mb-4">
+                        <span class="fa-stack fa-lg fa-3x h1" style="margin-top: -104px">
+                            <i class="fa fa-circle fa-stack-2x fa-inverse" style="text-shadow: 2px 2px 8px #00000047;"></i>
+                            <i class="fas fa-shopping-cart fa-stack-1x text-primary mt-3"></i>
+                        </span>
+                        <h3 class="fw-bold text-white">Register with us for all these great benefits!</h3>
+                        <img class="mb-2" width="800" height="1"
+                            src="{{ asset('assets/images/line.png') }}"
+                            alt="Explore Categories" style="width: 80px; height: 4px;">
+                    </div>
+
+                    <!-- Benefit Items -->
+                    <div class="benefit-item d-flex align-items-center mb-3">
+                        <div class="bg-white rounded-circle d-flex align-items-center justify-content-center mr-3" style="width: 46px; height: 46px;">
+                            <i class="fas fa-tags text-primary"></i>
+                        </div>
+                        <div>
+                            <h5 class="text-white mb-0">Exclusive Discounts</h5>
+                            <p class="text-white-50 mb-0 small">Get access to member-only pricing</p>
+                        </div>
+                    </div>
+
+                    <div class="benefit-item d-flex align-items-center mb-3">
+                        <div class="bg-white rounded-circle d-flex align-items-center justify-content-center mr-3" style="width: 46px; height: 46px;">
+                            <i class="fas fa-bolt text-primary"></i>
+                        </div>
+                        <div>
+                            <h5 class="text-white mb-0">Fast Checkout</h5>
+                            <p class="text-white-50 mb-0 small">Save time with quick quotes</p>
+                        </div>
+                    </div>
+
+                    <div class="benefit-item d-flex align-items-center mb-3">
+                        <div class="bg-white rounded-circle d-flex align-items-center justify-content-center mr-3" style="width: 46px; height: 46px;">
+                            <i class="fas fa-history text-primary"></i>
+                        </div>
+                        <div>
+                            <h5 class="text-white mb-0">Order Tracking</h5>
+                            <p class="text-white-50 mb-0 small">Real-time updates on your purchases</p>
+                        </div>
+                    </div>
+
+                    <div class="benefit-item d-flex align-items-center">
+                        <div class="bg-white rounded-circle d-flex align-items-center justify-content-center mr-3" style="width: 46px; height: 46px;">
+                            <i class="fas fa-file-invoice text-primary"></i>
+                        </div>
+                        <div>
+                            <h5 class="text-white mb-0">Document Access</h5>
+                            <p class="text-white-50 mb-0 small">Download invoices and receipts</p>
+                        </div>
+                    </div>
+
+                    <div class="py-3"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side Registration -->
+        <div class="col-md-7 bg-white p-4">
+            <h1 class="ps-home_title mb-0">Register</h1>
+            <p class="mb-3">Please fill in the registration form below in order to create an account with us</p>
+
+            <x-jet-validation-errors class="mb-3 alert alert-danger" />
+
+            <form method="POST" action="{{ route('customregister') }}" id="register-form">
+                @csrf
+                <div class="row">
+
+                    <!-- First & Last Name -->
+                    <div class="col-md-4">
+                        <div class="form-group mb-1">
+                            <label class="mb-0">First Name*</label>
+                            <input type="text" class="form-control form-control-sm" name="bill_firstname"
+                                value="{{ old('bill_firstname') }}">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group mb-1">
+                            <label class="mb-0">Last Name*</label>
+                            <input type="text" class="form-control form-control-sm" name="bill_lastname"
+                                value="{{ old('bill_lastname') }}">
+                        </div>
+                    </div>
+
+                    <!-- Account Type -->
+                    <div class="col-md-4">
+                        <div class="form-group mb-1">
+                            <label class="mb-0">Account Type*</label>
+                            <select name="account_type" id="account_type" class="form-control form-control-sm">
+                                <option value="0" {{ old('account_type') == '0' ? 'selected' : '' }}>Individual</option>
+                                <option value="2" {{ old('account_type') == '2' ? 'selected' : '' }}>Corporate</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Username -->
+                    <div class="col-md-4">
+                        <div class="form-group mb-1">
+                            <label class="mb-0">Username*</label>
+                            <input type="text" class="form-control form-control-sm" name="username"
+                                value="{{ old('username') }}" >
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="col-md-4">
+                        <div class="form-group mb-1">
+                            <label class="mb-0">Email*</label>
+                            <input type="email" class="form-control form-control-sm" name="email"
+                                value="{{ old('email') }}">
+                        </div>
+                    </div>
+
+                    <!-- Industry Type -->
+                    <div class="col-md-4">
+                        <div class="form-group mb-1">
+                            <label class="mb-0">Industry Type*</label>
+                            <select name="industry_type[]" id="industry_type" multiple class="form-control form-control-sm select2 sm-select">
+                                @foreach ($applications as $item )
+                                    <option value="{{ $item->id }}" {{ (is_array(old('industry_type')) && in_array($item->id, old('industry_type'))) ? 'selected' : '' }}>{{ $item->applicationname }}</option>
+                                @endforeach
+
+                                {{-- <option value="healthcare" {{ old('industry_type')=='healthcare'?'selected':'' }}>Healthcare</option>
+                                <option value="industrial" {{ old('industry_type')=='industrial'?'selected':'' }}>Industrial</option>
+                                <option value="all" {{ old('industry_type')=='all'?'selected':'' }}>All</option> --}}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="col-md-4">
+                        <div class="form-group mb-1">
+                            <label class="mb-0">Password*</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control form-control-sm" name="password">
+                                <div class="input-group-append password-eye">
+                                    <span class="input-group-text"><i class="fa fa-eye-slash"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="col-md-4">
+                        <div class="form-group mb-1">
+                            <label class="mb-0">Confirm Password*</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control form-control-sm" name="password_confirmation">
+                                <div class="input-group-append password-eye">
+                                    <span class="input-group-text"><i class="fa fa-eye-slash"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Company Information -->
+                    <div class="col-12 mt-2">
+                        <h5 class="border-bottom pb-2 mb-3">Company Information</h5>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group mb-1">
+                            <label class="mb-0">Company Name*</label>
+                            <input type="text" class="form-control form-control-sm" name="company" value="{{ old('company') }}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group mb-1">
+                            <label class="mb-0">Your Company Role*</label>
+                            <input type="text" class="form-control form-control-sm" name="posttitle"
+                                value="{{ old('posttitle') }}">
+                        </div>
+                    </div>
+
+                    <!-- Billing Address -->
+                    <div class="col-12 mt-3">
+                        <p class="mb-1"><strong>Billing Address (Bill To)</strong></p>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-1">
+                                    <label class="mb-0">Address Line 1*</label>
+                                    <input type="text" class="form-control form-control-sm" name="bill_address1"
+                                        value="{{ old('bill_address1') }}">
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group mb-1">
+                                    <label class="mb-0">Address Line 2</label>
+                                    <input type="text" class="form-control form-control-sm" name="bill_address2"
+                                        value="{{ old('bill_address2') }}">
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group mb-1">
+                                    <label class="mb-0">Country*</label>
+                                    <select class="custom-select form-control form-control-sm" id="bill_country" name="bill_country">
+                                        <option value="">Select</option>
+                                        @foreach ($countries as $country)
+                                            <option value="{{ $country->id }}" data-code="{{ $country->phonecode }}" {{ old('bill_country')==$country->id?'selected':'' }}>
+                                                {{ $country->title }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group mb-1">
+                                    <label class="mb-0">Province/State*</label>
+                                    <select class="custom-select form-control form-control-sm" id="bill_state" name="bill_state">
+                                        <option value="">Select</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group mb-1">
+                                    <label class="mb-0">City*</label>
+                                    <input type="text" class="form-control form-control-sm" name="bill_city"
+                                        value="{{ old('bill_city') }}">
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group mb-1">
+                                    <label class="mb-0">Postal Code*</label>
+                                    <input type="text" class="form-control form-control-sm" id="bill_zipcode" name="bill_zipcode"
+                                        value="{{ old('bill_zipcode') }}">
+                                </div>
+                            </div>
+
+                            <!-- Phone -->
+                            <div class="col-md-6">
+                                <div class="form-group mb-1">
+                                    <label class="mb-0">Phone*</label>
+                                    <div class="input-group input-group-sm">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text px-3" id="countrycode">(+1)</span>
+                                        </div>
+                                        <input type="text" class="form-control form-control-sm" name="phoneno" id="phoneno"
+                                            value="{{ old('phoneno') }}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Shipping Address Toggle -->
+                    <div class="col-12 mt-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="same_as_billing" name="same_as_billing" value="1" checked>
+                            <label class="form-check-label" for="same_as_billing">Shipping address same as billing</label>
+                        </div>
+                    </div>
+
+                    <!-- Shipping Address -->
+                    <div class="col-12 mt-3" id="shipping_address" style="display:none;">
+                        <p><strong>Shipping Address (Ship To)</strong></p>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-1">
+                                    <label class="mb-0">Address Line 1*</label>
+                                    <input type="text" class="form-control form-control-sm" name="ship_address1"
+                                        value="{{ old('ship_address1') }}">
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group mb-1">
+                                    <label class="mb-0">Address Line 2</label>
+                                    <input type="text" class="form-control form-control-sm" name="ship_address2"
+                                        value="{{ old('ship_address2') }}">
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group mb-1">
+                                    <label class="mb-0">Country*</label>
+                                    <select class="custom-select form-control form-control-sm" id="ship_country" name="ship_country">
+                                        <option value="">Select</option>
+                                        @foreach ($countries as $country)
+                                            <option value="{{ $country->id }}" data-code="{{ $country->phonecode }}" {{ old('ship_country')==$country->id?'selected':'' }}>
+                                                {{ $country->title }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group mb-1">
+                                    <label class="mb-0">Province/State*</label>
+                                    <select class="custom-select form-control form-control-sm" id="ship_state" name="ship_state">
+                                        <option value="">Select</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group mb-1">
+                                    <label class="mb-0">City*</label>
+                                    <input type="text" class="form-control form-control-sm" name="ship_city"
+                                        value="{{ old('ship_city') }}">
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group mb-1">
+                                    <label class="mb-0">Postal Code*</label>
+                                    <input type="text" class="form-control form-control-sm" name="ship_zipcode" id="ship_zipcode"
+                                        value="{{ old('ship_zipcode') }}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Terms -->
+                    <div class="col-12 mt-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="terms_check" value="1">
+                            <label class="form-check-label">
+                                I agree to all the <a href="{{ route('termsandconditions') }}" target="_blank">Terms</a> and
+                                <a href="{{ route('privacypolicy') }}" target="_blank">Privacy Policy</a> *
+                            </label>
+                        </div>
+
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="marketing_check" value="1">
+                            <label class="form-check-label">
+                                I wish to receive marketing and promotional emails
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- reCAPTCHA -->
+                    <div class="col-md-12 pt-3">
+                        <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
+                        @error('g-recaptcha-response')
+                            <div class="text-danger small">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <!-- Register Button -->
+                    <div class="col-12 d-flex justify-content-between align-items-center mt-3">
+                        <div>
+                            Already registered?
+                            <a href="{{ route('login') }}">Sign In</a>
+                        </div>
+                        <button class="btn btn-primary">Register</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="{{ asset('vendor/jsvalidation/js/jsvalidation.js') }}"></script>
+{!! JsValidator::formRequest('App\Http\Requests\Backend\RegisterRequest', '#register-form') !!}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.15/jquery.mask.min.js"></script>
+<script src="{{ asset('backend/assets/libs/select2/js/select2.min.js') }}"></script>
+<link href="{{ asset('backend/assets/libs/select2/css/select2.min.css') }}" rel="stylesheet" type="text/css" />
+
+<script>
+$(function () {
+    const masks = {
+        91:  "99999-99999",     // India
+        971: "5-000-0000",     // UAE
+        1:   "(000) 000-0000",  // Canada / USA
+        52:  "(000) 000-0000"   // Mexico
+    };
+
+    const $country = $('#bill_country');
+    const $phone = $('#phoneno');
+
+    $country.on('change', function () {
+        const code = $country.find('option:selected').data('code');
+        $phone.mask(masks[code] || "99999 99999");
+        $('#countrycode').text(`(+${code})`);
+    });
+});
+</script>
+<script>
+    $(document).ready(function () {
+        $('#industry_type').select2();
+    })
+</script>
+<script>
+$(function () {
+    // password eye toggle
+    $('.password-eye').click(function(){
+        const input = $(this).siblings('input');
+        const icon = $(this).find('i');
+        if (input.attr('type') === 'password') {
+            input.attr('type', 'text');
+            icon.removeClass('fa-eye-slash').addClass('fa-eye');
+        } else {
+            input.attr('type', 'password');
+            icon.removeClass('fa-eye').addClass('fa-eye-slash');
+        }
+    });
+
+    // shipping toggle
+    $('#same_as_billing').on('change', function(){
+        $('#shipping_address').toggle(!this.checked);
+    });
+
+    // ajax load states
+    function loadProvinces(countryId, selectBox, selected = null) {
+        selectBox.html('<option value="">Select</option>');
+        if (!countryId) return;
+        $.get('/api/provinces', { country_id: countryId }, function(data){
+            $.each(data, function(_, row){
+                selectBox.append(
+                    `<option value="${row.id}" ${selected == row.id ? 'selected' : ''}>${row.title}</option>`
+                );
+            });
+        });
+    }
+
+    $('#bill_country').change(function(){
+        loadProvinces($(this).val(), $('#bill_state'));
+        $('#bill_zipcode').val('');
+    });
+
+    $('#ship_country').change(function(){
+        loadProvinces($(this).val(), $('#ship_state'));
+        $('#ship_zipcode').val('');
+    });
+
+});
+</script>
+<style>
+    .sm-select + .select2-container .select2-selection {
+        min-height: 32px;
+        font-size: 14px;
+    }
+
+    .sm-select + .select2-container .select2-selection__rendered {
+        line-height: 22px;
+    }
+    .sm-select + .select2-container .select2-search--inline .select2-search__field {
+        margin-top: 0px !important;
+    }
+</style>
+
+@endsection

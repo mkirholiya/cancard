@@ -1,0 +1,139 @@
+<?php
+
+namespace App\Http\Controllers\Backend;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Backend\AdminRequest;
+use App\Http\Requests\Backend\AdminUpdateRequest;
+use App\Models\Admin;
+use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Role;
+
+class AdminController extends Controller
+{
+    public function __construct()
+    {
+        $this->middleware('permission:admin.admins.index')->only('index');
+        $this->middleware('permission:admin.admins.create')->only('create', 'store');
+        $this->middleware('permission:admin.admins.edit')->only('edit', 'update');
+        $this->middleware('permission:admin.admins.delete')->only('destroy');
+    }
+
+    public function index()
+    {
+        $admins = Admin::with('roles')->where('id', '!=', auth('admin')->id())->get();
+        return view('backend.admin.index', compact('admins'));
+    }
+
+    public function create()
+    {
+        $roles = Role::all();
+        $isSuperAdmin = auth('admin')->user()->hasRole('superadmin');
+        return view('backend.admin.create', compact('roles', 'isSuperAdmin'));
+    }
+
+    public function store(AdminRequest $request)
+    {
+        $admin = Admin::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+            'status' => $request->status,
+        ]);
+
+        if (auth('admin')->user()->hasRole('superadmin') && $request->has('roles')) {
+            $admin->syncRoles($request->roles);
+        }
+
+        $notification = [
+            'message' => 'Admin created successfully',
+            'alert-type' => 'success'
+        ];
+
+        return redirect()->route('admin.admins.index')->with($notification);
+    }
+
+    public function edit(Admin $admin)
+    {
+        if ($admin->id === auth('admin')->id()) {
+            $notification = [
+                'message' => 'You cannot edit your own account.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->route('admin.admins.index')->with($notification);
+        }
+
+        $roles = Role::all();
+        $admin->load('roles');
+
+        // Check if current user is superadmin
+        $isSuperAdmin = auth('admin')->user()->hasRole('superadmin');
+
+        return view('backend.admin.edit', compact('admin', 'roles', 'isSuperAdmin'));
+    }
+
+    public function update(AdminUpdateRequest $request, Admin $admin)
+    {
+        if ($admin->id === auth('admin')->id()) {
+            $notification = [
+                'message' => 'You cannot update your own account.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->route('admin.admins.index')->with($notification);
+        }
+
+        // Prevent superadmin edit
+        if ($admin->hasRole('superadmin') && !auth('admin')->user()->hasRole('superadmin')) {
+            $notification = [
+                'message' => 'You cannot edit superadmin account.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->route('admin.admins.index')->with($notification);
+        }
+
+        $data = [
+            'name' => $request->name,
+            'email' => $request->email,
+            'status' => $request->status,
+        ];
+
+        if ($request->filled('password')) {
+            $data['password'] = Hash::make($request->password);
+        }
+
+        $admin->update($data);
+
+        // Only update roles if user is superadmin
+        if (auth('admin')->user()->hasRole('superadmin') && $request->has('roles')) {
+            $roleNames = Role::whereIn('id', $request->roles)->pluck('name')->toArray();
+            $admin->syncRoles($roleNames);
+        }
+
+        $notification = [
+            'message' => 'Admin updated successfully',
+            'alert-type' => 'success'
+        ];
+
+        return redirect()->route('admin.admins.index')->with($notification);
+    }
+
+    public function destroy(Admin $admin)
+    {
+        if ($admin->id === auth('admin')->id()) {
+            $notification = [
+                'message' => 'You cannot delete your own account',
+                'alert-type' => 'error'
+            ];
+            return back()->with($notification);
+        }
+
+        $admin->delete();
+
+        $notification = [
+            'message' => 'Admin deleted successfully',
+            'alert-type' => 'success'
+        ];
+
+        return back()->with($notification);
+    }
+}

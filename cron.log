@@ -1,0 +1,3 @@
+[2025-11-21T12:16:02+00:00] Running scheduled command: '/usr/local/php74/bin/php-cli' 'artisan' queue:work --stop-when-empty > '/dev/null' 2>&1
+[2025-11-21T12:17:01+00:00] Running scheduled command: '/usr/local/php74/bin/php-cli' 'artisan' queue:work --stop-when-empty > '/dev/null' 2>&1
+[2025-11-21T12:18:01+00:00] Running scheduled command: '/usr/local/php74/bin/php-cli' 'artisan' queue:work --stop-when-empty > '/dev/null' 2>&1

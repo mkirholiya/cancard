@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Providers;
+
+use Illuminate\Support\ServiceProvider;
+use App\Models\Category;
+use App\Models\Customerpricing;
+use App\Models\Application;
+use App\Models\Cart;
+use App\Models\Quoteitem;
+use App\Models\Currency;
+use App\Http\Controllers\Frontend\CurrencyController;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\View;
+use Validator;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     *
+     * @return void
+     */
+    public function register()
+    {
+        //
+    }
+
+    /**
+     * Bootstrap any application services.
+     *
+     * @return void
+     */
+    public function boot()
+    {
+        $headerindustries = Application::where('status', '1')->latest()->get();
+
+        // Share currencies globally
+        $currencies = Currency::active()->orderBy('currency_name')->get();
+        $currentCurrency = CurrencyController::getCurrentCurrency();
+
+        // View composer for categories and subcategories with user-specific filtering
+        View::composer('*', function ($view) use ($headerindustries, $currencies, $currentCurrency) {
+            $userApplications = [];
+
+            // Get user applications if logged in
+            if (auth('web')->check()) {
+                $userApplications = auth()->user()->applications->pluck('id')->toArray();
+            }
+
+            // Determine if filtering should be applied
+            $shouldFilter = !empty($userApplications);
+
+            // Build base queries
+            $categoriesQuery = Category::where('status', '1')->orderByRaw('ISNULL(sortorder), sortorder ASC');
+            $subcategoriesQuery = Category::where('status', '1')->orderByRaw('ISNULL(sortorder), sortorder ASC');
+
+            if ($shouldFilter) {
+                // Apply application filtering
+                $categoriesQuery->whereNull('parentid')
+                    ->where(function($query) use ($userApplications) {
+                        foreach ($userApplications as $appId) {
+                            $query->orWhereRaw("FIND_IN_SET(?, applications)", [$appId]);
+                        }
+                    });
+
+                $subcategoriesQuery->whereNotNull('parentid')
+                    ->where(function($query) use ($userApplications) {
+                        foreach ($userApplications as $appId) {
+                            $query->orWhereRaw("FIND_IN_SET(?, applications)", [$appId]);
+                        }
+                    });
+            } else {
+                // No filtering - get all
+                $categoriesQuery->whereNull('parentid');
+                $subcategoriesQuery->whereNotNull('parentid');
+            }
+
+            $headercategories = $categoriesQuery->get();
+            $headersubcategories = $subcategoriesQuery->get();
+
+            // Get cart items dynamically for this request
+            $sessionid = Session::getId();
+            $globalcartitems = Cart::with('product')
+                ->where('sessionid', $sessionid)
+                ->get();
+
+            // Get quote items dynamically for this request
+            $globalquoteitems = Quoteitem::with('product')
+                ->where('quoteid', $sessionid)
+                ->get();
+
+            $view->with([
+                'headercategories' => $headercategories,
+                'headersubcategories' => $headersubcategories,
+                'headerindustries' => $headerindustries,
+                'globalcartitems' => $globalcartitems,
+                'globalquoteitems' => $globalquoteitems,
+                'currencies' => $currencies,
+                'currentCurrency' => $currentCurrency
+            ]);
+        });
+
+        Validator::extend('phone', function($attribute, $value, $parameters, $validator) {
+            return preg_match('/^[0-9]{10}+$/', $value);
+        });
+
+        Validator::replacer('phone', function($message, $attribute, $rule, $parameters) {
+            return str_replace(':attribute',$attribute, ':attribute is invalid phone number');
+        });
+    }
+
+}

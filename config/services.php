@@ -1,0 +1,64 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Third Party Services
+    |--------------------------------------------------------------------------
+    |
+    | This file is for storing the credentials for third party services such
+    | as Mailgun, Postmark, AWS and more. This file provides the de facto
+    | location for this type of information, allowing packages to have
+    | a conventional file to locate the various service credentials.
+    |
+    */
+
+    'mailgun' => [
+        'domain' => env('MAILGUN_DOMAIN'),
+        'secret' => env('MAILGUN_SECRET'),
+        'endpoint' => env('MAILGUN_ENDPOINT', 'api.mailgun.net'),
+    ],
+
+    'postmark' => [
+        'token' => env('POSTMARK_TOKEN'),
+    ],
+
+    'ses' => [
+        'key' => env('AWS_ACCESS_KEY_ID'),
+        'secret' => env('AWS_SECRET_ACCESS_KEY'),
+        'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
+    ],
+
+    'recaptcha' => [
+        'site_key' => env('RECAPTCHA_SITE_KEY'),
+        'secret_key' => env('RECAPTCHA_SECRET_KEY'),
+    ],
+
+    'stripe' => [
+        'secret' => env('STRIPE_SECRET'),
+        'publishable' => env('STRIPE_PUBLISHABLE'),
+    ],
+
+    'openai' => [
+        'api_key' => env('OPENAI_API_KEY'),
+    ],
+
+    'taxjar' => [
+        'api_key' => env('TAXJAR_API_KEY'),
+        'api_url' => env('TAXJAR_API_URL', 'https://api.taxjar.com'),
+    ],
+
+    'shipengine' => [
+        'api_url' => env('SHIPENGINE_API_URL', 'https://api.shipengine.com'),
+        'api_key' => env('SHIPENGINE_API_KEY'),
+        'carrier_ids' => env('SHIPENGINE_CARRIER_IDS') ? explode(',', env('SHIPENGINE_CARRIER_IDS')) : [],
+        'fallback_rate' => env('SHIPENGINE_FALLBACK_RATE', 15.00),
+        'free_shipping_threshold' => env('SHIPENGINE_FREE_SHIPPING_THRESHOLD', 400.00),
+    ],
+
+    'google' => [
+        'geocode_api_key' => env('GOOGLE_GEOCODE_API_KEY'),
+    ],
+
+];

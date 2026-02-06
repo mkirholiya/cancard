@@ -1,0 +1,334 @@
+/* =========================================================
+   CHECKOUT PAGE ENHANCED STYLING (matching cart page)
+   ========================================================= */
+.ps-shopping {
+    background: #f8fafc;
+    min-height: 100vh;
+}
+
+/* Hero Banner Enhancement */
+.hero-banner {
+    background: linear-gradient(rgba(9, 88, 163, 0.85), rgba(0, 55, 104, 0.8)),
+        url('../img/slide1.jpg');
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-banner::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+}
+
+.hero-banner .container {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-banner h1 {
+    font-weight: 700;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    letter-spacing: -0.5px;
+}
+
+.hero-banner p {
+    font-size: 1.1rem;
+    opacity: 0.95;
+}
+
+/* Cart Item Cards (reused for checkout sections) */
+.cart-item-card {
+    background: #ffffff;
+    border: none;
+    border-radius: 16px;
+    margin-bottom: 1.5rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.cart-item-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+
+/* Card Headers */
+.cart-item-card .card-header {
+    background: var(--blue-600) !important;
+    color: white;
+    border: none;
+    border-radius: 16px 16px 0 0;
+    padding: 1.2rem;
+    font-weight: 600;
+}
+
+.cart-item-card .card-header.bg-light {
+    background: var(--blue-600) !important;
+    color: white;
+}
+
+/* Card Bodies */
+.cart-item-card .card-body {
+    padding: 1.5rem;
+    background: white;
+    border-radius: 0 0 16px 16px;
+}
+
+/* Order Summary Card */
+.card.shadow-sm.sticky-top {
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.card-header.bg-light {
+    background: var(--blue-600) !important;
+    color: white;
+    font-weight: 600;
+    font-size: 1.1rem;
+    border: none;
+    padding: .8rem;
+}
+
+.card-body {
+    padding: 1.5rem;
+    background: white;
+}
+
+/* Form Controls */
+.form-control {
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    border-color: var(--blue-600);
+    box-shadow: 0 0 0 0.2rem rgba(9, 88, 163, 0.25);
+}
+
+/* Custom Checkbox */
+.custom-control-label {
+    padding-left: 0.25rem;
+    font-weight: 500;
+}
+
+.custom-control-input:checked~.custom-control-label::before {
+    background-color: var(--blue-600);
+    border-color: var(--blue-600);
+}
+
+/* Nav Tabs */
+.nav-tabs .nav-link {
+    margin-right: .25rem;
+    color: #333;
+    border: 1px solid #dee2e6;
+    border-radius: 8px 8px 0 0;
+    transition: all 0.3s ease;
+}
+
+.nav-tabs .nav-link:hover {
+    background-color: rgba(9, 88, 163, 0.1);
+}
+
+.nav-tabs .nav-link.active {
+    background: #fff;
+    border-color: #dee2e6 #dee2e6 #fff;
+    font-weight: 600;
+}
+
+/* Place Order Button */
+.btn-primary.btn-block {
+    background: var(--blue-600);
+    border: none;
+    border-radius: 12px;
+    padding: 1rem;
+    font-weight: 600;
+    font-size: 1rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.btn-primary.btn-block:hover {
+    background: var(--blue-700);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(9, 88, 163, 0.3);
+}
+
+/* Payment Method Cards */
+.cart-item-card .card-header.bg-light {
+    background: #f8fafc !important;
+    color: var(--dark-dark);
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.cart-item-card .card-header.bg-light:hover {
+    background: #f1f5f9 !important;
+}
+
+/* Radio Buttons */
+input[type="radio"]:checked {
+    accent-color: var(--blue-600);
+}
+
+/* Loading States */
+.loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+/* Animation for checkout sections */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.cart-item-card {
+    animation: slideIn 0.4s ease-out;
+}
+
+/* File Upload Styling */
+.file-upload-wrapper {
+    position: relative;
+}
+
+.file-upload-input {
+    opacity: 0;
+    position: absolute;
+}
+
+.file-upload-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+    background: #f8fafc;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-height: 120px;
+}
+
+.file-upload-label:hover {
+    border-color: var(--blue-600);
+    background: rgba(9, 88, 163, 0.05);
+}
+
+.file-upload-label.dragover {
+    border-color: var(--blue-600);
+    background: rgba(9, 88, 163, 0.1);
+    transform: scale(1.02);
+}
+
+.file-upload-label i {
+    font-size: 2.5rem;
+    color: var(--blue-600);
+    margin-bottom: 1rem;
+}
+
+.file-upload-text {
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 0.5rem;
+}
+
+.file-upload-hint {
+    font-size: 0.875rem;
+    color: #64748b;
+}
+
+.file-upload-preview {
+    margin-top: 1rem;
+    padding: 0.75rem;
+    background: #f1f5f9;
+    border-radius: 8px;
+    display: none;
+}
+
+.file-upload-preview.show {
+    display: block;
+}
+
+.file-upload-preview .file-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.file-upload-preview .file-name {
+    font-weight: 500;
+    color: #334155;
+}
+
+.file-upload-preview .file-size {
+    font-size: 0.875rem;
+    color: #64748b;
+}
+
+.file-upload-preview .remove-file {
+    background: #ef4444;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.file-upload-preview .remove-file:hover {
+    background: #dc2626;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .cart-item-card {
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .hero-banner h1 {
+        font-size: 1.8rem;
+    }
+
+    .card.shadow-sm.sticky-top {
+        position: relative !important;
+        top: 0 !important;
+        margin-top: 1rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .hero-banner {
+        padding: 2rem 1rem;
+    }
+
+    .hero-banner h1 {
+        font-size: 1.5rem;
+    }
+
+    .hero-banner p {
+        font-size: 1rem;
+    }
+
+    .cart-item-card {
+        padding: 0.75rem;
+    }
+}
