@@ -138,7 +138,7 @@ class IndexController extends Controller
 
         }
         else{
-            return redirect()->route('page404');
+            return response()->view('frontend.page404', [], 404);
         }
           //print_r($productlist);echo 'da';
          // exit;
@@ -284,7 +284,7 @@ class IndexController extends Controller
             return view('frontend.store',['productlist' => $productlist,'activemaincategoryid' => $activemaincategoryid,'activesubcategoryid' => $activesubcategoryid,'activeindustryid' => $activeindustryid]);
         }
         else{
-            return redirect()->route('page404');
+            return response()->view('frontend.page404', [], 404);
         }
         $productlist=Product::latest()->where('status','1')->paginate(12);
         return view('frontend.store',compact('productlist'));
@@ -334,7 +334,7 @@ class IndexController extends Controller
             return view('frontend.store',['productlist' => $productlist,'activemaincategoryid' => $activemaincategoryid,'activesubcategoryid' => $activesubcategoryid,'activeindustryid' => $activeindustryid]);
         }
         else{
-            return redirect()->route('page404');
+            return response()->view('frontend.page404', [], 404);
         }
 
         //$productlist=Product::latest()->where('status','1')->paginate(12);
@@ -564,7 +564,7 @@ private function verifyRecaptcha($recaptchaResponse, $recaptchaSecret)
 
         }
         else{
-            return redirect()->route('page404');
+            return response()->view('frontend.page404', [], 404);
         }
           //print_r($productlist);echo 'da';
          // exit;
@@ -590,7 +590,7 @@ private function verifyRecaptcha($recaptchaResponse, $recaptchaSecret)
 
         }
         else{
-            return redirect()->route('page404');
+            return response()->view('frontend.page404', [], 404);
         }
           //print_r($productlist);echo 'da';
          // exit;
