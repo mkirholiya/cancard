@@ -33,7 +33,7 @@ class ProductController extends Controller
     {
         if ($request->ajax()) {
 
-            $query = Product::with(['category:id,name']);
+            $query = Product::with(['category:id,name'])->orderBy('id', 'desc');
 
             // search
             if ($request->has('search') && !empty($request->search['value'])) {
