@@ -91,9 +91,8 @@ class WebproductController extends Controller
             }
           $productoptions=Productoptions::where('productid', $productdetails->id)->get();
 
-        }
-        else{
-            return redirect()->route('page404');
+        } else{
+            return response()->view('frontend.page404', [], 404);
         }
           //print_r($productlist);echo 'da';
          // exit;
