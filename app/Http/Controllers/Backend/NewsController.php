@@ -36,10 +36,10 @@ class NewsController extends Controller
             $request->bannerimage->storeAs('public/uploads/news', $bannerimageName);
 
             // Create and store thumbnail
-            $thumbnail = Image::make($request->file('bannerimage'))->resize(300, 200, function ($constraint) {
+            $thumbnail = Image::make($request->file('bannerimage'))->resize(500, 400, function ($constraint) {
                 $constraint->aspectRatio();
                 $constraint->upsize();
-            })->encode('jpg', 80);
+            })->encode('jpg', 90);
 
             Storage::put('public/uploads/news/thumbnails/'.$bannerimageName, $thumbnail);
         }
@@ -82,10 +82,10 @@ class NewsController extends Controller
             $request->bannerimage->storeAs('public/uploads/news', $bannerimageName);
 
             // Create and store thumbnail
-            $thumbnail = Image::make($request->file('bannerimage'))->resize(300, 200, function ($constraint) {
+            $thumbnail = Image::make($request->file('bannerimage'))->resize(500, 400, function ($constraint) {
                 $constraint->aspectRatio();
                 $constraint->upsize();
-            })->encode('jpg', 80);
+            })->encode('jpg', 90);
 
             Storage::put('public/uploads/news/thumbnails/'.$bannerimageName, $thumbnail);
         }

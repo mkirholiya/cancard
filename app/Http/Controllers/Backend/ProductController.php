@@ -160,9 +160,10 @@ class ProductController extends Controller
             $request->productimage->storeAs('uploads/product',$productimageName,'public');
             $destinationPath = storage_path('app/public/uploads/product-thumbnail');
                 $img = Image::make($request->productimage->path());
-                $img->resize(300, 300, function ($constraint) {
-                    //$constraint->aspectRatio();
-                })->save($destinationPath.'/'.$productimageName);
+                $img->resize(500, 500, function ($constraint) {
+                    $constraint->aspectRatio();
+                    $constraint->upsize();
+                })->save($destinationPath.'/'.$productimageName, 90);
                // $destinationPath = public_path('/images');
               //  $image->move($destinationPath, $productimageName);
             //$request->productimage->storeAs('uploads/product-thumbnail',$productimageName,'public');
@@ -252,9 +253,10 @@ class ProductController extends Controller
             $request->productimage->storeAs('uploads/product',$productimageName,'public');
              $destinationPath = storage_path('app/public/uploads/product-thumbnail');
                 $img = Image::make($request->productimage->path());
-                $img->resize(300, 300, function ($constraint) {
-                    //$constraint->aspectRatio();
-                })->save($destinationPath.'/'.$productimageName);
+                $img->resize(500, 500, function ($constraint) {
+                    $constraint->aspectRatio();
+                    $constraint->upsize();
+                })->save($destinationPath.'/'.$productimageName, 90);
         }
         $englishbrochureName=$oldEbrochure;
          if($request->hasFile('englishbrochure')) {

@@ -18,10 +18,10 @@ class ProductAdviceRequest extends FormRequest
 
         $rules = [
             'name' => ['required', 'string', 'min:3', 'max:255'],
-            'phone_number' => ['required', 'string', 'min:10', 'max:20'],
+            'phone_number' => ['nullable', 'string', 'min:10', 'max:20'],
             'company_name' => ['nullable', 'string', 'min:2', 'max:255'],
             'business_name' => ['nullable', 'string', 'min:2', 'max:255'],
-            'mobile_otp' => ['required', 'string', 'size:4'],
+            'mobile_otp' => ['nullable', 'string', 'size:4'],
             'image' => ['nullable', 'image', 'mimes:jpg,png,webp', 'max:2048'],
             'message' => ['required', 'string', 'min:3', 'max:500'],
             'g-recaptcha-response-2' => ['required', new RecaptchaRule()],

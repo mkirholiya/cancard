@@ -73,7 +73,7 @@
                         </div>
                     </div>
 
-                    <div class="row">
+                    <div class="row" style="display: none !important;">
                         <div class="col-md-6">
                             <div class="form-group mb-3">
                                 <label for="phone_number" class="form-label mb-1 fw-semibold text-secondary form-label-custom">Phone Number *</label>
@@ -83,7 +83,7 @@
                                             <i class="fas fa-phone text-muted"></i>
                                         </span>
                                     </div>
-                                    <input class="form-control border-left-0 pl-0 rounded-0" type="text" name="phone_number" id="phone_number" placeholder="Enter phone number" required class="input-control-with-append">
+                                    <input class="form-control border-left-0 pl-0 rounded-0" type="text" name="phone_number" id="phone_number" placeholder="Enter phone number" class="input-control-with-append">
                                     <div class="input-group-append">
                                         <button type="button" class="btn btn-outline-primary input-group-append-custom" id="submit-mobile-otp" class="input-append-custom">
                                             <i class="fas fa-paper-plane mr-1"></i>
