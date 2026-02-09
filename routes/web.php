@@ -343,7 +343,7 @@ Route::get('/news', [WebNewsController::class, 'allnews'])->name('news');
 Route::get('/blog', [WebNewsController::class, 'blog'])->name('blog');
 Route::get('/blog/category/{slug}', [WebNewsController::class, 'blogcategory'])->name('blogcategory');
 Route::get('/news/{slug}', [WebNewsController::class, 'newsdetail'])->name('newsdetail');
-Route::get('/blog/{slug}', [WebNewsController::class, 'newsdetail'])->name('blogdetail');
+Route::get('/blog/{slug}', [WebNewsController::class, 'blogdetail'])->name('blogdetail');
 Route::get('/contact-us', [ContactController::class, 'index'])->name('contactus');
 // OTP Verification Routes limit 8 requests per minute
 Route::middleware('throttle:10,1')->group(function () {
@@ -471,8 +471,6 @@ Route::post('/tax/calculate', [TaxController::class, 'calculateTax'])->name('tax
 Route::post('/tax/rate', [TaxController::class, 'getTaxRate'])->name('tax.rate');
 
 Route::post('/checkout/shipping-rates', [CheckoutController::class, 'getShippingRates'])->name('checkout.shipping-rates');
-// News to Blog Redirect (301)
+// News to Blog Redirect (301) - Removed to allow proper 404 handling
 Route::redirect('/news', '/blog', 301);
-Route::get('/news/{slug}', function ($slug) {
-    return redirect("/blog/{$slug}", 301);
-});
+Route::get('/news/{slug}', [WebNewsController::class, 'newsdetail'])->name('newsdetail');

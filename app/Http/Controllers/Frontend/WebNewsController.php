@@ -51,10 +51,23 @@ class WebNewsController extends Controller
         $newsdetail= DB::table('news')->where('status','1')->where('slug',$request->slug)->orderBy('id', 'desc')->first();
         $latestblogs = News::where('status','1')->orderBy('id', 'desc')->limit(2)->get();
         if($newsdetail){
+            return redirect("/blog/{$request->slug}", 301);
+        }
+        else{
+            abort(404);
+        }
+
+    }
+
+    public function blogdetail(Request $request){
+        $blogcategories = BlogCategory::whereStatus('Active')->latest()->get();
+        $newsdetail= DB::table('news')->where('status','1')->where('slug',$request->slug)->orderBy('id', 'desc')->first();
+        $latestblogs = News::where('status','1')->orderBy('id', 'desc')->limit(2)->get();
+        if($newsdetail){
             return view('frontend.news.detail',compact('newsdetail','blogcategories','latestblogs'));
         }
         else{
-            return redirect()->route('page404');
+            abort(404);
         }
 
     }
