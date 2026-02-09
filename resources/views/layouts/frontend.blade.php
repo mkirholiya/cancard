@@ -779,9 +779,9 @@
                     </svg>
                     Shopping Cart
                 </h5>
-                <a href="javascript:void(0)" class="text-dark px-2" id="close-sidebar">
+                <button type="button" class="text-dark px-2 btn btn-link p-0" id="close-sidebar">
                     <i class="fa fa-times"></i>
-                </a>
+                </button>
             </div>
             <div class="cart-contents">
                 @include('partials.sidebar-cart-contents')
