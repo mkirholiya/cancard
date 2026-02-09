@@ -25,11 +25,11 @@ class ProductAdviceRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string','min:3', 'max:255'],
-            'phone_number' => ['required', 'string','min:3', 'max:255'],
+            'phone_number' => ['nullable', 'string','min:10', 'max:20'],
             'company_name' => ['nullable', 'string','min:3', 'max:255'],
             'business_name' => ['nullable', 'string','min:3', 'max:255'],
             'email' => ['required', 'email'],
-            'image' => ['nullable', 'image', 'mimes:jpg,png', 'max:2048'],
+            'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,gif,webp', 'max:2048'],
             'product_url' => ['nullable', 'url'],
             'message' => ['required', 'string','min:3', 'max:500'],
         ];
@@ -44,7 +44,11 @@ class ProductAdviceRequest extends FormRequest
             'name.max' => 'Name must not be more than 255 characters',
             'email.required' => 'Email is required field',
             'email.email' => 'Invalid email format',
-            'image.image' => 'Allowed format: jpg, png',
+            'phone_number.string' => 'Phone number must be a string',
+            'phone_number.min' => 'Phone number must be at least 10 digits',
+            'phone_number.max' => 'Phone number must not be more than 20 digits',
+            'image.file' => 'Invalid file type',
+            'image.mimes' => 'Image must be a file of type: jpg, jpeg, png, gif, webp',
             'image.max' => 'Image size must not be more than 2MB',
             'product_url.url' => 'Invalid product URL format',
             'message.required' => 'Message is required field',
