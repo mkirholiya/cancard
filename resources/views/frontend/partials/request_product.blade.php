@@ -164,7 +164,7 @@
                             <input type="file" class="custom-file-input" id="image" name="image" accept="image/*">
                             <label class="custom-file-label" for="image" class="custom-file-label-custom">Choose file...</label>
                         </div>
-                        <small class="form-text text-muted">Supported formats: JPG, PNG, GIF (Max size: 5MB)</small>
+                        <small class="form-text text-muted">Supported formats: JPG, PNG, GIF, WebP (Max size: 5MB)</small>
                     </div>
 
                     <div class="form-group mb-3">
@@ -323,7 +323,15 @@
                     $btn.prop('disabled', false).html('<span class="btn-text">Submit Request</span>');
                 },
                 error: (xhr) => {
-                    toastr.error(xhr.responseJSON?.message || 'Something went wrong');
+                    const response = xhr.responseJSON;
+                    if (response && response.errors) {
+                        // Display all validation errors
+                        Object.values(response.errors).forEach(error => {
+                            toastr.error(Array.isArray(error) ? error[0] : error);
+                        });
+                    } else {
+                        toastr.error(response?.message || 'Something went wrong');
+                    }
                     $btn.prop('disabled', false).html('<span class="btn-text">Submit Request</span>');
                 },
                 complete: () => {

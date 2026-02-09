@@ -22,9 +22,8 @@ class ProductAdviceRequest extends FormRequest
             'company_name' => ['nullable', 'string', 'min:2', 'max:255'],
             'business_name' => ['nullable', 'string', 'min:2', 'max:255'],
             'mobile_otp' => ['nullable', 'string', 'size:4'],
-            'image' => ['nullable', 'image', 'mimes:jpg,png,webp', 'max:2048'],
+            'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,gif,webp', 'max:2048'],
             'message' => ['required', 'string', 'min:3', 'max:500'],
-            'g-recaptcha-response-2' => ['required', new RecaptchaRule()],
         ];
 
         // Only require email + otp when NOT logged in
@@ -69,14 +68,13 @@ class ProductAdviceRequest extends FormRequest
             'otp.numeric' => 'Email OTP must be a number',
             'otp.digits' => 'Email OTP must be 4 digits',
 
-            'image.image' => 'Invalid image file',
+            'image.file' => 'Invalid file type',
+            'image.mimes' => 'Image must be a file of type: jpg, jpeg, png, gif, webp',
 
             'message.required' => 'Message is required field',
             'message.string' => 'Message must be a string',
             'message.min' => 'Message must be at least 3 characters',
             'message.max' => 'Message must not be more than 500 characters',
-            'g-recaptcha-response-2.required' => 'Captcha is required field',
-            'g-recaptcha-response-2.captcha' => 'Captcha is invalid',
         ];
     }
 }

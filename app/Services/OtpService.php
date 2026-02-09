@@ -58,6 +58,10 @@ class OtpService
             'resend_until' => now()->addSeconds($this->resendCooldown($type)),
         ], now()->addMinutes($this->otpExpiry));
 
+        // Store timestamp to track when OTP was sent
+        $timestampKey = $key . '_timestamp';
+        Cache::put($timestampKey, now(), now()->addMinutes($this->otpExpiry));
+
         switch ($type) {
             case 'mobile':
                 $message = "Hello User,\nYour one-time passcode (OTP) is $otp valid for 10 minutes.\nIf you did not request this code, you can safely ignore this message.\nThank you,\n" . config('app.name');
@@ -91,7 +95,15 @@ class OtpService
         $data = Cache::get($key);
 
         if (!$data) {
-            throw new \Exception('Invalid or expired OTP.');
+            // Check if there was a recent OTP request by looking for a separate timestamp
+            $timestampKey = $key . '_timestamp';
+            $timestamp = Cache::get($timestampKey);
+
+            if ($timestamp && now()->diffInMinutes($timestamp) <= $this->otpExpiry) {
+                throw new \Exception('OTP has expired. Please request a new one.');
+            } else {
+                throw new \Exception('Invalid OTP. Please request an OTP first.');
+            }
         }
 
         if (!empty($data['locked_until']) && now()->lt($data['locked_until'])) {
