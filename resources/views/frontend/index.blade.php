@@ -143,7 +143,7 @@
                 <div class="card-icon mb-3"><img src="assets/images/icons/icon-users.png" alt="icon-users"></div>
                 <h5 class="card-title">Direct Primary <br />Care EHR</h5>
                 <p class="card-text">Provide high quality, and efficient care with virtual care tools specially designed for Concierge practice...</p>
-                <a target="_blank" href="https://advaahealth.com/direct-primary-care-software/" class="read-more">Read more</a>
+                <a target="_blank" href="https://advaahealth.com/direct-primary-care-software/" class="read-more">DPC Care</a>
               </div>
             </div>
           </div>
@@ -155,7 +155,7 @@
                 </div>
                 <h5 class="card-title">Remote Patient <br />Monitoring</h5>
                 <p class="card-text">Advaa Health's RPM solution empowers providers to track patients' vital signs in real-time, enabling...</p>
-                <a target="_blank" href="https://advaahealth.com/remote-patient-monitoring/" class="read-more">Read more</a>
+                <a target="_blank" href="https://advaahealth.com/remote-patient-monitoring/" class="read-more">Patient Monitoring</a>
               </div>
             </div>
           </div>
@@ -166,7 +166,7 @@
                 <div class="card-icon mb-3"><img src="assets/images/icons/icon-heart.png" alt="icon-heart"></div>
                 <h5 class="card-title">Chronic Care <br />Management</h5>
                 <p class="card-text">Proactive, personalized care for patients with multiple chronic conditions—designed to improve...</p>
-                <a target="_blank" href="https://advaahealth.com/chronic-care-management/" class="read-more">Read more</a>
+                <a target="_blank" href="https://advaahealth.com/chronic-care-management/" class="read-more">Care Management</a>
               </div>
             </div>
           </div>
@@ -177,7 +177,7 @@
                 <div class="card-icon mb-3"><img src="assets/images/icons/icon-doc.png" alt="icon-brain"></div>
                 <h5 class="card-title">Behavioral Health - Collaborative Care</h5>
                 <p class="card-text">Empowering Primary Care with Seamless Behavioral Health Support for Whole-Person Care...</p>
-                <a target="_blank" href="https://advaahealth.com/behavioral-health-integration/" class="read-more">Read more</a>
+                <a target="_blank" href="https://advaahealth.com/behavioral-health-integration/" class="read-more">Behavioral Health</a>
               </div>
             </div>
           </div>
@@ -212,7 +212,7 @@
                 </div>
                 <h5 class="card-title">Queue System</h5>
                 <p class="card-text">Powered by smart digital tokens and real-time analytics, our system transforms efficiency, delivers insights, and ensures exceptional customer experiences.</p>
-                <a target="_blank" href="https://zunaqms.com/queue-management-system/" class="read-more">Read more</a>
+                <a target="_blank" href="https://zunaqms.com/queue-management-system/" class="read-more">Queue System</a>
               </div>
             </div>
           </div>
@@ -227,7 +227,7 @@
                 </div>
                 <h5 class="card-title">Virtual Queuing</h5>
                 <p class="card-text">Enable mobile check-ins and instant notifications to revolutionize waiting, offering your customers smarter, faster, and fully connected journeys.</p>
-                <a target="_blank" href="https://zunaqms.com/virtual-queuing-solution/" class="read-more">Read more</a>
+                <a target="_blank" href="https://zunaqms.com/virtual-queuing-solution/" class="read-more">Virtual Queue</a>
               </div>
             </div>
           </div>
@@ -242,7 +242,7 @@
                 </div>
                 <h5 class="card-title">Mobile App</h5>
                 <p class="card-text">Transform waiting into an effortless experience with digital tokens, real-time alerts, and smart queue tracking directly on user devices.</p>
-                <a target="_blank" href="https://zunaqms.com/mobile-queuing-app/" class="read-more">Read more</a>
+                <a target="_blank" href="https://zunaqms.com/mobile-queuing-app/" class="read-more">Mobile App</a>
               </div>
             </div>
           </div>
@@ -257,7 +257,7 @@
                 </div>
                 <h5 class="card-title">Reports & Analytics</h5>
                 <p class="card-text">Data-driven analytics support informed decisions and continuous improvement, ensuring customer flow is not just managed, but consistently optimized.</p>
-                <a target="_blank" href="https://zunaqms.com/self-service-kiosk/" class="read-more">Read more</a>
+                <a target="_blank" href="https://zunaqms.com/self-service-kiosk/" class="read-more">Analytics</a>
               </div>
             </div>
           </div>

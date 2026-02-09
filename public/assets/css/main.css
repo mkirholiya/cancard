@@ -644,7 +644,7 @@ a:hover {
 
 .count-primary {
     position: absolute;
-    top: 0;
+    top: 0px;
     right: -6px;
     width: 22px;
     height: 22px;

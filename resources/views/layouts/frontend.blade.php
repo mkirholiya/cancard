@@ -215,14 +215,14 @@
                     <span class="text-gray-200 mr-1">|</span>
                     <button type="button" data-lang="fr" title="French" class="btn btn-link nturl notranslate mr-1 locale h6 p-0">Fr</button>
                     <div id="google_translate_element2"></div>
-                    <a href="javascript:void(0)" class="open-sidebar position-relative pr-1 mr-2">
+                    <button type="button" class="open-sidebar position-relative pr-1 mr-2 btn btn-link">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6" style="stroke: black;width: 24px;">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"></path>
                         </svg>
-                        <span class="cart-count count-primary" style="top: -10px;">
+                        <span class="cart-count count-primary" style="top: -4px;">
                             {{ \App\Models\Cart::where('sessionid', session()->getId())->count() }}
                         </span>
-                    </a>
+                    </button>
                     <a href="#" id="mobileSearchToggle" class="mr-1" aria-controls="mobileSearch"
                         aria-expanded="false"><img src="{{ asset('/assets/images/icons/search.svg') }}" alt="Search" height="18"></a>
                     <a href="{{ route('login') }}"><img src="{{ asset('assets/images/icons/User.svg') }}" alt="User" height="22"></a>
@@ -431,7 +431,7 @@
                         <a class="nav-link {{ Request::routeIs('store') ? 'menuactive' : '' }}" href="{{ route('store') }}">E-Store</a>
                     </li>
 
-                    
+
 
                     <li class="nav-item">
                         <a class="nav-link position-relative {{ Request::routeIs('requestquotelist') ? 'menuactive' : '' }}" href="{{ route('requestquotelist') }}">
@@ -444,20 +444,20 @@
                             Request Product
                         </a>
                     </li>
-                   
+
                     <li class="nav-item">
                         <a href="#" data-toggle="modal" data-target="#uploadPOModal" class="btn btn-primary text-white rounded-pill py-1 px-2 mt-2" style="font-size: 14px">Upload PO</a>
                     </li>
-                   
+
                     <li class="nav-item">
-                        <a href="javascript:void(0)" class="open-sidebar nav-link position-relative pl-0">
+                        <button type="button" class="open-sidebar nav-link position-relative pl-0 btn btn-link">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6" style="stroke: black;width: 28px;">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"></path>
                             </svg>
                             <span class="cart-count count-primary">
                                 {{ \App\Models\Cart::where('sessionid', session()->getId())->sum('qty') }}
                             </span>
-                        </a>
+                        </button>
 
                     </li>
                 </ul>
