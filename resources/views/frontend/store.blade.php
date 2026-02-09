@@ -170,7 +170,6 @@
                                                 <a href="{{ route('productdetail', $product->slug) }}">
                                                     <h6 class="card-title mb-2">{{ $product->productname }}</h6>
                                                 </a>
-                                                @auth
                                                     @if (!$product->hideprice)
                                                         <h5>
                                                             @if ($product->discountprice != '')
@@ -183,14 +182,13 @@
                                                             @endif
                                                         </h5>
                                                     @endif
-                                                @endauth
                                             </div>
                                             <div class="card-footer bg-transparent border-0 px-2 py-2">
                                                 <a href="{{ route('productdetail', $product->slug) }}"
                                                     class="btn btn-primary rounded-pill px-2">
                                                     View Product
                                                 </a>
-                                                @if (!$product->hideprice && auth()->user())
+                                                @if (!$product->hideprice)
                                                     <button type="button" class="btn-add-to-cart btn btn-outline-primary rounded-pill border-lg" onclick="addToCart({{ $product->id }}, 1)">
                                                         <i class="fas fa-shopping-cart me-2"></i>
                                                     </button>
