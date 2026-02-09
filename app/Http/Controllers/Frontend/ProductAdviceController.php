@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Frontend\ProductAdviceRequest;
 use App\Models\ProductAdvice;
 use App\Services\OtpService;
+use App\Mail\ProductAdviceMail;
 use Exception;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 
 class ProductAdviceController extends Controller
 {
@@ -40,6 +42,25 @@ class ProductAdviceController extends Controller
         }
 
         $advice = ProductAdvice::create($data);
+
+        // Send email notification to admin
+        try {
+            $details = [
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'phone_number' => $data['phone_number'],
+                'company_name' => $data['company_name'] ?? null,
+                'business_name' => $data['business_name'] ?? null,
+                'message' => $data['message'],
+                'status' => $data['status'] ?? 'pending',
+                'image' => $data['image'] ?? null,
+            ];
+
+            Mail::to(config('mail.admin_email'))->send(new ProductAdviceMail($details));
+        } catch (\Exception $ex) {
+            Log::error('Product advice email failed: ' . $ex->getMessage());
+            // Continue with response even if email fails
+        }
 
         return response()->json([
             'success' => true,

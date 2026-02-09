@@ -444,10 +444,12 @@
                             Request Product
                         </a>
                     </li>
-
+                    @auth
                     <li class="nav-item">
                         <a href="#" data-toggle="modal" data-target="#uploadPOModal" class="btn btn-primary text-white rounded-pill py-1 px-2 mt-2" style="font-size: 14px">Upload PO</a>
                     </li>
+                    @endauth
+
 
                     <li class="nav-item">
                         <button type="button" class="open-sidebar nav-link position-relative pl-0 btn btn-link">

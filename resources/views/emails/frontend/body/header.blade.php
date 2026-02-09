@@ -176,9 +176,9 @@
                     </ul>
                 </nav>
                 <div class="pt-3">
-                    <!-- @auth
+                    @auth
                     <a data-toggle="modal" data-target="#uploadPOModal" class="btn_ btn-primary_" style="margin: 0px !important;color: white;background-color: #2f5cbe;padding: 5px 10px;border-radius: 5px;margin-right: 7px !important;cursor: pointer;">Upload PO</a>
-                    @endauth -->
+                    @endauth
                     Need help? <strong><a href="tel:+18559491110">855-949-1110</a></strong>
                 </div>
                 <!--Menu HTML Code-->
