@@ -1,10 +1,19 @@
-User-agent: Googlebot
-Disallow: /nogooglebot/
-
 User-agent: *
-Disallow: /request-quote
-Allow: /
 
-Crawl-delay: 10
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /login
+Disallow: /request-quote
+
+Disallow: /index.php
+Disallow: /public/index.php
+
+Disallow: /*?_wpnonce=
+
+Disallow: /public/storage/uploads/
+
+Disallow: /search-product
+Disallow: /subscribe
+Disallow: /coupon-apply
 
 Sitemap: https://cancard.com/sitemap.xml
