@@ -54,6 +54,17 @@
         </script>
     @endif
 
+    <!-- Google Analytics -->
+    @if(request()->getHost() == 'cancard.com')
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-L3WPDVKZH3"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-L3WPDVKZH3');
+        </script>
+    @endif
+
     <meta property="og:title" content="Cancard Inc. - Innovative Healthcare Solutions">
     <meta property="og:description" content="Delivering AI-powered healthcare, industrial, and medical solutions across North America.">
     <meta property="og:image" content="https://www.cancard.com/images/social-preview.jpg">
