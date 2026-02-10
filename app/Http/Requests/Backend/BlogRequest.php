@@ -28,7 +28,7 @@ class BlogRequest extends FormRequest
             'slug' => 'required|unique:news,slug,' . $this->id,
             'category_id' => 'required|exists:blog_categories,id',
             'description' => 'required',
-            'bannerimage' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'bannerimage' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
             'bannerimagealttext' => 'nullable|max:255',
             'metatitle' => 'nullable|max:255',
             'metakeywords' => 'nullable|max:255',
@@ -58,7 +58,7 @@ class BlogRequest extends FormRequest
             'description.required' => 'The content field is required.',
 
             'bannerimage.image' => 'The banner image must be an image.',
-            'bannerimage.mimes' => 'The banner image must be a file of type: jpeg, png, jpg, gif, svg.',
+            'bannerimage.mimes' => 'The banner image must be a file of type: jpeg, png, jpg, gif, svg, webp.',
             'bannerimage.max' => 'The banner image may not be greater than 2MB.',
 
             'bannerimagealttext.max' => 'The banner image alt text may not be greater than 255 characters.',
