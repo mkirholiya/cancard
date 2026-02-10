@@ -28,7 +28,7 @@ class BlogRequest extends FormRequest
             'slug' => 'required|unique:news,slug,' . $this->id,
             'category_id' => 'required|exists:blog_categories,id',
             'description' => 'required',
-            'bannerimage' => 'sometimes|file|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
+            'bannerimage' => 'sometimes|file|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
             'bannerimagealttext' => 'nullable|max:255',
             'metatitle' => 'nullable|max:255',
             'metakeywords' => 'nullable|max:255',
