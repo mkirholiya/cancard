@@ -43,6 +43,17 @@
 
     @yield('sharingmetatag')
 
+    <!-- Microsoft Clarity -->
+    @if(request()->getHost() == 'cancard.com')
+        <script type="text/javascript">
+            (function(c,l,a,r,i,t,y){
+                c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+                t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+                y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+            })(window, document, "clarity", "script", "vesdlyd4tv");
+        </script>
+    @endif
+
     <meta property="og:title" content="Cancard Inc. - Innovative Healthcare Solutions">
     <meta property="og:description" content="Delivering AI-powered healthcare, industrial, and medical solutions across North America.">
     <meta property="og:image" content="https://www.cancard.com/images/social-preview.jpg">
