@@ -214,7 +214,7 @@
                 </ul>
                 @guest
                     <div class="border-top pt-3">
-                        <a href="{{ route('login') }}" class="d-inline mb-2"><img src="assets/images/icons/User.svg" alt="User" /> Login </a> /
+                        <a href="{{ route('login') }}" class="d-inline mb-2"><img src="{{ asset('assets/images/icons/User.svg') }}" alt="User" /> Login </a> /
                         <a href="{{ route('register') }}" class="d-inline mb-2">Sign Up</a>
                     </div>
                 @endguest
