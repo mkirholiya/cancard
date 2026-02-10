@@ -28,7 +28,7 @@
   <div class="container">
     <div class="row">
       <div class="col-lg-6">
-        <img src="assets/images/team.jpg" alt="Team Meeting" class="img-fluid shadow">
+        <img src="assets/images/team.webp" alt="Team Meeting" class="img-fluid shadow">
       </div>
       <div class="col-lg-6 md-pl-5">
         <h2 class="section-title">About Cancard Inc.</h2>
@@ -72,23 +72,23 @@
             <!-- country chips -->
             <div class="row flags pt-3 justify-content-center">
               <div class="col-2 px-1">
-                <img src="assets/images/flags/canada.jpg" alt="Canada flag" width="24" height="18" />
+                <img src="assets/images/flags/canada.webp" alt="Canada flag" width="24" height="18" />
                 <span>Canada</span>
               </div>
               <div class="col-2 px-1">
-                <img src="assets/images/flags/usa.jpg" alt="USA flag" width="24" height="18" />
+                <img src="assets/images/flags/usa.webp" alt="USA flag" width="24" height="18" />
                 <span>USA</span>
               </div>
               <div class="col-2 px-1">
-                <img src="assets/images/flags/mexico.jpg" alt="Mexico flag" width="24" height="18" />
+                <img src="assets/images/flags/mexico.webp" alt="Mexico flag" width="24" height="18" />
                 <span>Mexico</span>
               </div>
               <div class="col-2 px-1">
-                <img src="assets/images/flags/india.jpg" alt="India flag" width="24" height="18" />
+                <img src="assets/images/flags/india.webp" alt="India flag" width="24" height="18" />
                 <span>India</span>
               </div>
               <div class="col-2 px-1">
-                <img src="assets/images/flags/uae.jpg" alt="UAE flag" width="24" height="18" />
+                <img src="assets/images/flags/uae.webp" alt="UAE flag" width="24" height="18" />
                 <span>UAE</span>
               </div>
             </div>
@@ -123,7 +123,7 @@
         <!-- Advaa Health Content - Top Section -->
         <div class="row mb-4">
           <div class="col-md-12">
-            <img src="assets/images/advaa-health.png" alt="Advaa Health Logo" class="brand-logo">
+            <img src="assets/images/advaa-health.webp" alt="Advaa Health Logo" class="brand-logo">
             <p>
               Advaa Health is founded with a mission to help small, independent physician practices overcome technology hurdles, so clinicians can do what they are passionate about, patient care. Patients expect clinics to offer latest communication and digital health tools that makes visits more efficient while providing them more control over the care decisions.
             </p>
@@ -188,7 +188,7 @@
         <!-- Advaa Health Content - Top Section -->
         <div class="row mb-4">
           <div class="col-md-12">
-            <img src="assets/images/Zuna-Logo.png" alt="Advaa Health Logo" class="brand-logo" width="140px" height="45px">
+            <img src="assets/images/Zuna-Logo.webp" alt="Advaa Health Logo" class="brand-logo" width="140px" height="45px">
             <p>Transform how your business manages queues with AI-powered solutions that enhance productivity, shorten wait times, and delight customers across industries.</p>
             <p>
               Our smart queue management solutions help businesses streamline operations and enhance customer experiences across every industry. By intelligently managing wait times and resources, we enable smoother, more efficient service. The result: happier customers, optimized workflows, and measurable operational improvements.
@@ -776,58 +776,58 @@
           <!-- Row 1 Logos -->
           <div class="swiper-slide">
             <div class="customer-logo-container">
-              <img src="assets/images/about/client-logos/Canadian-Army-Logo-1855.png" alt="Canadian Army" class="customer-logo">
+              <img src="assets/images/about/client-logos/Canadian-Army-Logo-1855.webp" alt="Canadian Army" class="customer-logo">
             </div>
           </div>
           <div class="swiper-slide">
             <div class="customer-logo-container">
-              <img src="assets/images/about/client-logos/sunnybrook-thumb.jpg" alt="Sunnybrook" class="customer-logo">
+              <img src="assets/images/about/client-logos/sunnybrook-thumb.webp" alt="Sunnybrook" class="customer-logo">
             </div>
           </div>
           <div class="swiper-slide">
             <div class="customer-logo-container">
-              <img src="assets/images/about/client-logos/UHN_logo.jpg" alt="UHN" class="customer-logo">
+              <img src="assets/images/about/client-logos/UHN_logo.webp" alt="UHN" class="customer-logo">
             </div>
           </div>
           <div class="swiper-slide">
             <div class="customer-logo-container">
-              <img src="assets/images/about/client-logos/quebec.jpg" alt="Quebec" class="customer-logo">
+              <img src="assets/images/about/client-logos/quebec.webp" alt="Quebec" class="customer-logo">
             </div>
           </div>
           <div class="swiper-slide">
             <div class="customer-logo-container">
-              <img src="assets/images/about/client-logos/unity-health-1200-630-1024x538.jpg" alt="Unity Health" class="customer-logo">
+              <img src="assets/images/about/client-logos/unity-health-1200-630-1024x538.webp" alt="Unity Health" class="customer-logo">
             </div>
           </div>
           <div class="swiper-slide">
             <div class="customer-logo-container">
-              <img src="assets/images/about/client-logos/VitaliteNB_Logo.png" alt="Vitalite NB" class="customer-logo">
+              <img src="assets/images/about/client-logos/VitaliteNB_Logo.webp" alt="Vitalite NB" class="customer-logo">
             </div>
           </div>
           <!-- Row 2 Logos -->
           <div class="swiper-slide">
             <div class="customer-logo-container">
-              <img src="assets/images/about/client-logos/Bombardier_new_logo_Foto_C_Bombardier-900x506.png" alt="Bombardier" class="customer-logo">
+              <img src="assets/images/about/client-logos/Bombardier_new_logo_Foto_C_Bombardier-900x506.webp" alt="Bombardier" class="customer-logo">
             </div>
           </div>
           <div class="swiper-slide">
             <div class="customer-logo-container">
-              <img src="assets/images/about/client-logos/DS_01-01-BIL.png" alt="BIL" class="customer-logo">
+              <img src="assets/images/about/client-logos/DS_01-01-BIL.webp" alt="BIL" class="customer-logo">
             </div>
           </div>
           <div class="swiper-slide">
             <div class="customer-logo-container">
-              <img src="assets/images/about/client-logos/Horizon_Logo_CMYK.png" alt="Horizon" class="customer-logo">
+              <img src="assets/images/about/client-logos/Horizon_Logo_CMYK.webp" alt="Horizon" class="customer-logo">
             </div>
           </div>
           <div class="swiper-slide">
             <div class="customer-logo-container">
-              <img src="assets/images/about/client-logos/NYC.png" alt="NYC" class="customer-logo">
+              <img src="assets/images/about/client-logos/NYC.webp" alt="NYC" class="customer-logo">
             </div>
           </div>
           <div class="swiper-slide">
             <div class="customer-logo-container">
-              <img src="assets/images/about/client-logos/shared-canada.png" alt="Shared Canada" class="customer-logo">
+              <img src="assets/images/about/client-logos/shared-canada.webp" alt="Shared Canada" class="customer-logo">
             </div>
           </div>
         </div>

@@ -51,23 +51,23 @@
             <!-- country chips -->
             <div class="row flags pt-3 justify-content-center">
                 <div class="col-2 px-1">
-                    <img src="assets/images/flags/canada.jpg" alt="Canada flag" width="24" height="18" />
+                    <img src="assets/images/flags/canada.webp" alt="Canada flag" width="24" height="18" />
                     <span>Canada</span>
                 </div>
                 <div class="col-2 px-1">
-                  <img src="assets/images/flags/usa.jpg" alt="USA flag" width="24" height="18" />
+                  <img src="assets/images/flags/usa.webp" alt="USA flag" width="24" height="18" />
                   <span>USA</span>
                 </div>
                 <div class="col-2 px-1">
-                  <img src="assets/images/flags/uae.jpg" alt="UAE flag" width="24" height="18" />
+                  <img src="assets/images/flags/uae.webp" alt="UAE flag" width="24" height="18" />
                   <span>UAE</span>
                 </div>
                 <div class="col-2 px-1">
-                  <img src="assets/images/flags/mexico.jpg" alt="Mexico flag" width="24" height="18" />
+                  <img src="assets/images/flags/mexico.webp" alt="Mexico flag" width="24" height="18" />
                   <span>Mexico</span>
                 </div>
                 <div class="col-2 px-1">
-                    <img src="assets/images/flags/india.jpg" alt="India flag" width="24" height="18" />
+                    <img src="assets/images/flags/india.webp" alt="India flag" width="24" height="18" />
                     <span>India</span>
                 </div>
             </div>
@@ -324,39 +324,39 @@
     </div>
     <div class="row mt-5">
       <div class="col-md">
-        <img src="assets/images/about/client-logos/Canadian-Army-Logo-1855.png" alt="Customers" class="img-fluid">
+        <img src="assets/images/about/client-logos/Canadian-Army-Logo-1855.webp" alt="Customers" class="img-fluid">
       </div>
       <div class="col-md">
-        <img src="assets/images/about/client-logos/sunnybrook-thumb.jpg" alt="Customers" class="img-fluid">
+        <img src="assets/images/about/client-logos/sunnybrook-thumb.webp" alt="Customers" class="img-fluid">
       </div>
       <div class="col-md">
-        <img src="assets/images/about/client-logos/UHN_logo.jpg" alt="Customers" class="img-fluid">
+        <img src="assets/images/about/client-logos/UHN_logo.webp" alt="Customers" class="img-fluid">
       </div>
       <div class="col-md">
-        <img src="assets/images/about/client-logos/quebec.jpg" alt="Customers" class="img-fluid">
+        <img src="assets/images/about/client-logos/quebec.webp" alt="Customers" class="img-fluid">
       </div>
       <div class="col-md">
-        <img src="assets/images/about/client-logos/unity-health-1200-630-1024x538.jpg" alt="Customers" class="img-fluid">
+        <img src="assets/images/about/client-logos/unity-health-1200-630-1024x538.webp" alt="Customers" class="img-fluid">
       </div>
       <div class="col-md">
-        <img src="assets/images/about/client-logos/VitaliteNB_Logo.png" alt="Customers" class="img-fluid">
+        <img src="assets/images/about/client-logos/VitaliteNB_Logo.webp" alt="Customers" class="img-fluid">
       </div>
     </div>
     <div class="row mt-5">
       <div class="col-md">
-        <img src="assets/images/about/client-logos/Bombardier_new_logo_Foto_C_Bombardier-900x506.png" alt="Customers" class="img-fluid">
+        <img src="assets/images/about/client-logos/Bombardier_new_logo_Foto_C_Bombardier-900x506.webp" alt="Customers" class="img-fluid">
       </div>
       <div class="col-md">
-        <img src="assets/images/about/client-logos/DS_01-01-BIL.png" alt="Customers" class="img-fluid">
+        <img src="assets/images/about/client-logos/DS_01-01-BIL.webp" alt="Customers" class="img-fluid">
       </div>
       <div class="col-md">
-        <img src="assets/images/about/client-logos/Horizon_Logo_CMYK.png" alt="Customers" class="img-fluid">
+        <img src="assets/images/about/client-logos/Horizon_Logo_CMYK.webp" alt="Customers" class="img-fluid">
       </div>
       <div class="col-md">
-        <img src="assets/images/about/client-logos/NYC.png" alt="Customers" class="img-fluid">
+        <img src="assets/images/about/client-logos/NYC.webp" alt="Customers" class="img-fluid">
       </div>
       <div class="col-md">
-        <img src="assets/images/about/client-logos/shared-canada.png" alt="Customers" class="img-fluid">
+        <img src="assets/images/about/client-logos/shared-canada.webp" alt="Customers" class="img-fluid">
       </div>
     </div>
   </div>
