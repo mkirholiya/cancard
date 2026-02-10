@@ -96,7 +96,7 @@
         <div class="drawer-overlay" id="drawerOverlay"></div>
         <aside class="mobile-drawer" id="mobileDrawer">
             <div class="drawer-header d-flex align-items-center justify-content-between px-3">
-                <a href="{{ route('homepage') }}"><img src="{{ asset('assets/images/logo.png') }}" alt="Cancard Logo" height="50"></a>
+                <a href="{{ route('homepage') }}"><img src="{{ asset('assets/images/logo.png') }}" alt="Cancard Logo" width="175" height="50"></a>
                 <button class="btn btn-link p-0" id="drawerClose" aria-label="Close menu"><i
                         class="fa fa-times fa-lg text-blue-600"></i></button>
             </div>
@@ -222,14 +222,14 @@
         </aside>
     </div>
     <div class="mobile-header d-lg-none">
-        <div class="container">
-            <div class="row my-3">
+        <div class="container pt-2">
+            <div class="row py-2">
                 <div class="col-6 pr-0">
                     <button class="btn btn-link p-0" id="mobileMenuToggle" aria-label="Open menu">
                         <i class="fa fa-bars fa-lg text-blue-600"></i>
                     </button>
                     <a href="{{ route('homepage') }}">
-                        <img src="{{ asset('assets/images/logo.png') }}" alt="Cancard Logo" height="40" class="mt-n2">
+                        <img src="{{ asset('assets/images/logo.png') }}" alt="Cancard Logo" width="140" height="40" class="mt-n2">
                     </a>
                 </div>
                 <div class="col-6 text-right pl-0">
@@ -272,7 +272,7 @@
             <div class="container">
                 <div class="d-flex justify-content-between align-items-center">
                     <a href="{{ route('homepage') }}">
-                        <img src="{{ asset('assets/images/logo.png') }}" class="main-logo" alt="Cancard Logo" height="40">
+                        <img src="{{ asset('assets/images/logo.png') }}" class="main-logo" alt="Cancard Logo" width="140" height="40">
                     </a>
                     <form method="POST" action="{{ route('product.search') }}" class="form-inline mb-0 ml-4 position-relative" id="searchform">
                         @csrf

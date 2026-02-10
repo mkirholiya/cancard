@@ -188,7 +188,7 @@
         <!-- Advaa Health Content - Top Section -->
         <div class="row mb-4">
           <div class="col-md-12">
-            <img src="assets/images/Zuna-Logo.png" alt="Advaa Health Logo" class="brand-logo" width="140px">
+            <img src="assets/images/Zuna-Logo.png" alt="Advaa Health Logo" class="brand-logo" width="140px" height="45px">
             <p>Transform how your business manages queues with AI-powered solutions that enhance productivity, shorten wait times, and delight customers across industries.</p>
             <p>
               Our smart queue management solutions help businesses streamline operations and enhance customer experiences across every industry. By intelligently managing wait times and resources, we enable smoother, more efficient service. The result: happier customers, optimized workflows, and measurable operational improvements.
