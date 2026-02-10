@@ -107,10 +107,10 @@
       <!-- Tabs -->
       <ul class="nav nav-tabs justify-content-center" id="businessTabs" role="tablist">
         <li class="nav-item">
-          <a role="button" class="nav-link active" id="advaa-tab" data-toggle="tab" data-target="#advaa" role="tab" aria-controls="advaa" aria-selected="true">Advaa Health</a>
+          <a class="nav-link active" id="advaa-tab" data-toggle="tab" data-target="#advaa" role="tab" aria-controls="advaa" aria-selected="true">Advaa Health</a>
         </li>
         <li class="nav-item">
-          <a role="button" class="nav-link" id="cancard-tab" data-toggle="tab" data-target="#cancard" role="tab"
+          <a class="nav-link" id="cancard-tab" data-toggle="tab" data-target="#cancard" role="tab"
             aria-controls="cancard" aria-selected="false">Zuna QMS</a>
         </li>
       </ul>
@@ -288,7 +288,7 @@
         <a href="{{ route('applicationdetail', 'healthcare') }}" class="btn btn-primary rounded-pill mb-4">See all healthcare products <i class="fa fa-arrow-right"></i></a>
       </div>
       <div class="col-lg-6">
-        <img src="assets/images/products-healthcare.png" alt="Healthcare Equipment" class="img-fluid rounded-md shadow">
+        <img src="assets/images/products-healthcare.webp" alt="Healthcare Equipment" class="img-fluid rounded-md shadow">
       </div>
     </div>
   </div>
@@ -297,7 +297,7 @@
   <div class="container mt-5">
     <div class="row">
       <div class="col-lg-6">
-        <img src="assets/images/products-industrial.png" alt="Industrial Equipment" class="img-fluid rounded-md shadow mb-4">
+        <img src="assets/images/products-industrial.webp" alt="Industrial Equipment" class="img-fluid rounded-md shadow mb-4">
       </div>
       <div class="col-lg-6">
         <h3 class="section-title font-weight-bold">Industrial Products</h3>
