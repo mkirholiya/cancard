@@ -7,7 +7,7 @@
 
 @section('content')
 <!-- Hero Section -->
-<section class="hero-section">
+<section class="hero-section" style="background: url(/assets/images/slider/1.webp) no-repeat center top / cover;">
   <div class="container">
     <div class="row">
       <div class="col-md-8 offset-md-2 text-center hero-margin px-3">
