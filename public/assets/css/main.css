@@ -340,6 +340,12 @@ h6, .h6 { font-size: 16px; line-height: 27px; color: var(--dark-dark); }
   }
 }
 
+@media (min-width: 1920px) {
+  .container, .container-lg, .container-md, .container-sm, .container-xl {
+      max-width: 1620px;
+  }
+}
+
 
 /* =========================================================
    MOBILE HEADER & DRAWER
@@ -547,8 +553,8 @@ h6, .h6 { font-size: 16px; line-height: 27px; color: var(--dark-dark); }
 }
 @media (min-width: 1200px) {
     .navbar-expand-lg .navbar-nav .nav-link {
-        padding-right: .3rem;
-        padding-left: .3rem;
+        padding-right: .5rem;
+        padding-left: .5rem;
     }
 }
 
