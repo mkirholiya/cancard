@@ -7,6 +7,7 @@ use App\Http\Requests\Frontend\ProductAdviceRequest;
 use App\Models\ProductAdvice;
 use App\Services\OtpService;
 use App\Mail\ProductAdviceMail;
+use App\Mail\ProductAdviceAcknowledgmentMail;
 use Exception;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
@@ -56,8 +57,12 @@ class ProductAdviceController extends Controller
                 'image' => $data['image'] ?? null,
             ];
 
+            // Send email to admin
             Mail::to(config('mail.admin_email'))->send(new ProductAdviceMail($details));
-        } catch (\Exception $ex) {
+
+            // Send acknowledgment email to user
+            Mail::to($data['email'])->send(new ProductAdviceAcknowledgmentMail($details));
+        } catch (Exception $ex) {
             Log::error('Product advice email failed: ' . $ex->getMessage());
             // Continue with response even if email fails
         }
