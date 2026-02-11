@@ -326,16 +326,17 @@
                                 </svg>
                                 855-949-1110
                             </div>
-                            </a>
-                            <a href="mailto:service@cancard.com" class="small mb-0">
-                                <div translate="no">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:16px;" class="size-6">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
-                                    </svg>
-                                    service@cancard.com
-                                </div>
-                            </a>
+                        </a>
+                        <a href="mailto:service@cancard.com" class="small mb-0">
+                            <div translate="no">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:16px;" class="size-6">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
+                                </svg>
+                                service@cancard.com
+                            </div>
+                        </a>
                     </div>
+
                     <div>
                         @guest
                         {{-- <img src="{{ asset('assets/images/icons/User.svg') }}" alt="User" /> --}}
@@ -376,6 +377,16 @@
                             <span class="text-gray-200"> | </span>
                             <button type="button" data-lang="fr" title="French" class="btn btn-link nturl notranslate locale p-0">Fr</button>
                         </span>
+                    </div>
+                    <div>
+                        <button type="button" class="open-sidebar nav-link position-relative pl-0 btn btn-link">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6" style="stroke: black;width: 28px;">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"></path>
+                            </svg>
+                            <span class="cart-count count-primary">
+                                {{ \App\Models\Cart::where('sessionid', session()->getId())->sum('qty') }}
+                            </span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -463,7 +474,7 @@
                     </li>
                     <li class="nav-item">
                         <a class="nav-link position-relative " href="#" data-toggle="modal" data-target="#requestProductModal">
-                            Request Product
+                            AI Product Request
                         </a>
                     </li>
                     @auth
@@ -471,21 +482,7 @@
                         <a href="#" data-toggle="modal" data-target="#uploadPOModal" class="btn btn-primary text-white rounded-pill py-1 px-2 mt-2" style="font-size: 14px">Upload PO</a>
                     </li>
                     @endauth
-
-
-                    <li class="nav-item">
-                        <button type="button" class="open-sidebar nav-link position-relative pl-0 btn btn-link">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6" style="stroke: black;width: 28px;">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"></path>
-                            </svg>
-                            <span class="cart-count count-primary">
-                                {{ \App\Models\Cart::where('sessionid', session()->getId())->sum('qty') }}
-                            </span>
-                        </button>
-
-                    </li>
                 </ul>
-
             </div>
         </div>
     </nav>

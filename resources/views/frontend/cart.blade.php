@@ -249,7 +249,7 @@
                         <i class="fa fa-shopping-cart"></i>
                         <h3 class="mb-3">Your cart is empty</h3>
                         <p class="text-muted mb-4">Looks like you haven't added any items to your cart yet.</p>
-                        <a class="btn btn-primary btn-lg rounded-pill" href="{{ route('homepage') }}">
+                        <a class="btn btn-primary btn-lg rounded-pill" href="{{ route('store') }}">
                             Start Shopping
                         </a>
                     </div>

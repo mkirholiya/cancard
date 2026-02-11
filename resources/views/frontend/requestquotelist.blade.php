@@ -131,7 +131,7 @@
     <div class="text-center py-5">
         <i class="fas fa-shopping-cart fa-3x mb-3 text-muted"></i>
         <p>You have not made any quote requests</p>
-        <a href="{{ route('homepage') }}" class="btn btn-primary">
+        <a href="{{ route('store') }}" class="btn btn-primary">
             Continue Shopping
         </a>
     </div>

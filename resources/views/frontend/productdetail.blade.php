@@ -232,8 +232,22 @@
                                                         @endif
                                                     @endauth
                                                     @guest
-                                                        Login <a class="seepricenotice" href="{{ route('login') }}">here</a> to
-                                                        check price & buy
+                                                        @if (!$productdetails->hideprice)
+                                                            @if (!empty($productdetails->price))
+                                                                @php
+                                                                    $displayPrice = !empty($productdetails->price) ? $productdetails->price : $productdetails->discountprice;
+                                                                @endphp
+                                                                <span class="ps-product__price sale text-primary h3" id="productprice" translate="no">
+                                                                    {{ formatAmount($displayPrice) }}
+                                                                </span>
+                                                            @else
+                                                                <span class="ps-product__price sale text-primary h3" id="productdiscountprice" translate="no">
+                                                                    {{ formatAmount($productdetails->discountprice) }}
+                                                                </span>
+                                                            @endif
+                                                        @else
+                                                            <div class="hidepricenotice">Please contact us for price</div>
+                                                        @endif
                                                     @endguest
                                                 </div>
                                                 <div class="ps-product__variations mt-4">
@@ -279,6 +293,14 @@
                                                                     </button>
                                                                 @endif
                                                             @endauth
+                                                            @guest
+                                                                @if (!$productdetails->hideprice)
+                                                                    <button type="button" class="btn btn-primary btn-lg px-4 mr-2"
+                                                                        onclick="addToCart({{ $productdetails->id }}, $('#qty').val() || 1)">
+                                                                        <i class="fas fa-shopping-bag me-2"></i> Add to Cart
+                                                                    </button>
+                                                                @endif
+                                                            @endguest
                                                             <button type="button" class="btn btn-primary btn-lg px-4"
                                                                 onclick="addToQuote()">
                                                                 Get A Quote

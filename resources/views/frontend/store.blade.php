@@ -172,13 +172,20 @@
                                                 </a>
                                                     @if (!$product->hideprice)
                                                         <h5>
-                                                            @if ($product->discountprice != '')
-                                                                <span
-                                                                    class="text-danger font-weight-bold">{{ formatAmount($product->discountprice) }}</span>
-                                                                <span class="text-muted ml-2 small"
-                                                                    style="text-decoration: line-through;">{{ formatAmount($product->price) }}</span>
+                                                            @if (!auth()->check())
+                                                                @php
+                                                                    $displayPrice = !empty($product->price) ? $product->price : $product->discountprice;
+                                                                @endphp
+                                                                <span class="font-weight-bold">{{ formatAmount($displayPrice) }}</span>
                                                             @else
-                                                                <span class="font-weight-bold">{{ formatAmount($product->price) }}</span>
+                                                                @if ($product->discountprice != '')
+                                                                    <span
+                                                                        class="text-danger font-weight-bold">{{ formatAmount($product->discountprice) }}</span>
+                                                                    <span class="text-muted ml-2 small"
+                                                                        style="text-decoration: line-through;">{{ formatAmount($product->price) }}</span>
+                                                                @else
+                                                                    <span class="font-weight-bold">{{ formatAmount($product->price) }}</span>
+                                                                @endif
                                                             @endif
                                                         </h5>
                                                     @endif

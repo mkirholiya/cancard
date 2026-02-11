@@ -131,14 +131,14 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group mb-3 otp-field">
-                                    <label for="otp" class="form-label mb-1 fw-semibold text-secondary form-label-custom">Email OTP *</label>
+                                    <label for="otp" class="form-label mb-1 fw-semibold text-secondary form-label-custom">Verify OTP *</label>
                                     <div class="input-group">
                                         <div class="input-group-prepend">
                                             <span class="input-group-text bg-white border-end-0 input-group-prepend-custom">
                                                 <i class="fas fa-shield-alt text-muted"></i>
                                             </span>
                                         </div>
-                                        <input type="text" class="form-control border-left-0 pl-0 input-group-append-custom" name="otp" id="otp" placeholder="Enter email OTP" required class="input-control-custom">
+                                        <input type="text" class="form-control border-left-0 pl-0 input-group-append-custom" name="otp" id="otp" placeholder="Enter OTP received to your email" required class="input-control-custom">
                                     </div>
                                 </div>
                             </div>

@@ -6,7 +6,11 @@
 
     $subtotal = 0;
     foreach ($cartItems as $item) {
-        $price = $item->product->getCustomerDiscountPrice() ?: $item->product->getCustomerPrice();
+        if (!auth()->check()) {
+            $price = !empty($item->product->price) ? $item->product->price : $item->product->discountprice;
+        } else {
+            $price = $item->product->getCustomerDiscountPrice() ?: $item->product->getCustomerPrice();
+        }
         $subtotal += $price * $item->qty;
     }
     $subtotal = $subtotal ?? 0;
@@ -28,7 +32,11 @@
     <div class="flex-grow-1 mt-3" style="max-height: 200px; overflow-y: auto;">
         @foreach ($cartItems as $item)
             @php
-                $price = $item->product->getCustomerDiscountPrice() ?: $item->product->getCustomerPrice();
+                if (!auth()->check()) {
+                    $price = !empty($item->product->price) ? $item->product->price : $item->product->discountprice;
+                } else {
+                    $price = $item->product->getCustomerDiscountPrice() ?: $item->product->getCustomerPrice();
+                }
                 $lineTotal = $price * $item->qty;
             @endphp
 
@@ -48,10 +56,17 @@
                     </div>
                     <div class="d-flex align-items-center justify-content-between pb-2">
                         <div class="small text-success">
-                            @if ($item->product->getCustomerDiscountPrice())
-                                <span>{{ formatAmount($item->product->getCustomerDiscountPrice()) }}</span>
+                            @if (!auth()->check())
+                                @php
+                                    $displayPrice = !empty($item->product->price) ? $item->product->price : $item->product->discountprice;
+                                @endphp
+                                {{ formatAmount($displayPrice) }}
                             @else
-                                {{ formatAmount($item->product->getCustomerPrice()) }}
+                                @if ($item->product->getCustomerDiscountPrice())
+                                    <span>{{ formatAmount($item->product->getCustomerDiscountPrice()) }}</span>
+                                @else
+                                    {{ formatAmount($item->product->getCustomerPrice()) }}
+                                @endif
                             @endif
                             <i class="fa fa-times"></i> {{ $item->qty }}
                         </div>
@@ -93,6 +108,6 @@
     <div class="text-center my-auto p-5">
         <i class="fa fa-shopping-cart text-muted mb-3" style="font-size:4rem; color: #bababa !important;"></i>
         <p class="mb-3">Your cart is empty!</p>
-        <a href="{{ route('homepage') }}" class="btn btn-primary rounded-pill">Shop now</a>
+        <a href="{{ route('store') }}" class="btn btn-primary rounded-pill">Shop now</a>
     </div>
 @endif
