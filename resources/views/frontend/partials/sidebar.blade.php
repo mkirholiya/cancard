@@ -38,9 +38,9 @@
         text-decoration: underline;
     }
 </style>
-<div class="blog-sidebar pb-4 px-4 sticky-top">
-    <div class="pb-5 mb-5 pt-3 ">
-        <div class="blog-sidebar-item mb-4">
+<div class="blog-sidebar px-4 sticky-topx">
+    <div class="pb-2 pb-md-3 mb-2 mb-md-3 pt-2 pt-md-3 ">
+        <div class="blog-sidebar-item mb-2 mb-md-4">
             <form action="{{ route('blog') }}" method="GET">
                 <div class="input-group blog-serach">
                     <input type="text" name="search" class="form-control blog-serach" placeholder="Search..." aria-label="Search" aria-describedby="button-addon2" value="{{ request('search') }}">
@@ -54,7 +54,7 @@
         </div>
 
         @if (isset($latestblogs) && $latestblogs->count() > 0)
-            <div class="blog-sidebar-item mb-4">
+            <div class="blog-sidebar-item mb-2 mb-md-4">
                 <div class="card p-3">
                     <div class="">
                         <h4 class="text-center">Latest Blog</h4>
@@ -76,7 +76,7 @@
             </div>
         @endif
 
-        <div class="blog-sidebar-item mb-4">
+        <div class="blog-sidebar-item mb-2 mb-md-4">
             <div class="card p-3">
                 <div class="">
                     <h4 class="text-center">Explore Topics</h4>
@@ -95,7 +95,7 @@
             </div>
         </div>
 
-        <div class="blog-sidebar-item mb-4">
+        <div class="blog-sidebar-item mb-2 mb-md-4">
             <div class="card p-3">
                 <div class="">
                     <h4 class="text-center">Share</h4>
