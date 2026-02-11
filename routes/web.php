@@ -283,6 +283,7 @@ Route::redirect('/product/i-series-medical-cart-compact-4', '/product/i-series-m
 Route::redirect('/product/i-series-medical-cart-compact-3', '/product/i-series-medical-cart-compact', 301);
 Route::redirect('/product/i-series-medical-cart-compact-2', '/product/i-series-medical-cart-compact', 301);
 Route::redirect('/product/m38e-registration-workstation-2', '/product/m38e-registration-workstation', 301);
+Route::redirect('/product/rt730i-thermal-transfer-desktop-printer-2', '/product/rt730i-thermal-transfer-desktop-printer', 301);
 
 Route::get('/product/{slug}', [WebproductController::class, 'productdetail'])->name('productdetail');
 Route::get('/application/{slug}', [IndexController::class, 'applicationdetail'])->name('applicationdetail');
@@ -474,3 +475,4 @@ Route::post('/checkout/shipping-rates', [CheckoutController::class, 'getShipping
 // News to Blog Redirect (301) - Removed to allow proper 404 handling
 Route::redirect('/news', '/blog', 301);
 Route::get('/news/{slug}', [WebNewsController::class, 'newsdetail'])->name('newsdetail');
+
