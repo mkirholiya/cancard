@@ -285,7 +285,7 @@ Route::redirect('/product/i-series-medical-cart-compact-2', '/product/i-series-m
 Route::redirect('/product/m38e-registration-workstation-2', '/product/m38e-registration-workstation', 301);
 Route::redirect('/product/rt730i-thermal-transfer-desktop-printer-2', '/product/rt730i-thermal-transfer-desktop-printer', 301);
 
-Route::redirect('/product/tendercare-thermal-wristband-4pt-mother-father-baby-set-adhesive-closure-11-l-x-1-h-adult-8-l-x-7-8-h-infant-white-with-ducks-400-per-box', '/product/tendercare-thermal-wristband-4pt-mother-father-baby-set-adhesive-closure-11-l-x-1-h-adult-8-l-x-7-8-h-infant-white-with-ducks-400-per-box-2', 301);
+Route::redirect('/product/tendercare-thermal-wristband-4pt-mother-father-baby-set-adhesive-closure-11-l-x-1-h-adult-8-l-x-7-8-h-infant-white-with-ducks-400-per-box-2', '/product/tendercare-thermal-wristband-4pt-mother-father-baby-set-adhesive-closure-11-l-x-1-h-adult-8-l-x-7-8-h-infant-white-with-ducks-400-per-box', 301);
 Route::redirect('/product/short-stay-write-on-tyvek-wristband-1-x-10-adult-pediatric-white-1000-per-box-2', '/product/short-stay-write-on-tyvek-wristband-1-x-10-adult-pediatric-white-1000-per-box', 301);
 Route::redirect('/product/short-stay-write-on-tyvek-wristband-1-x-10-adult-pediatric-red-1000-per-box-2', '/product/short-stay-write-on-tyvek-wristband-1-x-10-adult-pediatric-red-1000-per-box', 301);
 Route::redirect('/product/short-stay-write-on-tyvek-wristband-1-x-10-adult-pediatric-red-1000-per-box-3', '/product/short-stay-write-on-tyvek-wristband-1-x-10-adult-pediatric-red-1000-per-box', 301);
