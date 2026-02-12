@@ -136,75 +136,88 @@
         <div class="row mb-4">
           <div class="col-md-12">
             <img src="assets/images/advaa-health.webp" alt="Advaa Health Logo" class="brand-logo">
-            <p>
+            <p class="main-paragraph">
               Advaa Health is founded with a mission to help small, independent physician practices overcome technology hurdles, so clinicians can do what they are passionate about, patient care. Patients expect clinics to offer latest communication and digital health tools that makes visits more efficient while providing them more control over the care decisions.
             </p>
-            <p>
+            <p class="expandable-paragraph d-none d-md-block">
               Advaa Health has developed a single, integrated solution that offer (almost all) the technologies that physicians needs in single, cost effective and integrated software. Our goal is to level the playing field for physicians in terms of their access to clinical and marketing technologies and improve quality of care irrespective of practice type, location and financial strength.
             </p>
+            <div class="d-md-none">
+                <a href="#" class="read-more-toggle" data-target="advaa">Read More</a>
+            </div>
             <a target="_blank" href="https://advaahealth.com/" class="btn btn-primary rounded-pill my-4">Know more Advaa Health <img
                 src="assets/images/icons/icon-link-out.svg" alt="icon-link-out"></a>
           </div>
         </div>
 
         <!-- Service Cards - Bottom Section -->
-        <div class="row">
-          <div class="col-md-6 col-lg-3 d-flex align-items-stretch mb-4">
-            <div class="card d-flex justify-content-center align-items-center text-center flex-fill">
-              <div class="px-4 py-3">
-                <div class="card-icon mb-3"><img src="assets/images/icons/icon-users.png" alt="icon-users"></div>
-                <h3 class="card-title">Direct Primary <br />Care EHR</h3>
-                <p class="card-text">Provide high quality, and efficient care with virtual care tools specially designed for Concierge practice...</p>
-                <a target="_blank" href="https://advaahealth.com/direct-primary-care-software/" class="read-more">DPC Care</a>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-6 col-lg-3 d-flex align-items-stretch mb-4">
-            <div class="card d-flex justify-content-center align-items-center text-center flex-fill">
-              <div class="px-4 py-3">
-                <div class="card-icon mb-3"><img src="assets/images/icons/icon-patient.png" alt="icon-patient">
+        <div class="swiper advaa-health-swiper mt-4">
+          <div class="swiper-wrapper">
+            <div class="swiper-slide">
+              <div class="card d-flex justify-content-center align-items-center text-center h-100">
+                <div class="px-4 py-3">
+                  <div class="card-icon mb-3"><img src="assets/images/icons/icon-users.png" alt="icon-users"></div>
+                  <h3 class="card-title">Direct Primary <br />Care EHR</h3>
+                  <p class="card-text">Provide high quality, and efficient care with virtual care tools specially designed for Concierge practice...</p>
+                  <a target="_blank" href="https://advaahealth.com/direct-primary-care-software/" class="read-more">DPC Care</a>
                 </div>
-                <h3 class="card-title">Remote Patient <br />Monitoring</h3>
-                <p class="card-text">Advaa Health's RPM solution empowers providers to track patients' vital signs in real-time, enabling...</p>
-                <a target="_blank" href="https://advaahealth.com/remote-patient-monitoring/" class="read-more">Patient Monitoring</a>
               </div>
             </div>
-          </div>
 
-          <div class="col-md-6 col-lg-3 d-flex align-items-stretch mb-4">
-            <div class="card d-flex justify-content-center align-items-center text-center flex-fill">
-              <div class="px-4 py-3">
-                <div class="card-icon mb-3"><img src="assets/images/icons/icon-heart.png" alt="icon-heart"></div>
-                <h3 class="card-title">Chronic Care <br />Management</h3>
-                <p class="card-text">Proactive, personalized care for patients with multiple chronic conditions—designed to improve...</p>
-                <a target="_blank" href="https://advaahealth.com/chronic-care-management/" class="read-more">Care Management</a>
+            <div class="swiper-slide">
+              <div class="card d-flex justify-content-center align-items-center text-center h-100">
+                <div class="px-4 py-3">
+                  <div class="card-icon mb-3"><img src="assets/images/icons/icon-patient.png" alt="icon-patient">
+                  </div>
+                  <h3 class="card-title">Remote Patient <br />Monitoring</h3>
+                  <p class="card-text">Advaa Health's RPM solution empowers providers to track patients' vital signs in real-time, enabling...</p>
+                  <a target="_blank" href="https://advaahealth.com/remote-patient-monitoring/" class="read-more">Patient Monitoring</a>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div class="col-md-6 col-lg-3 d-flex align-items-stretch mb-4">
-            <div class="card d-flex justify-content-center align-items-center text-center flex-fill">
-              <div class="px-4 py-3">
-                <div class="card-icon mb-3"><img src="assets/images/icons/icon-doc.png" alt="icon-brain"></div>
-                <h3 class="card-title">Behavioral Health - Collaborative Care</h3>
-                <p class="card-text">Empowering Primary Care with Seamless Behavioral Health Support for Whole-Person Care...</p>
-                <a target="_blank" href="https://advaahealth.com/behavioral-health-integration/" class="read-more">Behavioral Health</a>
+            <div class="swiper-slide">
+              <div class="card d-flex justify-content-center align-items-center text-center h-100">
+                <div class="px-4 py-3">
+                  <div class="card-icon mb-3"><img src="assets/images/icons/icon-heart.png" alt="icon-heart"></div>
+                  <h3 class="card-title">Chronic Care <br />Management</h3>
+                  <p class="card-text">Proactive, personalized care for patients with multiple chronic conditions—designed to improve...</p>
+                  <a target="_blank" href="https://advaahealth.com/chronic-care-management/" class="read-more">Care Management</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="swiper-slide">
+              <div class="card d-flex justify-content-center align-items-center text-center h-100">
+                <div class="px-4 py-3">
+                  <div class="card-icon mb-3"><img src="assets/images/icons/icon-doc.png" alt="icon-brain"></div>
+                  <h3 class="card-title">Behavioral Health - Collaborative Care</h3>
+                  <p class="card-text">Empowering Primary Care with Seamless Behavioral Health Support for Whole-Person Care...</p>
+                  <a target="_blank" href="https://advaahealth.com/behavioral-health-integration/" class="read-more">Behavioral Health</a>
+                </div>
               </div>
             </div>
           </div>
+          <!-- Navigation buttons -->
+          <div class="swiper-button-next advaa-next"></div>
+          <div class="swiper-button-prev advaa-prev"></div>
+          <!-- Pagination -->
+          <div class="swiper-pagination advaa-pagination mt-3"></div>
         </div>
       </div>
 
       <div class="tab-pane fade" id="cancard" role="tabpanel" aria-labelledby="cancard-tab">
-        <!-- Advaa Health Content - Top Section -->
+        <!-- Zuna QMS Content - Top Section -->
         <div class="row mb-4">
           <div class="col-md-12">
             <img src="assets/images/Zuna-Logo.webp" alt="Advaa Health Logo" class="brand-logo" width="140px" height="45px">
-            <p>Transform how your business manages queues with AI-powered solutions that enhance productivity, shorten wait times, and delight customers across industries.</p>
-            <p>
+            <p class="main-paragraph">Transform how your business manages queues with AI-powered solutions that enhance productivity, shorten wait times, and delight customers across industries.</p>
+            <p class="expandable-paragraph d-none d-md-block">
               Our smart queue management solutions help businesses streamline operations and enhance customer experiences across every industry. By intelligently managing wait times and resources, we enable smoother, more efficient service. The result: happier customers, optimized workflows, and measurable operational improvements.
             </p>
+            <div class="d-md-none">
+                <a href="#" class="read-more-toggle" data-target="zuna">Read More</a>
+            </div>
             <a target="_blank" href="https://zunaqms.com/" class="btn btn-primary rounded-pill my-4">
                 Know more Zuna
                 <img src="assets/images/icons/icon-link-out.svg" alt="icon-link-out">
@@ -213,66 +226,73 @@
         </div>
 
         <!-- Service Cards - Bottom Section -->
-        <div class="row">
-          <div class="col-md-6 col-lg-3 d-flex align-items-stretch mb-4">
-            <div class="card d-flex justify-content-center align-items-center text-center flex-fill">
-              <div class="px-4 py-3">
-                <div class="card-icon mb-3">
-                    <span>
-                        <i class="fa-solid fa-users-gear"></i>
-                    </span>
+        <div class="swiper zuna-qms-swiper mt-4">
+          <div class="swiper-wrapper">
+            <div class="swiper-slide">
+              <div class="card d-flex justify-content-center align-items-center text-center h-100">
+                <div class="px-4 py-3">
+                  <div class="card-icon mb-3">
+                      <span>
+                          <i class="fa-solid fa-users-gear"></i>
+                      </span>
+                  </div>
+                  <h3 class="card-title">Queue System</h3>
+                  <p class="card-text">Powered by smart digital tokens and real-time analytics, our system transforms efficiency, delivers insights, and ensures exceptional customer experiences.</p>
+                  <a target="_blank" href="https://zunaqms.com/queue-management-system/" class="read-more">Queue System</a>
                 </div>
-                <h3 class="card-title">Queue System</h3>
-                <p class="card-text">Powered by smart digital tokens and real-time analytics, our system transforms efficiency, delivers insights, and ensures exceptional customer experiences.</p>
-                <a target="_blank" href="https://zunaqms.com/queue-management-system/" class="read-more">Queue System</a>
               </div>
             </div>
-          </div>
 
-          <div class="col-md-6 col-lg-3 d-flex align-items-stretch mb-4">
-            <div class="card d-flex justify-content-center align-items-center text-center flex-fill">
-              <div class="px-4 py-3">
-                <div class="card-icon mb-3">
-                    <span>
-                        <i class="fa-solid fa-mobile-screen"></i>
-                    </span>
+            <div class="swiper-slide">
+              <div class="card d-flex justify-content-center align-items-center text-center h-100">
+                <div class="px-4 py-3">
+                  <div class="card-icon mb-3">
+                      <span>
+                          <i class="fa-solid fa-mobile-screen"></i>
+                      </span>
+                  </div>
+                  <h3 class="card-title">Virtual Queuing</h3>
+                  <p class="card-text">Enable mobile check-ins and instant notifications to revolutionize waiting, offering your customers smarter, faster, and fully connected journeys.</p>
+                  <a target="_blank" href="https://zunaqms.com/virtual-queuing-solution/" class="read-more">Virtual Queue</a>
                 </div>
-                <h3 class="card-title">Virtual Queuing</h3>
-                <p class="card-text">Enable mobile check-ins and instant notifications to revolutionize waiting, offering your customers smarter, faster, and fully connected journeys.</p>
-                <a target="_blank" href="https://zunaqms.com/virtual-queuing-solution/" class="read-more">Virtual Queue</a>
               </div>
             </div>
-          </div>
 
-          <div class="col-md-6 col-lg-3 d-flex align-items-stretch mb-4">
-            <div class="card d-flex justify-content-center align-items-center text-center flex-fill">
-              <div class="px-4 py-3">
-                <div class="card-icon mb-3">
-                    <span>
-                        <i class="fa-solid fa-bell"></i>
-                    </span>
+            <div class="swiper-slide">
+              <div class="card d-flex justify-content-center align-items-center text-center h-100">
+                <div class="px-4 py-3">
+                  <div class="card-icon mb-3">
+                      <span>
+                          <i class="fa-solid fa-bell"></i>
+                      </span>
+                  </div>
+                  <h3 class="card-title">Mobile App</h3>
+                  <p class="card-text">Transform waiting into an effortless experience with digital tokens, real-time alerts, and smart queue tracking directly on user devices.</p>
+                  <a target="_blank" href="https://zunaqms.com/mobile-queuing-app/" class="read-more">Mobile App</a>
                 </div>
-                <h3 class="card-title">Mobile App</h3>
-                <p class="card-text">Transform waiting into an effortless experience with digital tokens, real-time alerts, and smart queue tracking directly on user devices.</p>
-                <a target="_blank" href="https://zunaqms.com/mobile-queuing-app/" class="read-more">Mobile App</a>
               </div>
             </div>
-          </div>
 
-          <div class="col-md-6 col-lg-3 d-flex align-items-stretch mb-4">
-            <div class="card d-flex justify-content-center align-items-center text-center flex-fill">
-              <div class="px-4 py-3">
-                <div class="card-icon mb-3">
-                    <span>
-                        <i class="fa-solid fa-chart-line"></i>
-                    </span>
+            <div class="swiper-slide">
+              <div class="card d-flex justify-content-center align-items-center text-center h-100">
+                <div class="px-4 py-3">
+                  <div class="card-icon mb-3">
+                      <span>
+                          <i class="fa-solid fa-chart-line"></i>
+                      </span>
+                  </div>
+                  <h3 class="card-title">Reports & Analytics</h3>
+                  <p class="card-text">Data-driven analytics support informed decisions and continuous improvement, ensuring customer flow is not just managed, but consistently optimized.</p>
+                  <a target="_blank" href="https://zunaqms.com/self-service-kiosk/" class="read-more">Analytics</a>
                 </div>
-                <h3 class="card-title">Reports & Analytics</h3>
-                <p class="card-text">Data-driven analytics support informed decisions and continuous improvement, ensuring customer flow is not just managed, but consistently optimized.</p>
-                <a target="_blank" href="https://zunaqms.com/self-service-kiosk/" class="read-more">Analytics</a>
               </div>
             </div>
           </div>
+          <!-- Navigation buttons -->
+          <div class="swiper-button-next zuna-next"></div>
+          <div class="swiper-button-prev zuna-prev"></div>
+          <!-- Pagination -->
+          <div class="swiper-pagination zuna-pagination mt-3"></div>
         </div>
       </div>
     </div>
@@ -902,6 +922,31 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   });
 
+  // Read More Toggle functionality with jQuery
+  $(document).on('click', '.read-more-toggle', function(e) {
+    e.preventDefault();
+
+    const $toggle = $(this);
+    const $tabPane = $toggle.closest('.tab-pane');
+    const $expandableParagraph = $tabPane.find('.expandable-paragraph');
+
+    if ($expandableParagraph.length) {
+      const isExpanded = $expandableParagraph.hasClass('d-block') && !$expandableParagraph.hasClass('d-none');
+
+      if (isExpanded) {
+        // Collapse - hide on mobile only
+        $expandableParagraph.removeClass('d-block').addClass('d-none');
+        $toggle.text('Read More');
+        $toggle.removeClass('expanded');
+      } else {
+        // Expand - show on mobile only
+        $expandableParagraph.removeClass('d-none').addClass('d-block');
+        $toggle.text('Read Less');
+        $toggle.addClass('expanded');
+      }
+    }
+  });
+
   // Initialize Customers Swiper Carousel
   const customersSwiper = new Swiper('.customers-swiper', {
     slidesPerView: 2,
@@ -925,6 +970,74 @@ document.addEventListener('DOMContentLoaded', function() {
       1024: {
         slidesPerView: 5,
         spaceBetween: 50,
+      },
+    },
+  });
+
+  // Initialize Advaa Health Swiper
+  const advaaHealthSwiper = new Swiper('.advaa-health-swiper', {
+    slidesPerView: 1,
+    spaceBetween: 20,
+    loop: true,
+    autoplay: {
+      delay: 3000,
+      disableOnInteraction: false,
+    },
+    speed: 600,
+    navigation: {
+      nextEl: '.advaa-next',
+      prevEl: '.advaa-prev',
+    },
+    pagination: {
+      el: '.advaa-pagination',
+      clickable: true,
+    },
+    breakpoints: {
+      576: {
+        slidesPerView: 2,
+        spaceBetween: 20,
+      },
+      768: {
+        slidesPerView: 3,
+        spaceBetween: 30,
+      },
+      992: {
+        slidesPerView: 4,
+        spaceBetween: 30,
+      },
+    },
+  });
+
+  // Initialize Zuna QMS Swiper
+  const zunaQmsSwiper = new Swiper('.zuna-qms-swiper', {
+    slidesPerView: 1,
+    spaceBetween: 20,
+    loop: true,
+    autoplay: {
+      delay: 3500,
+      disableOnInteraction: false,
+    },
+    speed: 600,
+    navigation: {
+      nextEl: '.zuna-next',
+      prevEl: '.zuna-prev',
+    },
+    pagination: {
+      el: '.zuna-pagination',
+      clickable: true,
+    },
+    breakpoints: {
+      576: {
+        slidesPerView: 2,
+        spaceBetween: 20,
+      },
+      768: {
+        slidesPerView: 3,
+        spaceBetween: 30,
+      },
+      992: {
+        slidesPerView: 4,
+        spaceBetween: 30,
       },
     },
   });

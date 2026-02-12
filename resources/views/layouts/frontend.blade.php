@@ -273,7 +273,7 @@
                     <a href="{{ route('homepage') }}">
                         <img src="{{ asset('assets/images/logo.webp') }}" class="main-logo" alt="Cancard Logo" width="140" height="40">
                     </a>
-                    <form method="POST" action="{{ route('product.search') }}" class="form-inline mb-0 ml-4 position-relative" id="searchform">
+                    <form method="POST" action="{{ route('product.search') }}" class="form-inline mb-0 ml-2 position-relative" id="searchform">
                         @csrf
                         <div class="input-group product-search">
                             <div class="input-group-prepend">
@@ -296,7 +296,7 @@
                             <div class="ps-result__content"></div>
                         </div>
                     </form>
-                    <div>
+                    <div class="mr-2">
                         <a href="tel:+18559491110" class="small mb-0"><span class="text-gray">Contact Sales</span>
                             {{-- <i class="fa fa-phone text-primary mr-1"></i> --}}
                             <div translate="no">
@@ -316,7 +316,7 @@
                             </div>
                         </a>
                     </div>
-                    <div>
+                    <div class="mr-2">
                         <a href="tel:+18559491110" class="small mb-0"><span class="text-gray">Contact Service</span>
                             {{-- <i class="fa fa-phone text-primary mr-1"></i> --}}
                             <div translate="no">
@@ -752,18 +752,18 @@
                     @endif
                 </div>
 
-                <div class="col-6 col-md mb-4 order-4 order-md-5">
+                <div class="col-12 col-md mb-4 order-4 order-md-5">
                     <h5 class="footer-heading text-light">Our Offices</h5>
-                    <ul class="footer-links">
-                        <li class="mb-3">
+                    <div class="row">
+                        <div class="col-6 col-md-12">
                             <p class="d-block text-light mb-0">Canada (HQ)</p>
                             <span class="text-gray-300 contact-addresses">90 Nolan Court, Unit 14,<br>Markham, ON L3R4L9</span>
-                        </li>
-                        <li>
+                        </div>
+                        <div class="col-6 col-md-12">
                             <p class="d-block text-light mb-0">USA Office</p>
                             <span class="text-gray-300 contact-addresses">1350 Avenue of the Americas, <br>FL 2, New York, NY 10019</span>
-                        </li>
-                    </ul>
+                        </div>
+                    </div>
 
                     <h5 class="footer-heading text-light">Follow us</h5>
                     <div class="share-icons">
