@@ -285,6 +285,7 @@
 .product-features {
   list-style: none;
   padding: 0;
+  line-height: 10px;
 }
 
 .product-features li {
