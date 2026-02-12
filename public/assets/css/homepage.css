@@ -1,7 +1,7 @@
 
 /* Hero Section */
 .hero-section {
-  background: url(../images/slider/1.webp) no-repeat center top / cover;
+  /* background: url(../images/slider/1.webp) no-repeat center top / cover; */
   color: white;
   min-height: 450px;
 }

@@ -7,7 +7,15 @@
 
 @section('content')
 <!-- Hero Section -->
-<section class="hero-section" style="background: url(/assets/images/slider/1.webp) no-repeat center top / cover;">
+<section class="hero-section position-relative">
+  <img src="/assets/images/slider/1.webp"
+       alt="Cancard Hero Background"
+       class="hero-background-img position-absolute top-0 start-0 w-100 h-100"
+       style="object-fit: cover; z-index: -1;"
+       fetchpriority="high"
+       decoding="async"
+       width="1920"
+       height="1080">
   <div class="container">
     <div class="row">
       <div class="col-md-8 offset-md-2 text-center hero-margin px-3">
