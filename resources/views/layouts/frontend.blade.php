@@ -229,25 +229,24 @@
                         <i class="fa fa-bars fa-lg text-blue-600"></i>
                     </button>
                     <a href="{{ route('homepage') }}">
-                        <img src="{{ asset('assets/images/logo.webp') }}" alt="Cancard Logo" width="140" height="40" class="mt-n2">
+                        <img src="{{ asset('assets/images/logo.webp') }}" alt="Cancard Logo" width="140" height="40" class="mt-n1">
                     </a>
                 </div>
                 <div class="col-6 text-right pl-0">
-                    <button type="button" data-lang="en" title="English" class="btn btn-link nturl notranslate locale h6 active p-0">En</button>
-                    <span class="text-gray-200 mr-1">|</span>
-                    <button type="button" data-lang="fr" title="French" class="btn btn-link nturl notranslate mr-1 locale h6 p-0">Fr</button>
+                    <button type="button" data-lang="en" title="English" class="btn btn-link nturl notranslate locale h6 active px-2 mb-0">En</button>
+                    <button type="button" data-lang="fr" title="French" class="btn btn-link nturl notranslate locale h6 px-2 mb-0">Fr</button>
                     <div id="google_translate_element2"></div>
-                    <button type="button" class="open-sidebar position-relative pr-1 mr-2 btn btn-link">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6" style="stroke: black;width: 24px;">
+                    <button type="button" class="open-sidebar position-relative btn btn-link p-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20" stroke-width="1.5" stroke="currentColor" class="size-6" style="stroke: black;width: 20px;">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"></path>
                         </svg>
-                        <span class="cart-count count-primary" style="top: -4px;right: -8px;">
+                        <span class="cart-count count-primary" style="top: 0px;right: -4px;">
                             {{ \App\Models\Cart::where('sessionid', session()->getId())->count() }}
                         </span>
                     </button>
-                    <a href="#" id="mobileSearchToggle" class="mr-1" aria-controls="mobileSearch"
+                    <a href="#" id="mobileSearchToggle" class="p-2" aria-controls="mobileSearch"
                         aria-expanded="false"><img src="{{ asset('/assets/images/icons/search.svg') }}" alt="Search" height="18"></a>
-                    <a href="{{ route('login') }}"><img src="{{ asset('assets/images/icons/User.svg') }}" alt="User" height="22"></a>
+                    <a href="{{ route('login') }}" class="p-2"><img src="{{ asset('assets/images/icons/User.svg') }}" alt="User" height="22"></a>
                 </div>
             </div>
             <div class="mobile-search collapse" id="mobileSearch">
@@ -373,13 +372,13 @@
                         </div>
                         @endauth
                         <span>
-                            <button type="button" data-lang="en" title="English" class="btn btn-link nturl notranslate locale active p-0">En</button>
+                            <button type="button" data-lang="en" title="English" class="btn btn-link nturl notranslate locale active p-2">En</button>
                             <span class="text-gray-200"> | </span>
-                            <button type="button" data-lang="fr" title="French" class="btn btn-link nturl notranslate locale p-0">Fr</button>
+                            <button type="button" data-lang="fr" title="French" class="btn btn-link nturl notranslate locale p-2">Fr</button>
                         </span>
                     </div>
                     <div>
-                        <button type="button" class="open-sidebar nav-link position-relative pl-0 btn btn-link">
+                        <button type="button" class="open-sidebar nav-link position-relative pl-0 btn btn-link p-2">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6" style="stroke: black;width: 28px;">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"></path>
                             </svg>
