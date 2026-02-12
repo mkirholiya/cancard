@@ -735,8 +735,8 @@
                         <li><a href="{{ route('termsandconditions') }}">Terms & Conditions</a></li>
                     </ul>
                     @if(isset($currencies) && $currencies->count() > 0)
-                    <h5 class="footer-heading text-light mt-4">Currency</h5>
                     <div class="currency-dropdown">
+                        <label for="currency-selector">Select Currency</label>
                         <select id="currency-selector" class="form-control form-control">
                             @foreach($currencies as $currency)
                                 <option value="{{ $currency->code }}"
@@ -768,13 +768,13 @@
 
                     <h5 class="footer-heading text-light">Follow us</h5>
                     <div class="share-icons">
-                        <a class="mr-2 bg-white text-dark rounded-circle d-inline-block px-1 py-2 text-center" target="_blank" href="https://www.facebook.com/Cancard-Inc-109653311606794">
+                        <a class="mr-2 bg-white text-dark rounded-circle d-inline-block px-1 py-2 text-center" target="_blank" href="https://www.facebook.com/Cancard-Inc-109653311606794" aria-label="Follow us on Facebook">
                             <i class="fab fa-facebook-f fa-fw"></i>
                         </a>
-                        <a class="mr-2 bg-white text-dark rounded-circle d-inline-block px-1 py-2 text-center" target="_blank" href="https://www.linkedin.com/company/cancard-inc-">
+                        <a class="mr-2 bg-white text-dark rounded-circle d-inline-block px-1 py-2 text-center" target="_blank" href="https://www.linkedin.com/company/cancard-inc-" aria-label="Follow us on LinkedIn">
                             <i class="fab fa-linkedin-in fa-fw"></i>
                         </a>
-                        <a class="mr-2 bg-white text-dark rounded-circle d-inline-block px-1 py-2 text-center" target="_blank" href="https://www.youtube.com/@cancardinc.7857">
+                        <a class="mr-2 bg-white text-dark rounded-circle d-inline-block px-1 py-2 text-center" target="_blank" href="https://www.youtube.com/@cancardinc.7857" aria-label="Follow us on YouTube">
                             <i class="fab fa-youtube fa-fw"></i>
                         </a>
                     </div>
@@ -800,7 +800,7 @@
                     </svg>
                     Shopping Cart
                 </h5>
-                <button type="button" class="text-dark px-2 btn btn-link p-0" id="close-sidebar">
+                <button type="button" class="text-dark px-2 btn btn-link p-0" id="close-sidebar" aria-label="Close shopping cart">
                     <i class="fa fa-times"></i>
                 </button>
             </div>
