@@ -186,6 +186,23 @@
 }
 
 /* =========================================================
+   FONT METRIC OVERRIDES - Reduce layout shifts
+   ========================================================= */
+@font-face {
+  font-family: 'Poppins-fallback';
+  size-adjust: 95%;
+  ascent-override: 95%;
+  src: local('Arial');
+}
+
+@font-face {
+  font-family: 'Inter-fallback';
+  size-adjust: 92%;
+  ascent-override: 92%;
+  src: local('Arial');
+}
+
+/* =========================================================
    GLOBAL RESETS
    ========================================================= */
 html, body {
@@ -251,7 +268,7 @@ html, body {
    BASE TYPOGRAPHY & BODY STYLES
    ========================================================= */
 body {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', 'Inter-fallback', sans-serif;
   color: var(--text-color);
   background-color: var(--white);
   font-size: 16px;
@@ -262,7 +279,7 @@ body {
 
 a { color: #0958a3;}
 
-.poppins-font { font-family: 'Poppins', sans-serif; line-height: 28px; }
+.poppins-font { font-family: 'Poppins', 'Poppins-fallback', sans-serif; line-height: 28px; }
 .bold { font-weight: 600; }
 .text-gray { color: var(--gray-400); }
 .text-gray-200 { color: var(--gray-200); }
@@ -297,7 +314,7 @@ h2, .h2 {
   font-size: 30px;
   line-height: 54px;
   font-weight: 600;
-  font-family: 'Poppins', sans-serif;
+  font-family: 'Poppins', 'Poppins-fallback', sans-serif;
   padding-top: 16px;
   color: var(--dark-dark);
 }
@@ -307,7 +324,7 @@ h5, .h5 { font-size: 20px; line-height: 28px; color: var(--dark-dark); }
 h6, .h6 { font-size: 16px; line-height: 27px; color: var(--dark-dark); }
 
 .hero-title {
-  font-family: 'Poppins', sans-serif;
+  font-family: 'Poppins', 'Poppins-fallback', sans-serif;
   font-weight: 600;
 }
 
