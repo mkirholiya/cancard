@@ -1090,6 +1090,11 @@
                         toastr.success(data.success)
                         // Show "Go to my quotes" link
                         $('#go-to-my-quotes').show();
+
+                        // Redirect to quote list page if redirect URL is provided
+                        if (data.redirect) {
+                            window.location.href = data.redirect;
+                        }
                     }else{
                         toastr.error(data.error)
                     }
@@ -1121,6 +1126,11 @@
                         if (goToCartLink.length === 0) {
                             var goToCartHtml = '<a href="{{ route("cart") }}" class="text-primary" data-storeproduct="' + id + '">Go to cart</a>';
                             productCard.find('.card-footer').parent().append(goToCartHtml);
+                        }
+
+                        // Redirect to cart page if redirect URL is provided
+                        if (data.redirect) {
+                            window.location.href = data.redirect;
                         }
                     }else{
                         toastr.error( data.error );

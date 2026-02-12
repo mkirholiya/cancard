@@ -49,7 +49,10 @@ class QuoteController extends Controller
                 Quoteitem::findorfail($checkcartitem->id)->update([
                     'qty' => $itemqty,
                 ]);
-                return response()->json(['success' => 'Successfully added in you quote list']);
+                return response()->json([
+                    'success' => 'Successfully added in you quote list',
+                    'redirect' => route('requestquotelist')
+                ]);
             } else {
                 if ($productoption) {
                     $optionid = $request->optionid;
@@ -63,7 +66,10 @@ class QuoteController extends Controller
                     'optionid' => $optionid,
                 ]);
 
-                return response()->json(['success' => 'Successfully added in you quote list']);
+                return response()->json([
+                    'success' => 'Successfully added in you quote list',
+                    'redirect' => route('requestquotelist')
+                ]);
             }
 
         } else {

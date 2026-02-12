@@ -126,7 +126,8 @@ class CartController extends Controller
                 $cartCount = Cart::where('sessionid', $sessionid)->sum('qty');
                 return response()->json([
                     'success' => 'Item added to Cart',
-                    'cartCount' => $cartCount
+                    'cartCount' => $cartCount,
+                    'redirect' => route('cart')
                 ]);
             } else {
                 if ($productoption) {
@@ -150,7 +151,8 @@ class CartController extends Controller
                 $cartCount = Cart::where('sessionid', $sessionid)->sum('qty');
                 return response()->json([
                     'success' => 'Item added to Cart',
-                    'cartCount' => $cartCount
+                    'cartCount' => $cartCount,
+                    'redirect' => route('cart')
                 ]);
             }
 

@@ -502,6 +502,11 @@
                             title: data.success
                         })
 
+                        // Redirect to quote list page if redirect URL is provided
+                        if (data.redirect) {
+                            window.location.href = data.redirect;
+                        }
+
                     }else{
                         Toast.fire({
                             type: 'error',
@@ -566,6 +571,11 @@
                             type: 'success',
                             title: data.success
                         })
+
+                        // Redirect to cart page if redirect URL is provided
+                        if (data.redirect) {
+                            window.location.href = data.redirect;
+                        }
 
                     }else{
                         Toast.fire({
