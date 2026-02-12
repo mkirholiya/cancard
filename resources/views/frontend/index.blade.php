@@ -114,12 +114,16 @@
 
       <!-- Tabs -->
       <ul class="nav nav-tabs justify-content-center" id="businessTabs" role="tablist">
-        <li class="nav-item">
-          <a class="nav-link active" id="advaa-tab" data-toggle="tab" data-target="#advaa" role="tab" aria-controls="advaa" aria-selected="true">Advaa Health</a>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="advaa-tab" data-toggle="tab" data-target="#advaa" type="button" role="tab" aria-controls="advaa" aria-selected="true">
+                Advaa Health
+            </button>
         </li>
-        <li class="nav-item">
-          <a class="nav-link" id="cancard-tab" data-toggle="tab" data-target="#cancard" role="tab"
-            aria-controls="cancard" aria-selected="false">Zuna QMS</a>
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="cancard-tab" data-toggle="tab" data-target="#cancard" type="button" role="tab" aria-controls="cancard" aria-selected="false">
+                Zuna QMS
+            </button>
         </li>
       </ul>
     </div>
