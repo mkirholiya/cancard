@@ -499,7 +499,7 @@
                     <!-- Newsletter Subscription -->
                     <div class="col-md-6 mb-4 mb-md-0">
                         <div class="newsletter-box">
-                            <h5 class="newsletter-title">Join Our Newsletter</h5>
+                            <h3 class="newsletter-title mb-3">Join Our Newsletter</h3>
                             <form class="newsletter-form" route="{{ route('subscribe') }}" id="newsletter-form">
                                 @csrf
                                 <div class="input-group">
