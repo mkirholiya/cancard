@@ -848,7 +848,7 @@ a:hover {
 .count-primary {
     position: absolute;
     top: 0px;
-    right: 4px;
+    right: 0px;
     width: 22px;
     height: 22px;
     font-size: 11px;
@@ -858,6 +858,14 @@ a:hover {
     justify-content: center;
     background-color: var(--blue-600) !important;
     color: white;
+}
+
+.count-primary.mini-cart-count {
+    top: 2px;
+    right: -6px;
+    height: 18px;
+    width: 18px;
+    font-size: 12px;
 }
 
 .profile-icon-hover {
