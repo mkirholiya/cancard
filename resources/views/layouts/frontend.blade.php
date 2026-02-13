@@ -74,9 +74,6 @@
 
     <link href="{{ asset('assets/css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/css/fontawesome.min.css') }}" rel="stylesheet">
-    @if(request()->routeIs('homepage'))
-        <link rel="preload" as="image" href="{{ asset('assets/images/slider/1.webp') }}">
-    @endif
     <link href="{{ asset('assets/css/main.css') }}" rel="stylesheet">
     <link href="{{ asset('frontend/css/custom.css') }}" rel="stylesheet">
     <link href="{{ asset('frontend/css/currency.css') }}" rel="stylesheet">
