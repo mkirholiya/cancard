@@ -1,9 +1,9 @@
 @extends('layouts.frontend')
-@section('title', 'Cancard | AI-Driven Healthcare, Industrial & IoT Solutions')
+@section('title', 'About Cancard | AI-Driven Healthcare, Industrial & IoT Solutions')
 
 @section('metakeywords', '')
 
-@section('description', 'Cancard Inc. delivers advanced healthcare and industrial solutions, including medical carts and workstations designed for safety, mobility, and performance.')
+@section('description', 'Learn about Cancard, a trusted provider of AI-driven healthcare, industrial, and IoT solutions delivering innovative technology and equipment across North America since 1989')
 
 @section('content')
 <link rel="stylesheet" href="assets/css/about.css">
