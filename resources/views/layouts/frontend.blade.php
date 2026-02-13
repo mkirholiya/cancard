@@ -74,6 +74,9 @@
 
     <link href="{{ asset('assets/css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/css/fontawesome.min.css') }}" rel="stylesheet">
+    @if(request()->routeIs('homepage'))
+        <link rel="preload" as="image" href="{{ asset('assets/images/slider/1.webp') }}">
+    @endif
     <link href="{{ asset('assets/css/main.css') }}" rel="stylesheet">
     <link href="{{ asset('frontend/css/custom.css') }}" rel="stylesheet">
     <link href="{{ asset('frontend/css/currency.css') }}" rel="stylesheet">
@@ -92,23 +95,6 @@
 </head>
 
 <body>
-    <!-- Preloader -->
-    <div id="mobilePreloader" class="mobile-preloader">
-        <div class="preloader-content">
-            <div class="preloader-logo">
-                <img src="{{ asset('assets/images/logo.webp') }}" alt="Cancard Logo" width="120" height="35">
-            </div>
-            <div class="preloader-spinner">
-                <div class="spinner-border text-primary" role="status">
-                    <span class="sr-only">Loading...</span>
-                </div>
-            </div>
-            <div class="preloader-text">
-                <small class="text-muted">Loading your experience...</small>
-            </div>
-        </div>
-    </div>
-
     <div class="d-lg-none">
         <div class="drawer-overlay" id="drawerOverlay"></div>
         <aside class="mobile-drawer" id="mobileDrawer">
@@ -1258,35 +1244,6 @@
                     }
                 });
             });
-        });
-    </script>
-
-    <!-- Preloader Script -->
-    <script>
-        $(document).ready(function() {
-            var preloader = $('#mobilePreloader');
-
-            // Hide preloader when page is fully loaded
-            $(window).on('load', function() {
-                setTimeout(function() {
-                    preloader.addClass('fade-out');
-
-                    // Remove preloader from DOM after fade out
-                    setTimeout(function() {
-                        preloader.remove();
-                    }, 300);
-                }, 800); // Minimum display time for better UX
-            });
-
-            // Fallback: Hide preloader after maximum wait time
-            setTimeout(function() {
-                if (preloader.length && !preloader.hasClass('fade-out')) {
-                    preloader.addClass('fade-out');
-                    setTimeout(function() {
-                        preloader.remove();
-                    }, 300);
-                }
-            }, 5000); // Maximum 5 seconds wait
         });
     </script>
 
