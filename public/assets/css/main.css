@@ -528,22 +528,34 @@ h6, .h6 { font-size: 16px; line-height: 27px; color: var(--dark-dark); }
     line-height: 34px;
 }
 
-
 /* =========================================================
    RESPONSIVE: LARGE CONTAINER ADJUSTMENT
    ========================================================= */
-@media (min-width: 1367px) {
-  .container, .container-lg, .container-md, .container-sm, .container-xl {
-      max-width: 1298px;
+/* Adjust default large breakpoints slightly */
+@media (min-width: 1200px) {
+  .container {
+    max-width: 1180px;   /* was 1140px */
+  }
+}
+
+@media (min-width: 1400px) {
+  .container {
+    max-width: 1320px;   /* was 1320px */
+  }
+}
+
+/* Large monitors */
+@media (min-width: 1600px) {
+  .container {
+    max-width: 1480px;
   }
 }
 
 @media (min-width: 1920px) {
-  .container, .container-lg, .container-md, .container-sm, .container-xl {
-      max-width: 1620px;
+  .container {
+    max-width: 1750px;
   }
 }
-
 
 /* =========================================================
    MOBILE HEADER & DRAWER
