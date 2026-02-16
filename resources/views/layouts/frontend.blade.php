@@ -86,7 +86,7 @@
     <script src="{{ asset('frontend/js/swiper-bundle.min.js') }}"></script>
     <script src="{{ asset('frontend/js/sweetalert2@11.js') }}"></script>
     <script src="{{ asset('assets/js/script.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('vendor/jsvalidation/js/jsvalidation.js')}}"></script>
+    <script type="text/javascript" src="{{ asset('vendor/jsvalidation/js/jsvalidation.min.js')}}"></script>
     @stack('styles')
     @stack('markup')
 </head>
