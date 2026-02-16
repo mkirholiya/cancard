@@ -23,8 +23,8 @@
         <p class="hero-subtitle px-md-4">Cancard has grown into a trusted technology partner, empowering organizations with secure identification, access management, and healthcare innovation solutions.
         </p>
         <div class="hero-buttons pt-3">
-          <a href="{{ route('contactus') }}" class="hero-btn btn pr-5 mx-2 mb-3 hero-btn--white bg-blue-400 text-white">Contact for Sale</a>
-          <a href="{{ route('allproductscategory') }}" class="hero-btn btn pr-5 mx-2 mb-3 btn-outline-light hero-btn--blue bg-white text-blue-600">View all Products</a>
+          <a href="{{ route('contactus') }}" class="hero-btn btn pr-5 mx-2 mb-3 shadow-sm border-white hero-btn--white text-white">Contact for Sale</a>
+          <a href="{{ route('allproductscategory') }}" class="hero-btn btn pr-5 mx-2 mb-3 shadow-sm btn-outline-light hero-btn--blue bg-white text-blue-600">View all Products</a>
         </div>
       </div>
     </div>

@@ -21,6 +21,7 @@
   font-weight: 600;
   min-width: 186px;
   font-size: 14px;
+  border:solid 0.13em #ffffff;
 }
 
 .hero-buttons .hero-btn--white::after, .hero-buttons .hero-btn--blue::after {
