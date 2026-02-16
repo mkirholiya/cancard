@@ -411,7 +411,7 @@
             </div>
             <div class="featured-product-details">
               <span class="featured-badge">Featured Product</span>
-              <h4 id="featured-category" class="featured-category">{{ $featuredCategory->name ?? 'Featured' }}</h4>
+              <h3 id="featured-category" class="featured-category mb-0">{{ $featuredCategory->name ?? 'Featured' }}</h3>
               <p id="featured-name" class="featured-name">{{ $featured->productname }}</p>
               <a id="featured-link" href="{{ route('productdetail', $featured->slug) }}" class="btn btn-primary px-4 py-2 mt-3 rounded-pill">
                 View Product <i class="fa fa-arrow-right ml-2"></i>

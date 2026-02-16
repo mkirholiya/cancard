@@ -556,7 +556,7 @@
                     <!-- Need Help -->
                     <div class="col-md-6">
                         <div class="help-box">
-                            <h5 class="help-title">Need Help</h5>
+                            <h4 class="help-title mb-3">Need Help</h4>
                             <div class="">
                                 <div class="row">
                                     <div class="col-md-5">
