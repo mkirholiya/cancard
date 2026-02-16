@@ -1,9 +1,9 @@
 @extends('layouts.frontend')
-@section('title', 'Blog' . ' | ' . config('app.name'))
+@section('title', 'Blog & Healthcare Insights | News, Trends & Solutions - Cancard')
 
 @section('metakeywords', '')
 
-@section('description', config('app.name') . ' | ' . 'Blog')
+@section('description', 'Read the Cancard blog for healthcare insights, industry trends, medical equipment updates, and practical solutions for hospitals, clinics, and healthcare professionals')
 
 @section('content')
     <style>
