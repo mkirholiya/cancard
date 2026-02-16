@@ -203,8 +203,6 @@
           <!-- Navigation buttons -->
           <div class="swiper-button-next advaa-next"></div>
           <div class="swiper-button-prev advaa-prev"></div>
-          <!-- Pagination -->
-          <div class="swiper-pagination advaa-pagination mt-3"></div>
         </div>
       </div>
 
@@ -293,8 +291,6 @@
           <!-- Navigation buttons -->
           <div class="swiper-button-next zuna-next"></div>
           <div class="swiper-button-prev zuna-prev"></div>
-          <!-- Pagination -->
-          <div class="swiper-pagination zuna-pagination mt-3"></div>
         </div>
       </div>
     </div>
@@ -990,10 +986,6 @@ document.addEventListener('DOMContentLoaded', function() {
       nextEl: '.advaa-next',
       prevEl: '.advaa-prev',
     },
-    pagination: {
-      el: '.advaa-pagination',
-      clickable: true,
-    },
     breakpoints: {
       576: {
         slidesPerView: 2,
@@ -1023,10 +1015,6 @@ document.addEventListener('DOMContentLoaded', function() {
     navigation: {
       nextEl: '.zuna-next',
       prevEl: '.zuna-prev',
-    },
-    pagination: {
-      el: '.zuna-pagination',
-      clickable: true,
     },
     breakpoints: {
       576: {
