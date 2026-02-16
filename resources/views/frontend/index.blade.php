@@ -9,7 +9,10 @@
 <main role="main">
 <!-- Hero Section -->
 <section class="hero-section position-relative" role="banner">
-  <img src="/assets/images/slider/1.webp"
+  <picture>
+    <source media="(min-width: 768px)" srcset="/assets/images/slider/1.webp">
+    <source media="(max-width: 767px)" srcset="/assets/images/slider/1-sm.webp">
+    <img src="/assets/images/slider/1.webp"
        alt="Cancard Hero Background"
        class="hero-background-img position-absolute top-0 start-0 w-100 h-100"
        style="object-fit: cover; z-index: -1;"
@@ -17,6 +20,7 @@
        decoding="async"
        width="1920"
        height="1080">
+  </picture>
   <div class="container">
     <div class="row">
       <div class="col-md-8 offset-md-2 text-center hero-margin px-3">
@@ -37,7 +41,11 @@
   <div class="container">
     <div class="row">
       <div class="col-lg-6">
-        <img src="assets/images/team.webp" alt="Team Meeting" class="img-fluid shadow">
+        <picture>
+          <source media="(min-width: 768px)" srcset="assets/images/team.webp">
+          <source media="(max-width: 767px)" srcset="assets/images/team-sm.webp">
+          <img src="assets/images/team.webp" alt="Team Meeting" class="img-fluid shadow">
+        </picture>
       </div>
       <div class="col-lg-6 md-pl-5">
         <h2 id="about-heading" class="section-title">About Cancard Inc.</h2>
@@ -318,7 +326,11 @@
         <a href="{{ route('applicationdetail', 'healthcare') }}" class="btn btn-primary rounded-pill mb-4">See all healthcare products <i class="fa fa-arrow-right"></i></a>
       </div>
       <div class="col-lg-6">
-        <img src="assets/images/products-healthcare.webp" alt="Healthcare Equipment" class="img-fluid rounded-md shadow">
+        <picture>
+          <source media="(min-width: 768px)" srcset="assets/images/products-healthcare.webp">
+          <source media="(max-width: 767px)" srcset="assets/images/products-healthcare-sm.webp">
+          <img src="assets/images/products-healthcare.webp" alt="Healthcare Equipment" class="img-fluid rounded-md shadow">
+        </picture>
       </div>
     </div>
   </div>
@@ -327,7 +339,11 @@
   <div class="container mt-5">
     <div class="row">
       <div class="col-lg-6">
-        <img src="assets/images/products-industrial.webp" alt="Industrial Equipment" class="img-fluid rounded-md shadow mb-4">
+        <picture>
+          <source media="(min-width: 768px)" srcset="assets/images/products-industrial.webp">
+          <source media="(max-width: 767px)" srcset="assets/images/products-industrial-sm.webp">
+          <img src="assets/images/products-industrial.webp" alt="Industrial Equipment" class="img-fluid rounded-md shadow mb-4">
+        </picture>
       </div>
       <div class="col-lg-6">
         <h2 id="industrial-heading" class="section-title font-weight-bold">Industrial Products</h2>
