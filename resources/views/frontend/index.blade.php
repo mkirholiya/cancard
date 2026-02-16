@@ -6,8 +6,9 @@
 @section('description', 'We are the CANCARD INC. We have been providing customers with superior quality Metal tag and plate embossers, Plastic card embossers, Label printers, ID printers, card solutions, Tags, Patient id wristbands, medication carts, procedure carts, computer workstation, multi-factor authentication, and expert consulting since 1989. If you need consultation on a project, wonderfully printed ID cards, printer, embossers, carts, tags,  you have come to the right place.')
 
 @section('content')
+<main role="main">
 <!-- Hero Section -->
-<section class="hero-section position-relative">
+<section class="hero-section position-relative" role="banner">
   <img src="/assets/images/slider/1.webp"
        alt="Cancard Hero Background"
        class="hero-background-img position-absolute top-0 start-0 w-100 h-100"
@@ -32,14 +33,14 @@
 </section>
 
 <!-- About Section -->
-<section id="about" class="about-section py-4">
+<section id="about" class="about-section py-4" role="region" aria-labelledby="about-heading">
   <div class="container">
     <div class="row">
       <div class="col-lg-6">
         <img src="assets/images/team.webp" alt="Team Meeting" class="img-fluid shadow">
       </div>
       <div class="col-lg-6 md-pl-5">
-        <h2 class="section-title">About Cancard Inc.</h2>
+        <h2 id="about-heading" class="section-title">About Cancard Inc.</h2>
         <p class="text-primary poppins-font bold py-3">
           Every story starts with a spark — and ours began in 1989, when we launched as Canadian Card Systems Inc., a small start-up dedicated to making identification simple, secure, and reliable.
         </p>
@@ -53,10 +54,11 @@
 </section>
 
 <!-- Stats Section -->
-<section class="stats-section py-3">
+<section class="stats-section py-3" role="region" aria-labelledby="stats-heading">
   <div class="container">
     <div class="row text-center">
       <div class="col-md-10 offset-md-1 px-4">
+        <h2 id="stats-heading" class="sr-only">Company Statistics</h2>
         <div class="row">
           <div class="col-4">
             <div class="stat-item">
@@ -107,10 +109,10 @@
   </div>
 </section>
 
-<section class="our-businesses-section py-4">
+<section class="our-businesses-section py-4" role="region" aria-labelledby="businesses-heading">
   <div class="container">
     <div class="text-center">
-      <h2 class="font-weight-bold">Our Strategic Alliances & Businesses</h2>
+      <h2 id="businesses-heading" class="font-weight-bold sr-only">Our Strategic Alliances & Businesses</h2>
 
       <!-- Tabs -->
       <ul class="nav nav-tabs justify-content-center" id="businessTabs" role="tablist">
@@ -301,12 +303,12 @@
 
 
 <!-- Healthcare Section -->
-<section class="healthcare-section py-5 position-relative">
+<section class="healthcare-section py-5 position-relative" role="region" aria-labelledby="healthcare-heading">
 
   <div class="container">
     <div class="row">
       <div class="col-lg-6">
-        <h3 class="section-title font-weight-bold">Healthcare Products</h3>
+        <h2 id="healthcare-heading" class="section-title font-weight-bold">Healthcare Products</h2>
         <p>Cancard is a market-leading provider of a broad portfolio of innovative products, including medication and procedure carts, patient wrist bands, patient ID systems, healthcare label printers, and many more.</p>
         <!-- two columns grid -->
         <ul class="product-features grid-2 mb-4">
@@ -332,7 +334,7 @@
         <img src="assets/images/products-industrial.webp" alt="Industrial Equipment" class="img-fluid rounded-md shadow mb-4">
       </div>
       <div class="col-lg-6">
-        <h3 class="section-title font-weight-bold">Industrial Products</h3>
+        <h2 id="industrial-heading" class="section-title font-weight-bold">Industrial Products</h2>
         <p>Cancard is a leading provider of metal marking, identification, and traceability systems used in heavy industrial, steel construction, and manufacturing applications. We offer a complete portfolio of metal tag embossers, laser marking printers, and metal tags to meet every unique need of our customers. </p>
         <ul class="product-features grid-2 mb-4">
           <li>Metal Tag Embossers</li>
@@ -351,11 +353,11 @@
     class="ornament position-absolute bottom-0 end-0 rotate-90 mb-n4 mr-5">
 </section>
 
-<section class="products-section py-5">
+<section class="products-section py-5" role="region" aria-labelledby="products-heading">
   <div class="container">
     <div class="row">
       <div class="col-md-6">
-        <h2 class="section-title">Best Selling Products</h2>
+        <h2 id="products-heading" class="section-title">Best Selling Products</h2>
       </div>
       <div class="col-md-6 text-right">
         <a href="{{ route('allproductscategory') }}" class="btn btn-outline-primary btn-sm mt-4">View All <i class="fa fa-arrow-right"></i></a href="{{ route('allproductscategory') }}">
@@ -793,11 +795,11 @@
 </section>
 
 <!-- Our Happy Customers Section -->
-<section class="customers-section py-5">
+<section class="customers-section py-5" role="region" aria-labelledby="customers-heading">
   <div class="container">
     <div class="row justify-content-center text-center ">
       <div class="col-md-12 pb-3">
-        <h3 class="section-title font-weight-bold">Our Customers</h3>
+        <h2 id="customers-heading" class="section-title font-weight-bold">Our Customers</h2>
         <p class="text-muted">Trusted by leading organizations across healthcare, government, and industrial sectors</p>
       </div>
     </div>
@@ -1043,5 +1045,5 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 });
 </script>
-
+</main>
 @endsection
