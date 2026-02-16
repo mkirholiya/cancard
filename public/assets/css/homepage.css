@@ -1044,7 +1044,7 @@
   text-decoration: none;
   color: inherit;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   height: 100%;
 }
 

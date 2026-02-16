@@ -769,7 +769,7 @@
               <!-- News Item -->
               <article class="blog-card-small mb-3">
                 <a href="{{ route('blogdetail', $newsdetail->slug) }}" class="blog-link-small" aria-label="Read more about {{ $newsdetail->title }}">
-                  <div class="blog-image-small flex-shrink-0">
+                  <div class="blog-image-small flex-shrink-0 pl-3">
                     <img src="{{ asset('storage/uploads/news/'.$newsdetail->bannerimage) }}" alt="{{ $newsdetail->bannerimagealttext ?: $newsdetail->title }}" loading="lazy">
                   </div>
                   <div class="blog-content-small p-3">
