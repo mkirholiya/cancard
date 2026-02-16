@@ -316,6 +316,11 @@ Route::redirect('/product/short-stay-write-on-tyvek-wristband-1-x-10-adult-pedia
 Route::redirect('/product/short-stay-write-on-tyvek-wristband-1-x-10-adult-pediatric-yellow-1000-per-box-4', '/product/short-stay-write-on-tyvek-wristband-1-x-10-adult-pediatric-yellow-1000-per-box', 301);
 Route::redirect('/product/short-stay-write-on-tyvek-wristband-1-x-10-adult-pediatric-teal-1000-per-box-2', '/product/short-stay-write-on-tyvek-wristband-1-x-10-adult-pediatric-teal-1000-per-box', 301);
 Route::redirect('/product/short-stay-write-on-tyvek-wristband-1-x-10-adult-pediatric-teal-1000-per-box-3', '/product/short-stay-write-on-tyvek-wristband-1-x-10-adult-pediatric-teal-1000-per-box', 301);
+Route::redirect('/product/slimcart-documentation-cart-3', '/product/slimcart-documentation-cart', 301);
+Route::redirect('/product/slimcart-documentation-cart-2', '/product/slimcart-documentation-cart', 301);
+Route::redirect('/product/alert-labels-2', '/product/alert-labels', 301);
+Route::redirect('/product/alert-wristbands-2', '/product/alert-wristbands', 301);
+Route::redirect('/product/ident-alert-color-coded-wraps-2', '/product/ident-alert-color-coded-wraps', 301);
 
 Route::get('/product/{slug}', [WebproductController::class, 'productdetail'])->name('productdetail');
 Route::get('/application/{slug}', [IndexController::class, 'applicationdetail'])->name('applicationdetail');
