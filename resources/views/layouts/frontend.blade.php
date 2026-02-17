@@ -13,6 +13,8 @@
     @if(request()->getHost() == 'staging2.cancard.com')
         <meta name="robots" content="noindex, nofollow">
     @endif
+
+    @yield('robots')
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",

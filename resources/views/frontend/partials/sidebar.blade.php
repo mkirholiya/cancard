@@ -111,7 +111,7 @@
                         </li>
                         <li class="list-inline-item">
                             <a href="https://twitter.com/intent/tweet?url={{ url()->current() }}" target="_blank">
-                                <i class="fab fa-twitter fa-fw h5 text-primary"></i>
+                                <i class="fab fa-x-twitter fa-fw h5 text-primary"></i>
                             </a>
                         </li>
                         <li class="list-inline-item">

@@ -234,7 +234,7 @@
                                                     <!-- Facebook Social Media -->
                                                     <li><a class="ps-social__link facebook" href="http://www.facebook.com/sharer.php?u=<?=$site_url?>" target="_blank"><i class="fa fa-facebook"> </i><span class="ps-tooltip">Facebook</span></a></li>
                                                     <li class="ps-social__linkedin"><a class="ps-social__link linkedin" href="http://www.linkedin.com/shareArticle?mini=true&amp;url=<?=$site_url?>" target="_blank"><i class="fa fa-linkedin"></i><span class="ps-tooltip">Linkedin</span></a></li>
-                                                    <li><a class="ps-social__link twitter" href="https://twitter.com/share?url=<?=$site_url?>&amp;text=<?=$sharemetadescription?>;hashtags=Cancard"><i class="fa fa-twitter"></i><span class="ps-tooltip">Twitter</span></a></li>
+                                                    <li><a class="ps-social__link twitter" href="https://twitter.com/share?url=<?=$site_url?>&amp;text=<?=$sharemetadescription?>;hashtags=Cancard"><i class="fa fa-x-twitter"></i><span class="ps-tooltip">Twitter</span></a></li>
                                                     <li class="ps-social__email"><a class="ps-social__link envelope" href="href="mailto:?Subject=<?=$site_title?>&amp;Body=I%20saw%20this%20and%20thought%20of%20you!%20 <?=$site_url?>""><i class="fa fa-envelope-o"></i><span class="ps-tooltip">Email</span></a></li>
                                                 </ul>
                                             </div>

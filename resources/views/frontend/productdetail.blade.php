@@ -400,7 +400,7 @@
                                                             tittle="Twitter">
                                                             <span class="fa-stack lead">
                                                                 <i class="fas fa-circle fa-stack-2x"></i>
-                                                                <i class="fab fa-twitter fa-stack-1x fa-inverse"></i>
+                                                                <i class="fab fa-x-twitter fa-stack-1x fa-inverse"></i>
                                                             </span>
                                                         </a>
                                                     </li>

@@ -5,6 +5,13 @@
     embossers, Plastic card embossers, Label printers, ID printers, card solutions, Tags, Patient ID wristbands, medication
     carts, procedure carts, computer workstations, multi-factor authentication, and more. Rely on our extensive thirty years
     of experience for flawlessly produced ID cards, embossers, carts, tags, and customized project guidance since 1989.')
+
+@if(request()->segment(3) == 'ink-rollers')
+    @section('robots')
+        <meta name="robots" content="noindex, follow">
+    @endsection
+@endif
+
 @section('content')
 
     <section class="hero-banner py-5 text-center" style="background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url({{ URL::asset('frontend/img/estore-new-banner.jpg') }}); background-size: cover; background-position: center;">
