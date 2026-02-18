@@ -6,7 +6,7 @@
     carts, procedure carts, computer workstations, multi-factor authentication, and more. Rely on our extensive thirty years
     of experience for flawlessly produced ID cards, embossers, carts, tags, and customized project guidance since 1989.')
 
-@if(request()->segment(3) == 'ink-rollers')
+@if (request()->is('store/products*'))
     @section('robots')
         <meta name="robots" content="noindex, follow">
     @endsection
