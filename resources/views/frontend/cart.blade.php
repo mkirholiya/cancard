@@ -1,5 +1,9 @@
 @extends('layouts.frontend')
 
+@section('robots')
+<meta name="robots" content="follow, noindex">
+@endsection
+
 @section('content')
 
 <div class="ps-shopping">
