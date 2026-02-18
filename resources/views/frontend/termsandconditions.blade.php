@@ -1,6 +1,7 @@
 @extends('layouts.frontend')
 
-@section('title', 'Terms and Conditions')
+@section('title', 'Terms and Conditions | Cancard Policies & User Guidelines')
+@section('description', 'Read Cancard’s Terms and Conditions to understand user responsibilities, website rules, policies, and legal guidelines for using our services.')
 
 @section('content')
 

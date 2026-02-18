@@ -1,6 +1,7 @@
 @extends('layouts.frontend')
 
-@section('title', 'Privacy Policy')
+@section('title', 'Privacy Policy | Cancard Data Protection & Security')
+@section('description', 'Explore Cancard’s Privacy Policy to learn how we collect, use, and protect your personal data, cookies, and information when you use our website.')
 
 @section('content')
 
