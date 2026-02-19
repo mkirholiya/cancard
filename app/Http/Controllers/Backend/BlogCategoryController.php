@@ -59,6 +59,11 @@ class BlogCategoryController extends Controller
           'shortdescription'=>$request->shortdescription,
           'categoryimage'=>$categoryimageName,
           'banner'=>$bannerimageName,
+          'categoryimagealttext'=>$request->categoryimagealttext,
+          'banneralttext'=>$request->banneralttext,
+          'metatitle'=>$request->metatitle,
+          'metakeywords'=>$request->metakeywords,
+          'metadescription'=>$request->metadescription,
         ]);
 
         $notification = array(
@@ -86,10 +91,13 @@ class BlogCategoryController extends Controller
         );
 
         $categoryimageName=$oldimage;
-         if($request->hasFile('categoryimage')) {
-             Storage::disk('public')->delete('/uploads/category/' . $oldimage);
+        if($request->hasFile('categoryimage')) {
+            Storage::disk('public')->delete('/uploads/category/' . $oldimage);
             $categoryimageName = 'ci'.hexdec(uniqid()).'.'.request()->categoryimage->getClientOriginalExtension();
             $request->categoryimage->storeAs('uploads/category',$categoryimageName,'public');
+        } elseif($request->has('remove_categoryimage') && $request->remove_categoryimage) {
+            Storage::disk('public')->delete('/uploads/category/' . $oldimage);
+            $categoryimageName = '';
         }
         $bannerimageName=$oldbanner;
          if($request->hasFile('banner')) {

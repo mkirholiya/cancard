@@ -96,6 +96,14 @@
                                                             <?php  $exists = Storage::disk('public')->exists('/uploads/category/'.$category->categoryimage);?>
                                                             @if($exists && $category->categoryimage!=NULL)
                                                                 <img src="{{ asset('storage/uploads/category/'.$category->categoryimage) }}" width="" height="150"/>
+                                                                <div class="mt-2">
+                                                                    <div class="form-check">
+                                                                        <input class="form-check-input" type="checkbox" name="remove_categoryimage" id="remove_categoryimage" value="1">
+                                                                        <label class="form-check-label" for="remove_categoryimage">
+                                                                            Remove Image
+                                                                        </label>
+                                                                    </div>
+                                                                </div>
                                                             @else
 
                                                             @endif

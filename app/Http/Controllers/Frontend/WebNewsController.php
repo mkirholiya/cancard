@@ -40,10 +40,15 @@ class WebNewsController extends Controller
         $slug = $request->slug;
         $paginate_size=config('app.pagination_size');
         $blogcategory = BlogCategory::where('slug',$slug)->with('news')->first();
-        $news = News::where('status','1')->where('category_id', $blogcategory->id)->latest()->paginate($paginate_size);
 
+        if(!$blogcategory) {
+            abort(404);
+        }
+
+        $news = News::where('status','1')->where('category_id', $blogcategory->id)->latest()->paginate($paginate_size);
         $blogcategories = BlogCategory::whereStatus('Active')->latest()->get();
-        return view('frontend.blog.listing',compact('news','blogcategories'));
+
+        return view('frontend.blog.category',compact('news','blogcategories','blogcategory'));
     }
 
     public function newsdetail(Request $request){

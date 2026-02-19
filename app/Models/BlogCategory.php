@@ -15,6 +15,15 @@ class BlogCategory extends Model
         'title',
         'slug',
         'status',
+        'shortdescription',
+        'description',
+        'categoryimage',
+        'banner',
+        'categoryimagealttext',
+        'banneralttext',
+        'metatitle',
+        'metakeywords',
+        'metadescription',
     ];
 
     public function sluggable(): array

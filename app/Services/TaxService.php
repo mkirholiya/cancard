@@ -31,6 +31,16 @@ class TaxService
     }
 
     /**
+     * Check if the tax service is configured with valid API key
+     *
+     * @return bool
+     */
+    public function isConfigured()
+    {
+        return !empty($this->apiKey);
+    }
+
+    /**
      * Calculate tax for given order data
      *
      * @param array $data
