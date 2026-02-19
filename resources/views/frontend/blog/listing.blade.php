@@ -1,9 +1,9 @@
 @extends('layouts.frontend')
-@section('title', 'Blog & Healthcare Insights | News, Trends & Solutions - Cancard')
+@section('title', 'Cancard Blog | Safety, Healthcare & Industrial Insights')
 
 @section('metakeywords', '')
 
-@section('description', 'Read the Cancard blog for healthcare insights, industry trends, medical equipment updates, and practical solutions for hospitals, clinics, and healthcare professionals')
+@section('description', 'Read expert blogs on safety gear, healthcare equipment, PPE, and industrial solutions. Practical guides, tips, and insights for professionals and businesses.')
 
 @section('content')
     <style>
