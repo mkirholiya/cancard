@@ -1,4 +1,8 @@
 {
-    "/js/app.js": "/js/app.js",
-    "/css/app.css": "/css/app.css"
+    "/js/app.js": "/js/app.js?id=f00ce199d007d017c973",
+    "/js/script.js": "/js/script.js?id=dd0ea04251f53ab0d997",
+    "/css/currency.css": "/css/currency.css?id=583951e6aa9613c2f4f3",
+    "/css/custom.css": "/css/custom.css?id=9caffc3c6b1167ad0efb",
+    "/css/main.css": "/css/main.css?id=e15a5f5e0790871a0034",
+    "/css/app.css": "/css/app.css?id=68b329da9893e34099c7"
 }

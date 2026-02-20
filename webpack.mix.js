@@ -12,12 +12,23 @@ const mix = require('laravel-mix');
  */
 
 mix.js('resources/js/app.js', 'public/js')
-    .postCss('resources/css/app.css', 'public/css', [
-        require('postcss-import'),
-        require('tailwindcss'),
-        require('autoprefixer'),
-    ]);
+   .css('resources/css/app.css', 'public/css')
+   .css('resources/assets/css/main.css', 'public/css/main.css')
+   .css('resources/assets/css/custom.css', 'public/css/custom.css')
+   .css('resources/assets/css/currency.css', 'public/css/currency.css')
+   .js('resources/assets/js/script.js', 'public/js/script.js')
+   .setPublicPath('public')
+   .setResourceRoot('/')
+   .options({
+       processCssUrls: false
+   });
 
 if (mix.inProduction()) {
-    mix.version();
+    mix.options({
+        cssNano: {
+            discardComments: { removeAll: true },
+            normalizeWhitespace: true,
+            minifySelectors: true
+        }
+    }).version();
 }

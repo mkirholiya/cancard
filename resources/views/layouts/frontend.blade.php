@@ -76,9 +76,9 @@
 
     <link href="{{ asset('assets/css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/css/fontawesome.min.css') }}" rel="stylesheet">
-    <link href="{{ asset('assets/css/main.css') }}" rel="stylesheet">
-    <link href="{{ asset('frontend/css/custom.css') }}" rel="stylesheet">
-    <link href="{{ asset('frontend/css/currency.css') }}" rel="stylesheet">
+    <link href="{{ mix('css/main.css') }}" rel="stylesheet">
+    <link href="{{ mix('css/custom.css') }}" rel="stylesheet">
+    <link href="{{ mix('css/currency.css') }}" rel="stylesheet">
     <link href="{{ asset('frontend/css/swiper-bundle.min.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/images/icons/favicon.ico') }}" rel="apple-touch-icon-precomposed">
     <link href="{{ asset('assets/images/icons/favicon.ico') }}" rel="shortcut icon" type="image/png">
@@ -87,7 +87,7 @@
     <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('frontend/js/swiper-bundle.min.js') }}"></script>
     <script src="{{ asset('frontend/js/sweetalert2@11.js') }}"></script>
-    <script src="{{ asset('assets/js/script.js') }}"></script>
+    <script src="{{ mix('js/script.js') }}"></script>
     <script type="text/javascript" src="{{ asset('vendor/jsvalidation/js/jsvalidation.min.js')}}"></script>
     @stack('styles')
     @stack('markup')
