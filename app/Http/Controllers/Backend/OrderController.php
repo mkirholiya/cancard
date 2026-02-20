@@ -277,6 +277,15 @@ class OrderController extends Controller
 
         $orderdetail->save();
 
+        // Send email notification when order is shipped
+        if ($status == 'shipped' && $orderdetail->wasChanged('status')) {
+            try {
+                Mail::to($orderdetail->email)->send(new \App\Mail\OrderShippedMail($orderdetail));
+            } catch (\Exception $e) {
+                \Log::error('Failed to send shipped order email: ' . $e->getMessage());
+            }
+        }
+
         if (!empty($purchasedoc) && $status == 'cancelled') {
             $details = [
                 'name' => 'name',
