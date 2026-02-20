@@ -26,50 +26,23 @@
     <meta property="og:url" content="{{ route('productdetail', $productdetails->slug) }}" />
     <meta property="og:description" content="{{ $productdetails->metadescription }}" />
 
-    <script type="application/ld+json">
-    @php
-        // Clean and prepare manual JSON-LD
-        $manualJsonLd = '';
-        if (!empty($productdetails->manual_json_ld)) {
-            $manualJsonLd = $productdetails->manual_json_ld;
-
-            // Clean up the JSON string
-            if (is_string($manualJsonLd)) {
-                // Remove extra quotes and whitespace
-                $manualJsonLd = trim($manualJsonLd, " \t\n\r");
-
-                // Fix if JSON is wrapped in extra quotes
-                if ((substr($manualJsonLd, 0, 1) === '"' && substr($manualJsonLd, -1) === '"') ||
-                    (substr($manualJsonLd, 0, 1) === "'" && substr($manualJsonLd, -1) === "'")) {
-                    $manualJsonLd = substr($manualJsonLd, 1, -1);
-                }
-
-                // Fix escaped newlines and quotes
-                $manualJsonLd = str_replace(['\r\n', '\\"'], ["", '"'], $manualJsonLd);
-            } else {
-                $manualJsonLd = json_encode($manualJsonLd);
-            }
-        }
-    @endphp
-
-    @if(!empty($manualJsonLd))
-        @if(!Request::is('product/*'))
-            {!! $manualJsonLd !!}
-        @endif
+    @if(!empty($productdetails->manual_json_ld) && !Request::is('product/*'))
+        {!! $productdetails->manual_json_ld !!}
     @else
-        {!! json_encode([
-            "@context" => "https://schema.org",
-            "@type" => "Product",
-            "name" => $productdetails->productname,
-            "image" => asset('storage/uploads/product/'.$productdetails->productimage),
-            "description" => strip_tags(html_entity_decode($productdetails->shortdescription)),
-            "brand" => [
-                "@type" => "Organization",
-                "name" => "Cancard"
-            ]
-        ], JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE) !!}
+        <script type="application/ld+json">
+            {
+                "@context" : "https://schema.org",
+                "@type" : "Product",
+                "name" : "{!! $productdetails->productname!!}",
+                "image" : "{!! asset('storage/uploads/product/'.$productdetails->productimage) !!}",
+                "description" : "{!! strip_tags(html_entity_decode($productdetails->shortdescription)) !!}",
+                "brand" : [
+                    "@type" : "Organization",
+                    "name" : "Cancard"
+                ]
+           }
+        </script>
     @endif
-</script>
 @stop
 
 @section('content')
