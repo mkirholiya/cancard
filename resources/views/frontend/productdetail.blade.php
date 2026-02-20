@@ -30,17 +30,17 @@
         {!! $productdetails->manual_json_ld !!}
     @else
         <script type="application/ld+json">
-            {
-                "@context" : "https://schema.org",
-                "@type" : "Product",
-                "name" : "{!! $productdetails->productname!!}",
-                "image" : "{!! asset('storage/uploads/product/'.$productdetails->productimage) !!}",
-                "description" : "{!! strip_tags(html_entity_decode($productdetails->shortdescription)) !!}",
-                "brand" : [
-                    "@type" : "Organization",
-                    "name" : "Cancard"
-                ]
-           }
+        {
+            "@context": "https://schema.org",
+            "@type": "Product",
+            "name": {!! json_encode($productdetails->productname) !!},
+            "image": {!! json_encode(asset('storage/uploads/product/'.$productdetails->productimage)) !!},
+            "description": {!! json_encode(strip_tags(html_entity_decode($productdetails->shortdescription))) !!},
+            "brand": {
+                "@type": "Organization",
+                "name": "Cancard"
+            }
+        }
         </script>
     @endif
 @stop
