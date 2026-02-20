@@ -15,33 +15,38 @@
     @endif
 
     @yield('robots')
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "Cancard Inc.",
-        "url": "https://www.cancard.com",
-        "logo": "https://cancard.com/frontend/img/cancard-logo.png",
-        "description": "Cancard Inc. delivers innovative healthcare, industrial, and AI solutions across North America.",
-        "sameAs": [
-            "https://www.linkedin.com/company/cancard-inc",
-            "https://www.facebook.com/Cancard-Inc-109653311606794"
-        ]
-    }
-    </script>
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "Cancard Inc.",
-        "url": "https://www.cancard.com",
-        "potentialAction": {
-            "@type": "SearchAction",
-            "target": "https://www.cancard.com/search?q={search_term_string}",
-            "query-input": "required name=search_term_string"
+
+    @if(!str_contains(request()->path(), 'product'))
+        <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            "name": "Cancard Inc.",
+            "url": "https://www.cancard.com",
+            "logo": "https://cancard.com/frontend/img/cancard-logo.png",
+            "description": "Cancard Inc. delivers innovative healthcare, industrial, and AI solutions across North America.",
+            "sameAs": [
+                "https://www.linkedin.com/company/cancard-inc",
+                "https://www.facebook.com/Cancard-Inc-109653311606794"
+            ]
         }
-    }
-    </script>
+        </script>
+        <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": "Cancard Inc.",
+            "url": "https://www.cancard.com",
+            "potentialAction": {
+                "@type": "SearchAction",
+                "target": "https://www.cancard.com/search?q={search_term_string}",
+                "query-input": "required name=search_term_string"
+            }
+        }
+        </script>
+
+    @endif
+
 
     @yield('sharingmetatag')
 
