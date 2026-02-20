@@ -490,7 +490,7 @@
     </nav>
     </header>
 
-    <link rel="stylesheet" href="{{ asset('assets/css/homepage.css') }}">
+    <link href="{{ mix('css/homepage.css') }}" rel="stylesheet">
 
     @yield('content')
 

@@ -13,6 +13,7 @@ const mix = require('laravel-mix');
 
 mix.js('resources/js/app.js', 'public/js')
    .css('resources/css/app.css', 'public/css')
+   .css('resources/assets/css/homepage.css', 'public/css/homepage.css')
    .css('resources/assets/css/main.css', 'public/css/main.css')
    .css('resources/assets/css/custom.css', 'public/css/custom.css')
    .css('resources/assets/css/currency.css', 'public/css/currency.css')
