@@ -53,11 +53,9 @@
     @endphp
 
     @if(!empty($manualJsonLd))
-
         @if(!Request::is('product/*'))
             {!! $manualJsonLd !!}
         @endif
-
     @else
         {!! json_encode([
             "@context" => "https://schema.org",
