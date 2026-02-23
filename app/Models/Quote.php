@@ -20,6 +20,7 @@ class Quote extends Model
         'firstname',
         'lastname',
         'email',
+        'phone',
         'message',
         'quote_file',
         'status',

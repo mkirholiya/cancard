@@ -30,23 +30,15 @@
                     <table class="table table-bordered align-middle">
                         <thead class="thead-light">
                             <tr>
-                                <th style="width:40px;"></th>
                                 <th style="width:90px;"></th>
                                 <th>Product</th>
                                 <th style="width:160px;">Quantity</th>
+                                <th style="width:50px;">Action</th>
                             </tr>
                         </thead>
                         <tbody>
                         @foreach($quoteitems as $quoteitem)
                             <tr>
-                                {{-- Remove --}}
-                                <td class="text-center">
-                                    <input type="hidden" name="quoteid[{{$quoteitem->id}}]" value="{{$quoteitem->id}}">
-                                    <a href="{{ route('removequoteitem',$quoteitem->id) }}" class="text-danger">
-                                        <i class="fas fa-times"></i>
-                                    </a>
-                                </td>
-
                                 {{-- Image --}}
                                 <td>
                                     <a href="{{ route('productdetail',$quoteitem->slug) }}">
@@ -92,6 +84,14 @@
                                         </div>
                                     </div>
                                 </td>
+
+                                {{-- Action/Delete --}}
+                                <td class="text-center">
+                                    <input type="hidden" name="quoteid[{{$quoteitem->id}}]" value="{{$quoteitem->id}}">
+                                    <button type="button" class="btn btn-sm btn-danger" onclick="confirmDelete({{$quoteitem->id}})" title="Remove item">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </td>
                             </tr>
                         @endforeach
                         </tbody>
@@ -106,17 +106,28 @@
                 <div class="card-body">
                     <form method="POST" action="{{ route('requestquote') }}" id="request-quote-form">
                         @csrf
+                        @if(Auth::check())
+                            @php
+                                $user = Auth::user();
+                                $userNameParts = explode(' ', $user->name, 2);
+                                $firstName = $userNameParts[0] ?? '';
+                                $lastName = $userNameParts[1] ?? '';
+                            @endphp
+                        @endif
                         <div class="form-group">
-                            <input class="form-control" name="firstname" placeholder="First Name">
+                            <input class="form-control" name="firstname" placeholder="First Name" value="{{ Auth::check() ? $firstName : old('firstname') }}" {{ Auth::check() ? 'readonly' : '' }} required>
                         </div>
                         <div class="form-group">
-                            <input class="form-control" name="lastname" placeholder="Last Name">
+                            <input class="form-control" name="lastname" placeholder="Last Name" value="{{ Auth::check() ? $lastName : old('lastname') }}" {{ Auth::check() ? 'readonly' : '' }} required>
                         </div>
                         <div class="form-group">
-                            <input type="email" class="form-control" name="email" placeholder="Email">
+                            <input type="email" class="form-control" name="email" placeholder="Email" value="{{ Auth::check() ? Auth::user()->email : old('email') }}" {{ Auth::check() ? 'readonly' : '' }} required>
                         </div>
                         <div class="form-group">
-                            <textarea class="form-control" name="message" rows="4" placeholder="Message"></textarea>
+                            <input type="tel" class="form-control" name="phone" placeholder="Phone Number" value="{{ Auth::check() ? Auth::user()->phoneno : old('phone') }}">
+                        </div>
+                        <div class="form-group">
+                            <textarea class="form-control" name="message" rows="4" placeholder="Please describe your request in detail..." required>{{ old('message') }}</textarea>
                         </div>
                         <button type="submit" class="btn btn-primary btn-block">
                             Submit Quote
@@ -153,6 +164,32 @@ document.querySelectorAll('.qty-btn').forEach(button => {
         document.getElementById('updateQuoteForm').submit();
     });
 });
+
+function confirmDelete(itemId) {
+    Swal.fire({
+        title: 'Remove from Quote?',
+        text: "Do you want to remove this item from your quote request?",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, remove it!'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            $.ajax({
+                url: '{{ route('removequoteitem', '') }}/' + itemId,
+                type: 'GET',
+                success: function(response) {
+                    toastr.success('Item removed successfully');
+                    location.reload();
+                },
+                error: function() {
+                    toastr.error('Error occurred while removing item');
+                }
+            });
+        }
+    });
+}
 </script>
 
 {!! JsValidator::formRequest('App\Http\Requests\Frontend\QuoteRequest', '#request-quote-form') !!}

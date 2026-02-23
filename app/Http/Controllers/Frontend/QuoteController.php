@@ -173,6 +173,7 @@ class QuoteController extends Controller
             'firstname' => $request->firstname,
             'lastname' => $request->lastname,
             'email' => $request->email,
+            'phone' => $request->phone,
             'message' => $request->message,
             'created_at' => Carbon::now(),
             //  'userid' => $userid,

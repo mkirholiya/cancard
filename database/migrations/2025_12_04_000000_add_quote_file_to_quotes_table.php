@@ -10,6 +10,7 @@ class AddQuoteFileToQuotesTable extends Migration
     {
         Schema::table('quotes', function (Blueprint $table) {
             $table->string('quote_file')->nullable()->after('message');
+            $table->string('phone')->nullable()->after('email');
         });
     }
 
@@ -17,6 +18,7 @@ class AddQuoteFileToQuotesTable extends Migration
     {
         Schema::table('quotes', function (Blueprint $table) {
             $table->dropColumn('quote_file');
+            $table->dropColumn('phone');
         });
     }
 }

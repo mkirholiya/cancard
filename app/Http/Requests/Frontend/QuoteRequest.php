@@ -27,6 +27,7 @@ class QuoteRequest extends FormRequest
             'firstname' => 'required|min:3|max:255',
             'lastname' => 'required|min:3|max:255',
             'email' => 'required|email',
+            'phone' => 'nullable|string|max:20',
             'message' => 'required|min:3|max:800',
         ];
     }
