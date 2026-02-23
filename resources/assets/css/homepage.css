@@ -33,10 +33,10 @@
     top: 3px;
 }
 .hero-buttons .hero-btn--white::after {
-  background: url(../images/icons/arrow-right-white.svg) no-repeat center / cover;
+  background: url(/assets/images/icons/arrow-right-white.svg) no-repeat center / cover;
 }
 .hero-buttons .hero-btn--blue::after {
-  background: url(../images/icons/arrow-right-blue.svg) no-repeat center / contain;
+  background: url(/assets/images/icons/arrow-right-blue.svg) no-repeat center / contain;
 }
 
 /* Homepage About Section */
