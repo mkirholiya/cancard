@@ -34,11 +34,7 @@ class BlogRequest extends FormRequest
             'metakeywords' => 'nullable|max:255',
             'metadescription' => 'nullable|max:255',
 
-            'markup' => ['nullable', 'max:3000', function ($attribute, $value, $fail) {
-                if (!is_null($value) && !is_object(json_decode($value)) && json_last_error() !== JSON_ERROR_NONE) {
-                    $fail('The '.$attribute.' must be valid JSON.');
-                }
-            }],
+            'markup' => ['nullable', 'max:5000'],
             'status' => 'required|in:0,1',
         ];
     }
@@ -65,8 +61,7 @@ class BlogRequest extends FormRequest
             'metatitle.max' => 'The meta title may not be greater than 255 characters.',
             'metakeywords.max' => 'The meta keywords may not be greater than 255 characters.',
             'metadescription.max' => 'The meta description may not be greater than 255 characters.',
-            'markup.max' => 'The markup may not be greater than 3000 characters.',
-            'markup.json' => 'The markup must be valid JSON.',
+            'markup.max' => 'The markup may not be greater than 5000 characters.',
             'status.required' => 'The status field is required.',
             'status.in' => 'The status must be 0 or 1.',
         ];

@@ -11,6 +11,7 @@ use App\Models\Category;
 use App\Models\Customerpricing;
 use App\Models\Application;
 use App\Models\Product;
+use App\Models\HomepageReview;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Pagination\Paginator;
@@ -51,8 +52,10 @@ class IndexController extends Controller
 
             }
         $news=News::where('status', '1')->latest()->get();
+        $reviews=HomepageReview::active()->ordered()->limit(5)->get();
+        // Debug: Check if reviews exist
         //return view('frontend.index',compact('categories','subcategories','latestproducts'));
-        return view('frontend.index',compact('topproducts','news'));
+        return view('frontend.index',compact('topproducts','news','reviews'));
     }
 
     public function new(){
