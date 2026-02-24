@@ -111,7 +111,6 @@
                         <a href="{{ route('productdetail', $product->slug) }}">
                             <img
                                 src="{{ asset($thumbnailPath) }}"
-                                onerror="this.src='{{ asset($fallbackPath) }}'"
                                 class="card-img-top img-fluid"
                                 alt="{{ $productImgAlt }}">
                         </a>
