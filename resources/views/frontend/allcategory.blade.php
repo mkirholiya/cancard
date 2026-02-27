@@ -15,7 +15,7 @@
             <div class="row align-items-center">
                 <div class="col-lg-8">
                     <div class="text-white">
-                        <h4 class="mb-1 font-weight-bold text-white"><i class="fas fa-gift mr-2 text-warning"></i>Register to access these great benefits!</h4>
+                        <h1 class="mb-1 font-weight-bold text-white h4"><i class="fas fa-gift mr-2 text-warning"></i>Register to access these great benefits!</h1>
                         <p class="text-white small mb-2">Cancard offers collaborative solutions to an unique and diverse markets it serves, focusing attention on the specific needs and requirements of each client.</p>
                         <div class="row">
                             <div class="col-6">
