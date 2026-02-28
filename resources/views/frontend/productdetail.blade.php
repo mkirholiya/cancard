@@ -198,7 +198,7 @@
                                                                     {{ formatAmount($productdetails->price) }}
                                                                 </span>
                                                             @else
-                                                                <span class="ps-product__price sale text-decoration-line-through h4 text-secondary" id="productprice" translate="no">
+                                                                <span class="ps-product__price sale h4" id="productprice" translate="no">
                                                                     {{ formatAmount($productdetails->price) }}
                                                                 </span>
                                                             @endif
