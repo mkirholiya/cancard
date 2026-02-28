@@ -359,6 +359,26 @@ $(document).ready(function () {
         $submenu.stop(true, true).slideToggle(150);
     });
 
+    // Desktop hover menu - simplified
+    $('.navbar-nav .nav-item.dropdown').hover(
+        function() {
+            $(this).find('> .dropdown-menu').stop(true, true).fadeIn(200);
+        },
+        function() {
+            $(this).find('> .dropdown-menu').stop(true, true).fadeOut(200);
+        }
+    );
+
+    // Desktop submenu hover
+    $('.dropdown-submenu').hover(
+        function() {
+            $(this).find('> .dropdown-menu').stop(true, true).fadeIn(200);
+        },
+        function() {
+            $(this).find('> .dropdown-menu').stop(true, true).fadeOut(200);
+        }
+    );
+
     window.Swaltoastr = Swal.mixin({
         toast: true,
         position: 'top-end',

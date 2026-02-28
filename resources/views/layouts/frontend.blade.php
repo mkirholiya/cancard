@@ -406,7 +406,7 @@
 
 
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle {{ Request::routeIs('categorydetail') ? 'menuactive' : '' }}" href="{{ route('allproductscategory') }}" data-toggle="dropdown">Products</a>
+                        <a class="nav-link dropdown-toggle {{ Request::routeIs('categorydetail') ? 'menuactive' : '' }}" href="{{ route('allproductscategory') }}">Products</a>
                         <div class="dropdown-menu">
                             @foreach($headercategories as $category)
                                 @if($category->parentid == null)
@@ -438,7 +438,7 @@
                     @foreach($headerindustries as $headerindustry)
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle {{ (Request::segment(1) === 'application' && Request::segment(2) === $headerindustry->slug) ? 'menuactive' : '' }}"
-                                href="{{ route('applicationdetail', $headerindustry->slug) }}" data-toggle="dropdown">
+                                href="{{ route('applicationdetail', $headerindustry->slug) }}">
                                 {{ $headerindustry->applicationname }}
                             </a>
                             <div class="dropdown-menu">
