@@ -236,7 +236,7 @@
                                 <input name="add_option_price[]" type="text" class="form-control" id="add_option_price" value="">
                             </div>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-3 d-none">
                             <div class="mb-3">
                                 <label for="add_option_discountprice" class="form-label">Option Discount Price</label>
                                 <input name="add_option_discountprice[]" type="text" class="form-control" id="add_option_discountprice" value="">
@@ -244,7 +244,10 @@
                         </div>
                         <div class="col-md-3">
                             <div class="mb-3">
-                                <a href="#" class="remove-lnk newoptionremovelnk">Remove</a>
+                                <label class="form-label">&nbsp;</label><br>
+                                <button type="button" class="btn btn-danger remove-lnk newoptionremovelnk" data-id="7">
+                                    <i class="mdi mdi-delete"></i>
+                                </button>
                             </div>
                         </div>`;
                         newoptionhtml=newoptionhtml+'</div>';

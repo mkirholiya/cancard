@@ -500,6 +500,19 @@
                                     'promoCodeModal')).hide();
                                 CouponsDatatable.table.ajax.reload(null, false);
                             }
+                        },
+                        error: (xhr) => {
+                            if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors) {
+                                // Show validation errors
+                                const errors = xhr.responseJSON.errors;
+                                let errorMessage = 'Validation Error:\n';
+                                for (const field in errors) {
+                                    errorMessage += errors[field].join('\n') + '\n';
+                                }
+                                toastr.error(errorMessage.trim());
+                            } else {
+                                toastr.error('Something went wrong!');
+                            }
                         }
                     });
                 });

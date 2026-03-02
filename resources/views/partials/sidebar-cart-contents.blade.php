@@ -6,12 +6,26 @@
 
     $subtotal = 0;
     foreach ($cartItems as $item) {
-        if (!auth()->check()) {
-            $price = !empty($item->product->price) ? $item->product->price : $item->product->discountprice;
-        } else {
-            $price = $item->product->getCustomerDiscountPrice() ?: $item->product->getCustomerPrice();
+        // Get the specific option for this cart item
+        $optionPrice = 0;
+        if ($item->optionid) {
+            $productOption = \App\Models\Productoptions::find($item->optionid);
+            if ($productOption) {
+                $optionPrice = $productOption->price;
+            }
         }
-        $subtotal += $price * $item->qty;
+
+        if (!auth()->check()) {
+            $basePrice = !empty($item->product->price) ? $item->product->price : $item->product->discountprice;
+            $displayPrice = $basePrice + $optionPrice;
+        } else {
+            $displayPrice = $item->product->getCustomerDiscountPrice() ?: $item->product->getCustomerPrice();
+            // Add option price to customer price
+            if ($optionPrice > 0) {
+                $displayPrice = $displayPrice + $optionPrice;
+            }
+        }
+        $subtotal += $displayPrice * $item->qty;
     }
     $subtotal = $subtotal ?? 0;
 
@@ -32,12 +46,28 @@
     <div class="flex-grow-1 mt-3" style="max-height: 200px; overflow-y: auto;">
         @foreach ($cartItems as $item)
             @php
-                if (!auth()->check()) {
-                    $price = !empty($item->product->price) ? $item->product->price : $item->product->discountprice;
-                } else {
-                    $price = $item->product->getCustomerDiscountPrice() ?: $item->product->getCustomerPrice();
+                // Get the specific option for this cart item
+                $optionPrice = 0;
+                $optionDiscountPrice = 0;
+                if ($item->optionid) {
+                    $productOption = \App\Models\Productoptions::find($item->optionid);
+                    if ($productOption) {
+                        $optionPrice = $productOption->price;
+                        $optionDiscountPrice = $productOption->discountprice ?: $productOption->price;
+                    }
                 }
-                $lineTotal = $price * $item->qty;
+
+                if (!auth()->check()) {
+                    $basePrice = !empty($item->product->price) ? $item->product->price : $item->product->discountprice;
+                    $displayPrice = $basePrice + $optionPrice;
+                } else {
+                    $displayPrice = $item->product->getCustomerDiscountPrice() ?: $item->product->getCustomerPrice();
+                    // Add option price to customer price
+                    if ($optionPrice > 0) {
+                        $displayPrice = $displayPrice + $optionPrice;
+                    }
+                }
+                $lineTotal = $displayPrice * $item->qty;
             @endphp
 
             <div class="media{{ $loop->last ? '': ' border-bottom mb-3' }}" data-cartproduct="{{ $item->product->id }}">
@@ -49,6 +79,9 @@
                     <div class="d-flex justify-content-between">
                         <a href="{{ url('product/' . $item->product->slug) }}" class="mb-1 small pr-4 cart-item-text">
                             {{ $item->product->productname }}
+                            @if ($item->optionid && isset($productOption))
+                                <br><small class="text-muted">{{ $productOption->optionname }}</small>
+                            @endif
                         </a>
                         <a href="#" class="small pr-3 remove-cartitem" data-row-id="{{ $item->id }}" data-removeproduct="{{ $item->product->id }}">
                             <i class="fa fa-trash-alt text-danger"></i>
@@ -56,18 +89,7 @@
                     </div>
                     <div class="d-flex align-items-center justify-content-between pb-2">
                         <div class="small text-success">
-                            @if (!auth()->check())
-                                @php
-                                    $displayPrice = !empty($item->product->price) ? $item->product->price : $item->product->discountprice;
-                                @endphp
-                                {{ formatAmount($displayPrice) }}
-                            @else
-                                @if ($item->product->getCustomerDiscountPrice())
-                                    <span>{{ formatAmount($item->product->getCustomerDiscountPrice()) }}</span>
-                                @else
-                                    {{ formatAmount($item->product->getCustomerPrice()) }}
-                                @endif
-                            @endif
+                            {{ formatAmount($displayPrice) }}
                             <i class="fa fa-times"></i> {{ $item->qty }}
                         </div>
                     </div>

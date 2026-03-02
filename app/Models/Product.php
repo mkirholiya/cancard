@@ -45,6 +45,11 @@ class Product extends Model
         return $this->price;
     }
 
+    public function productoption()
+    {
+        return $this->hasOne(Productoptions::class, 'productid', 'id');
+    }
+
     public function getCustomerDiscountPrice()
     {
         if (auth()->check()) {

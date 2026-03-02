@@ -1076,6 +1076,26 @@
         }
     </script>
 
+    <script>
+        function productoptionprice(){
+            var price = $('#productoptionid option:selected').data('price');
+            price = parseFloat(price).toFixed(2);
+
+            var discountPrice = parseFloat($('#productdiscountprice').data('price')).toFixed(2);
+            var price = parseFloat(price).toFixed(2);
+            var totalDiscountPrice = parseFloat(discountPrice) + parseFloat(price);
+            $('#productdiscountprice').html('$' + totalDiscountPrice.toFixed(2));
+
+            var originalPrice = parseFloat($('#productprice').data('price')).toFixed(2);
+            var totalOriginalPrice = parseFloat(originalPrice) + parseFloat(price);
+            $('#productprice').html('$' + totalOriginalPrice.toFixed(2));
+
+        }
+        $(document).ready(function () {
+            productoptionprice();
+        })
+    </script>
+
     <!-- Quote Management Scripts -->
     <script type="text/javascript">
         function addToQuote() {
@@ -1105,6 +1125,7 @@
         }
 
         function addToCart(id, qty = 1) {
+            var optionId = $('#productoptionid').val() || null;
             $.ajax({
                 type: "POST",
                 dataType: 'json',
@@ -1112,6 +1133,7 @@
                     id,
                     _token: $('meta[name="csrf-token"]').attr('content'),
                     qty: qty,
+                    optionid: optionId,
                 },
                 url: "{{ url('/cart/data/store') }}/"+id,
                 success:function(data){

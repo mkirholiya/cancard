@@ -180,8 +180,14 @@ class CartController extends Controller
                     //$optionprice=$itemoptiondetail->price;
                     //$optionfinalprice=$this->getoptionfinalprice($itemoptiondetail->id);
                     $item->optionname = $itemoptiondetail->optionname;
-                    $item->product->price = $itemoptiondetail->price;
-                    $item->product->discountprice = $itemoptiondetail->discountprice;
+                    // Add option price to base product price instead of replacing
+                    $baseProduct = Product::find($item->productid);
+                    $item->product->price = $baseProduct->price + $itemoptiondetail->price;
+                    if ($itemoptiondetail->discountprice) {
+                        $item->product->discountprice = $baseProduct->discountprice + $itemoptiondetail->discountprice;
+                    } else {
+                        $item->product->discountprice = $baseProduct->discountprice + $itemoptiondetail->price;
+                    }
                 }
 
             }
@@ -240,16 +246,41 @@ class CartController extends Controller
         $sessionid = Session::getId();
         $cartitems = Cart::where('sessionid', $sessionid)->get();
 
+        // Check if tax should be shown (default to false for cart page)
+        $showTax = $request->get('show_tax', false);
+
         $subtotalamount = 0;
-        foreach ($cartitems as $cartitem) {
-            $product = Product::find($cartitem->productid);
-            if ($product) {
-                if ($product->discountprice != '') {
-                    $subtotalamount += $product->discountprice * $cartitem->qty;
-                } else {
-                    $subtotalamount += $product->price * $cartitem->qty;
+
+        // Use the same cart items with modified prices as GetCartProduct method
+        $cartitems = Cart::with('product')
+            ->where('sessionid', $sessionid)
+            ->get();
+
+        foreach ($cartitems as $item) {
+            $item->optionname = '';
+            if ($item->optionid != null || $item->optionid != '') {
+                $itemoptiondetail = Productoptions::findorfail($item->optionid);
+                if ($itemoptiondetail) {
+                    $item->optionname = $itemoptiondetail->optionname;
+                    // Add option price to base product price instead of replacing
+                    $baseProduct = Product::find($item->productid);
+                    $item->product->price = $baseProduct->price + $itemoptiondetail->price;
+                    if ($itemoptiondetail->discountprice) {
+                        $item->product->discountprice = $baseProduct->discountprice + $itemoptiondetail->discountprice;
+                    } else {
+                        $item->product->discountprice = $baseProduct->discountprice + $itemoptiondetail->price;
+                    }
                 }
             }
+            $item = $this->customerpricing($item);
+
+            // Apply auth/guest pricing logic
+            if (auth()->check()) {
+                $price = $item->product->discountprice ?: $item->product->price;
+            } else {
+                $price = $item->product->price;
+            }
+            $subtotalamount += $price * $item->qty;
         }
 
         $totalamount = $subtotalamount;
@@ -326,11 +357,12 @@ class CartController extends Controller
                 <div class="d-flex justify-content-between mb-2">
                     <span>Subtotal</span>
                     <strong>' . formatAmount($subtotalamount) . '</strong>
-                </div>
+                </div>' .
+                ($showTax ? '
                 <div class="d-flex justify-content-between mb-2">
                     <span>Tax</span>
                     <strong>' . formatAmount($taxamount) . '</strong>
-                </div>
+                </div>' : '') . '
                 <div class="d-flex justify-content-between mb-2 text-success">
                     <span>Coupon (' . $couponname . ')</span>
                     <strong>- ' . formatAmount($discount_amount) . '</strong>
@@ -346,11 +378,12 @@ class CartController extends Controller
                 <div class="d-flex justify-content-between mb-2">
                     <span>Subtotal</span>
                     <strong>' . formatAmount($subtotalamount) . '</strong>
-                </div>
+                </div>' .
+                ($showTax ? '
                 <div class="d-flex justify-content-between mb-2">
                     <span>Tax</span>
                     <strong>' . formatAmount($taxamount) . '</strong>
-                </div>
+                </div>' : '') . '
                 <hr>
                 <div class="d-flex justify-content-between font-weight-bold">
                     <span>Total Amount</span>

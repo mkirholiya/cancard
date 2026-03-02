@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Frontend\CheckoutRequest;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -199,16 +200,19 @@ class CheckoutController extends Controller
                 $itemoptiondetail = Productoptions::findorfail($item->optionid);
                 if ($itemoptiondetail) {
                     $item->optionname = $itemoptiondetail->optionname;
-                    $item->product->price = $itemoptiondetail->price;
-                    $item->product->discountprice = $itemoptiondetail->discountprice;
+                    // Add option price to base product price instead of replacing
+                    $baseProduct = Product::find($item->productid);
+                    $item->product->price = $baseProduct->price + $itemoptiondetail->price;
+                    if ($itemoptiondetail->discountprice) {
+                        $item->product->discountprice = $baseProduct->discountprice + $itemoptiondetail->discountprice;
+                    } else {
+                        $item->product->discountprice = $baseProduct->discountprice + $itemoptiondetail->price;
+                    }
                 }
             }
-            // Remove customerpricing call - method was deleted as unused
-            if ($item->product->discountprice != '') {
-                $subtotalamount = $subtotalamount + ($item->product->discountprice * $item->qty);
-            } else {
-                $subtotalamount = $subtotalamount + ($item->product->price * $item->qty);
-            }
+            // Use authenticated user pricing logic (checkout is only for logged-in users)
+            $price = $item->product->discountprice ?: $item->product->price;
+            $subtotalamount += $price * $item->qty;
         }
         return $subtotalamount;
     }
@@ -392,10 +396,23 @@ class CheckoutController extends Controller
             $responseData = json_decode($response->getContent(), true);
             $taxAmount = $responseData['tax_amount'] ?? 0;
 
+            // Use fallback tax if API returns zero or fails
+            if ($taxAmount == 0) {
+                $fallbackRate = env('TAX_FALLBACK_RATE', 0.13);
+                if ($fallbackRate > 0) {
+                    $taxAmount = round($amount * $fallbackRate, 2);
+                }
+            }
+
             return $taxAmount;
 
         } catch (\Exception $e) {
-            return 0; // Return 0 tax on failure to not block checkout
+            // Use fallback tax when API fails
+            $fallbackRate = env('TAX_FALLBACK_RATE', 0.13);
+            if ($fallbackRate > 0) {
+                return round($amount * $fallbackRate, 2);
+            }
+            return 0;
         }
     }
 
@@ -445,11 +462,16 @@ class CheckoutController extends Controller
                 $itemoptiondetail = Productoptions::findorfail($item->optionid);
                 if ($itemoptiondetail) {
                     $item->optionname = $itemoptiondetail->optionname;
-                    $item->product->price = $itemoptiondetail->price;
-                    $item->product->discountprice = $itemoptiondetail->discountprice;
+                    // Add option price to base product price instead of replacing
+                    $baseProduct = Product::find($item->productid);
+                    $item->product->price = $baseProduct->price + $itemoptiondetail->price;
+                    if ($itemoptiondetail->discountprice) {
+                        $item->product->discountprice = $baseProduct->discountprice + $itemoptiondetail->discountprice;
+                    } else {
+                        $item->product->discountprice = $baseProduct->discountprice + $itemoptiondetail->price;
+                    }
                 }
             }
-            // Remove customerpricing call - method was deleted as unused
         }
         return $cartitems;
     }

@@ -232,12 +232,12 @@
 
                                     <div class="d-flex justify-content-between py-2">
                                         <div>Tax</div>
-                                        <div id="tax-amount">{{ formatAmount($carttotals['tax_amount'] ?? 0) }}</div>
+                                        <div id="tax-amount">{{ formatAmount($carttotals['tax_amount'] ? $carttotals['tax_amount'] : 0) }}</div>
                                     </div>
 
                                     <div class="d-flex justify-content-between py-2 font-weight-bold">
                                         <div>Total</div>
-                                        <div id="total-amount">{{ formatAmount($carttotals['total_with_tax'] ?? $carttotals['total_amount']) }}</div>
+                                        <div id="total-amount">{{ formatAmount($carttotals['total_with_tax'] ? $carttotals['total_with_tax'] : $carttotals['total_amount']) }}</div>
                                     </div>
 
                                     <!-- PAYMENT METHODS -->
@@ -361,7 +361,7 @@
             const ajaxData = {
                 _token: $('meta[name="csrf-token"]').attr('content'),
                 amount: getSubtotalAmount(),
-                shipping: getSelectedShippingRate() || 0
+                shipping: 0  // Tax calculated on subtotal only, shipping added later
             };
 
             // Check if using address_id or direct form fields
@@ -384,17 +384,23 @@
                     // Show loading state
                 },
                 success: function(response) {
-                    if (response.tax_amount) {
+                    if (response.tax_amount && response.tax_amount > 0) {
                         $('#tax-amount').text(formatAmount(response.tax_amount)).parent().show();
                         updateTotalDisplay(response.tax_amount);
                     } else {
-                        $('#tax-amount').parent().hide();
-                        updateTotalDisplay();
+                        // Apply fallback tax when API returns zero
+                        const subtotal = getSubtotalAmount();
+                        const fallbackTax = subtotal * 0.13; // 13% fallback rate
+                        $('#tax-amount').text(formatAmount(fallbackTax)).parent().show();
+                        updateTotalDisplay(fallbackTax);
                     }
                 },
                 error: function(xhr, status, error) {
-                    $('#tax-amount').parent().hide();
-                    updateTotalDisplay();
+                    // Apply fallback tax when API fails
+                    const subtotal = getSubtotalAmount();
+                    const fallbackTax = subtotal * 0.13; // 13% fallback rate
+                    $('#tax-amount').text(formatAmount(fallbackTax)).parent().show();
+                    updateTotalDisplay(fallbackTax);
                 }
             });
         }
@@ -502,10 +508,9 @@
                         // Select first rate by default
                         if (response.rates.length > 0) {
                             const firstRate = response.rates[0];
-                            const firstRateValue = 'rate_' + firstRate.rate_id;
                             $(`#rate_${firstRate.rate_id}`).prop('checked', true);
-                            // Set hidden input value for first rate - store the rate_id with prefix
-                            $('#selected-shipping-rate').val(firstRateValue);
+                            // Store the shipping amount directly in hidden input
+                            $('#selected-shipping-rate').val(firstRate.shipping_amount.amount);
                             // Update display with first rate amount
                             updateShippingDisplay(firstRate.shipping_amount.amount);
                         }
@@ -544,7 +549,7 @@
 
         // Handle shipping rate selection
         $(document).on('change', 'input[name="shipping_rate"]', function() {
-            const selectedRateId = $(this).val(); // This should be 'rate_xxx' format
+            const selectedRateId = $(this).val(); // This is 'rate_xxx' format
 
             // Find the rate data from the global rates array
             const actualRateId = selectedRateId.replace('rate_', '');
@@ -552,11 +557,8 @@
 
             if (selectedRate) {
                 const selectedAmount = selectedRate.shipping_amount.amount;
-
-                // Store the full rate ID with 'rate_' prefix (this gets submitted with form)
-                // The hidden input stores the amount for display only
+                // Store the shipping amount directly
                 $('#selected-shipping-rate').val(selectedAmount);
-
                 // Update shipping display
                 updateShippingDisplay(selectedAmount);
             }
@@ -590,18 +592,18 @@
         function updateShippingDisplay(shippingAmount) {
             $('#shipping-amount').text(formatAmount(shippingAmount));
 
-            // Recalculate tax with shipping amount
+            // Recalculate tax with shipping amount - tax calculation will update total
             setTimeout(calculateTax, 100);
-
-            // Update total display with current tax amount
-            const currentTaxAmount = parseFloat($('#tax-amount').text().replace(/[^0-9.-]+/g, '')) || 0;
-            updateTotalDisplay(currentTaxAmount);
         }
 
         // Get selected shipping rate
         function getSelectedShippingRate() {
             const selectedRate = $('#selected-shipping-rate').val();
-            return selectedRate ? parseFloat(selectedRate) : 0;
+            // Handle empty, undefined, or invalid values
+            if (!selectedRate || selectedRate === '' || selectedRate === '0' || isNaN(parseFloat(selectedRate))) {
+                return 0;
+            }
+            return parseFloat(selectedRate);
         }
 
         function getBillingAddressData() {
@@ -668,8 +670,8 @@
         }
 
         function getSubtotalAmount() {
-            // Get subtotal from cart totals
-            return {{ $carttotals['total_amount'] }};
+            // Get subtotal (pre-discount) for tax calculation
+            return {{ $carttotals['subtotal'] }};
         }
 
         function updateTotalDisplay(taxAmount = 0) {
@@ -679,11 +681,8 @@
             $('#total-amount').text(formatAmount(total));
         }
 
-        function formatAmount(amount) {
-            return new Intl.NumberFormat('en-CA', {
-                style: 'currency',
-                currency: 'CAD'
-            }).format(amount);
+        function formatAmount(amount, currency='$') {
+            return currency + parseFloat(amount.toFixed(2));
         }
 
         $(document).ready(function() {

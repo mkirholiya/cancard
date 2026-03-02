@@ -469,7 +469,7 @@
                                                                     @enderror
                                                                 </div>
                                                             </div>
-                                                            <div class="col-md-3">
+                                                            <div class="col-md-3 d-none">
                                                                 <div class="mb-3">
                                                                     <label for="option_discountprice" class="form-label">Option Discount Price</label>
                                                                     <input name="option_discountprice[{{$productoption->id}}]" type="text" class="form-control" id="option_discountprice" value="{{$productoption->discountprice}}">

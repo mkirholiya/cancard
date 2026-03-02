@@ -49,7 +49,7 @@
                             @foreach($cartitems as $cartitem)
                             <div class="cart-item-card mb-3 border rounded p-3" data-cart-id="{{$cartitem->id}}"
                                 data-product-id="{{$cartitem->product->id}}"
-                                data-price="{{$cartitem->product->discountprice ?: $cartitem->product->price}}"
+                                data-price="{{$cartitem->product->price}}"
                                 data-discount-price="{{$cartitem->product->discountprice}}"
                                 data-weight="{{$cartitem->product->weight}}"
                                 data-weight-unit="{{$cartitem->product->weight_unit}}"
@@ -111,13 +111,17 @@
                                             <!-- Price -->
                                             <div class="col-12 col-sm-4 col-md-5 mb-2 mb-sm-0 ">
                                                 <div class="price-display">
-                                                    @if($cartitem->product->discountprice!='')
-                                                        <div class="text-primary font-weight-bold">
-                                                            {{ formatAmount($cartitem->product->discountprice) }} <small class="text-muted text-decoration-line-through">{{ formatAmount($cartitem->product->price) }}</small>
-                                                        </div>
+                                                    @auth
+                                                        @if($cartitem->product->discountprice!='')
+                                                            <div class="text-primary font-weight-bold">
+                                                                {{ formatAmount($cartitem->product->discountprice) }} <small class="text-muted text-decoration-line-through">{{ formatAmount($cartitem->product->price) }}</small>
+                                                            </div>
+                                                        @else
+                                                            <div class="font-weight-bold">{{ formatAmount($cartitem->product->price) }}</div>
+                                                        @endif
                                                     @else
                                                         <div class="font-weight-bold">{{ formatAmount($cartitem->product->price) }}</div>
-                                                    @endif
+                                                    @endauth
                                                 </div>
                                             </div>
 
@@ -144,13 +148,19 @@
                                             <div class="col-12 col-sm-4 col-md-3 text-center text-md-right">
                                                 <div class="subtotal-display">
                                                     <div class="font-weight-bold item-subtotal" data-cart-id="{{$cartitem->id}}">
-                                                        @if($cartitem->product->discountprice!='')
-                                                            @php $subtotalamount += $cartitem->product->discountprice * $cartitem->qty; @endphp
-                                                            {{ formatAmount($cartitem->product->discountprice * $cartitem->qty) }}
+                                                        @auth
+                                                            @if($cartitem->product->discountprice!='')
+                                                                @php $subtotalamount += $cartitem->product->discountprice * $cartitem->qty; @endphp
+                                                                {{ formatAmount($cartitem->product->discountprice * $cartitem->qty) }}
+                                                            @else
+                                                                @php $subtotalamount += $cartitem->product->price * $cartitem->qty; @endphp
+                                                                {{ formatAmount($cartitem->product->price * $cartitem->qty) }}
+                                                            @endif
                                                         @else
                                                             @php $subtotalamount += $cartitem->product->price * $cartitem->qty; @endphp
                                                             {{ formatAmount($cartitem->product->price * $cartitem->qty) }}
-                                                        @endif
+                                                        @endauth
+
                                                     </div>
                                                 </div>
                                             </div>
@@ -815,6 +825,10 @@
 @push('scripts')
 <script>
 $(document).ready(function() {
+    // Store user auth status for JavaScript use
+    var isAuthenticated = {{ auth()->check() ? '1' : '0' }};
+
+
     // Save for later functionality
     $(document).on('click', '.save-for-later-btn', function() {
         var cartId = $(this).data('id');
@@ -1085,7 +1099,17 @@ $(document).ready(function() {
         var card = $('.cart-item-card[data-cart-id="' + cartId + '"]');
         var price = parseFloat(card.data('price'));
         var discountPrice = parseFloat(card.data('discount-price')) || 0;
-        var actualPrice = discountPrice > 0 ? discountPrice : price;
+
+        // Apply same auth/guest logic as Blade template
+        var actualPrice;
+        if (isAuthenticated == '1') {
+            // For authenticated users: use discount price if available
+            actualPrice = discountPrice > 0 ? discountPrice : price;
+        } else {
+            // For guest users: always use regular price
+            actualPrice = price;
+        }
+
         var newSubtotal = actualPrice * quantity;
 
         $('.item-subtotal[data-cart-id="' + cartId + '"]').text(formatAmount(newSubtotal));

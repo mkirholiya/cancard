@@ -182,23 +182,22 @@
                                                 <div class="ps-product__meta my-4">
                                                     @if (!$productoptions->isEmpty())
                                                         @php
-                                                            $productdetails->price = $productoptions[0]->price;
-                                                            $productdetails->discountprice =
-                                                                $productoptions[0]->discountprice;
+                                                            $productdetails->price;
+                                                            $productdetails->discountprice;
                                                         @endphp
                                                     @endif
                                                     @auth
 
                                                         @if (!$productdetails->hideprice)
                                                             @if ($productdetails->discountprice != '')
-                                                                <span class="ps-product__price sale text-primary h3" id="productdiscountprice" translate="no">
+                                                                <span class="ps-product__price sale text-primary h3" id="productdiscountprice" translate="no" data-price="{{ $productdetails->discountprice }}">
                                                                     {{ formatAmount($productdetails->discountprice) }}
                                                                 </span>
-                                                                <span class="ps-product__del text-decoration-line-through h4 text-secondary" id="productprice" translate="no">
+                                                                <span class="ps-product__del text-decoration-line-through h4 text-secondary" id="productprice" translate="no" data-price="{{ $productdetails->price }}">
                                                                     {{ formatAmount($productdetails->price) }}
                                                                 </span>
                                                             @else
-                                                                <span class="ps-product__price sale h4" id="productprice" translate="no">
+                                                                <span class="ps-product__price sale h4" id="productprice" data-base-price="{{ $productdetails->price }}" translate="no" data-price="{{ $productdetails->price }}">
                                                                     {{ formatAmount($productdetails->price) }}
                                                                 </span>
                                                             @endif
@@ -212,11 +211,11 @@
                                                                 @php
                                                                     $displayPrice = !empty($productdetails->price) ? $productdetails->price : $productdetails->discountprice;
                                                                 @endphp
-                                                                <span class="ps-product__price sale text-primary h3" id="productprice" translate="no">
+                                                                <span class="ps-product__price sale text-primary h3" id="productprice" translate="no" data-price="{{ $displayPrice }}">
                                                                     {{ formatAmount($displayPrice) }}
                                                                 </span>
                                                             @else
-                                                                <span class="ps-product__price sale text-primary h3" id="productdiscountprice" translate="no">
+                                                                <span class="ps-product__price sale text-primary h3" id="productdiscountprice" translate="no" data-price="{{ $productdetails->discountprice }}">
                                                                     {{ formatAmount($productdetails->discountprice) }}
                                                                 </span>
                                                             @endif
