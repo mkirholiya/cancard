@@ -194,6 +194,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth:sanctum,admin', 'verif
         Route::any('/edit/{id}', [ProductController::class, 'editproduct'])->name('editproduct');
         Route::any('/update/{id}', [ProductController::class, 'updateproduct'])->name('updateproduct');
         Route::any('/delete/{id}', [ProductController::class, 'deleteproduct'])->name('deleteproduct');
+        Route::any('/option/delete/{id}', [ProductController::class, 'deleteproductoption'])->name('deleteproductoption');
         Route::get('/checkproductslug', [ProductController::class, 'checkproductslug'])->name('checkproductslug');
         Route::get('/exportproducts', [ProductController::class, 'exportproducts'])->name('exportproducts');
         Route::any('/import-pricing/', [ProductController::class, 'productpricingimport'])->name('productpricingimport');

@@ -480,6 +480,14 @@
                                                                     @enderror
                                                                 </div>
                                                             </div>
+                                                            <div class="col-md-1">
+                                                                <div class="mb-3">
+                                                                    <label class="form-label">&nbsp;</label><br>
+                                                                    <button type="button" class="btn btn-danger delete-option" data-id="{{$productoption->id}}">
+                                                                        <i class="mdi mdi-delete"></i>
+                                                                    </button>
+                                                                </div>
+                                                            </div>
                                                         </div>
                                                     @endforeach
 
@@ -615,4 +623,45 @@
                         </div> <!-- end row -->
 
 </div>
+
+<script>
+$(document).on('click', '.delete-option', function (){
+    var optionId = $(this).data('id');
+    var button = $(this);
+
+    Swal.fire({
+        title: "Are you sure?",
+        text: "Do you want to remove this product option?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#DD6B55",
+        confirmButtonText: "Yes, remove it!",
+        cancelButtonText: "No, cancel!",
+    }).then(function (result) {
+        if (result.isConfirmed) {
+            $.ajax({
+                url: '{{ route("deleteproductoption", "") }}/' + optionId,
+                type: 'DELETE',
+                data: {
+                    "_token": "{{ csrf_token() }}"
+                },
+                success: function(response) {
+                    if(response.success) {
+                        toastr.success('Product option removed successfully!');
+                        button.closest('.row').fadeOut(400, function() {
+                            $(this).remove();
+                        });
+                    } else {
+                        toastr.error('Error removing option. Please try again.');
+                    }
+                },
+                error: function() {
+                    toastr.error('Error removing option. Please try again.');
+                }
+            });
+        }
+    });
+});
+</script>
+
 @endsection

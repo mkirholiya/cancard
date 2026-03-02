@@ -590,6 +590,13 @@ class ProductController extends Controller
         return redirect()->back()->with($notification);
     }
 
+    public function deleteproductoption($id){
+        $productoption = Productoptions::findorfail($id);
+        $productoption->delete();
+
+        return response()->json(['success' => true, 'message' => 'Product option deleted successfully']);
+    }
+
     public function search(Request $request)
     {
         $query = Product::query()->select('id', 'productname as name');
