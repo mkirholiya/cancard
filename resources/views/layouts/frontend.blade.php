@@ -1121,15 +1121,17 @@
             var discountPrice = parseFloat($('#productdiscountprice').data('price')).toFixed(2);
             var price = parseFloat(price).toFixed(2);
             var totalDiscountPrice = parseFloat(discountPrice) + parseFloat(price);
-            $('#productdiscountprice').html('$' + totalDiscountPrice.toFixed(2));
+            $('#productdiscountprice').html(formatAmount(totalDiscountPrice));
 
             var originalPrice = parseFloat($('#productprice').data('price')).toFixed(2);
             var totalOriginalPrice = parseFloat(originalPrice) + parseFloat(price);
-            $('#productprice').html('$' + totalOriginalPrice.toFixed(2));
+            $('#productprice').html(formatAmount(totalOriginalPrice));
 
         }
         $(document).ready(function () {
-            productoptionprice();
+            if($('#productoptionid').length > 0){
+                productoptionprice();
+            }
         })
     </script>
 
@@ -1304,6 +1306,17 @@
                 });
             });
         });
+    </script>
+
+    <script>
+        var currencies = {!! json_encode(\App\Models\Currency::select('code', 'currency_symbol', 'exchange_rate')->get()) !!};
+        function formatAmount(amount) {
+            var currencyCode = $('#currency-selector').val();
+            var currency = currencies.find(function(currency) {
+                return currency.code === currencyCode;
+            });
+            return currency.currency_symbol + (amount * currency.exchange_rate).toFixed(2);
+        }
     </script>
 
     @stack('scripts')
