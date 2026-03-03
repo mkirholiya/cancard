@@ -435,7 +435,7 @@
                                         @continue
                                     @endif
                                     @if(!empty($category->subcategories) && $category->subcategories->count() > 0)
-                                        <div class="dropdown-submenu">
+                                        <div class="dropdown-submenu position-relative">
                                             <a class="dropdown-item dropdown-toggle" href="{{ route('categorydetail', $category->slug) }}">
                                                 {{ $category->name }}
                                             </a>
@@ -471,7 +471,7 @@
                                         @endphp
                                         @if(in_array($headerindustry->id, $related))
                                             @if(!empty($category->subcategories) && $category->subcategories->count() > 0)
-                                                <div class="dropdown-submenu">
+                                                <div class="dropdown-submenu position-relative">
                                                     <a class="dropdown-item dropdown-toggle" href="{{ route('categorydetail', $category->slug) }}">
                                                         {{ $category->name }}
                                                     </a>
