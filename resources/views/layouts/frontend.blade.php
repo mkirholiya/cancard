@@ -129,29 +129,32 @@
                         <ul class="list-unstyled pl-3 submenu">
                             @foreach($headercategories as $category)
                                 @if($category->parentid == null)
-                                    @php $hassubcat = collect($headersubcategories)->contains('parentid', $category->id); @endphp
-                                    <li class="{{ $hassubcat ? 'has-submenu' : '' }}">
-                                        <a href="{{ route('categorydetail', $category->slug) }}" class="d-block py-2">
-                                            {{ ucwords(strtolower($category->name)) }}
-                                            @if($hassubcat)
+                                    @if($category->slug == 'ai-powered-population-health-management-solution')
+                                        @continue
+                                    @endif
+                                    @if(!empty($category->subcategories) && $category->subcategories->count() > 0)
+                                        <li class="has-submenu">
+                                            <a href="{{ route('categorydetail', $category->slug) }}" class="d-block py-2">
+                                                {{ ucwords(strtolower($category->name)) }}
                                                 <i class="fa fa-angle-right float-right"></i>
-                                            @endif
-                                        </a>
-
-                                        @if($hassubcat)
+                                            </a>
                                             <ul class="list-unstyled pl-3 submenu">
-                                                @foreach($headersubcategories as $subcategory)
-                                                    @if($subcategory->parentid == $category->id)
-                                                        <li>
-                                                            <a href="{{ route('categorydetail', $subcategory->slug) }}" class="d-block py-2">
-                                                                {{ ucwords(strtolower($subcategory->name)) }}
-                                                            </a>
-                                                        </li>
-                                                    @endif
+                                                @foreach($category->subcategories as $subcategory)
+                                                    <li>
+                                                        <a href="{{ route('categorydetail', $subcategory->slug) }}" class="d-block py-2">
+                                                            {{ ucwords(strtolower($subcategory->name)) }}
+                                                        </a>
+                                                    </li>
                                                 @endforeach
                                             </ul>
-                                        @endif
-                                    </li>
+                                        </li>
+                                    @else
+                                        <li>
+                                            <a href="{{ route('categorydetail', $category->slug) }}" class="d-block py-2">
+                                                {{ ucwords(strtolower($category->name)) }}
+                                            </a>
+                                        </li>
+                                    @endif
                                 @endif
                             @endforeach
                         </ul>
@@ -172,11 +175,29 @@
                                             $related = explode(',', $category->applications);
                                         @endphp
                                         @if(in_array($headerindustry->id, $related))
-                                            <li>
-                                                <a href="{{ route('categorydetail', $category->slug) }}" class="d-block py-2">
-                                                    {{ ucwords(strtolower($category->name)) }}
-                                                </a>
-                                            </li>
+                                            @if(!empty($category->subcategories) && $category->subcategories->count() > 0)
+                                                <li class="has-submenu">
+                                                    <a href="{{ route('categorydetail', $category->slug) }}" class="d-block py-2">
+                                                        {{ ucwords(strtolower($category->name)) }}
+                                                        <i class="fa fa-angle-right float-right"></i>
+                                                    </a>
+                                                    <ul class="list-unstyled pl-3 submenu">
+                                                        @foreach($category->subcategories as $subcategory)
+                                                            <li>
+                                                                <a href="{{ route('categorydetail', $subcategory->slug) }}" class="d-block py-2">
+                                                                    {{ ucwords(strtolower($subcategory->name)) }}
+                                                                </a>
+                                                            </li>
+                                                        @endforeach
+                                                    </ul>
+                                                </li>
+                                            @else
+                                                <li>
+                                                    <a href="{{ route('categorydetail', $category->slug) }}" class="d-block py-2">
+                                                        {{ ucwords(strtolower($category->name)) }}
+                                                    </a>
+                                                </li>
+                                            @endif
                                         @endif
                                     @endif
                                 @endforeach
@@ -413,23 +434,24 @@
                                     @if($category->slug == 'ai-powered-population-health-management-solution')
                                         @continue
                                     @endif
-                                    @php $hassubcat = collect($headersubcategories)->contains('parentid', $category->id); @endphp
-                                    <div class="dropdown-submenu position-relative">
-                                        <a class="dropdown-item {{ $hassubcat ? 'dropdown-toggle' : '' }}" href="{{ route('categorydetail', $category->slug) }}">
-                                            {{ $category->name }}
-                                        </a>
-                                        @if($hassubcat)
+                                    @if(!empty($category->subcategories) && $category->subcategories->count() > 0)
+                                        <div class="dropdown-submenu">
+                                            <a class="dropdown-item dropdown-toggle" href="{{ route('categorydetail', $category->slug) }}">
+                                                {{ $category->name }}
+                                            </a>
                                             <div class="dropdown-menu">
-                                                @foreach($headersubcategories as $subcategory)
-                                                    @if($subcategory->parentid == $category->id)
-                                                        <a class="dropdown-item" href="{{ route('categorydetail', $subcategory->slug) }}">
-                                                            {{ $subcategory->name }}
-                                                        </a>
-                                                    @endif
+                                                @foreach($category->subcategories as $subcategory)
+                                                    <a class="dropdown-item" href="{{ route('categorydetail', $subcategory->slug) }}">
+                                                        {{ $subcategory->name }}
+                                                    </a>
                                                 @endforeach
                                             </div>
-                                        @endif
-                                    </div>
+                                        </div>
+                                    @else
+                                        <a class="dropdown-item" href="{{ route('categorydetail', $category->slug) }}">
+                                            {{ $category->name }}
+                                        </a>
+                                    @endif
                                 @endif
                             @endforeach
                         </div>
@@ -448,9 +470,24 @@
                                             $related = explode(',', $category->applications);
                                         @endphp
                                         @if(in_array($headerindustry->id, $related))
-                                            <a class="dropdown-item" href="{{ route('categorydetail', $category->slug) }}">
-                                                {{ $category->name }}
-                                            </a>
+                                            @if(!empty($category->subcategories) && $category->subcategories->count() > 0)
+                                                <div class="dropdown-submenu">
+                                                    <a class="dropdown-item dropdown-toggle" href="{{ route('categorydetail', $category->slug) }}">
+                                                        {{ $category->name }}
+                                                    </a>
+                                                    <div class="dropdown-menu">
+                                                        @foreach($category->subcategories as $subcategory)
+                                                            <a class="dropdown-item" href="{{ route('categorydetail', $subcategory->slug) }}">
+                                                                {{ $subcategory->name }}
+                                                            </a>
+                                                        @endforeach
+                                                    </div>
+                                                </div>
+                                            @else
+                                                <a class="dropdown-item" href="{{ route('categorydetail', $category->slug) }}">
+                                                    {{ $category->name }}
+                                                </a>
+                                            @endif
                                         @endif
                                     @endif
                                 @endforeach
