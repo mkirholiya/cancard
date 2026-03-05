@@ -122,6 +122,133 @@
   tinymce.init(editor_config);
 </script>
 <script>
+  // Option description TinyMCE will be initialized when tab is shown
+  var option_editor_config = {
+    path_absolute : "/",
+    selector: 'textarea#option_description_editor',
+    height: 300,
+    relative_urls: false,
+    plugins: [
+      "advlist autolink lists link image charmap print preview hr anchor pagebreak",
+      "searchreplace wordcount visualblocks visualchars code fullscreen",
+      "insertdatetime media nonbreaking save table directionality",
+      "emoticons template paste textpattern"
+    ],
+    toolbar: "undo redo | styleselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image",
+    file_picker_callback : function(callback, value, meta) {
+      var x = window.innerWidth || document.documentElement.clientWidth || document.getElementsByTagName('body')[0].clientWidth;
+      var y = window.innerHeight|| document.documentElement.clientHeight|| document.getElementsByTagName('body')[0].clientHeight;
+
+      var cmsURL = '{{ asset('') }}laravel-filemanager-new?editor=' + meta.fieldname;
+      if (meta.filetype == 'image') {
+        cmsURL = cmsURL + "&type=Images";
+      } else {
+        cmsURL = cmsURL + "&type=Files";
+      }
+
+      tinyMCE.activeEditor.windowManager.openUrl({
+        url : cmsURL,
+        title : 'Filemanager',
+        width : x * 0.8,
+        height : y * 0.8,
+        resizable : "yes",
+        close_previous : "no",
+        onMessage: (api, message) => {
+          callback(message.content);
+        }
+      });
+    }
+  };
+
+  // Initialize TinyMCE when Options Description tab is shown
+  $(document).ready(function() {
+    var optionDescriptionEditorsInitialized = false;
+
+    // Bootstrap 5 tab event listener for Product Options tab
+    $('button[data-bs-toggle="tab"][data-bs-target="#productoptions"], a[data-bs-toggle="tab"][href="#productoptions"]').on('shown.bs.tab', function (e) {
+      console.log('Product Options tab shown');
+      initializeOptionDescriptionEditors();
+    });
+
+    // Also try immediate initialization in case tab is already visible
+    setTimeout(function() {
+      if ($('#productoptions').hasClass('active') && !optionDescriptionEditorsInitialized) {
+        console.log('Product Options tab is already active, initializing TinyMCE immediately');
+        initializeOptionDescriptionEditors();
+      }
+    }, 100);
+
+    // Fallback: Try initialization on click as well
+    $('button[data-bs-toggle="tab"][data-bs-target="#productoptions"], a[data-bs-toggle="tab"][href="#productoptions"]').on('click', function (e) {
+      setTimeout(function() {
+        if (!optionDescriptionEditorsInitialized) {
+          console.log('Click fallback: Initializing TinyMCE for .option_description elements');
+          initializeOptionDescriptionEditors();
+        }
+      }, 50);
+    });
+
+    // Function to initialize option description editors
+    function initializeOptionDescriptionEditors() {
+      console.log('Checking for .option_description elements:', $('.option_description').length);
+      if ($('.option_description').length > 0 && !optionDescriptionEditorsInitialized) {
+        console.log('Initializing TinyMCE for .option_description elements');
+        try {
+          tinymce.init({
+            selector: 'textarea.option_description',
+            height: 200,
+            relative_urls: false,
+            plugins: [
+              "advlist autolink lists link image charmap print preview hr anchor pagebreak",
+              "searchreplace wordcount visualblocks visualchars code fullscreen",
+              "insertdatetime media nonbreaking save table directionality",
+              "emoticons template paste textpattern"
+            ],
+            toolbar: "insertfile undo redo | styleselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image media",
+            file_picker_callback : function(callback, value, meta) {
+              var x = window.innerWidth || document.documentElement.clientWidth || document.getElementsByTagName('body')[0].clientWidth;
+              var y = window.innerHeight|| document.documentElement.clientHeight|| document.getElementsByTagName('body')[0].clientHeight;
+
+              var cmsURL = '{{ asset('') }}laravel-filemanager-new?editor=' + meta.fieldname;
+              if (meta.filetype == 'image') {
+                cmsURL = cmsURL + "&type=Images";
+              } else {
+                cmsURL = cmsURL + "&type=Files";
+              }
+
+              tinyMCE.activeEditor.windowManager.openUrl({
+                url : cmsURL,
+                title : 'Filemanager',
+                width : x * 0.8,
+                height : y * 0.8,
+                resizable : "yes",
+                close_previous : "no",
+                onMessage: (api, message) => {
+                  callback(message.content);
+                }
+              });
+            }
+          });
+          optionDescriptionEditorsInitialized = true;
+          console.log('TinyMCE for option descriptions initialized successfully');
+        } catch (error) {
+          console.error('Error initializing TinyMCE for option descriptions:', error);
+        }
+      }
+    }
+
+    // Sync TinyMCE content before form submission
+    $('form').on('submit', function() {
+      console.log('Form submission detected');
+      // Sync all option description editors
+      if (optionDescriptionEditorsInitialized) {
+        console.log('Syncing all option description TinyMCE editors');
+        tinymce.triggerSave();
+      }
+    });
+  });
+</script>
+<script>
     $(document).ready(function () {
         $('#productname').change(function(e) {
           $.get('{{ route('checkproductslug') }}',
@@ -219,40 +346,78 @@
         e.preventDefault();
           x++; // increment the counter
           var newoptionhtml=``;
-                           // newtabhtml='<div class="card"><div class="card-header" id="newtab'+x+'"><h5 class="mb-0"><a href="#!" data-toggle="collapse" data-target="#newtab'+x+'" aria-expanded="false" aria-controls="newtab'+x+'">Collapsible Group Item #1</a></h5><a href="#" class="remove-lnk">Remove</a></div>';
-                           // newtabhtml=newtabhtml+'<div id="#newtab'+x+'" class=" card-body collapse" aria-labelledby="newtab'+x+'" data-parent="#accordionExample">';
 
                             newoptionhtml='<div class="newoptionrow row">';
 
                             newoptionhtml=newoptionhtml+`<div class="col-md-3">
                             <div class="mb-3">
-                                <label for="add_option_name" class="form-label">Option Name</label>
-                                <input name="add_option_name[]" type="text" class="form-control" id="add_option_name" value="" required="">
+                                <label class="form-label">Option Name</label>
+                                <input name="add_option_name[]" type="text" class="form-control option_name" value="" required="">
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="mb-3">
-                                <label for="add_option_price" class="form-label">Option Price</label>
-                                <input name="add_option_price[]" type="text" class="form-control" id="add_option_price" value="">
+                                <label class="form-label">Option Price</label>
+                                <input name="add_option_price[]" type="text" class="form-control option_price" value="">
                             </div>
                         </div>
-                        <div class="col-md-3 d-none">
-                            <div class="mb-3">
-                                <label for="add_option_discountprice" class="form-label">Option Discount Price</label>
-                                <input name="add_option_discountprice[]" type="text" class="form-control" id="add_option_discountprice" value="">
-                            </div>
-                        </div>
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <div class="mb-3">
                                 <label class="form-label">&nbsp;</label><br>
                                 <button type="button" class="btn btn-danger remove-lnk newoptionremovelnk" data-id="7">
                                     <i class="mdi mdi-delete"></i>
                                 </button>
                             </div>
-                        </div>`;
+                        </div>
+                        <div class="col-md-7">
+                            <div class="mb-3">
+                                <label class="form-label">Option Description</label>
+                                <textarea name="add_option_description[]" class="form-control option_description" rows="2"></textarea>
+                            </div>
+                        </div>
+                        `;
                         newoptionhtml=newoptionhtml+'</div>';
-          //$('#accordionExample').append($('#detailtabhtml').html()); // add input field
           $('#appendnewoptions').append(newoptionhtml); // add input field
+
+          // Initialize TinyMCE for the newly added option_description field
+          setTimeout(function() {
+            tinymce.init({
+              selector: 'textarea.option_description',
+              height: 200,
+              relative_urls: false,
+              plugins: [
+                "advlist autolink lists link image charmap print preview hr anchor pagebreak",
+                "searchreplace wordcount visualblocks visualchars code fullscreen",
+                "insertdatetime media nonbreaking save table directionality",
+                "emoticons template paste textpattern"
+              ],
+              toolbar: "insertfile undo redo | styleselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image media",
+              file_picker_callback : function(callback, value, meta) {
+                var x = window.innerWidth || document.documentElement.clientWidth || document.getElementsByTagName('body')[0].clientWidth;
+                var y = window.innerHeight|| document.documentElement.clientHeight|| document.getElementsByTagName('body')[0].clientHeight;
+
+                var cmsURL = '{{ asset('') }}laravel-filemanager-new?editor=' + meta.fieldname;
+                if (meta.filetype == 'image') {
+                  cmsURL = cmsURL + "&type=Images";
+                } else {
+                  cmsURL = cmsURL + "&type=Files";
+                }
+
+                tinyMCE.activeEditor.windowManager.openUrl({
+                  url : cmsURL,
+                  title : 'Filemanager',
+                  width : x * 0.8,
+                  height : y * 0.8,
+                  resizable : "yes",
+                  close_previous : "no",
+                  onMessage: (api, message) => {
+                    callback(message.content);
+                  }
+                });
+              }
+            });
+            console.log('TinyMCE initialized for newly added option description field');
+          }, 100);
       });
 
       // handle click event of the remove link

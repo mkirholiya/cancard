@@ -1116,13 +1116,16 @@
     <script>
         function productoptionprice(){
             var price = $('#productoptionid option:selected').data('price');
+            var option_description = $('#productoptionid option:selected').data('option_description');
             price = parseFloat(price).toFixed(2);
 
             var discountPrice = parseFloat($('#productdiscountprice').data('price')).toFixed(2);
             var price = parseFloat(price).toFixed(2);
             var totalDiscountPrice = parseFloat(discountPrice) + parseFloat(price);
             $('#productdiscountprice').html(formatAmount(totalDiscountPrice));
-
+            if (option_description != '') {
+                $('#product_description').html(option_description);
+            }
             var originalPrice = parseFloat($('#productprice').data('price')).toFixed(2);
             var totalOriginalPrice = parseFloat(originalPrice) + parseFloat(price);
             $('#productprice').html(formatAmount(totalOriginalPrice));

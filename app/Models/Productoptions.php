@@ -8,8 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 class Productoptions extends Model
 {
     use HasFactory;
-       
+
     protected $guarded = [];
     protected $table = 'productoptions';
-    
+
 }

@@ -48,7 +48,6 @@
                                                         <span class="d-none d-sm-block">Options / Variations</span>
                                                     </a>
                                                 </li>
-
                                                 <li class="nav-item">
                                                     <a class="nav-link" data-bs-toggle="tab" href="#gallery" role="tab">
                                                         <span class="d-block d-sm-none"><i class="fas fa-home"></i></span>
@@ -449,8 +448,8 @@
                                                         <div class="row">
                                                             <div class="col-md-3">
                                                                 <div class="mb-3">
-                                                                    <label for="option_name" class="form-label">Option Name</label>
-                                                                    <input name="option_name[{{$productoption->id}}]" type="text" class="form-control" id="option_name" value="{{$productoption->optionname}}" required="">
+                                                                    <label class="form-label">Option Name</label>
+                                                                    <input name="option_name[{{$productoption->id}}]" type="text" class="form-control option_name" value="{{$productoption->optionname}}" required="">
                                                                     @error('optionname')
                                                                         <span class="input-invalid-feedback" role="alert">
                                                                             <strong>{{ $message }}</strong>
@@ -460,8 +459,8 @@
                                                             </div>
                                                             <div class="col-md-3">
                                                                 <div class="mb-3">
-                                                                    <label for="option_price" class="form-label">Option Price</label>
-                                                                    <input name="option_price[{{$productoption->id}}]" type="text" class="form-control" id="option_price" value="{{$productoption->price}}">
+                                                                    <label class="form-label">Option Price</label>
+                                                                    <input name="option_price[{{$productoption->id}}]" type="text" class="form-control option_price" value="{{$productoption->price}}">
                                                                     @error('option_price')
                                                                         <span class="input-invalid-feedback" role="alert">
                                                                             <strong>{{ $message }}</strong>
@@ -471,8 +470,8 @@
                                                             </div>
                                                             <div class="col-md-3 d-none">
                                                                 <div class="mb-3">
-                                                                    <label for="option_discountprice" class="form-label">Option Discount Price</label>
-                                                                    <input name="option_discountprice[{{$productoption->id}}]" type="text" class="form-control" id="option_discountprice" value="{{$productoption->discountprice}}">
+                                                                    <label class="form-label">Option Discount Price</label>
+                                                                    <input name="option_discountprice[{{$productoption->id}}]" type="text" class="form-control option_discountprice" value="{{$productoption->discountprice}}">
                                                                     @error('option_discountprice')
                                                                         <span class="input-invalid-feedback" role="alert">
                                                                             <strong>{{ $message }}</strong>
@@ -488,6 +487,19 @@
                                                                     </button>
                                                                 </div>
                                                             </div>
+                                                            <div class="col-md-7">
+                                                                <div class="mb-3">
+                                                                    <label class="form-label">Option Description</label>
+                                                                    <textarea name="option_description[{{$productoption->id}}]" class="form-control option_description" rows="2">{{$productoption->option_description}}</textarea>
+                                                                    @error('option_description')
+                                                                        <span class="input-invalid-feedback" role="alert">
+                                                                            <strong>{{ $message }}</strong>
+                                                                        </span>
+                                                                    @enderror
+                                                                </div>
+                                                            </div>
+
+
                                                         </div>
                                                     @endforeach
 

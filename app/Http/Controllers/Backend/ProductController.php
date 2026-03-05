@@ -208,8 +208,9 @@ class ProductController extends Controller
                 Productoptions::insert([
                 'productid'=>$newproductid,
                 'optionname'=>$value,
-                'price'=>$request['add_option_price'][$key],
-                'discountprice'=>$request['add_option_discountprice'][$key],
+                'price'=>$request['add_option_price'][$key] ?? 0,
+                'discountprice'=>$request['add_option_discountprice'][$key] ?? 0,
+                'option_description'=>$request['add_option_description'][$key] ?? null,
               ]);
             }
         }
@@ -282,8 +283,9 @@ class ProductController extends Controller
             foreach ($request['option_name'] as $key =>$value) {
                 Productoptions::findorfail($key)->update([
                 'optionname'=>$value,
-                'price'=>$request['option_price'][$key],
-                'discountprice'=>$request['option_discountprice'][$key],
+                'price'=>$request['option_price'][$key] ?? 0,
+                'discountprice'=>$request['option_discountprice'][$key] ?? 0,
+                'option_description'=>$request['option_description'][$key] ?? null,
               ]);
             }
         }
@@ -292,8 +294,9 @@ class ProductController extends Controller
                 Productoptions::insert([
                 'productid'=>$productid,
                 'optionname'=>$value,
-                'price'=>$request['add_option_price'][$key],
-                'discountprice'=>$request['add_option_discountprice'][$key],
+                'price'=>$request['add_option_price'][$key] ?? 0,
+                'discountprice'=>$request['add_option_discountprice'][$key] ?? 0,
+                'option_description'=>$request['add_option_description'][$key] ?? null,
               ]);
             }
         }

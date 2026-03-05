@@ -176,7 +176,7 @@
                                                     </p>
                                                 @endif
 
-                                                <div class="ps-product__desc">
+                                                <div class="ps-product__desc" id="product_description">
                                                     {!! $productdetails->shortdescription !!}
                                                 </div>
                                                 <div class="ps-product__meta my-4">
@@ -239,7 +239,10 @@
                                                                     @endphp
                                                                     <option value="{{ $productoption->id }}"
                                                                         data-price="{{ $productoption->price }}"
-                                                                        data-discountprice="{{ $productoption->discountprice }}">
+                                                                        data-discountprice="{{ $productoption->discountprice }}"
+                                                                        data-option_description="{{ $productoption->option_description }}"
+
+                                                                        >
                                                                         {{ $productoption->optionname }}</option>
                                                                 @endforeach
                                                             </select> <br><br>
