@@ -1,6 +1,6 @@
 @extends('layouts.frontend')
-@section('title', 'Contact CANCARD INC. for expert consultation and superior solutions in Healthcare and Industrial')
-@section('description', 'Contact CANCARD INC. for expert consultation and superior solutions in Metal tag and plate embossers, Plastic card embossers, Label printers, ID printers, card solutions, Tags, Patient ID wristbands, medication carts, procedure carts, computer workstations, multi-factor authentication, and more.')
+@section('title', 'Contact Cancard for Sales, Service & Support')
+@section('description', 'Contact Cancard for sales, service, and support. Reach our team by phone, email, or contact form for product inquiries and assistance.')
 @push('styles')
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 @endpush
