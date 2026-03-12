@@ -47,6 +47,12 @@ You have received an order from {{$order->email}}.
 @if($couponcode!='')
 |Discount({{$couponcode}})  |{{ formatAmount($discountamount) }}   |
 @endif
+@if(isset($order->tax) && $order->tax > 0)
+|Tax  |{{ formatAmount($order->tax) }}   |
+@endif
+@if(isset($order->shipping) && $order->shipping > 0)
+|Shipping  |{{ formatAmount($order->shipping) }}   |
+@endif
 |Total  |{{ formatAmount($totalamount) }}   |
 |Payment Type  | {{$payment_type}}   |
 @if($payment_type=='Purchase Order' && $order->purchaseno!='')

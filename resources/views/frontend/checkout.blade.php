@@ -497,7 +497,7 @@
                                            class="custom-control-input" value="rate_${rate.rate_id}">
                                     <label class="custom-control-label" for="rate_${rate.rate_id}">
                                         <strong>${rate.service_type?.name || rate.service_type}</strong> -
-                                        $${rate.shipping_amount.amount} (${rate.delivery_days || 'N/A'} days)
+                                        $${rate.shipping_amount.amount}
                                     </label>
                                 </div>
                             `;

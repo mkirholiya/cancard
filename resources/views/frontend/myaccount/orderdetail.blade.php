@@ -128,6 +128,18 @@
                                                                 class="text-success">-{{ formatAmount($order->discountamount) }}</strong>
                                                         </div>
                                                     @endif
+                                                    @if ($order->tax != null && $order->tax > 0)
+                                                        <div class="d-flex justify-content-between mb-2">
+                                                            <span>Tax:</span>
+                                                            <strong>{{ formatAmount($order->tax) }}</strong>
+                                                        </div>
+                                                    @endif
+                                                    @if ($order->shipping != null && $order->shipping > 0)
+                                                        <div class="d-flex justify-content-between mb-2">
+                                                            <span>Shipping:</span>
+                                                            <strong>{{ formatAmount($order->shipping) }}</strong>
+                                                        </div>
+                                                    @endif
                                                     <hr>
                                                     <div class="d-flex justify-content-between mb-3">
                                                         <h5 class="mb-0">Total:</h5>
