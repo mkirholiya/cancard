@@ -135,7 +135,7 @@
         <!-- Pagination -->
         <div class="row">
             <div class="col-12 d-flex justify-content-center mt-4">
-                {!! $productlist->links() !!}
+                {!! $productlist->onEachSide(2)->links('pagination::bootstrap-custom', ['rounded' => true]) !!}
             </div>
         </div>
     </div>
