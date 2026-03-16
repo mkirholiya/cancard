@@ -1,0 +1,854 @@
+@extends('layouts.frontend')
+@section('title', 'Cancard | AI-Driven Healthcare, Industrial & IoT Solutions')
+
+@section('metakeywords', '')
+
+@section('description', 'We are the CANCARD INC. We have been providing customers with superior quality Metal tag and plate embossers, Plastic card embossers, Label printers, ID printers, card solutions, Tags, Patient id wristbands, medication carts, procedure carts, computer workstation, multi-factor authentication, and expert consulting since 1989. If you need consultation on a project, wonderfully printed ID cards, printer, embossers, carts, tags,  you have come to the right place.')
+
+@section('content')
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-8 offset-md-2 text-center hero-margin px-3">
+        <h1 class="hero-title">Built Around Your Evolving Needs</h1>
+        <p class="hero-subtitle">Cancard has grown into a trusted technology partner, empowering organizations with secure identification, access management, and healthcare innovation solutions.
+        </p>
+        <div class="hero-buttons mt-5">
+          <a href="{{ route('contactus') }}" class="hero-btn btn pr-5 mx-2 mb-3 hero-btn--white bg-blue-400 text-white">Contact for Sale</a>
+          <a href="{{ route('allproductscategory') }}" class="hero-btn btn pr-5 mx-2 mb-3 btn-outline-light hero-btn--blue bg-white text-blue-600">View all Products</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About Section -->
+<section id="about" class="about-section py-4">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-6">
+        <img src="assets/images/team.jpg" alt="Team Meeting" class="img-fluid shadow">
+      </div>
+      <div class="col-lg-6 md-pl-5">
+        <h2 class="section-title">About Cancard Inc.</h2>
+        <p class="text-primary poppins-font bold py-3">
+          Every story starts with a spark — and ours began in 1989, when we launched as Canadian Card Systems Inc., a small start-up dedicated to making identification simple, secure, and reliable.
+        </p>
+        <p>
+          Over the years, our expertise has expanded to include medication management, procedure carts, secure identification, mobile ID solutions, access management software, and metal and plastic embossing systems.
+        </p>
+        <a href="{{ route('aboutus') }}" class="btn btn-primary mt-4 rounded-pill">Know more Cancard <i class="fa fa-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section py-3">
+  <div class="container">
+    <div class="row text-center">
+      <div class="col-md-10 offset-md-1 px-4">
+        <div class="row">
+          <div class="col-4">
+            <div class="stat-item">
+              <h3 class="stat-number text-danger poppins-font bold h1 mb-0">36+</h3>
+              <p class="stat-label">Years of Experience</p>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="stat-item">
+              <h3 class="stat-number text-danger poppins-font bold h1 mb-0">500+</h3>
+              <p class="stat-label">B2B Customers</p>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="stat-item">
+              <h3 class="stat-number text-danger poppins-font bold h1 mb-0">5+</h3>
+              <p class="stat-label">Countries</p>
+            </div>
+          </div>
+          <div class="col-md-12">
+            <!-- country chips -->
+            <div class="row flags pt-3 justify-content-center">
+              <div class="col-2 px-1">
+                <img src="assets/images/flags/india.jpg" alt="India flag" width="24" height="18" />
+                <span>India</span>
+              </div>
+              <div class="col-2 px-1">
+                <img src="assets/images/flags/usa.jpg" alt="USA flag" width="24" height="18" />
+                <span>USA</span>
+              </div>
+              <div class="col-2 px-1">
+                <img src="assets/images/flags/uae.jpg" alt="UAE flag" width="24" height="18" />
+                <span>UAE</span>
+              </div>
+              <div class="col-2 px-1">
+                <img src="assets/images/flags/canada.jpg" alt="Canada flag" width="24" height="18" />
+                <span>Canada</span>
+              </div>
+              <div class="col-2 px-1">
+                <img src="assets/images/flags/mexico.jpg" alt="Mexico flag" width="24" height="18" />
+                <span>Mexico</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="our-businesses-section py-4">
+  <div class="container">
+    <div class="text-center">
+      <h2 class="font-weight-bold">Our Strategic Alliances & Businesses</h2>
+
+      <!-- Tabs -->
+      <ul class="nav nav-tabs justify-content-center" id="businessTabs" role="tablist">
+        <li class="nav-item">
+          <a role="button" class="nav-link active" id="advaa-tab" data-toggle="tab" data-target="#advaa" role="tab" aria-controls="advaa" aria-selected="true">Advaa Health</a>
+        </li>
+        {{-- <li class="nav-item">
+          <a role="button" class="nav-link" id="cancard-tab" data-toggle="tab" data-target="#cancard" role="tab"
+            aria-controls="cancard" aria-selected="false">Cancard AI</a>
+        </li> --}}
+      </ul>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="tab-content mt-4" id="businessTabsContent">
+      <!-- Advaa Health Tab -->
+      <div class="tab-pane fade show active" id="advaa" role="tabpanel" aria-labelledby="advaa-tab">
+        <!-- Advaa Health Content - Top Section -->
+        <div class="row mb-4">
+          <div class="col-md-12">
+            <img src="assets/images/advaa-health.png" alt="Advaa Health Logo" class="brand-logo">
+            <p>
+              Advaa Health is founded with a mission to help small, independent physician practices overcome technology hurdles, so clinicians can do what they are passionate about, patient care. Patients expect clinics to offer latest communication and digital health tools that makes visits more efficient while providing them more control over the care decisions.
+            </p>
+            <p>
+              Advaa Health has developed a single, integrated solution that offer (almost all) the technologies that physicians needs in single, cost effective and integrated software. Our goal is to level the playing field for physicians in terms of their access to clinical and marketing technologies and improve quality of care irrespective of practice type, location and financial strength.
+            </p>
+            <a target="_blank" href="https://advaahealth.com/" class="btn btn-primary rounded-pill my-4">Know more Advaa Health <img
+                src="assets/images/icons/icon-link-out.svg" alt="icon-link-out"></a>
+          </div>
+        </div>
+
+        <!-- Service Cards - Bottom Section -->
+        <div class="row">
+          <div class="col-md-6 col-lg-3 d-flex align-items-stretch mb-4">
+            <div class="card d-flex justify-content-center align-items-center text-center flex-fill">
+              <div class="px-4 py-3">
+                <div class="card-icon mb-3"><img src="assets/images/icons/icon-users.png" alt="icon-users"></div>
+                <h5 class="card-title">Direct Primary <br />Care EHR</h5>
+                <p class="card-text">Provide high quality, and efficient care with virtual care tools specially designed for Concierge practice...</p>
+                <a target="_blank" href="https://advaahealth.com/direct-primary-care-software/" class="read-more">Read more</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-3 d-flex align-items-stretch mb-4">
+            <div class="card d-flex justify-content-center align-items-center text-center flex-fill">
+              <div class="px-4 py-3">
+                <div class="card-icon mb-3"><img src="assets/images/icons/icon-patient.png" alt="icon-patient">
+                </div>
+                <h5 class="card-title">Remote Patient <br />Monitoring</h5>
+                <p class="card-text">Advaa Health's RPM solution empowers providers to track patients' vital signs in real-time, enabling...</p>
+                <a target="_blank" href="https://advaahealth.com/virtual-primary-care/" class="read-more">Read more</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-3 d-flex align-items-stretch mb-4">
+            <div class="card d-flex justify-content-center align-items-center text-center flex-fill">
+              <div class="px-4 py-3">
+                <div class="card-icon mb-3"><img src="assets/images/icons/icon-heart.png" alt="icon-heart"></div>
+                <h5 class="card-title">Chronic Care <br />Management</h5>
+                <p class="card-text">Proactive, personalized care for patients with multiple chronic conditions—designed to improve...</p>
+                <a target="_blank" href="https://advaahealth.com/independent-practice/" class="read-more">Read more</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-3 d-flex align-items-stretch mb-4">
+            <div class="card d-flex justify-content-center align-items-center text-center flex-fill">
+              <div class="px-4 py-3">
+                <div class="card-icon mb-3"><img src="assets/images/icons/icon-doc.png" alt="icon-brain"></div>
+                <h5 class="card-title">Behavioral Health - Collaborative Care</h5>
+                <p class="card-text">Empowering Primary Care with Seamless Behavioral Health Support for Whole-Person Care...</p>
+                <a target="_blank" href="https://advaahealth.com/new-primary-care-practice/" class="read-more">Read more</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cancard AI Tab -->
+      <div class="tab-pane fade" id="cancard" role="tabpanel" aria-labelledby="cancard-tab">
+        <div class="card border p-4">
+          <div class="text-center">
+            <!-- <img src="assets/images/cancard-ai.png" alt="Cancard AI Logo" class="brand-logo mb-3"> -->
+            <p>Cancard AI focuses on bringing artificial intelligence to healthcare data, helping providers and
+              researchers make faster, more informed decisions.</p>
+            <a href="index.php#" class="know-more-btn">Know more Cancard AI</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Healthcare Section -->
+<section class="healthcare-section py-5 position-relative">
+
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-6">
+        <h3 class="section-title font-weight-bold">Healthcare Products</h3>
+        <p>Cancard is a market-leading provider of a broad portfolio of innovative products, including medication and procedure carts, patient wrist bands, patient ID systems, healthcare label printers, and many more.</p>
+        <!-- two columns grid -->
+        <ul class="product-features grid-2 mb-4">
+          <li>Digital Health - Telemedicine</li>
+          <li>Medication Management</li>
+          <li>Patient IDs</li>
+          <li>Wrist Bands</li>
+          <li>Procedure Carts</li>
+          <li>Computer Workstations</li>
+        </ul>
+        <a href="{{ route('applicationdetail', 'healthcare') }}" class="btn btn-primary rounded-pill mb-4">See all healthcare products <i class="fa fa-arrow-right"></i></a>
+      </div>
+      <div class="col-lg-6">
+        <img src="assets/images/products-healthcare.png" alt="Healthcare Equipment" class="img-fluid rounded-md shadow">
+      </div>
+    </div>
+  </div>
+
+  <!-- Added spacing here -->
+  <div class="container mt-5">
+    <div class="row">
+      <div class="col-lg-6">
+        <img src="assets/images/products-industrial.png" alt="Industrial Equipment" class="img-fluid rounded-md shadow mb-4">
+      </div>
+      <div class="col-lg-6">
+        <h3 class="section-title font-weight-bold">Industrial Products</h3>
+        <p>Cancard is a leading provider of metal marking, identification, and traceability systems used in heavy industrial, steel construction, and manufacturing applications. We offer a complete portfolio of metal tag embossers, laser marking printers, and metal tags to meet every unique need of our customers. </p>
+        <ul class="product-features grid-2 mb-4">
+          <li>Metal Tag Embossers</li>
+          <li>Laser Marking</li>
+          <li>Label Printers</li>
+          <li>Metal Tags</li>
+          <li>Access Management</li>
+          <li>Photo ID Cards</li>
+        </ul>
+        <a href="{{ route('applicationdetail', 'industrial') }}" class="btn btn-primary rounded-pill">See all industrial products <i class="fa fa-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+  <img src="assets/images/ornament.png" alt="ornament" class="ornament position-absolute top-0 start-0 mt-2 ml-2">
+  <img src="assets/images/ornament.png" alt="ornament"
+    class="ornament position-absolute bottom-0 end-0 rotate-90 mb-n4 mr-5">
+</section>
+
+<section class="products-section py-5">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-6">
+        <h2 class="section-title">Best Selling Products</h2>
+      </div>
+      <div class="col-md-6 text-right">
+        <button class="btn btn-outline-primary btn-sm mt-4">View All <i class="fa fa-arrow-right"></i></button>
+      </div>
+    </div>
+    <div class="row">
+      <!-- Left: Product List -->
+      <div class="col-md-5 products-list best-selling">
+        @foreach($topproducts as $index => $product)
+          @php
+            $imgtitle = $product->productimagealttext ?: ($product->metatitle ?: $product->productname);
+            $imagePath = Storage::disk('public')->exists("uploads/product-thumbnail/{$product->productimage}") && $product->productimage
+              ? asset("storage/uploads/product-thumbnail/{$product->productimage}")
+              : asset("storage/uploads/product/{$product->productimage}");
+
+            $category = $headersubcategories->firstWhere('id', $product->catids)
+                      ?: $headercategories->firstWhere('id', $product->catids);
+            $categoryName = $category ? ucfirst(strtolower($category->name)) : '';
+          @endphp
+
+          <div class="product-list-item {{ $index === 0 ? 'active' : '' }}"
+               data-product-index="{{ $index }}"
+               data-product-name="{{ $product->productname }}"
+               data-product-category="{{ $category->name ?? 'Featured' }}"
+               data-product-image="{{ asset('storage/uploads/product-thumbnail/'.$product->productimage) }}"
+               data-product-alt="{{ $imgtitle }}"
+               data-product-url="{{ route('productdetail', $product->slug) }}">
+            <div class="product-info">
+              <span class="product-category">{{ $categoryName }}</span>
+              <p class="product-name">{{ Str::limit($product->productname, 38, '...') }}</p>
+            </div>
+            <div class="product-thumbnail">
+              <img src="{{ $imagePath }}" alt="{{ $imgtitle }}">
+            </div>
+            <div class="hover-indicator">
+              <i class="fa fa-chevron-right"></i>
+            </div>
+          </div>
+        @endforeach
+      </div>
+
+      <!-- Right: Featured Product -->
+      <div class="col-md-7">
+        @php
+          $featured = $topproducts[0] ?? null;
+          $featuredCategory = $headersubcategories->firstWhere('id', $featured->catids) ?? null;
+        @endphp
+
+        @if($featured)
+          <div class="featured-product-container" id="featured-product">
+            <div class="featured-product-image">
+              <img id="featured-img" src="{{ asset('storage/uploads/product-thumbnail/'.$featured->productimage) }}" class="img-fluid" alt="{{ $featured->productimagealttext ?: 'Featured Product' }}">
+            </div>
+            <div class="featured-product-details">
+              <span class="featured-badge">Featured Product</span>
+              <h5 id="featured-category" class="featured-category">{{ $featuredCategory->name ?? 'Featured' }}</h5>
+              <p id="featured-name" class="featured-name">{{ $featured->productname }}</p>
+              <a id="featured-link" href="{{ route('productdetail', $featured->slug) }}" class="btn btn-primary px-4 py-2 mt-3 rounded-pill">
+                View Product <i class="fa fa-arrow-right ml-2"></i>
+              </a>
+            </div>
+          </div>
+        @endif
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+
+<!-- Industries We Serve -->
+{{-- <section class="industries-section py-5">
+  <div class="container">
+    <h2 class="section-title text-center text-white mb-5">Industries We Serve</h2>
+    <div class="row">
+      <!-- Healthcare -->
+      <div class="col-md-6 mb-4">
+        <div class="industry-card-new p-3">
+          <img src="assets/images/industries-1.png" alt="Healthcare 3" class="img-fluid">
+          <div class="industry-content">
+            <h5 class="industry-title">Healthcare</h5>
+            <p class="industry-description">Healthcare organizations rely on Decontamination, Tracking, and Identity
+              solutions offered by Cancard Inc.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Education -->
+      <div class="col-md-6 mb-4">
+        <div class="industry-card-new p-3">
+          <img src="assets/images/industries-2.png" alt="Education 3" class="img-fluid">
+          <div class="industry-content">
+            <h5 class="industry-title">Education</h5>
+            <p class="industry-description">Colleges or universities can easily implement identity systems that perform
+              basic identity management.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Government -->
+      <div class="col-md-6 mb-4">
+        <div class="industry-card-new p-3">
+          <img src="assets/images/industries-3.png" alt="Government 3" class="img-fluid">
+          <div class="industry-content">
+            <h5 class="industry-title">Government</h5>
+            <p class="industry-description">Government agencies and departments value the quality and security Cancard's
+              identification solutions provide.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Industrial Goods -->
+      <div class="col-md-6 mb-4">
+        <div class="industry-card-new p-3">
+          <img src="assets/images/industries-4.png" alt="Industrial 3" class="img-fluid">
+          <div class="industry-content">
+            <h5 class="industry-title">Industrial Goods</h5>
+            <p class="industry-description">Solving challenging metal marking, tracking and identifying needs for
+              manufacturing and industrial customers.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section> --}}
+
+<!-- our solutions section -->
+{{-- <section class="solutions-section py-5 bg-light">
+  <div class="container">
+    <h2 class="section-title text-center mb-5">Our Solutions</h2>
+
+    <!-- Tabs Navigation -->
+    <div class="d-flex justify-content-center mb-5">
+      <ul class="nav nav-pills nav-fill nav-tabs rounded-pill" id="solutionsTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="industrial-tab" data-toggle="pill" data-target="#industrial" type="button" role="tab" aria-controls="industrial" aria-selected="false">Industrial</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="healthcare-tab" data-toggle="pill" data-target="#healthcare" type="button" role="tab" aria-controls="healthcare" aria-selected="false">Healthcare</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="iot-tab" data-toggle="pill" data-target="#iot" type="button" role="tab" aria-controls="iot" aria-selected="true">IoT</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="carepod-tab" data-toggle="pill" data-target="#carepod" type="button" role="tab" aria-controls="carepod" aria-selected="false">CarePod</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="saas-tab" data-toggle="pill" data-target="#saas" type="button" role="tab" aria-controls="saas" aria-selected="false">SAAS</button>
+        </li>
+
+      </ul>
+    </div>
+
+    <!-- Tabs Content -->
+    <div class="tab-content" id="solutionsTabsContent">
+      <!-- Industrial Tab -->
+      <div class="tab-pane fade" id="industrial" role="tabpanel" aria-labelledby="industrial-tab">
+        <ul class="solution-list">
+          <li><i class="fas fa-check-circle"></i>Metal Tag and Plate Embossing</li>
+          <li><i class="fas fa-check-circle"></i>Plastic Card Embossers</li>
+          <li><i class="fas fa-check-circle"></i>Label Printer</li>
+          <li><i class="fas fa-check-circle"></i>Identification Card Printers</li>
+          <li><i class="fas fa-check-circle"></i>Id Card Consumables</li>
+          <li><i class="fas fa-check-circle"></i>Prox Cards and Credentials</li>
+        </ul>
+      </div>
+
+      <!-- Healthcare Tab -->
+      <div class="tab-pane fade" id="healthcare" role="tabpanel" aria-labelledby="healthcare-tab">
+        <ul class="solution-list">
+          <li><i class="fas fa-check-circle"></i> AI Powered Population Health Management Solution</li>
+          <li><i class="fas fa-check-circle"></i> Medication Carts</li>
+          <li><i class="fas fa-check-circle"></i> Procedure Carts</li>
+          <li><i class="fas fa-check-circle"></i> Computer Workstation</li>
+          <li><i class="fas fa-check-circle"></i> Identification Card Printers</li>
+          <li><i class="fas fa-check-circle"></i> ID Card Consumables</li>
+          <li><i class="fas fa-check-circle"></i> Prox Cards and Credentials</li>
+          <li><i class="fas fa-check-circle"></i> Patient ID Wristbands</li>
+          <li><i class="fas fa-check-circle"></i> RTLS Technology</li>
+        </ul>
+      </div>
+
+      <!-- IoT Tab (Active) -->
+      <div class="tab-pane fade show active" id="iot" role="tabpanel" aria-labelledby="iot-tab">
+        <div class="row">
+          <div class="col-md-3 mb-4">
+            <div class="solution-card">
+              <h6 class="solution-card-title">Remote Patient Monitoring (RPM)</h6>
+              <ul class="solution-list">
+                <li><i class="fas fa-check-circle"></i> Smart Wearables</li>
+                <li><i class="fas fa-check-circle"></i> Smart Glucose Monitors</li>
+                <li><i class="fas fa-check-circle"></i> Smart Blood Pressure Monitors</li>
+                <li><i class="fas fa-check-circle"></i> Smart Thermometers</li>
+                <li><i class="fas fa-check-circle"></i> Pulse Oximeters</li>
+                <li><i class="fas fa-check-circle"></i> ECG/EKG Monitors</li>
+                <li><i class="fas fa-check-circle"></i> Smart Inhalers</li>
+                <li><i class="fas fa-check-circle"></i> Continuous Temperature Monitors</li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-md-3 mb-4">
+            <div class="solution-card">
+              <h6 class="solution-card-title">Hospital & Clinical IoT Solutions</h6>
+              <ul class="solution-list">
+                <li><i class="fas fa-check-circle"></i> Smart Beds</li>
+                <li><i class="fas fa-check-circle"></i> Asset Tracking Systems</li>
+                <li><i class="fas fa-check-circle"></i> IoT-Connected Ventilators</li>
+                <li><i class="fas fa-check-circle"></i> Infusion Pumps with IoT</li>
+                <li><i class="fas fa-check-circle"></i> Smart Ambulances</li>
+                <li><i class="fas fa-check-circle"></i> IoT Nurse Call Systems</li>
+                <li><i class="fas fa-check-circle"></i> Environmental Monitoring</li>
+                <li><i class="fas fa-check-circle"></i> Medication Dispensing Systems</li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-md-3 mb-4">
+            <div class="solution-card">
+              <h6 class="solution-card-title">Elderly & Chronic Care IoT</h6>
+              <ul class="solution-list">
+                <li><i class="fas fa-check-circle"></i> Fall Detection Wearables</li>
+                <li><i class="fas fa-check-circle"></i> Smart Hearing Aids</li>
+                <li><i class="fas fa-check-circle"></i> Remote Medication Alerts</li>
+                <li><i class="fas fa-check-circle"></i> IoT Toilets</li>
+              </ul>
+              <h6 class="solution-card-title mt-4">Behavioral & Mental Health</h6>
+              <ul class="solution-list">
+                <li><i class="fas fa-check-circle"></i> Smart Sleep Monitors</li>
+                <li><i class="fas fa-check-circle"></i> Mood & Stress Monitors</li>
+                <li><i class="fas fa-check-circle"></i> VR Meditation Devices</li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-md-3 mb-4">
+            <div class="solution-card">
+              <h6 class="solution-card-title">Medication Management</h6>
+              <ul class="solution-list">
+                <li><i class="fas fa-check-circle"></i> Smart Pill Bottles</li>
+                <li><i class="fas fa-check-circle"></i> Automated Pill Dispensers</li>
+                <li><i class="fas fa-check-circle"></i> IoT-Enabled Inhalers</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- SAAS Tab -->
+      <div class="tab-pane fade" id="carepod" role="tabpanel" aria-labelledby="carepod-tab">
+          <p>carepod tab</p>
+      </div>
+      <!-- SAAS Tab -->
+      <div class="tab-pane fade" id="saas" role="tabpanel" aria-labelledby="saas-tab">
+          <ul class="solution-list">
+            <li><i class="fas fa-check-circle"></i> Advaa Health</li>
+            <li><i class="fas fa-check-circle"></i> Queue Management System</li>
+          </ul>
+      </div>
+    </div>
+  </div>
+</section> --}}
+{{--
+<!-- Customer Testimonials -->
+<section class="testimonials-section py-5">
+  <div class="container">
+    <h2 class="section-title mb-5">Customer Testimonials</h2>
+
+    <div class="swiper testimonials-swiper">
+      <div class="swiper-wrapper">
+        <!-- Testimonial 1 -->
+        <div class="swiper-slide">
+          <div class="testimonial-card">
+            <div class="testimonial-quote-icon">
+              <i class="fas fa-quote-left"></i>
+            </div>
+            <p class="testimonial-text">Cancard's medication tracking systems have streamlined our workflow and improved
+              patient safety. Their solutions are reliable, easy to use, and perfectly tailored for healthcare
+              environments.</p>
+            <div class="testimonial-author">
+              <img src="assets/images/testimonials/image.jpg" alt="Dr. Lisa Morgan" class="author-avatar">
+              <div class="author-info">
+                <h6 class="author-name">Dr. Lisa Morgan</h6>
+                <p class="author-position">Hospital Administrator</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 2 -->
+        <div class="swiper-slide">
+          <div class="testimonial-card">
+            <div class="testimonial-quote-icon">
+              <i class="fas fa-quote-left"></i>
+            </div>
+            <p class="testimonial-text">We needed a secure, high-quality ID system for our department. Cancard delivered
+              beyond expectations, offering both performance and peace of mind.</p>
+            <div class="testimonial-author">
+              <img src="assets/images/testimonials/image-1.jpg" alt="David Chen" class="author-avatar">
+              <div class="author-info">
+                <h6 class="author-name">David Chen</h6>
+                <p class="author-position">Director of Public Safety Operations</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 3 -->
+        <div class="swiper-slide">
+          <div class="testimonial-card">
+            <div class="testimonial-quote-icon">
+              <i class="fas fa-quote-left"></i>
+            </div>
+            <p class="testimonial-text">Cancard's metal marking and traceability systems have been a game-changer for
+              our production line. Their technology is durable, precise, and built for industrial demands.</p>
+            <div class="testimonial-author">
+              <img src="assets/images/testimonials/image-2.jpg" alt="Priya Desai" class="author-avatar">
+              <div class="author-info">
+                <h6 class="author-name">Priya Desai</h6>
+                <p class="author-position">Plant Manager, Apex Manufacturing</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 4 -->
+        <div class="swiper-slide">
+          <div class="testimonial-card">
+            <div class="testimonial-quote-icon">
+              <i class="fas fa-quote-left"></i>
+            </div>
+            <p class="testimonial-text">Implementing Cancard's ID solutions across our campus has been seamless. It
+              enhanced security while improving our student and staff identification process.</p>
+            <div class="testimonial-author">
+              <img src="assets/images/testimonials/image-3.jpg" alt="Mark Thompson" class="author-avatar">
+              <div class="author-info">
+                <h6 class="author-name">Mark Thompson</h6>
+                <p class="author-position">IT Director, Northgate University</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="swiper-slide">
+          <div class="testimonial-card">
+            <div class="testimonial-quote-icon">
+              <i class="fas fa-quote-left"></i>
+            </div>
+            <p class="testimonial-text">Cancard's medication tracking systems have streamlined our workflow and improved
+              patient safety. Their solutions are reliable, easy to use, and perfectly tailored for healthcare
+              environments.</p>
+            <div class="testimonial-author">
+              <img src="assets/images/testimonials/image.jpg" alt="Dr. Lisa Morgan" class="author-avatar">
+              <div class="author-info">
+                <h6 class="author-name">Dr. Lisa Morgan</h6>
+                <p class="author-position">Hospital Administrator</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation buttons -->
+      <div class="swiper-button-next"></div>
+      <div class="swiper-button-prev"></div>
+
+      <!-- Pagination -->
+      <div class="swiper-pagination"></div>
+    </div>
+  </div>
+</section> --}}
+
+<section class="blogs-section py-5 bg-light" aria-labelledby="blogs-heading">
+  <div class="container">
+    <div class="row align-items-center mb-4">
+      <div class="col-md-6">
+        <h2 id="blogs-heading" class="section-title mb-0">Recent Blogs</h2>
+      </div>
+      <div class="col-md-6 text-md-right">
+        <a href="{{ route('news') }}" class="btn btn-outline-primary btn-sm px-4 mt-3 mt-md-0" aria-label="View all news and events">
+          View all
+          <i class="fa fa-arrow-right" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+
+    <div class="row">
+      @foreach($news as $index => $newsdetail)
+        <?php $exists = Storage::disk('public')->exists('/uploads/news/'.$newsdetail->bannerimage); ?>
+
+        @if($index == 0)
+          <!-- Featured News -->
+          <div class="col-lg-6 mb-4 mb-lg-0">
+            <article class="blog-card featured-blog h-100">
+              <a href="{{ route('newsdetail', $newsdetail->slug) }}" class="blog-link" aria-label="Read more about {{ $newsdetail->title }}">
+                <div class="blog-image">
+                    <img src="{{ asset('storage/uploads/news/'.$newsdetail->bannerimage) }}" alt="{{ $newsdetail->bannerimagealttext ?: $newsdetail->title }}" class="img-fluid" loading="lazy">
+                </div>
+                <div class="blog-content pt-3">
+                  <time datetime="{{ $newsdetail->created_at->format('Y-m-d') }}" class="blog-date text-muted small d-block mb-2">
+                    {{ formatDate($newsdetail->created_at) }}
+                  </time>
+                  <h3 class="blog-title font-weight-bold mb-3">{{ $newsdetail->title }}</h3>
+                  <p class="blog-excerpt">{{ Str::words(strip_tags($newsdetail->description), 40, '...') }}</p>
+                </div>
+              </a>
+            </article>
+          </div>
+
+          <!-- News List -->
+          <div class="col-lg-6">
+            <div class="blog-list">
+        @elseif($index > 0 && $index < 4)
+              <!-- News Item -->
+              <article class="blog-card-small mb-3">
+                <a href="{{ route('newsdetail', $newsdetail->slug) }}" class="blog-link-small" aria-label="Read more about {{ $newsdetail->title }}">
+                  <div class="blog-image-small flex-shrink-0">
+                    <img src="{{ asset('storage/uploads/news/'.$newsdetail->bannerimage) }}" alt="{{ $newsdetail->bannerimagealttext ?: $newsdetail->title }}" loading="lazy">
+                  </div>
+                  <div class="blog-content-small p-3">
+                    <time datetime="{{ $newsdetail->created_at->format('Y-m-d') }}" class="blog-date text-muted small d-block mb-2">
+                      {{ formatDate($newsdetail->created_at) }}
+                    </time>
+                    <h4 class="blog-title-small font-weight-bold mb-2">{{ $newsdetail->title }}</h4>
+                    <p class="blog-excerpt-small mb-0">{{ Str::words(strip_tags($newsdetail->description), 20, '...') }}</p>
+                  </div>
+                </a>
+              </article>
+        @endif
+      @endforeach
+
+      @if(count($news) > 1)
+            </div>
+          </div>
+      @endif
+    </div>
+  </div>
+</section>
+
+<!-- Our Happy Customers Section -->
+<section class="customers-section py-5">
+  <div class="container">
+    <div class="row justify-content-center text-center mb-5">
+      <div class="col-md-12">
+        <h2 class="section-title mb-3">Our Happy Customers</h2>
+        <p class="text-muted">Trusted by leading organizations across healthcare, government, and industry</p>
+      </div>
+    </div>
+
+    <div class="customers-carousel-wrapper">
+      <div class="swiper customers-swiper">
+        <div class="swiper-wrapper align-items-center">
+          <!-- Row 1 Logos -->
+          <div class="swiper-slide">
+            <div class="customer-logo-container">
+              <img src="assets/images/about/client-logos/Canadian-Army-Logo-1855.png" alt="Canadian Army" class="customer-logo">
+            </div>
+          </div>
+          <div class="swiper-slide">
+            <div class="customer-logo-container">
+              <img src="assets/images/about/client-logos/sunnybrook-thumb.jpg" alt="Sunnybrook" class="customer-logo">
+            </div>
+          </div>
+          <div class="swiper-slide">
+            <div class="customer-logo-container">
+              <img src="assets/images/about/client-logos/UHN_logo.jpg" alt="UHN" class="customer-logo">
+            </div>
+          </div>
+          <div class="swiper-slide">
+            <div class="customer-logo-container">
+              <img src="assets/images/about/client-logos/quebec.jpg" alt="Quebec" class="customer-logo">
+            </div>
+          </div>
+          <div class="swiper-slide">
+            <div class="customer-logo-container">
+              <img src="assets/images/about/client-logos/unity-health-1200-630-1024x538.jpg" alt="Unity Health" class="customer-logo">
+            </div>
+          </div>
+          <div class="swiper-slide">
+            <div class="customer-logo-container">
+              <img src="assets/images/about/client-logos/VitaliteNB_Logo.png" alt="Vitalite NB" class="customer-logo">
+            </div>
+          </div>
+          <!-- Row 2 Logos -->
+          <div class="swiper-slide">
+            <div class="customer-logo-container">
+              <img src="assets/images/about/client-logos/Bombardier_new_logo_Foto_C_Bombardier-900x506.png" alt="Bombardier" class="customer-logo">
+            </div>
+          </div>
+          <div class="swiper-slide">
+            <div class="customer-logo-container">
+              <img src="assets/images/about/client-logos/DS_01-01-BIL.png" alt="BIL" class="customer-logo">
+            </div>
+          </div>
+          <div class="swiper-slide">
+            <div class="customer-logo-container">
+              <img src="assets/images/about/client-logos/Horizon_Logo_CMYK.png" alt="Horizon" class="customer-logo">
+            </div>
+          </div>
+          <div class="swiper-slide">
+            <div class="customer-logo-container">
+              <img src="assets/images/about/client-logos/NYC.png" alt="NYC" class="customer-logo">
+            </div>
+          </div>
+          <div class="swiper-slide">
+            <div class="customer-logo-container">
+              <img src="assets/images/about/client-logos/shared-canada.png" alt="Shared Canada" class="customer-logo">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Get all product list items
+  const productItems = document.querySelectorAll('.product-list-item');
+  const featuredImg = document.getElementById('featured-img');
+  const featuredCategory = document.getElementById('featured-category');
+  const featuredName = document.getElementById('featured-name');
+  const featuredLink = document.getElementById('featured-link');
+  const featuredImgContainer = document.querySelector('.featured-product-image');
+
+  // Add click event to each product item
+  productItems.forEach(item => {
+    item.addEventListener('click', function() {
+      // Remove active class from all items
+      productItems.forEach(i => i.classList.remove('active'));
+
+      // Add active class to clicked item
+      this.classList.add('active');
+
+      // Get product data
+      const productName = this.dataset.productName;
+      const productCategory = this.dataset.productCategory;
+      const productImage = this.dataset.productImage;
+      const productAlt = this.dataset.productAlt;
+      const productUrl = this.dataset.productUrl;
+
+      // Add animation class
+      featuredImgContainer.classList.add('updating');
+
+      // Update featured product with smooth transition
+      setTimeout(() => {
+        featuredImg.src = productImage;
+        featuredImg.alt = productAlt;
+        featuredCategory.textContent = productCategory;
+        featuredName.textContent = productName;
+        featuredLink.href = productUrl;
+
+        // Remove animation class after animation completes
+        setTimeout(() => {
+          featuredImgContainer.classList.remove('updating');
+        }, 500);
+      }, 100);
+    });
+
+    // Add keyboard accessibility
+    item.setAttribute('tabindex', '0');
+    item.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        this.click();
+      }
+    });
+  });
+
+  // Initialize Customers Swiper Carousel
+  const customersSwiper = new Swiper('.customers-swiper', {
+    slidesPerView: 2,
+    spaceBetween: 30,
+    loop: true,
+    centeredSlides: true,
+    autoplay: {
+      delay: 2000,
+      disableOnInteraction: false,
+    },
+    speed: 800,
+    breakpoints: {
+      640: {
+        slidesPerView: 3,
+        spaceBetween: 30,
+      },
+      768: {
+        slidesPerView: 4,
+        spaceBetween: 40,
+      },
+      1024: {
+        slidesPerView: 5,
+        spaceBetween: 50,
+      },
+    },
+  });
+});
+</script>
+
+@endsection

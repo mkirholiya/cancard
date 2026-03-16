@@ -42,12 +42,16 @@
                                 {{-- Image --}}
                                 <td>
                                     <a href="{{ route('productdetail',$quoteitem->slug) }}">
-                                        @php
-                                            $exists = Storage::disk('public')->exists('/uploads/product-thumbnail/'.$quoteitem->productimage);
-                                            $imgtitle = $quoteitem->productimagealttext ?: $quoteitem->productname;
-                                        @endphp
+                                        @if(!empty($quoteitem->productimage))
+                                            @php
+                                                $exists = Storage::disk('public')->exists('/uploads/product-thumbnail/'.$quoteitem->productimage);
+                                                $imgtitle = $quoteitem->productimagealttext ?: $quoteitem->productname;
+                                            @endphp
 
-                                        <img src="{{ $exists ? asset('storage/uploads/product-thumbnail/'.$quoteitem->productimage) : asset('storage/uploads/product/'.$quoteitem->productimage) }}" class="img-fluid" alt="{{ $imgtitle }}">
+                                            <img src="{{ $exists ? asset('storage/uploads/product-thumbnail/'.$quoteitem->productimage) : asset('storage/uploads/product/'.$quoteitem->productimage) }}" class="img-fluid" alt="{{ $imgtitle }}">
+                                        @else
+                                            <img src="{{ asset('assets/images/product-default.jpg') }}" class="img-fluid" alt="{{ $quoteitem->productname }}">
+                                        @endif
                                     </a>
                                 </td>
 

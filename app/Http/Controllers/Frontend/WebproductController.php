@@ -16,6 +16,125 @@ class WebproductController extends Controller
 {
     public function categorydetail(Request $request)
     {
+        // redirect to new product page if category is metal-tags
+        if ($request->slug == 'metal-tags') {
+            // Base category IDs
+            $catIds = [96, 97, 98, 99];
+
+            // Base query
+            $query = Product::whereIn('catids', $catIds)->where('status', 1);
+
+            $allProducts = $query->get();
+
+            // Load favorite relationship for authenticated users
+            if (Auth::check()) {
+                $query->with(['favorite' => function($q) {
+                    $q->where('user_id', Auth::id());
+                }]);
+            }
+
+            // Dynamic search
+            if ($request->filled('search')) {
+                $query->where(function($q) use ($request) {
+                    $q->where('name', 'like', "%{$request->search}%")
+                    ->orWhere('description', 'like', "%{$request->search}%");
+                });
+            }
+
+            // Filter by category
+            if ($request->filled('category')) {
+                $categories = (array) $request->category; // ensure it's an array
+                $query->whereIn('catids', $categories);
+            }
+
+            // Filter by shape
+            if ($request->filled('shape')) {
+                $shapes = (array) $request->shape;
+                $query->whereIn('shape', $shapes);
+            }
+
+            // Filter by anodizing
+            if ($request->filled('anodizing')) {
+                $anodizings = (array) $request->anodizing;
+                $query->whereIn('anodizing', $anodizings);
+            }
+
+            // Filter by holes
+            if ($request->filled('holes')) {
+                $holes = (array) $request->holes;
+                $query->whereIn('holes', $holes);
+            }
+
+            // Filter by scoring
+            if ($request->filled('scoring')) {
+                $scorings = (array) $request->scoring;
+                $query->whereIn('scoring', $scorings);
+            }
+
+            // Sorting
+            $sortorder = $request->input('sortorder', 'created_at__desc');
+            [$sortField, $sortDirection] = explode('__', $sortorder);
+            $query->orderBy($sortField, $sortDirection);
+
+            // Clone query for filter options without pagination
+            $filterQuery = clone $query;
+            $allFilteredProducts = $filterQuery->get();
+
+            // Paginate filtered products
+            $products = $query->paginate(12);
+
+            // Filter options
+            // $filteredCategories = $allFilteredProducts->pluck('catids')->unique()->values();
+            // $categories = Category::whereIn('id', $catIds)->get()->filter(function ($category) use ($filteredCategories) {
+            //     return in_array($category->id, $filteredCategories->toArray());
+            // });
+
+            $categories = Category::whereIn('id', $catIds)->get();
+            $shapes = $allFilteredProducts->pluck('shape')->unique()->values();
+            $anodizing = $allFilteredProducts->pluck('anodizing')->unique()->values();
+            $holes = $allFilteredProducts->pluck('holes')->unique()->values();
+            $scoring = $allFilteredProducts->pluck('scoring')->unique()->values();
+
+            $allFilters = [
+                'categories' => $allProducts->pluck('catids')->unique()->filter()->toArray(),
+                'shapes' => $allProducts->pluck('shape')->unique()->filter()->toArray(),
+                'anodizing' => $allProducts->pluck('anodizing')->unique()->filter()->toArray(),
+                'holes' => $allProducts->pluck('holes')->unique()->filter()->toArray(),
+                'scoring' => $allProducts->pluck('scoring')->unique()->filter()->toArray(),
+            ];
+
+            // AJAX response
+            if ($request->ajax()) {
+                $html = view('partials.backend.metaltags', compact(
+                    'products',
+                    'categories',
+                    'shapes',
+                    'anodizing',
+                    'holes',
+                    'scoring',
+                    'sortorder',
+                    'allFilters'
+                ))->render();
+
+                return response()->json([
+                    'success' => true,
+                    'html' => $html,
+                    'total_products' => $products->total()
+                ]);
+            }
+
+            return view('frontend.subcategorydetailnew', compact(
+                'products',
+                'categories',
+                'shapes',
+                'anodizing',
+                'holes',
+                'scoring',
+                'sortorder',
+                'allFilters'
+            ));
+        }
+
         $categorydetail = Category::where('status', '1')
             ->where('slug', $request->slug)
             ->orderBy('id', 'desc')
@@ -67,15 +186,20 @@ class WebproductController extends Controller
             $subcategories = Category::where('status', '1')
                 ->whereNotNull('parentid')
                 ->get();
-
             return view('frontend.subcategorydetail', compact('productlist', 'subcategorylist', 'categorydetail', 'subcategories', 'categoryFaqs'));
         }
     }
 
+    public function productdetails(Request $request) {
+        $productdetails = Product::orderBy('id', 'desc')->where('slug', $request->slug)->first();
+        return view('frontend.productdetails', ['productdetails' => $productdetails]);
+    }
+
     public function productdetail(Request $request)
     {
+        $catIds = [96, 97, 98, 99];
         $user = Auth::user();
-          $productdetails = DB::table('products')->where('status','1')->where('slug',$request->slug)->orderBy('id', 'desc')->first();
+          $productdetails = Product::where('status','1')->whereNotIn('catids', $catIds)->where('slug',$request->slug)->orderBy('id', 'desc')->first();
           $productgallery=array();
           $relatedproducts=array();
         if($productdetails){
@@ -96,7 +220,7 @@ class WebproductController extends Controller
         }
           //print_r($productlist);echo 'da';
          // exit;
-         $categories=Category::where('status', '1')->where('parentid', null)->get();
+        $categories=Category::where('status', '1')->where('parentid', null)->get();
         $subcategories=Category::where('status', '1')->where('parentid','!=', null)->get();
         $applications=Application::latest()->get();
         $productdetails=$this->customerpricing($productdetails);

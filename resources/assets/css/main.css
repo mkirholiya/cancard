@@ -293,12 +293,12 @@ a { color: #0958a3;}
 .bg-soft-success { background-color: #E1F5FF !important; }
 .bg-soft-warning { background-color: #fff7ce !important; }
 .bg-soft-info { background-color: #b9deff !important; }
-.bg-soft-danger { background-color: #FFCDD2 !important; }
+.bg-soft-danger { background-color: #fee2e2 !important; }
 .product-search .form-control:focus {box-shadow: unset !important}
 .not-found-image {max-width: 140px;}
 .bg-primary { background-color: var(--blue-600) !important; }
 .bg-white-50 { background-color: var(--white-50) !important; }
-
+.text-danger { color:#7f1d1d !important; }
 .text-decoration-line-through {
     text-decoration: line-through;
 }

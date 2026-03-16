@@ -1,0 +1,278 @@
+<form id="metalTagsFilterForm" action="{{ request()->url() }}">
+    <div class="row">
+        <!-- Filters Sidebar -->
+        <div class="col-md-3 d-md-block">
+            @csrf
+            <div class="card shadow-sm">
+                <div class="card-header bg-light border-bottom">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 text-dark font-weight-bold">Filters</h5>
+                        <a href="javascript:void(0)" class="badge bg-soft-info badge-sm font-weight-normal border-0"
+                            id="clearAllFilters">Clear all</a>
+                    </div>
+                </div>
+                <div class="card-body py-3">
+
+                    <div class="mb-2">
+                        <h6 class="font-weight-bold text-dark mb-0">Categories</h6>
+                        <div id="categoryFilters" class="filter-list">
+                            <div class="form-check mb-0">
+                                <input type="checkbox" class="form-check-input select-all-checkbox"
+                                    data-filter-type="category" data-value="{{ $allFilters['categories'] ? implode(',', $allFilters['categories']) : '' }}"
+                                    id="categoryAll"
+                                    {{ empty($allFilters['categories']) || empty(array_diff($allFilters['categories'], request('category', []))) ? 'checked' : '' }}>
+                                <label class="form-check-label text-dark small" for="categoryAll">All</label>
+                            </div>
+                            @foreach ($categories as $category)
+                                <div class="form-check mb-0">
+                                    <input type="checkbox" class="form-check-input item-checkbox"
+                                        data-filter-type="category" name="category[]" value="{{ $category->id }}"
+                                        id="category{{ $category->id }}"
+                                        {{ in_array($category->id, request('category', [])) ? 'checked' : '' }}>
+                                    <label class="form-check-label text-dark small"
+                                        for="category{{ $category->id }}">{{ $category->name }}</label>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    @if ($shapes && $shapes->filter()->count() > 0)
+                        <div class="mb-2">
+                            <h6 class="font-weight-bold text-dark mb-0">Shape</h6>
+                            <div id="shapeFilters" class="filter-list">
+                                <div class="form-check mb-0">
+                                    <input type="checkbox" class="form-check-input select-all-checkbox"
+                                        data-filter-type="shape" data-value="{{ $allFilters['shapes'] ? implode(',', $allFilters['shapes']) : '' }}" id="shapeAll"
+                                        {{ empty($allFilters['shapes']) || empty(array_diff($allFilters['shapes'], request('shape', []))) ? 'checked' : '' }}>
+                                    <label class="form-check-label text-dark small" for="shapeAll">All</label>
+                                </div>
+                                @foreach ($shapes as $shape)
+                                    @if (!empty($shape))
+                                        <div class="form-check mb-0">
+                                            <input type="checkbox" class="form-check-input item-checkbox"
+                                                data-filter-type="shape" name="shape[]" value="{{ $shape }}"
+                                                id="shape{{ md5($shape) }}"
+                                                {{ in_array($shape, request('shape', [])) ? 'checked' : '' }}>
+                                            <label class="form-check-label text-dark small"
+                                                for="shape{{ md5($shape) }}">{{ $shape }}</label>
+                                        </div>
+                                    @endif
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
+                    @if ($anodizing && $anodizing->filter()->count() > 0)
+                        <div class="mb-2">
+                            <h6 class="font-weight-bold text-dark mb-0">Anodizing</h6>
+                            <div id="anodizingFilters" class="filter-list">
+                                <div class="form-check mb-0">
+                                    <input type="checkbox" class="form-check-input select-all-checkbox"
+                                        data-filter-type="anodizing" data-value="{{ $allFilters['anodizing'] ? implode(',', $allFilters['anodizing']) : '' }}"
+                                        id="anodizingAll"
+                                        {{ empty($allFilters['anodizing']) || empty(array_diff($allFilters['anodizing'], request('anodizing', []))) ? 'checked' : '' }}>
+                                    <label class="form-check-label text-dark small" for="anodizingAll">All</label>
+                                </div>
+                                @foreach ($anodizing as $anodizingOption)
+                                    @if (!empty($anodizingOption))
+                                        <div class="form-check mb-0">
+                                            <input type="checkbox" class="form-check-input item-checkbox"
+                                                data-filter-type="anodizing" name="anodizing[]"
+                                                value="{{ $anodizingOption }}"
+                                                id="anodizing{{ md5($anodizingOption) }}"
+                                                {{ in_array($anodizingOption, request('anodizing', [])) ? 'checked' : '' }}>
+                                            <label class="form-check-label text-dark small"
+                                                for="anodizing{{ md5($anodizingOption) }}">{{ $anodizingOption }}</label>
+                                        </div>
+                                    @endif
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
+                    @if ($holes && $holes->filter()->count() > 0)
+                        <div class="mb-2">
+                            <h6 class="font-weight-bold text-dark mb-0"># of Holes</h6>
+                            <div id="holeFilters" class="filter-list">
+                                <div class="form-check mb-0">
+                                    <input type="checkbox" class="form-check-input select-all-checkbox"
+                                        data-filter-type="holes" data-value="{{ $allFilters['holes'] ? implode(',', $allFilters['holes']) : '' }}" id="holesAll"
+                                        {{ empty($allFilters['holes']) || empty(array_diff($allFilters['holes'], request('holes', []))) ? 'checked' : '' }}>
+                                    <label class="form-check-label text-dark small" for="holesAll">All</label>
+                                </div>
+                                @foreach ($holes as $hole)
+                                    @if (!empty($hole))
+                                        <div class="form-check mb-0">
+                                            <input type="checkbox" class="form-check-input item-checkbox"
+                                                data-filter-type="holes" name="holes[]" value="{{ $hole }}"
+                                                id="holes{{ md5($hole) }}"
+                                                {{ in_array($hole, request('holes', [])) ? 'checked' : '' }}>
+                                            <label class="form-check-label text-dark small"
+                                                for="holes{{ md5($hole) }}">{{ $hole }}</label>
+                                        </div>
+                                    @endif
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
+                    @if ($scoring && $scoring->filter()->count() > 0)
+                        <div class="mb-2">
+                            <h6 class="font-weight-bold text-dark mb-0">Scoring</h6>
+                            <div id="scoringFilters" class="filter-list">
+                                <div class="form-check mb-0">
+                                    <input type="checkbox" class="form-check-input select-all-checkbox"
+                                        data-filter-type="scoring" data-value="{{ $allFilters['scoring'] ? implode(',', $allFilters['scoring']) : '' }}"
+                                        id="scoringAll"
+                                        {{ empty($allFilters['scoring']) || empty(array_diff($allFilters['scoring'], request('scoring', []))) ? 'checked' : '' }}>
+                                    <label class="form-check-label text-dark small" for="scoringAll">All</label>
+                                </div>
+                                @foreach ($scoring as $scoringOption)
+                                    @if (!empty($scoringOption))
+                                        <div class="form-check mb-0">
+                                            <input type="checkbox" class="form-check-input item-checkbox"
+                                                data-filter-type="scoring" name="scoring[]"
+                                                value="{{ $scoringOption }}" id="scoring{{ md5($scoringOption) }}"
+                                                {{ in_array($scoringOption, request('scoring', [])) ? 'checked' : '' }}>
+                                            <label class="form-check-label text-dark small"
+                                                for="scoring{{ md5($scoringOption) }}">{{ $scoringOption }}</label>
+                                        </div>
+                                    @endif
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+        <div class="col-md-9">
+            <div class="bg-white rounded shadow-sm p-3 mb-4">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <div id="resultCount" class="text-dark mb-2 mb-md-0">
+                            <i class="fas fa-box mr-2"></i><strong>{{ $products->total() }} products found</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center justify-content-md-end">
+                            <label for="sortorder" class="text-dark mr-2 mb-0 small">Sort by</label>
+                            <select name="sortorder" id="sortorder" class="form-control form-control-sm"
+                                style="width: auto; min-width: 150px;">
+                                <option value="created_at__desc"
+                                    {{ $sortorder == 'created_at__desc' ? 'selected' : '' }}>Newest</option>
+                                <option value="price__asc" {{ $sortorder == 'price__asc' ? 'selected' : '' }}>Price:
+                                    Low to High</option>
+                                <option value="price__desc" {{ $sortorder == 'price__desc' ? 'selected' : '' }}>Price:
+                                    High to Low</option>
+                                <option value="productname__asc"
+                                    {{ $sortorder == 'productname__asc' ? 'selected' : '' }}>Name: A-Z</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="activeChips" class="mb-4"></div>
+            <div id="productGrid" class="row">
+                @foreach ($products as $product)
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100 shadow-sm border-0">
+                            <div class="card-body d-flex flex-column">
+                                <div class="mb-2">
+                                    <?php
+                                        if ($product->productimagealttext != '') {
+                                            $imgtitle = $product->productimagealttext;
+                                        } elseif ($product->metatitle != '') {
+                                            $imgtitle = $product->metatitle;
+                                        } else {
+                                            $imgtitle = $product->productname;
+                                        }
+                                    ?>
+                                    @if ($product->image)
+                                        <img src="{{ asset('uploads/products/' . $product->image) }}"
+                                            alt="{{ $imgtitle }}" class="img-fluid rounded"
+                                            style="height: 120px; width: 100%; object-fit: cover;">
+                                    @else
+                                        @if ($product->productimage)
+                                            <img class="px-2 w-100"
+                                                src="{{ asset('storage/uploads/product-thumbnail/' . $product->productimage) }}"
+                                                alt="{{ $imgtitle }}">
+                                        @else
+                                            <div class="d-flex align-items-center justify-content-center rounded" style="height: 120px; width: 100%; background: linear-gradient(130deg, #dbeafe, #e2e8f0);">
+                                                <span>{{ $product->shape ?? 'Product' }}</span>
+                                            </div>
+                                        @endif
+                                    @endif
+                                </div>
+                                <h5 class="card-title" style="line-height: 1.4;">
+                                    <a href="{{ route('productdetails', $product->slug) }}" class="text-decoration-none text-dark font-weight-bold">{{ $product->productname }}</a>
+                                </h5>
+                                <div class="mb-3">
+                                    <p class="card-text text-dark small mb-1" style="line-height: 1.5;">
+                                        <strong>SKU:</strong> {{ $product->productsku }}
+                                    </p>
+                                    <p class="card-text text-dark small mb-0" style="line-height: 1.5;">
+                                        @if ($product->shape)
+                                            <strong>Shape:</strong> {{ $product->shape }}
+                                        @endif
+                                        @if ($product->holes)
+                                            • <strong>Holes:</strong> {{ $product->holes }}
+                                        @endif
+                                    </p>
+                                </div>
+                                <div class="mt-auto">
+                                    @if (!$product->hideprice)
+                                        <h5>
+                                            @if (!auth()->check())
+                                                @php
+                                                    $displayPrice = !empty($product->price) ? $product->price : $product->discountprice;
+                                                @endphp
+                                                <span class="font-weight-bold">{{ formatAmount($displayPrice) }}</span>
+                                            @else
+                                                @if ($product->discountprice != '')
+                                                    <span
+                                                        class="text-danger font-weight-bold">{{ formatAmount($product->discountprice) }}</span>
+                                                    <span class="text-muted ml-2 small"
+                                                        style="text-decoration: line-through;">{{ formatAmount($product->price) }}</span>
+                                                @else
+                                                    <span class="font-weight-bold">{{ formatAmount($product->price) }}</span>
+                                                @endif
+                                            @endif
+                                        </h5>
+                                    @endif
+                                    <div role="group">
+                                        @if ($product->hideprice)
+                                            <a href="{{ route('productdetails', $product->slug) }}" class="btn btn-primary add-quote mr-1" data-id="{{ $product->id }}">
+                                                View Product
+                                            </a>
+                                        @else
+                                            <button type="button" class="btn btn-primary add-cart mr-2"
+                                                data-id="{{ $product->id }}" onclick="addToCart({{ $product->id }}, 1)">
+                                                <i class="fas fa-shopping-cart mr-1"></i>Add to cart
+                                            </button>
+                                        @endif
+
+                                        <button class="btn btn-outline-primary add-wishlist toggle-favorite" data-product="{{ $product->id }}">
+                                            <i class="{{ $product->favorite ? 'fas text-danger' : 'far' }} fa-heart favorite-icon"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            @if ($products->hasPages())
+                <nav aria-label="Page navigation" class="mt-4">
+                    @php
+                        $queryParams = request()->query();
+                        unset($queryParams['page']);
+                        $queryString = http_build_query($queryParams);
+                    @endphp
+                    {!! $products->appends($queryParams)->onEachSide(2)->links('pagination::bootstrap-custom', ['rounded' => true]) !!}
+                </nav>
+            @endif
+        </div>
+    </div>
+</form>

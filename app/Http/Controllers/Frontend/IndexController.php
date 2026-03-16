@@ -250,7 +250,8 @@ class IndexController extends Controller
         $activemaincategoryid=0;
         $activesubcategoryid=0;
         $activeindustryid=0;
-        $productlist=Product::with('favorite')->latest()->where('status','1')->paginate(12);
+        $catIds = [96, 97, 98, 99];
+        $productlist=Product::with('favorite')->latest()->where('status','1')->whereNotIn('catids', $catIds)->paginate(12);
         return view('frontend.store',['productlist' => $productlist,'activemaincategoryid' => $activemaincategoryid,'activesubcategoryid' => $activesubcategoryid,'activeindustryid' => $activeindustryid]);
     }
     public function demostore(){

@@ -189,7 +189,7 @@ class QuoteController extends Controller
             $quoteitems = DB::table('quoteitems')
                 ->join('products', 'quoteitems.productid', '=', 'products.id')
                 ->where('quoteitems.quoteid', $quoteid)
-                ->select('products.id', 'products.slug', 'products.productname', 'products.productimage', 'quoteitems.id', 'quoteitems.qty', 'quoteitems.optionid')
+                ->select('products.id', 'products.catids', 'products.slug', 'products.productname', 'products.productimage', 'quoteitems.id', 'quoteitems.qty', 'quoteitems.optionid')
                 ->get();
             foreach ($quoteitems as $item) {
                 $item->optionname = '';
@@ -224,6 +224,8 @@ class QuoteController extends Controller
                 Mail::to($request->email)->send(new \App\Mail\QuoteMail($details));
 
             } catch (\Exception $ex) {
+                \Log::error('Failed to send quote email: ' . $ex->getMessage());
+
                 $messagetype = "alerterror";
                 $message = "Something went wrong. Please try again";
                 return redirect()->route('requestquotelist')->with($messagetype, $message);

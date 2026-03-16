@@ -208,7 +208,7 @@ class ProductController extends Controller
                 Productoptions::insert([
                 'productid'=>$newproductid,
                 'optionname'=>$value,
-                'price'=>$request['add_option_price'][$key] ?? 0,
+                'price'=>$request['add_option_price'][$key] ? $request['add_option_price'][$key] : 0,
                 'discountprice'=>$request['add_option_discountprice'][$key] ?? 0,
                 'option_description'=>$request['add_option_description'][$key] ?? null,
               ]);

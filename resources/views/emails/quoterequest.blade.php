@@ -22,7 +22,11 @@ Message:
 | Product Name         | Quantity         |
  | :------------- | :------------- |
 @foreach ($quoteitems as $quoteitem)
- | <a href="{{route('productdetail',$quoteitem->slug)}}">{{ Str::limit($quoteitem->productname, 60) }}</a> | {{$quoteitem->qty}}
+    @if (in_array($quoteitem->catids, [96, 97, 98, 99]))
+ |      <a href="{{route('productdetails',$quoteitem->slug)}}">{{ Str::limit($quoteitem->productname, 60) }}</a> | {{$quoteitem->qty}}
+    @else
+ |      <a href="{{route('productdetail',$quoteitem->slug)}}">{{ Str::limit($quoteitem->productname, 60) }}</a> | {{$quoteitem->qty}}
+    @endif
  @endforeach
 
 @endcomponent
