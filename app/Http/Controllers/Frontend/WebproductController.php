@@ -96,10 +96,49 @@ class WebproductController extends Controller
             // });
 
             $categories = Category::whereIn('id', $catIds)->get();
-            $shapes = $allFilteredProducts->pluck('shape')->unique()->values();
-            $anodizing = $allFilteredProducts->pluck('anodizing')->unique()->values();
-            $holes = $allFilteredProducts->pluck('holes')->unique()->values();
-            $scoring = $allFilteredProducts->pluck('scoring')->unique()->values();
+            $shapes = $allProducts->pluck('shape')->unique()->values();
+            $anodizing = $allProducts->pluck('anodizing')->unique()->values();
+            $holes = $allProducts->pluck('holes')->unique()->values();
+            $scoring = $allProducts->pluck('scoring')->unique()->values();
+
+            // Calculate product counts for each filter option
+            $categoryCounts = [];
+            foreach ($categories as $category) {
+                $count = $allFilteredProducts->where('catids', $category->id)->count();
+                $categoryCounts[$category->id] = $count;
+            }
+
+            $shapeCounts = [];
+            foreach ($shapes as $shape) {
+                if (!empty($shape)) {
+                    $count = $allFilteredProducts->where('shape', $shape)->count();
+                    $shapeCounts[$shape] = $count;
+                }
+            }
+
+            $anodizingCounts = [];
+            foreach ($anodizing as $anodizingOption) {
+                if (!empty($anodizingOption)) {
+                    $count = $allFilteredProducts->where('anodizing', $anodizingOption)->count();
+                    $anodizingCounts[$anodizingOption] = $count;
+                }
+            }
+
+            $holeCounts = [];
+            foreach ($holes as $hole) {
+                if (!empty($hole)) {
+                    $count = $allFilteredProducts->where('holes', $hole)->count();
+                    $holeCounts[$hole] = $count;
+                }
+            }
+
+            $scoringCounts = [];
+            foreach ($scoring as $scoringOption) {
+                if (!empty($scoringOption)) {
+                    $count = $allFilteredProducts->where('scoring', $scoringOption)->count();
+                    $scoringCounts[$scoringOption] = $count;
+                }
+            }
 
             $allFilters = [
                 'categories' => $allProducts->pluck('catids')->unique()->filter()->toArray(),
@@ -120,7 +159,12 @@ class WebproductController extends Controller
                     'scoring',
                     'sortorder',
                     'allFilters',
-                    'perPage'
+                    'perPage',
+                    'categoryCounts',
+                    'shapeCounts',
+                    'anodizingCounts',
+                    'holeCounts',
+                    'scoringCounts'
                 ))->render();
 
                 return response()->json([
@@ -139,7 +183,12 @@ class WebproductController extends Controller
                 'scoring',
                 'sortorder',
                 'allFilters',
-                'perPage'
+                'perPage',
+                'categoryCounts',
+                'shapeCounts',
+                'anodizingCounts',
+                'holeCounts',
+                'scoringCounts'
             ));
         }
 

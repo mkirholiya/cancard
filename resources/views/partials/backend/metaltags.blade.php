@@ -28,9 +28,13 @@
                                     <input type="checkbox" class="form-check-input item-checkbox"
                                         data-filter-type="category" name="category[]" value="{{ $category->id }}"
                                         id="category{{ $category->id }}"
-                                        {{ in_array($category->id, request('category', [])) ? 'checked' : '' }}>
-                                    <label class="form-check-label text-dark small"
-                                        for="category{{ $category->id }}">{{ $category->name }}</label>
+                                        {{ in_array($category->id, request('category', [])) ? 'checked' : '' }}
+                                        {{ ($categoryCounts[$category->id] ?? 0) == 0 ? 'disabled' : '' }}>
+                                    <label class="form-check-label text-dark small {{ ($categoryCounts[$category->id] ?? 0) == 0 ? 'text-muted' : '' }}"
+                                        for="category{{ $category->id }}">
+                                        {{ $category->name }}
+                                        <span class="">({{ $categoryCounts[$category->id] ?? 0 }})</span>
+                                    </label>
                                 </div>
                             @endforeach
                         </div>
@@ -52,9 +56,13 @@
                                         <input type="checkbox" class="form-check-input item-checkbox"
                                             data-filter-type="shape" name="shape[]" value="{{ $shape }}"
                                             id="shape{{ md5($shape) }}"
-                                            {{ in_array($shape, request('shape', [])) ? 'checked' : '' }}>
-                                        <label class="form-check-label text-dark small"
-                                            for="shape{{ md5($shape) }}">{{ $shape }}</label>
+                                            {{ in_array($shape, request('shape', [])) ? 'checked' : '' }}
+                                            {{ ($shapeCounts[$shape] ?? 0) == 0 ? 'disabled' : '' }}>
+                                        <label class="form-check-label text-dark small {{ ($shapeCounts[$shape] ?? 0) == 0 ? 'text-muted' : '' }}"
+                                            for="shape{{ md5($shape) }}">
+                                            {{ $shape }}
+                                            <span class="">({{ $shapeCounts[$shape] ?? 0 }})</span>
+                                        </label>
                                     </div>
                                     @endif
                                 @endforeach
@@ -80,9 +88,13 @@
                                                 data-filter-type="anodizing" name="anodizing[]"
                                                 value="{{ $anodizingOption }}"
                                                 id="anodizing{{ md5($anodizingOption) }}"
-                                                {{ in_array($anodizingOption, request('anodizing', [])) ? 'checked' : '' }}>
-                                            <label class="form-check-label text-dark small"
-                                                for="anodizing{{ md5($anodizingOption) }}">{{ $anodizingOption }}</label>
+                                                {{ in_array($anodizingOption, request('anodizing', [])) ? 'checked' : '' }}
+                                                {{ ($anodizingCounts[$anodizingOption] ?? 0) == 0 ? 'disabled' : '' }}>
+                                            <label class="form-check-label text-dark small {{ ($anodizingCounts[$anodizingOption] ?? 0) == 0 ? 'text-muted' : '' }}"
+                                                for="anodizing{{ md5($anodizingOption) }}">
+                                                {{ $anodizingOption }}
+                                                <span class="">({{ $anodizingCounts[$anodizingOption] ?? 0 }})</span>
+                                            </label>
                                         </div>
                                     @endif
                                 @endforeach
@@ -106,9 +118,13 @@
                                             <input type="checkbox" class="form-check-input item-checkbox"
                                                 data-filter-type="holes" name="holes[]" value="{{ $hole }}"
                                                 id="holes{{ md5($hole) }}"
-                                                {{ in_array($hole, request('holes', [])) ? 'checked' : '' }}>
-                                            <label class="form-check-label text-dark small"
-                                                for="holes{{ md5($hole) }}">{{ $hole }}</label>
+                                                {{ in_array($hole, request('holes', [])) ? 'checked' : '' }}
+                                                {{ ($holeCounts[$hole] ?? 0) == 0 ? 'disabled' : '' }}>
+                                            <label class="form-check-label text-dark small {{ ($holeCounts[$hole] ?? 0) == 0 ? 'text-muted' : '' }}"
+                                                for="holes{{ md5($hole) }}">
+                                                {{ $hole }}
+                                                <span class="">({{ $holeCounts[$hole] ?? 0 }})</span>
+                                            </label>
                                         </div>
                                     @endif
                                 @endforeach
@@ -133,9 +149,13 @@
                                             <input type="checkbox" class="form-check-input item-checkbox"
                                                 data-filter-type="scoring" name="scoring[]"
                                                 value="{{ $scoringOption }}" id="scoring{{ md5($scoringOption) }}"
-                                                {{ in_array($scoringOption, request('scoring', [])) ? 'checked' : '' }}>
-                                            <label class="form-check-label text-dark small"
-                                                for="scoring{{ md5($scoringOption) }}">{{ $scoringOption }}</label>
+                                                {{ in_array($scoringOption, request('scoring', [])) ? 'checked' : '' }}
+                                                {{ ($scoringCounts[$scoringOption] ?? 0) == 0 ? 'disabled' : '' }}>
+                                            <label class="form-check-label text-dark small {{ ($scoringCounts[$scoringOption] ?? 0) == 0 ? 'text-muted' : '' }}"
+                                                for="scoring{{ md5($scoringOption) }}">
+                                                {{ $scoringOption }}
+                                                <span class="">({{ $scoringCounts[$scoringOption] ?? 0 }})</span>
+                                            </label>
                                         </div>
                                     @endif
                                 @endforeach
