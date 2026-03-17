@@ -209,28 +209,17 @@
                                                             </div>
                                                             <div class="col-md-8">
                                                                 <div class="mb-3">
-                                                                    <label>Dimensions (W x H)</label>
+                                                                    <label>Dimensions (L x W x H)</label>
 
                                                                     <div class="input-group">
-                                                                        <input
-                                                                            name="width"
-                                                                            type="number"
-                                                                            step="0.01"
-                                                                            class="form-control"
-                                                                            placeholder="Width"
-                                                                            value="{{ old('width', $product->width) }}"
-                                                                        >
+                                                                        <input name="length" type="number" step="0.01" class="form-control" placeholder="Length" value="{{ old('length', $product->length) }}" >
+                                                                        <span class="input-group-text">x</span>
+
+                                                                        <input name="width" type="number" step="0.01" class="form-control" placeholder="Width" value="{{ old('width', $product->width) }}" >
 
                                                                         <span class="input-group-text">x</span>
 
-                                                                        <input
-                                                                            name="height"
-                                                                            type="number"
-                                                                            step="0.01"
-                                                                            class="form-control"
-                                                                            placeholder="Height"
-                                                                            value="{{ old('height', $product->height) }}"
-                                                                        >
+                                                                        <input name="height" type="number" step="0.01" class="form-control" placeholder="Height" value="{{ old('height', $product->height) }}" >
 
                                                                         <select name="size_unit" class="form-control">
                                                                             <option value="cm" {{ old('size_unit', $product->size_unit ?? 'cm') == 'cm' ? 'selected' : '' }}>cm</option>
@@ -238,6 +227,7 @@
                                                                         </select>
                                                                     </div>
 
+                                                                    @error('length')  <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                                                                     @error('width')  <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                                                                     @error('height') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                                                                 </div>

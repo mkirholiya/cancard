@@ -140,6 +140,7 @@ class ProductController extends Controller
                 'slug'=>'required',
                 'price'=>'required|integer|min:0',
                 'weight'=>'nullable|numeric|min:0',
+                'length'=>'nullable|numeric|min:0',
                 'width'=>'nullable|numeric|min:0',
                 'height'=>'nullable|numeric|min:0',
             ],
@@ -196,6 +197,7 @@ class ProductController extends Controller
           'manual_json_ld'=>$request->manual_json_ld,
           'weight'=>$request->weight,
           'weight_unit'=>$request->weight_unit,
+          'length'=>$request->length,
           'width'=>$request->width,
           'height'=>$request->height,
           'size_unit'=>$request->size_unit
@@ -232,6 +234,7 @@ class ProductController extends Controller
                 'slug'=>'required',
                 'price'=>'required|integer|min:0',
                 'weight'=>'nullable|numeric|min:0',
+                'length'=>'nullable|numeric|min:0',
                 'width'=>'nullable|numeric|min:0',
                 'height'=>'nullable|numeric|min:0',
             ],
@@ -326,6 +329,7 @@ class ProductController extends Controller
           'manual_json_ld'=>$request->manual_json_ld,
           'weight'=>$request->weight,
           'weight_unit'=>$request->weight_unit,
+          'length'=>$request->length,
           'width'=>$request->width,
           'height'=>$request->height,
           'size_unit'=>$request->size_unit
