@@ -16,10 +16,10 @@ class WebproductController extends Controller
 {
     public function categorydetail(Request $request)
     {
+        $catIds = [96, 97, 98, 99];
         // redirect to new product page if category is metal-tags
         if ($request->slug == 'metal-tags') {
             // Base category IDs
-            $catIds = [96, 97, 98, 99];
 
             // Base query
             $query = Product::whereIn('catids', $catIds)->where('status', 1);

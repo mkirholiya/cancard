@@ -108,7 +108,10 @@
 
                 <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
                     <div class="card h-100 border-0 shadow-sm product-card">
-                        <a href="{{ route('productdetail', $product->slug) }}">
+                        <a href="{{ route(
+                            in_array($product->catids, [96, 97, 98, 99]) ? 'productdetails' : 'productdetail',
+                            ['slug' => $product->slug]
+                        ) }}">
                             <img
                                 src="{{ asset($thumbnailPath) }}"
                                 class="card-img-top img-fluid"
@@ -121,8 +124,11 @@
                             </h6>
                         </div>
                         <div class="bg-transparent border-0 text-center pb-4">
-                            <a href="{{ route('productdetail', $product->slug) }}"
-                               class="btn btn-primary rounded-pill px-4">
+                            <a href="{{ route(
+                                in_array($product->catids, [96, 97, 98, 99]) ? 'productdetails' : 'productdetail',
+                                ['slug' => $product->slug]
+                            ) }}"
+                            class="btn btn-primary rounded-pill px-4">
                                 View Product
                             </a>
                         </div>
