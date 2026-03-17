@@ -7,7 +7,7 @@
                 <div class="card-header bg-light border-bottom">
                     <div class="d-flex justify-content-between align-items-center">
                         <h5 class="mb-0 text-dark font-weight-bold">Filters</h5>
-                        <a href="javascript:void(0)" class="badge bg-soft-info badge-sm font-weight-normal border-0"
+                        <a href="javascript:void(0)" class="badge bg-soft-info badge-sm font-weight-normal border-0 rounded-sm"
                             id="clearAllFilters">Clear all</a>
                     </div>
                 </div>
@@ -156,7 +156,7 @@
                     <div class="col-md-6">
                         <div class="d-flex align-items-center justify-content-md-end">
                             <label for="per_page" class="text-dark mr-2 mb-0 small">Show</label>
-                            <select name="per_page" id="per_page" class="form-control form-control-sm mr-3"
+                            <select name="per_page" id="per_page" class="form-control form-control-sm mr-3 rounded-sm"
                                 style="width: auto; min-width: 80px;">
                                 <option value="12" {{ $perPage == 12 ? 'selected' : '' }}>12</option>
                                 <option value="25" {{ $perPage == 25 ? 'selected' : '' }}>25</option>
@@ -164,7 +164,7 @@
                                 <option value="100" {{ $perPage == 100 ? 'selected' : '' }}>100</option>
                             </select>
                             <label for="sortorder" class="text-dark mr-2 mb-0 small">Sort by</label>
-                            <select name="sortorder" id="sortorder" class="form-control form-control-sm"
+                            <select name="sortorder" id="sortorder" class="form-control form-control-sm rounded-sm"
                                 style="width: auto; min-width: 150px;">
                                 <option value="created_at__desc"
                                     {{ $sortorder == 'created_at__desc' ? 'selected' : '' }}>Newest</option>
