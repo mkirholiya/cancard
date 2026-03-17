@@ -290,6 +290,7 @@ class IndexController extends Controller
         return view('frontend.store', compact('productlist'));
     }
     public function storeindustry(Request $request){
+        $catIds = [96, 97, 98, 99];
         $mainappresults = DB::table('applications')->where('slug',$request->slug)->orderBy('id', 'desc')->first();
         if ($mainappresults) {
             $activemaincategoryid=0;
@@ -318,7 +319,9 @@ class IndexController extends Controller
                     }
                 }
             }
+            
             $productlist = Product::with('favorite')
+            ->whereNotIn('catids', $catIds)
             ->whereIn('products.catids', $categorylist)
             ->where('products.status', 1)
             ->orderBy('products.order', 'desc')

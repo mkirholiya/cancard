@@ -190,6 +190,7 @@
                                                                 <div class="bg-light p-2 rounded-xl mb-1">
                                                                     <strong>Scoring:</strong> {{ $productdetails->scoring }}
                                                                 </div>
+                                                                
                                                             </div>
                                                             <div class="col-md-6">
                                                                 <div class="bg-light p-2 rounded-xl mb-1">
@@ -200,6 +201,9 @@
                                                                 </div>
                                                                 <div class="bg-light p-2 rounded-xl mb-1">
                                                                     <strong>Hole/Slot Spec:</strong> {{ $productdetails->holes }}
+                                                                </div>
+                                                                <div class="bg-light p-2 rounded-xl mb-1">
+                                                                    <strong>Weight:</strong> {{ $productdetails->weight }} {{ $productdetails->weight_unit }}
                                                                 </div>
                                                             </div>
                                                         </div>
