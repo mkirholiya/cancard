@@ -4,9 +4,9 @@
     @section('title', 'Cancard Online Store | Safety Gear, PPE & Industrial Supplies')
     @section('description', 'Browse Cancard\'s online store for quality safety products, PPE, industrial tools, healthcare gear, and workplace essentials—all in one place.')
 @else
-    @section('title', (isset($application->metatitle) && !empty($application->metatitle)) ? $application->metatitle : 'Best ID Card printers, Best Plastic Card Embossers, Best Metal Tag Embossers, Blank PVC Cards, Best
+    @section('title', (isset($application) &&  !empty(optional($application)->metatitle)) ? $application->metatitle : 'Best ID Card printers, Best Plastic Card Embossers, Best Metal Tag Embossers, Blank PVC Cards, Best
         Medication Carts, Best Procedure Carts, Best Work station on wheels')
-    @section('description', (isset($application->metadescription) && !empty($application->metadescription)) ? $application->metadescription : 'Choose CANCARD INC. for expert advice and premium solutions spanning Metal tag and plate
+    @section('description', (isset($application) && !empty(optional($application)->metadescription)) ? $application->metadescription : 'Choose CANCARD INC. for expert advice and premium solutions spanning Metal tag and plate
         embossers, Plastic card embossers, Label printers, ID printers, card solutions, Tags, Patient ID wristbands, medication
         carts, procedure carts, computer workstations, multi-factor authentication, and more. Rely on our extensive thirty years
         of experience for flawlessly produced ID cards, embossers, carts, tags, and customized project guidance since 1989.')

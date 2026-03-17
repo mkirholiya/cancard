@@ -200,6 +200,11 @@ class WebproductController extends Controller
 
     public function productdetails(Request $request) {
         $productdetails = Product::orderBy('id', 'desc')->where('slug', $request->slug)->first();
+
+        if (!$productdetails) {
+            return response()->view('frontend.page404', [], 404);
+        }
+
         return view('frontend.productdetails', ['productdetails' => $productdetails]);
     }
 
