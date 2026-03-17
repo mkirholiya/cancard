@@ -206,18 +206,18 @@
                                                     </div>
                                                     <div class="d-flex">
                                                         @if(!$productdetails->hideprice)
-                                                            <button type="button" class="btn btn-primary mr-2 add-cart" data-id="{{ $productdetails->id }}" onclick="addToCart({{ $productdetails->id }}, (qty.value ? qty.value : 1))">
+                                                            <button type="button" class="btn rounded-sm btn-primary mr-2 add-cart" data-id="{{ $productdetails->id }}" onclick="addToCart({{ $productdetails->id }}, (qty.value ? qty.value : 1))">
                                                                 <i class="fas fa-shopping-cart"></i> Add to cart
                                                             </button>
                                                         @else
                                                             <input type="hidden" name="pid" id="pid" value="{{ $productdetails->id }}">
-                                                            <button type="button" class="btn btn-primary mr-2" onclick="addToQuote()">
+                                                            <button type="button" class="btn rounded-sm btn-primary mr-2" onclick="addToQuote()">
                                                                 Get A Quote
                                                             </button>
 
                                                         @endif
 
-                                                        <button class="btn btn-outline-secondary add-wishlist toggle-favorite" data-product="{{ $productdetails->id }}">
+                                                        <button class="btn rounded-sm btn-outline-secondary add-wishlist toggle-favorite" data-product="{{ $productdetails->id }}">
                                                             <i class="{{ $productdetails->favorite ? 'fas text-danger' : 'far' }} fa-heart favorite-icon"></i>
                                                         </button>
                                                     </div>
@@ -255,13 +255,12 @@
             border-radius: 12px !important;
         }
 
-        .badge {
-            border-radius: 12px !important;
-            padding: 4px 8px;
+        .rounded-sm {
+            border-radius: 9px !important;
         }
 
         /* Buttons - 9px */
-        .btn {
+        .btn .rouded-sm {
             border-radius: 9px !important;
         }
 

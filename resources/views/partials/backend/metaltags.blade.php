@@ -252,17 +252,17 @@
                                     @endif
                                     <div role="group">
                                         @if ($product->hideprice)
-                                            <a href="{{ route('productdetails', $product->slug) }}" class="btn btn-primary add-quote mr-1" data-id="{{ $product->id }}">
+                                            <a href="{{ route('productdetails', $product->slug) }}" class="btn rounded-sm btn-primary add-quote mr-1" data-id="{{ $product->id }}">
                                                 View Product
                                             </a>
                                         @else
-                                            <button type="button" class="btn btn-primary add-cart mr-2"
+                                            <button type="button" class="btn rounded-sm btn-primary add-cart mr-2"
                                                 data-id="{{ $product->id }}" onclick="addToCart({{ $product->id }}, 1)">
                                                 <i class="fas fa-shopping-cart mr-1"></i>Add to cart
                                             </button>
                                         @endif
 
-                                        <button class="btn btn-outline-primary add-wishlist toggle-favorite" data-product="{{ $product->id }}">
+                                        <button class="btn rounded-sm btn-outline-primary add-wishlist toggle-favorite" data-product="{{ $product->id }}">
                                             <i class="{{ $product->favorite ? 'fas text-danger' : 'far' }} fa-heart favorite-icon"></i>
                                         </button>
                                     </div>

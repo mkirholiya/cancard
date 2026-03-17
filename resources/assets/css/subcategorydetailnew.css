@@ -13,21 +13,8 @@
     border-radius: 14px !important;
 }
 
-/* Super child boxes - 12px */
-.badge {
-    border-radius: 12px !important;
-}
-
-.form-control {
-    border-radius: 12px !important;
-}
-
-.form-check-input {
-    border-radius: 12px !important;
-}
-
 /* Buttons - 9px */
-.btn {
+.rounded-sm {
     border-radius: 9px !important;
 }
 
