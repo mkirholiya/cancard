@@ -6,11 +6,10 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Http\Request;
-class QuoteMail extends Mailable
+class QuoteMail extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
-    public $details; 
+    public $details;
     /**
      * Create a new message instance.
      *
@@ -28,15 +27,13 @@ class QuoteMail extends Mailable
      */
     public function build()
     {
-       // print_r($this->details);exit;
-        $quoteno=$this->details['quoteno'];
-        $subject='Quote '.$quoteno.' Request From '.$this->details['firstname'].' '.$this->details['lastname'];
-        if($this->details['sendtocustomer']==1){
-            $subject=$quoteno.' Recieved Your Quote Request';
-        return $this->subject($subject)->markdown('emails.customerquoterequest')->with('data',$this->details);
-        }
-        else{
-            return $this->subject($subject)->markdown('emails.quoterequest')->with('data',$this->details);
+        $quoteno = $this->details['quoteno'];
+        $subject = "Quote {$quoteno} Request From {$this->details['firstname']} {$this->details['lastname']}";
+        if ($this->details['sendtocustomer'] == 1) {
+            $subject = "{$quoteno} Recieved Your Quote Request";
+            return $this->subject($subject)->markdown('emails.customerquoterequest')->with('data', $this->details);
+        } else {
+            return $this->subject($subject)->markdown('emails.quoterequest')->with('data', $this->details);
         }
     }
 }

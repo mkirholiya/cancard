@@ -109,7 +109,7 @@
                                                     11% OFF
                                                 </div> --}}
                                                 @if($productdetails->productimage)
-                                                    <img src="{{ asset('storage/uploads/product/' . $productdetails->productimage) }}" alt="{{ $productdetails->productname }}" class="img-fluid w-100" style="max-height: 300px;">
+                                                    <img src="{{ asset('storage/uploads/product/' . $productdetails->productimage) }}" alt="{{ $productdetails->productname }}" class="img-fluid w-100">
                                                 @else
                                                     <div class="product-image bg-gradient text-center p-5 mb-3">
                                                         <h5 class="py-5">{{ $productdetails->shape }}<br>{{ $productdetails->category->name }}</h5>
@@ -137,65 +137,91 @@
 
                                                 <div class="row align-items-center mb-3">
                                                     <div class="col">
-                                                        @if(!$productdetails->hideprice)
-                                                        <h4 class="text-dark mb-0">
-                                                            ${{ number_format($productdetails->price, 2) }}
-                                                        </h4>
+                                                        @if (!$productdetails->hideprice)
+                                                            <h5>
+                                                                @if (!auth()->check())
+                                                                    @php
+                                                                        $displayPrice = !empty($productdetails->price) ? $productdetails->price : $productdetails->discountprice;
+                                                                    @endphp
+                                                                    <span class="font-weight-bold">{{ formatAmount($displayPrice) }}</span>
+                                                                @else
+                                                                    @if ($productdetails->discountprice != '')
+                                                                        <span
+                                                                            class="text-danger font-weight-bold">{{ formatAmount($productdetails->discountprice) }}</span>
+                                                                        <span class="text-muted ml-2 small"
+                                                                            style="text-decoration: line-through;">{{ formatAmount($productdetails->price) }}</span>
+                                                                    @else
+                                                                        <span class="font-weight-bold">{{ formatAmount($productdetails->price) }}</span>
+                                                                    @endif
+                                                                @endif
+                                                            </h5>
                                                         @endif
                                                     </div>
                                                 </div>
+                                                <form method="post" id="productaddtocart" style="display:inline;">
+                                                    @csrf
+                                                    <div class="form-group row align-items-center mb-4">
+                                                        <label class="col-md-2 col-form-label font-weight-bold">Qty</label>
+                                                        <div class="col-md-3">
+                                                            <input class="form-control form-control" type="number"
+                                                                name="qty" id="qty" value="1"
+                                                                min="1" required>
+                                                            <div class="invalid-feedback">
+                                                                Please enter a valid quantity.
+                                                            </div>
+                                                        </div>
+                                                    </div>
 
-                                                <div class="mb-4">
-                                                    <div class="bg-light p-2 rounded-xl mb-2">
-                                                        <strong>Material:</strong> {{ $productdetails->category->name }}
-                                                    </div>
-                                                    <div class="row">
-                                                        <div class="col-md-6 pr-md-0">
-                                                            <div class="bg-light p-2 rounded-xl mb-1">
-                                                                <strong>Shape:</strong> {{ $productdetails->shape }}
+                                                    <div class="mb-4">
+                                                        <div class="bg-light p-2 rounded-xl mb-2">
+                                                            <strong>Material:</strong> {{ $productdetails->category->name }}
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-md-6 pr-md-0">
+                                                                <div class="bg-light p-2 rounded-xl mb-1">
+                                                                    <strong>Shape:</strong> {{ $productdetails->shape }}
+                                                                </div>
+                                                                <div class="bg-light p-2 rounded-xl mb-1">
+                                                                    <strong>Color:</strong> {{ $productdetails->anodizing }}
+                                                                </div>
+                                                                <div class="bg-light p-2 rounded-xl mb-1">
+                                                                    <strong>Dimensions:</strong> {{ $productdetails->width }} x {{ $productdetails->height }} {{ $productdetails->size_unit }}
+                                                                </div>
+                                                                <div class="bg-light p-2 rounded-xl mb-1">
+                                                                    <strong>Scoring:</strong> {{ $productdetails->scoring }}
+                                                                </div>
                                                             </div>
-                                                            <div class="bg-light p-2 rounded-xl mb-1">
-                                                                <strong>Color:</strong> {{ $productdetails->anodizing ?? 'Natural' }}
-                                                            </div>
-                                                            <div class="bg-light p-2 rounded-xl mb-1">
-                                                                <strong>Dimensions:</strong> {{ $productdetails->dimensions }}
-                                                            </div>
-                                                            <div class="bg-light p-2 rounded-xl mb-1">
-                                                                <strong>Scoring:</strong> {{ $productdetails->scoring }}
+                                                            <div class="col-md-6">
+                                                                <div class="bg-light p-2 rounded-xl mb-1">
+                                                                    <strong>Thickness:</strong> {{ $productdetails->thickness }}
+                                                                </div>
+                                                                <div class="bg-light p-2 rounded-xl mb-1">
+                                                                    <strong>Hole Count:</strong> {{ $productdetails->holes }}
+                                                                </div>
+                                                                <div class="bg-light p-2 rounded-xl mb-1">
+                                                                    <strong>Hole/Slot Spec:</strong> {{ $productdetails->holes }}
+                                                                </div>
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-6">
-                                                            <div class="bg-light p-2 rounded-xl mb-1">
-                                                                <strong>Thickness:</strong> {{ $productdetails->thickness }}
-                                                            </div>
-                                                            <div class="bg-light p-2 rounded-xl mb-1">
-                                                                <strong>Hole Count:</strong> {{ $productdetails->holes }}
-                                                            </div>
-                                                            <div class="bg-light p-2 rounded-xl mb-1">
-                                                                <strong>Hole/Slot Spec:</strong> {{ $productdetails->holes }}
-                                                            </div>
-                                                        </div>
                                                     </div>
-                                                </div>
-                                                <div class="d-flex">
-                                                    @if(!$productdetails->hideprice)
-                                                    <button type="submit" class="btn btn-primary mr-2 add-cart">
-                                                        <i class="fas fa-shopping-cart"></i>Add to cart
-                                                    </button>
-                                                    @else
-                                                    <form method="post" id="productaddtocart" style="display:inline;">
-                                                        @csrf
-                                                        <input type="hidden" name="pid" id="pid" value="{{ $productdetails->id }}">
-                                                        <input type="hidden" name="qty" id="qty" value="1">
-                                                        <button type="button" class="btn btn-primary mr-2" onclick="addToQuote()">
-                                                            Get A Quote
+                                                    <div class="d-flex">
+                                                        @if(!$productdetails->hideprice)
+                                                            <button type="button" class="btn btn-primary mr-2 add-cart" data-id="{{ $productdetails->id }}" onclick="addToCart({{ $productdetails->id }}, (qty.value ? qty.value : 1))">
+                                                                <i class="fas fa-shopping-cart"></i> Add to cart
+                                                            </button>
+                                                        @else
+                                                            <input type="hidden" name="pid" id="pid" value="{{ $productdetails->id }}">
+                                                            <button type="button" class="btn btn-primary mr-2" onclick="addToQuote()">
+                                                                Get A Quote
+                                                            </button>
+
+                                                        @endif
+
+                                                        <button class="btn btn-outline-secondary add-wishlist toggle-favorite" data-product="{{ $productdetails->id }}">
+                                                            <i class="{{ $productdetails->favorite ? 'fas text-danger' : 'far' }} fa-heart favorite-icon"></i>
                                                         </button>
-                                                    </form>
-                                                    @endif
-                                                    <button class="btn btn-outline-secondary add-wishlist toggle-favorite" data-product="{{ $productdetails->id }}">
-                                                        <i class="far fa-heart"></i>
-                                                    </button>
-                                                </div>
+                                                    </div>
+                                                </form>
                                             </div>
                                         </div>
                                     </div>

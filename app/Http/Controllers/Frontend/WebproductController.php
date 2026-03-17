@@ -76,12 +76,18 @@ class WebproductController extends Controller
             [$sortField, $sortDirection] = explode('__', $sortorder);
             $query->orderBy($sortField, $sortDirection);
 
+            // Per page setting
+            $perPage = $request->input('per_page', 12);
+            if (!in_array($perPage, [12, 25, 50, 100])) {
+                $perPage = 12;
+            }
+
             // Clone query for filter options without pagination
             $filterQuery = clone $query;
             $allFilteredProducts = $filterQuery->get();
 
             // Paginate filtered products
-            $products = $query->paginate(12);
+            $products = $query->paginate($perPage);
 
             // Filter options
             // $filteredCategories = $allFilteredProducts->pluck('catids')->unique()->values();
@@ -113,7 +119,8 @@ class WebproductController extends Controller
                     'holes',
                     'scoring',
                     'sortorder',
-                    'allFilters'
+                    'allFilters',
+                    'perPage'
                 ))->render();
 
                 return response()->json([
@@ -131,7 +138,8 @@ class WebproductController extends Controller
                 'holes',
                 'scoring',
                 'sortorder',
-                'allFilters'
+                'allFilters',
+                'perPage'
             ));
         }
 
@@ -199,7 +207,18 @@ class WebproductController extends Controller
     {
         $catIds = [96, 97, 98, 99];
         $user = Auth::user();
-          $productdetails = Product::where('status','1')->whereNotIn('catids', $catIds)->where('slug',$request->slug)->orderBy('id', 'desc')->first();
+
+        // Base query with favorite relationship
+        $query = Product::where('status','1')->whereNotIn('catids', $catIds);
+
+        // Load favorite relationship for authenticated users
+        if (Auth::check()) {
+            $query->with(['favorite' => function($q) {
+                $q->where('user_id', Auth::id());
+            }]);
+        }
+
+        $productdetails = $query->where('slug',$request->slug)->orderBy('id', 'desc')->first();
           $productgallery=array();
           $relatedproducts=array();
         if($productdetails){

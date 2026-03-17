@@ -1,10 +1,10 @@
 @extends('layouts.frontend')
 
-@section('title', 'Cancard | Metal Tags')
+@section('title', 'Custom Engraved & Durable ID Tags | Cancard')
 
 @section('metakeywords', '')
 
-@section('description', '')
+@section('description', 'Shop durable metal tags at Cancard. Custom engraved stainless steel, aluminum & brass tags for industrial, asset tracking, pet ID & labeling solutions.')
 
 @section('sharingmetatag', '')
 
@@ -30,6 +30,7 @@ let MetalTagsFilter = {
     init() {
         this.handleClearFilters();
         this.handleSortChange();
+        this.handlePerPageChange();
         this.handleFilterChange();
         this.handlePagination();
         this.handleFavoriteToggle();
@@ -73,6 +74,12 @@ let MetalTagsFilter = {
 
     handleSortChange() {
         $(document).on('change','#sortorder',() => {
+            this.submitFilters();
+        });
+    },
+
+    handlePerPageChange() {
+        $(document).on('change','#per_page',() => {
             this.submitFilters();
         });
     },

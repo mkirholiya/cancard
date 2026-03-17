@@ -41,7 +41,7 @@
                             <tr>
                                 {{-- Image --}}
                                 <td>
-                                    <a href="{{ route('productdetail',$quoteitem->slug) }}">
+                                    <a href="{{ route(in_array($quoteitem->catids, [96, 97, 98, 99]) ? 'productdetails' : 'productdetail',$quoteitem->slug) }}">
                                         @if(!empty($quoteitem->productimage))
                                             @php
                                                 $exists = Storage::disk('public')->exists('/uploads/product-thumbnail/'.$quoteitem->productimage);
@@ -58,7 +58,7 @@
                                 {{-- Product Name --}}
                                 <td>
                                     <strong>
-                                        <a href="{{ route('productdetail',$quoteitem->slug) }}">
+                                        <a href="{{ route(in_array($quoteitem->catids, [96, 97, 98, 99]) ? 'productdetails' : 'productdetail',$quoteitem->slug) }}">
                                             {{ $quoteitem->productname }}
                                         </a>
                                     </strong>
@@ -153,22 +153,111 @@
     @endif
 </div>
 
-{{-- Auto Submit Script --}}
-<script>
-document.querySelectorAll('.qty-btn').forEach(button => {
-    button.addEventListener('click', function () {
-        const input = this.closest('.input-group').querySelector('.qty-input');
+@endsection
 
-        if (this.dataset.action === 'increase') {
-            input.stepUp();
-        } else {
-            input.stepDown();
+@push('scripts')
+{!! JsValidator::formRequest('App\Http\Requests\Frontend\QuoteRequest', '#request-quote-form') !!}
+<script>
+$(document).ready(function() {
+    // Quote form submission
+    $('#request-quote-form').on('submit', function(e) {
+        e.preventDefault();
+        const $form = $(this);
+
+        // Check if form is valid before submitting
+        if (!$form.valid()) {
+            return false;
         }
 
-        document.getElementById('updateQuoteForm').submit();
+        const formData = $form.serialize();
+
+        $.ajax({
+            url: $form.attr('action'),
+            method: $form.attr('method'),
+            data: formData,
+            beforeSend: function() {
+                $form.find('button[type="submit"]').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Submitting...');
+            },
+            success: function(response) {
+                // Clear form immediately
+                $form[0].reset();
+
+                // Show success message from server
+
+                Swal.fire({
+                    title: 'Submitted!',
+                    text: response.success,
+                    icon: 'success',
+                    confirmButtonColor: '#3085d6',
+                    // confirmButtonText: 'OK'
+                }).then((result) => {
+                    setTimeout(() => {
+                        location.reload();
+                    }, 2000);
+                });
+            },
+            error: function(xhr) {
+                let errorMessage = 'An error occurred while submitting your quote request.';
+
+                // Check if server returned JSON with error message
+                if (xhr.responseJSON) {
+                    if (xhr.responseJSON.error) {
+                        errorMessage = xhr.responseJSON.error;
+                    } else if (xhr.status === 422) {
+                        // Validation errors
+                        const errors = xhr.responseJSON.errors;
+                        const firstError = Object.values(errors)[0][0];
+                        errorMessage = firstError || errorMessage;
+                    } else if (xhr.responseJSON.message) {
+                        errorMessage = xhr.responseJSON.message;
+                    }
+                }
+
+                toastr.error(errorMessage);
+            },
+            complete: function() {
+                $form.find('button[type="submit"]').prop('disabled', false).html('Submit Quote');
+            }
+        });
+    });
+
+    // Quantity button events
+    $(document).on('click', '.qty-btn', function() {
+        const $button = $(this);
+        const $input = $button.closest('.input-group').find('.qty-input');
+        const itemId = $input.attr('name').match(/\d+/)[0];
+        const currentQty = parseInt($input.val());
+
+        let newQty;
+        if ($button.data('action') === 'increase') {
+            newQty = currentQty + 1;
+        } else {
+            newQty = Math.max(1, currentQty - 1);
+        }
+
+        $.ajax({
+            url: '{{ route("updatequote") }}',
+            method: 'POST',
+            data: {
+                _token: '{{ csrf_token() }}',
+                'quantity': {
+                    [itemId]: newQty
+                }
+            },
+            success: function(response) {
+                $input.val(newQty);
+                toastr.success('Quantity updated successfully');
+            },
+            error: function(xhr) {
+                const error = xhr.responseJSON?.message || 'Error updating quantity';
+                toastr.error(error);
+                $input.val(currentQty);
+            }
+        });
     });
 });
 
+// Global function for delete confirmation
 function confirmDelete(itemId) {
     Swal.fire({
         title: 'Remove from Quote?',
@@ -184,8 +273,26 @@ function confirmDelete(itemId) {
                 url: '{{ route('removequoteitem', '') }}/' + itemId,
                 type: 'GET',
                 success: function(response) {
+                    // Remove the row from the table
+                    const $row = $('button[onclick="confirmDelete(' + itemId + ')"]').closest('tr');
+
+                    // Check if this is the last item before removing
+                    const totalItems = $('#updateQuoteForm tbody tr').length;
+                    const isLastItem = totalItems === 1;
+
+                    $row.fadeOut(300, function() {
+                        $(this).remove();
+
+                        // If this was the last item, reload to show empty state
+                        if (isLastItem) {
+                            location.reload();
+                        }
+                    });
+
+                    // Update quote count
+                    myquotecount();
+
                     toastr.success('Item removed successfully');
-                    location.reload();
                 },
                 error: function() {
                     toastr.error('Error occurred while removing item');
@@ -195,6 +302,4 @@ function confirmDelete(itemId) {
     });
 }
 </script>
-
-{!! JsValidator::formRequest('App\Http\Requests\Frontend\QuoteRequest', '#request-quote-form') !!}
-@endsection
+@endpush

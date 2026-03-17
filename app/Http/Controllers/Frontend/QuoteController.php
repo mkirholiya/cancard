@@ -66,14 +66,21 @@ class QuoteController extends Controller
                     'optionid' => $optionid,
                 ]);
 
+                if ($request->ajax()) {
+                    return response()->json([
+                        'success' => 'Successfully added in your quote list',
+                        'redirect' => route('requestquotelist')
+                    ]);
+                }
+
                 return response()->json([
-                    'success' => 'Successfully added in you quote list',
+                    'success' => 'Successfully added in your quote list',
                     'redirect' => route('requestquotelist')
                 ]);
             }
 
         } else {
-            return response()->json(['error' => 'Something went wrong. Pease try again']);
+            return response()->json(['error' => 'Something went wrong. Please try again']);
         }
     }
 
@@ -88,7 +95,7 @@ class QuoteController extends Controller
         $quoteitems = DB::table('quoteitems')
             ->join('products', 'quoteitems.productid', '=', 'products.id')
             ->where('quoteitems.quoteid', $sessionid)
-            ->select('products.id', 'products.slug', 'products.productname', 'products.productimage', 'products.productimagealttext', 'quoteitems.id', 'quoteitems.qty', 'quoteitems.optionid')
+            ->select('products.id', 'products.catids', 'products.slug', 'products.productname', 'products.productimage', 'products.productimagealttext', 'quoteitems.id', 'quoteitems.qty', 'quoteitems.optionid')
             ->get();
 
         foreach ($quoteitems as $item) {
@@ -179,13 +186,11 @@ class QuoteController extends Controller
             //  'userid' => $userid,
         ]);
 
-        Quoteitem::where('quoteid', $sessionid)->update(['userid' => $userid]);
-        Quoteitem::where('quoteid', $sessionid)->update(['quoteid' => $quoteid]);
+        Quoteitem::where('quoteid', $sessionid)->update(['userid' => $userid, 'quoteid' => $quoteid]);
 
         if ($quoteid) {
             $messagetype = "alertsuccess";
-            $message = "Thank you for your quote request. We will get back to you shortly";
-            $checkcartitem = Quoteitem::where('quoteid', $quoteid)->get();
+            $message = "Thank you for your quote request. We will get back to you soon";
             $quoteitems = DB::table('quoteitems')
                 ->join('products', 'quoteitems.productid', '=', 'products.id')
                 ->where('quoteitems.quoteid', $quoteid)
@@ -212,15 +217,7 @@ class QuoteController extends Controller
                     'sendtocustomer' => 0,
                 ];
                 Mail::to(env('ADMIN_EMAIL'))->send(new \App\Mail\QuoteMail($details));
-                $details = [
-                    'quoteno' => $quoteno,
-                    'firstname' => $request->firstname,
-                    'lastname' => $request->lastname,
-                    'email' => $request->email,
-                    'comment' => $request->message,
-                    'quoteitems' => $quoteitems,
-                    'sendtocustomer' => 1,
-                ];
+                $details['sendtocustomer'] = 1;
                 Mail::to($request->email)->send(new \App\Mail\QuoteMail($details));
 
             } catch (\Exception $ex) {
@@ -228,11 +225,30 @@ class QuoteController extends Controller
 
                 $messagetype = "alerterror";
                 $message = "Something went wrong. Please try again";
+
+                // If AJAX request, return JSON response
+                if ($request->ajax()) {
+                    return response()->json([
+                        'success' => null,
+                        'error' => $message,
+                        'redirect' => route('requestquotelist')
+                    ]);
+                }
+
                 return redirect()->route('requestquotelist')->with($messagetype, $message);
             }
         } else {
             $messagetype = "alerterror";
             $message = "Something went wrong. Please try again";
+        }
+
+        // If AJAX request, return JSON response
+        if ($request->ajax()) {
+            return response()->json([
+                'success' => $messagetype === 'alertsuccess' ? $message : null,
+                'error' => $messagetype === 'alerterror' ? $message : null,
+                'redirect' => route('requestquotelist')
+            ]);
         }
 
         return redirect()->route('requestquotelist')->with($messagetype, $message);

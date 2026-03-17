@@ -209,20 +209,9 @@
                                                             </div>
                                                             <div class="col-md-8">
                                                                 <div class="mb-3">
-                                                                    <label>Dimensions (L x W x H)</label>
+                                                                    <label>Dimensions (W x H)</label>
 
                                                                     <div class="input-group">
-                                                                        <input
-                                                                            name="length"
-                                                                            type="number"
-                                                                            step="0.01"
-                                                                            class="form-control"
-                                                                            placeholder="Length"
-                                                                            value="{{ old('length', $product->length) }}"
-                                                                        >
-
-                                                                        <span class="input-group-text">x</span>
-
                                                                         <input
                                                                             name="width"
                                                                             type="number"
@@ -249,7 +238,6 @@
                                                                         </select>
                                                                     </div>
 
-                                                                    @error('length') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                                                                     @error('width')  <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                                                                     @error('height') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                                                                 </div>

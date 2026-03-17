@@ -262,46 +262,41 @@ class IndexController extends Controller
         return view('frontend.store-second',['productlist' => $productlist,'activemaincategoryid' => $activemaincategoryid,'activesubcategoryid' => $activesubcategoryid,'activeindustryid' => $activeindustryid]);
     }
     public function storecategory(Request $request){
-         $maincatresults = DB::table('categories')->where('status','1')->where('slug',$request->slug)->orderBy('id', 'desc')->first();
+        $maincatresults = DB::table('categories')->where('status','1')->where('slug',$request->slug)->orderBy('id', 'desc')->first();
+        $catIds = [96, 97, 98, 99];
+        if ($maincatresults) {
+            $subcatresults = Category::whereNotIn('id', $catIds)->where('status','1')->where('parentid',$maincatresults->id)->orderBy(\DB::raw('-`sortorder`'), 'desc')->get();
+            $activemaincategoryid = $maincatresults->parentid;
+            $activesubcategoryid = $maincatresults->id;
+            $activeindustryid = 0;
+            if (count($subcatresults) > 0) {
+                $subcatids = [];
 
-        if($maincatresults){
-            $subcatresults= DB::table('categories')->where('status','1')->where('parentid',$maincatresults->id)->orderBy(\DB::raw('-`sortorder`'), 'desc')->get();
-            $activemaincategoryid=$maincatresults->parentid;
-            $activesubcategoryid=$maincatresults->id;
-            $activeindustryid=0;
-            if(count($subcatresults) > 0)
-            {
-              $subcatids=array();
-
-              foreach($subcatresults as $subcat){
-                  $subcatids[]=$subcat->id;
+                foreach ($subcatresults as $subcat) {
+                    $subcatids[] = $subcat->id;
                 }
                 $productlist = Product::with('favorite')->whereIn('catids', $subcatids)->where('status', 1)->orderBy('order', 'desc')->paginate(12);
-            }
-            else{
+            } else {
                 $productlist = Product::with('favorite')->where('catids', $maincatresults->id)->where('status', 1)->latest()->paginate(12);
             }
-            foreach($productlist as $product){
-                    $product=$this->customerpricing($product);
-
-                }
+            foreach ($productlist as $product) {
+                $product = $this->customerpricing($product);
+            }
             return view('frontend.store',['productlist' => $productlist,'activemaincategoryid' => $activemaincategoryid,'activesubcategoryid' => $activesubcategoryid,'activeindustryid' => $activeindustryid]);
-        }
-        else{
+        } else {
             return response()->view('frontend.page404', [], 404);
         }
-        $productlist=Product::latest()->where('status','1')->paginate(12);
-        return view('frontend.store',compact('productlist'));
+        $productlist = Product::latest()->where('status','1')->paginate(12);
+        return view('frontend.store', compact('productlist'));
     }
     public function storeindustry(Request $request){
-           $mainappresults = DB::table('applications')->where('slug',$request->slug)->orderBy('id', 'desc')->first();
-
-        if($mainappresults){
+        $mainappresults = DB::table('applications')->where('slug',$request->slug)->orderBy('id', 'desc')->first();
+        if ($mainappresults) {
             $activemaincategoryid=0;
             $activesubcategoryid=0;
             $activeindustryid=$mainappresults->id;
             $categories = DB::table('categories')->where('status',1)->get();
-            $categorylist=array();
+            $categorylist = [];
             foreach($categories as $category){
                 if($category->applications!='')
                 {
@@ -309,18 +304,16 @@ class IndexController extends Controller
                     if (in_array($mainappresults->id, $relatedapplication)){
                         if($category->parentid==null){
                             $subcatresults= DB::table('categories')->where('status','1')->where('parentid',$category->id)->orderBy(\DB::raw('-`sortorder`'), 'desc')->get();
-                            $categorylist[]=$category->id;
-                            if(count($subcatresults) > 0)
-                            {
-                              $subcatids=array();
+                            $categorylist[] = $category->id;
+                            if(count($subcatresults) > 0) {
+                              $subcatids = [];
                               foreach($subcatresults as $subcat){
-                                  $subcatids[]=$subcat->id;
-                                  $categorylist[]=$subcat->id;
+                                  $subcatids[] = $subcat->id;
+                                  $categorylist[] = $subcat->id;
                                 }
                             }
-                        }
-                        else{
-                            $categorylist[]=$category->id;
+                        } else {
+                            $categorylist[] = $category->id;
                         }
                     }
                 }
@@ -331,13 +324,11 @@ class IndexController extends Controller
             ->orderBy('products.order', 'desc')
             ->paginate(12);
             foreach($productlist as $product){
-                    $product=$this->customerpricing($product);
+                $product = $this->customerpricing($product);
+            }
 
-                }
-
-            return view('frontend.store',['productlist' => $productlist,'activemaincategoryid' => $activemaincategoryid,'activesubcategoryid' => $activesubcategoryid,'activeindustryid' => $activeindustryid]);
-        }
-        else{
+            return view('frontend.store',['productlist' => $productlist,'activemaincategoryid' => $activemaincategoryid,'activesubcategoryid' => $activesubcategoryid,'activeindustryid' => $activeindustryid, 'application' => $mainappresults]);
+        } else {
             return response()->view('frontend.page404', [], 404);
         }
 

@@ -966,5 +966,8 @@
             border-color: var(--blue-600) !important;
             color: var(--blue-600) !important;
         }
+        #file-preview .file-name {
+            overflow-wrap: anywhere;
+        }
     </style>
 @endpush

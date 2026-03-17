@@ -48,14 +48,14 @@
                                 </div>
                                 @foreach ($shapes as $shape)
                                     @if (!empty($shape))
-                                        <div class="form-check mb-0">
-                                            <input type="checkbox" class="form-check-input item-checkbox"
-                                                data-filter-type="shape" name="shape[]" value="{{ $shape }}"
-                                                id="shape{{ md5($shape) }}"
-                                                {{ in_array($shape, request('shape', [])) ? 'checked' : '' }}>
-                                            <label class="form-check-label text-dark small"
-                                                for="shape{{ md5($shape) }}">{{ $shape }}</label>
-                                        </div>
+                                    <div class="form-check mb-0">
+                                        <input type="checkbox" class="form-check-input item-checkbox"
+                                            data-filter-type="shape" name="shape[]" value="{{ $shape }}"
+                                            id="shape{{ md5($shape) }}"
+                                            {{ in_array($shape, request('shape', [])) ? 'checked' : '' }}>
+                                        <label class="form-check-label text-dark small"
+                                            for="shape{{ md5($shape) }}">{{ $shape }}</label>
+                                    </div>
                                     @endif
                                 @endforeach
                             </div>
@@ -155,6 +155,14 @@
                     </div>
                     <div class="col-md-6">
                         <div class="d-flex align-items-center justify-content-md-end">
+                            <label for="per_page" class="text-dark mr-2 mb-0 small">Show</label>
+                            <select name="per_page" id="per_page" class="form-control form-control-sm mr-3"
+                                style="width: auto; min-width: 80px;">
+                                <option value="12" {{ $perPage == 12 ? 'selected' : '' }}>12</option>
+                                <option value="25" {{ $perPage == 25 ? 'selected' : '' }}>25</option>
+                                <option value="50" {{ $perPage == 50 ? 'selected' : '' }}>50</option>
+                                <option value="100" {{ $perPage == 100 ? 'selected' : '' }}>100</option>
+                            </select>
                             <label for="sortorder" class="text-dark mr-2 mb-0 small">Sort by</label>
                             <select name="sortorder" id="sortorder" class="form-control form-control-sm"
                                 style="width: auto; min-width: 150px;">
@@ -188,21 +196,23 @@
                                             $imgtitle = $product->productname;
                                         }
                                     ?>
-                                    @if ($product->image)
-                                        <img src="{{ asset('uploads/products/' . $product->image) }}"
-                                            alt="{{ $imgtitle }}" class="img-fluid rounded"
-                                            style="height: 120px; width: 100%; object-fit: cover;">
-                                    @else
-                                        @if ($product->productimage)
-                                            <img class="px-2 w-100"
-                                                src="{{ asset('storage/uploads/product-thumbnail/' . $product->productimage) }}"
-                                                alt="{{ $imgtitle }}">
+                                    <a href="{{ route('productdetails', $product->slug) }}" class="text-decoration-none text-dark font-weight-bold">
+                                        @if ($product->image)
+                                            <img src="{{ asset('uploads/products/' . $product->image) }}"
+                                                alt="{{ $imgtitle }}" class="img-fluid rounded"
+                                                style="height: 120px; width: 100%; object-fit: cover;">
                                         @else
-                                            <div class="d-flex align-items-center justify-content-center rounded" style="height: 120px; width: 100%; background: linear-gradient(130deg, #dbeafe, #e2e8f0);">
-                                                <span>{{ $product->shape ?? 'Product' }}</span>
-                                            </div>
+                                            @if ($product->productimage)
+                                                <img class="px-2 w-100"
+                                                    src="{{ asset('storage/uploads/product-thumbnail/' . $product->productimage) }}"
+                                                    alt="{{ $imgtitle }}">
+                                            @else
+                                                <div class="d-flex align-items-center justify-content-center rounded" style="height: 120px; width: 100%; background: linear-gradient(130deg, #dbeafe, #e2e8f0);">
+                                                    <span>{{ $product->shape ?? 'Product' }}</span>
+                                                </div>
+                                            @endif
                                         @endif
-                                    @endif
+                                    </a>
                                 </div>
                                 <h5 class="card-title" style="line-height: 1.4;">
                                     <a href="{{ route('productdetails', $product->slug) }}" class="text-decoration-none text-dark font-weight-bold">{{ $product->productname }}</a>
