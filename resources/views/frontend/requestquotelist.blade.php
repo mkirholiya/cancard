@@ -41,7 +41,7 @@
                             <tr>
                                 {{-- Image --}}
                                 <td>
-                                    <a href="{{ route(in_array($quoteitem->catids, [96, 97, 98, 99]) ? 'productdetails' : 'productdetail',$quoteitem->slug) }}">
+                                    <a href="{{ route('productdetail', $quoteitem->slug) }}">
                                         @if(!empty($quoteitem->productimage))
                                             @php
                                                 $exists = Storage::disk('public')->exists('/uploads/product-thumbnail/'.$quoteitem->productimage);
@@ -58,7 +58,7 @@
                                 {{-- Product Name --}}
                                 <td>
                                     <strong>
-                                        <a href="{{ route(in_array($quoteitem->catids, [96, 97, 98, 99]) ? 'productdetails' : 'productdetail',$quoteitem->slug) }}">
+                                        <a href="{{ route('productdetail', $quoteitem->slug) }}">
                                             {{ $quoteitem->productname }}
                                         </a>
                                     </strong>
