@@ -22,10 +22,10 @@
         url('/storage/uploads/categorybanner/ci1720303190517515.jpg');
         background-size: cover;
         background-position: center;
-        min-height: 260px;">
+        min-height: 228px;">
         <div class="container h-100 d-flex flex-column justify-content-center">
             @include('frontend.body.breadcrumbs', ['categorydetail' => (object) ['name' => 'Metal Tags']])
-            <h1 class="font-weight-bold mb-2">Metal Tags</h1>
+            <h1 class="font-weight-bold mb-0">Metal Tags</h1>
         </div>
     </section>
     <div class="container py-4" id="product-listing">
@@ -220,6 +220,9 @@ $(function(){
         .hero-banner {
             display: flex;
             align-items: center;
+        }
+        nav .breadcrumb {
+            margin-bottom: 0;
         }
     </style>
 @endpush

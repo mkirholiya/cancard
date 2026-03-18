@@ -85,7 +85,7 @@
                                                     class="card-img-top" alt="{{ $appcategory->name }}"
                                                     style="height: 200px; object-fit: cover;" />
                                             @else
-                                                <img src="{{ asset('frontend/img/placeholder.jpg') }}" class="card-img-top"
+                                                <img src="{{ asset('assets/images/product-default.jpg') }}" class="card-img-top"
                                                     alt="{{ $appcategory->name }}"
                                                     style="height: 200px; object-fit: cover;" />
                                             @endif

@@ -30,7 +30,7 @@ if(!$appcategories->isEmpty()){
                                         if($exists && $appcategory->categoryimage!=NULL){
                                             $categorylistinghtml.='<img class="card-img-top" src="'.asset('storage/uploads/category/'.$appcategory->categoryimage).'" alt="'.$imgtitle.'"/>';
                                         }
-                                        else{ $categorylistinghtml.='<img class="card-img-top" src="'.asset('frontend/img/placeholder.jpg').'" alt="'.$imgtitle.'"/>';}
+                                        else{ $categorylistinghtml.='<img class="card-img-top" src="'.asset('assets/images/product-default.jpg').'" alt="'.$imgtitle.'"/>';}
 
                                 $categorylistinghtml.='</a>
                                 <div class="card-body">
