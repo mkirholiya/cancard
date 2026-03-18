@@ -326,7 +326,7 @@ Route::redirect('/product/ident-alert-color-coded-wraps-2', '/product/ident-aler
 Route::redirect('/product/alert-snaps-clasps-and-accessories-2', '/product/alert-snaps-clasps-and-accessories', 301);
 
 Route::get('/product/{slug}', [WebproductController::class, 'productdetail'])->name('productdetail');
-Route::get('/products/{slug}', [WebproductController::class, 'productdetails'])->name('productdetails');
+// Route::get('/products/{slug}', [WebproductController::class, 'productdetails'])->name('productdetails');
 Route::get('/application/{slug}', [IndexController::class, 'applicationdetail'])->name('applicationdetail');
 Route::get('/products', [IndexController::class, 'allproductscategory'])->name('allproductscategory');
 

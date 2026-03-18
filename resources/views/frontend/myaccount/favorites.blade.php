@@ -58,15 +58,9 @@
                                                     </div>
                                                     <div class="card-body d-flex flex-column p-3">
                                                         <h6 class="card-title mb-2">
-                                                            @if (in_array($product->catids, [96, 97, 98, 99]))
-                                                                <a href="{{ route('productdetails', $product->slug) }}" class="text-decoration-none text-dark">
-                                                                    {{ Str::limit($product->productname, 50) }}
-                                                                </a>
-                                                            @else
-                                                                <a href="{{ route('productdetail', $product->slug) }}" class="text-decoration-none text-dark">
-                                                                    {{ Str::limit($product->productname, 50) }}
-                                                                </a>
-                                                            @endif
+                                                            <a href="{{ route('productdetail', $product->slug) }}" class="text-decoration-none text-dark">
+                                                                {{ Str::limit($product->productname, 50) }}
+                                                            </a>
                                                         </h6>
                                                         <div class="mt-auto">
                                                             @auth

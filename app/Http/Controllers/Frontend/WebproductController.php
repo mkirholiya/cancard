@@ -150,7 +150,7 @@ class WebproductController extends Controller
 
             // AJAX response
             if ($request->ajax()) {
-                $html = view('partials.backend.metaltags', compact(
+                $html = view('partials.frontend.metaltags', compact(
                     'products',
                     'categories',
                     'shapes',
@@ -263,7 +263,7 @@ class WebproductController extends Controller
         $user = Auth::user();
 
         // Base query with favorite relationship
-        $query = Product::where('status','1')->whereNotIn('catids', $catIds);
+        $query = Product::where('status','1');
 
         // Load favorite relationship for authenticated users
         if (Auth::check()) {
@@ -313,7 +313,9 @@ class WebproductController extends Controller
           }
           $product_rating =  ($sum*5)/(count($user_reviews)*5);
         }
-
+        if (in_array($productdetails->catids, $catIds)) {
+            return view('frontend.productdetails',['applications' => $applications,'productdetails' => $productdetails,'productoptions' => $productoptions,'productgallery'=>$productgallery,'categorydetails'=>$categorydetails,'relatedproducts'=>$relatedproducts,'categories'=>$categories,'subcategories'=>$subcategories,'product_rating'=>$product_rating,'user_reviews'=>$user_reviews]);
+        }
         return view('frontend.productdetail',['applications' => $applications,'productdetails' => $productdetails,'productoptions' => $productoptions,'productgallery'=>$productgallery,'categorydetails'=>$categorydetails,'relatedproducts'=>$relatedproducts,'categories'=>$categories,'subcategories'=>$subcategories,'product_rating'=>$product_rating,'user_reviews'=>$user_reviews]);
     }
     public function customerpricing($product){

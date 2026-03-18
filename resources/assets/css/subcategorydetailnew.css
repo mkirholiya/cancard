@@ -47,3 +47,10 @@
     background-color: #007bff !important;
     color: white !important;
 }
+
+
+.breadcrumb-item+.breadcrumb-item::before {
+    display: inline-block;
+    padding-right: .5rem;
+    content: "»";
+}

@@ -216,7 +216,7 @@
                                             $imgtitle = $product->productname;
                                         }
                                     ?>
-                                    <a href="{{ route('productdetails', $product->slug) }}" class="text-decoration-none text-dark font-weight-bold">
+                                    <a href="{{ route('productdetail', $product->slug) }}" class="text-decoration-none text-dark font-weight-bold">
                                         @if ($product->image)
                                             <img src="{{ asset('uploads/products/' . $product->image) }}"
                                                 alt="{{ $imgtitle }}" class="img-fluid rounded"
@@ -235,7 +235,7 @@
                                     </a>
                                 </div>
                                 <h5 class="card-title" style="line-height: 1.4;">
-                                    <a href="{{ route('productdetails', $product->slug) }}" class="text-decoration-none text-dark font-weight-bold">{{ $product->productname }}</a>
+                                    <a href="{{ route('productdetail', $product->slug) }}" class="text-decoration-none text-dark font-weight-bold">{{ $product->productname }}</a>
                                 </h5>
                                 <div class="mb-3">
                                     <p class="card-text text-dark small mb-1" style="line-height: 1.5;">
@@ -272,7 +272,7 @@
                                     @endif
                                     <div role="group">
                                         @if ($product->hideprice)
-                                            <a href="{{ route('productdetails', $product->slug) }}" class="btn rounded-sm btn-primary add-quote mr-1" data-id="{{ $product->id }}">
+                                            <a href="{{ route('productdetail', $product->slug) }}" class="btn rounded-sm btn-primary add-quote mr-1" data-id="{{ $product->id }}">
                                                 View Product
                                             </a>
                                         @else

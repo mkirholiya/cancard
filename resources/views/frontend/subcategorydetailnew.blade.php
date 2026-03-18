@@ -18,9 +18,18 @@
             </div>
         </div>
     </div>
-
+    <section class="hero-banner text-white" style="background: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.5)),
+        url('/storage/uploads/categorybanner/ci1720303190517515.jpg');
+        background-size: cover;
+        background-position: center;
+        min-height: 260px;">
+        <div class="container h-100 d-flex flex-column justify-content-center">
+            @include('frontend.body.breadcrumbs', ['categorydetail' => (object) ['name' => 'Metal Tags']])
+            <h1 class="font-weight-bold mb-2">Metal Tags</h1>
+        </div>
+    </section>
     <div class="container py-4" id="product-listing">
-        @include('partials.backend.metaltags')
+        @include('partials.frontend.metaltags')
     </div>
 @endsection
 @push('scripts')
@@ -202,4 +211,15 @@ $(function(){
 
 @push('styles')
     <link rel="stylesheet" href="{{ mix('css/subcategorydetailnew.css') }}">
+    <style>
+        nav[aria-label="breadcrumb"] a,
+        .breadcrumb-item.active,
+        .breadcrumb-item + .breadcrumb-item::before {
+            color: #fff !important;
+        }
+        .hero-banner {
+            display: flex;
+            align-items: center;
+        }
+    </style>
 @endpush
