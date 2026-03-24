@@ -155,11 +155,19 @@
                     @endcan
 
                     @can('admin.orders.index')
-                        <li class="{{ $route == 'adminorders' ? 'mm-active' : '' }}">
-                            <a href="{{ route('adminorders') }}" class="waves-effect">
+                        <li class="{{ in_array($route, ['adminorders', 'adminorderdetail', 'admin.refunds.index', 'admin.refund.show']) ? 'mm-active' : '' }}">
+                            <a href="javascript: void(0);" class="has-arrow waves-effect">
                                 <i class="bx bx-cart"></i>
                                 <span key="t-ecommerce">Orders</span>
                             </a>
+                            <ul class="sub-menu" aria-expanded="false">
+                                <li class="{{ $route == 'adminorders' ? 'mm-active' : '' }}">
+                                    <a href="{{ route('adminorders') }}">All Orders</a>
+                                </li>
+                                <li class="{{ in_array($route, ['admin.refunds.index', 'admin.refund.show']) ? 'mm-active' : '' }}">
+                                    <a href="{{ route('admin.refunds.index') }}">Refunds</a>
+                                </li>
+                            </ul>
                         </li>
                     @endcan
                     @can('admin.quotes.index')

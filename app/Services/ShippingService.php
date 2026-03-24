@@ -58,9 +58,9 @@ class ShippingService
             throw new \Exception('ShipEngine API key not configured');
         }
 
-        try {
-            // Check if this is international shipping
+        $endpoint = rtrim($this->apiUrl, '/') . '/v1/rates';
 
+        try {
             // Wrap shipment data according to ShipEngine API format
             $requestData = [
                 'shipment' => $shipmentData,
@@ -76,11 +76,25 @@ class ShippingService
                 ]
             ];
 
+            Log::info('ShipEngine API Request', [
+                'url'     => $endpoint,
+                'payload' => $requestData,
+            ]);
+
             $response = $this->client->post('/v1/rates', [
                 'json' => $requestData
             ]);
 
-            $data = json_decode($response->getBody()->getContents(), true);
+            $responseBody = $response->getBody()->getContents();
+            $data = json_decode($responseBody, true);
+
+            Log::info('ShipEngine API Response', [
+                'url'          => $endpoint,
+                'status'       => $response->getStatusCode(),
+                'valid_rates'  => count($data['rate_response']['rates'] ?? []),
+                'invalid_rates'=> count($data['rate_response']['invalid_rates'] ?? []),
+                'body'         => $data,
+            ]);
 
             // Combine valid and invalid rates for display
             $allRates = array_merge(
@@ -97,18 +111,17 @@ class ShippingService
 
         } catch (RequestException $e) {
             $errorDetails = [
-                'error_message' => $e->getMessage(),
-                'shipment_data' => $requestData,
-                'api_key_set' => !empty($this->apiKey),
-                'timestamp' => now()->toISOString()
+                'url'          => $endpoint,
+                'error_message'=> $e->getMessage(),
+                'shipment_data'=> $requestData ?? [],
+                'api_key_set'  => !empty($this->apiKey),
             ];
 
             if ($e->hasResponse()) {
                 $responseBody = $e->getResponse()->getBody()->getContents();
                 $errorDetails['response_status'] = $e->getResponse()->getStatusCode();
-                $errorDetails['response_body'] = $responseBody;
+                $errorDetails['response_body']   = $responseBody;
 
-                // Try to parse response body as JSON for better logging
                 try {
                     $decodedResponse = json_decode($responseBody, true);
                     if (json_last_error() === JSON_ERROR_NONE) {
@@ -119,8 +132,14 @@ class ShippingService
                 }
             }
 
+            Log::error('ShipEngine API RequestException', $errorDetails);
             throw new \Exception('Unable to get shipping rates: ' . $e->getMessage());
         } catch (\Exception $e) {
+            Log::error('ShipEngine API Exception', [
+                'url'   => $endpoint,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
             throw new \Exception('Unable to get shipping rates: ' . $e->getMessage());
         }
     }

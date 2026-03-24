@@ -1,400 +1,660 @@
 @extends('admin.adminmaster')
 @section('admincontent')
 
+@php
+    $statusMap = [
+        'pending'          => ['color' => 'warning',   'icon' => 'bx-time-five'],
+        'processing'       => ['color' => 'info',      'icon' => 'bx-loader-circle'],
+        'shipped'          => ['color' => 'primary',   'icon' => 'bx-trip'],
+        'delivered'        => ['color' => 'success',   'icon' => 'bx-package'],
+        'completed'        => ['color' => 'success',   'icon' => 'bx-check-circle'],
+        'cancelled'        => ['color' => 'danger',    'icon' => 'bx-x-circle'],
+        'awaiting_payment' => ['color' => 'secondary', 'icon' => 'bx-credit-card'],
+        'refunded'         => ['color' => 'dark',      'icon' => 'bx-revision'],
+    ];
+    $sm    = $statusMap[$order->status] ?? ['color' => 'secondary', 'icon' => 'bx-circle'];
+    $all_status = App\Models\Order::ORDER_STATUSES;
+@endphp
+
+{{-- ─── PAGE-SCOPED STYLES ─────────────────────────────── --}}
+@push('styles')
+<style>
+/* ── Layout ──────────────────────────────────────── */
+.od-sidebar { position: sticky; top: 80px; }
+
+/* ── Card headers ────────────────────────────────── */
+.od-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    background: #fff;
+    border-bottom: 1px solid rgba(0,0,0,.07);
+}
+.od-card-header-title {
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #343a40;
+    letter-spacing: .3px;
+    margin: 0;
+}
+.od-card-header-title i {
+    font-size: 16px;
+    margin-right: 8px;
+    color: #556ee6;
+    flex-shrink: 0;
+}
+
+/* ── Meta rows (key / value pairs) ───────────────── */
+.od-meta { padding: 8px 0; font-size: 13px; }
+.od-meta + .od-meta { border-top: 1px solid rgba(0,0,0,.06); }
+.od-meta-label { color: #74788d; font-weight: 500; }
+.od-meta-value { font-weight: 600; color: #343a40; }
+.od-meta-total .od-meta-label,
+.od-meta-total .od-meta-value { font-size: 14px; font-weight: 700; }
+
+/* ── Address block ───────────────────────────────── */
+.od-address-section + .od-address-section {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(0,0,0,.07);
+}
+.od-address-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    color: #a6b0cf;
+    margin-bottom: 6px;
+}
+address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
+
+/* ── Items table ─────────────────────────────────── */
+.od-items-table th {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: #74788d;
+    background: #f8f9fa;
+    padding: 10px 12px;
+    border-bottom: 2px solid #eff2f7;
+    white-space: nowrap;
+}
+.od-items-table td {
+    font-size: 13px;
+    vertical-align: middle;
+    padding: 10px 12px;
+    border-color: #eff2f7;
+    color: #495057;
+}
+.od-items-table tbody tr:hover { background: #f8f9fe; }
+.od-product-img {
+    width: 44px; height: 44px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #eff2f7;
+}
+
+/* ── Status badge ────────────────────────────────── */
+.od-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .3px;
+}
+
+/* ── Form labels ─────────────────────────────────── */
+.od-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #74788d;
+    margin-bottom: 4px;
+    display: block;
+    letter-spacing: .2px;
+}
+
+/* ── Divider ─────────────────────────────────────── */
+.od-divider { border-color: #eff2f7; margin: 0; }
+
+/* ── Tracking grid ───────────────────────────────── */
+.od-tracking-row { margin: 0 -8px; }
+.od-tracking-row > [class*="col-"] { padding: 0 8px 16px; }
+</style>
+@endpush
+
 <div class="container-fluid">
 
-    <div class="align-items-center mb-6">
-        <a href="{{ route('adminorders') }}" class="text-blue-600 hover:text-blue-800">
-            <i class='bx bx-arrow-back mr-1'></i> Back to Orders
-        </a>
-        <h1 class="text-2xl font-bold mt-2 mb-4"><strong>ORDER DETAILS</strong></h1>
+    {{-- ─── PAGE HEADER ──────────────────────────────────────── --}}
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+
+                <div class="d-flex align-items-center">
+                    <div>
+                        <h4 class="mb-0 font-size-18">
+                            Order&nbsp;<span class="text-primary">{{ $order->orderno }}</span>
+                        </h4>
+                        <p class="text-muted mb-0 mt-1" style="font-size:12px;">
+                            <i class="bx bx-calendar mr-1"></i>
+                            Placed on {{ formatDate($order->created_at) }}
+                            &nbsp;&bull;&nbsp;
+                            <i class="bx bx-user mr-1"></i>
+                            {{ $order->bfirstname }} {{ $order->blastname }}
+                        </p>
+                    </div>
+                    <span class="od-status-badge badge-soft-{{ $sm['color'] }} ml-3">
+                        <i class="bx {{ $sm['icon'] }}"></i>
+                        {{ ucfirst(str_replace('_', ' ', $order->status)) }}
+                    </span>
+                </div>
+
+                <div class="page-title-right d-flex align-items-center" style="gap:8px;">
+                    @if(isset($isRefundable) && $isRefundable)
+                        <a href="{{ route('admin.refund.show', $order->id) }}"
+                           class="btn btn-warning btn-sm waves-effect waves-light">
+                            <i class="mdi mdi-cash-refund mr-1"></i>
+                            {{ (isset($refundInitiated) && $refundInitiated) ? 'Manage Refund' : 'Initiate Refund' }}
+                        </a>
+                    @endif
+                    <a href="{{ route('admin.invoice', $order->id) }}"
+                       class="btn btn-light btn-sm waves-effect">
+                        <i class="bx bx-printer mr-1"></i> Invoice
+                    </a>
+                    <a href="{{ route('adminorders') }}" class="btn btn-light btn-sm waves-effect">
+                        <i class="bx bx-arrow-back mr-1"></i> Orders
+                    </a>
+                </div>
+
+            </div>
+        </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-2 space-y-6">
+    {{-- Flash messages --}}
+    @if(session('alertsuccess'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="mdi mdi-check-circle mr-2"></i>{{ session('alertsuccess') }}
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+    @endif
+    @if(session('alerterror'))
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="mdi mdi-alert-circle mr-2"></i>{{ session('alerterror') }}
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+    @endif
 
-            <div class="card">
-                <div class="card-body p-4 mt-2">
+    <div class="row">
 
-                    <div class="row">
-                        <div class="col-md-8">
-                            <p class="mb-2 h2">Order {{ $order->orderno }}</p>
-                            Placed on {{ formatDate($order->created_at) }}
-                        </div>
+        {{-- ─────────────────────────────────────────────────────
+             LEFT  — Order Items · Tracking · Refund History
+        ───────────────────────────────────────────────────── --}}
+        <div class="col-xl-8 col-lg-7">
 
-                        <div class="col-md-4 text-end">
-                            <span class="alert alert-success text-center h5 px-2 py-1">
-                                {{ ucfirst($order->status) }}
-                            </span>
-                        </div>
-                    </div>
+            {{-- ── ORDER ITEMS ── --}}
+            <div class="card mb-4">
+                <div class="od-card-header">
+                    <h6 class="od-card-header-title">
+                        <i class="bx bx-list-ul"></i> Order Items
+                    </h6>
+                    <span class="badge badge-soft-primary font-size-11">
+                        {{ $orderitems->count() }} {{ $orderitems->count() === 1 ? 'item' : 'items' }}
+                    </span>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table od-items-table mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width:56px;"></th>
+                                <th>Product</th>
+                                <th>Option</th>
+                                <th class="text-center" style="width:60px;">Qty</th>
+                                <th class="text-right" style="width:110px;">Unit Price</th>
+                                <th class="text-right" style="width:110px;">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($orderitems as $item)
+                            <tr>
+                                <td>
+                                    @if($item->product && $item->product->productimage)
+                                        <img src="{{ asset('storage/uploads/product/'.$item->product->productimage) }}"
+                                             class="od-product-img" alt="">
+                                    @else
+                                        <img src="{{ asset('images/no-product-image.png') }}"
+                                             class="od-product-img" alt="">
+                                    @endif
+                                </td>
+                                <td>
+                                    @if($item->product && $item->product->slug)
+                                        <a href="{{ route('productdetail', $item->product->slug) }}"
+                                           target="_blank" class="font-weight-600 text-body">
+                                            {{ $item->product->productname }}
+                                        </a>
+                                    @else
+                                        <span class="text-muted">
+                                            {{ optional($item->product)->productname ?? 'Product not available' }}
+                                        </span>
+                                    @endif
+                                </td>
+                                <td class="text-muted">{{ $item->optionname ?: '—' }}</td>
+                                <td class="text-center font-weight-600">{{ $item->qty }}</td>
+                                <td class="text-right">${{ number_format($item->price, 2) }}</td>
+                                <td class="text-right font-weight-600">
+                                    ${{ number_format($item->price * $item->qty, 2) }}
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                        <tfoot>
+                            <tr style="background:#f8f9fa;">
+                                <td colspan="5" class="text-right font-weight-600 py-3"
+                                    style="font-size:13px; color:#74788d; border-top:2px solid #eff2f7;">
+                                    Order Total (USD)
+                                </td>
+                                <td class="text-right font-weight-700 py-3 text-primary"
+                                    style="font-size:15px; border-top:2px solid #eff2f7;">
+                                    ${{ number_format($order->totalamount, 2) }}
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
 
-                    <hr>
-
-                    <form method="post" action="{{ route('adminorderupdate', $order->id) }}">
+            {{-- ── TRACKING DETAILS ── --}}
+            <div class="card mb-4">
+                <div class="od-card-header">
+                    <h6 class="od-card-header-title">
+                        <i class="bx bx-map"></i> Tracking Details
+                    </h6>
+                </div>
+                <div class="card-body pb-0">
+                    <form method="post" action="{{ route('updatetrackingdetails', $order->id) }}"
+                          onsubmit="return ValidatForm()">
                         @csrf
-                        <input type="hidden" name="purchasedoc" value="{{ $order->purchasedoc }}">
-                        <input type="hidden" name="email" value="{{ $order->email }}">
-
-                        <div class="row">
+                        <div class="row od-tracking-row">
+                            <div class="col-md-4">
+                                <label class="od-label">Tracking No</label>
+                                <input type="text" name="trackingno" class="form-control form-control-sm"
+                                       value="{{ $order->trackingno }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="od-label">Tracking Link</label>
+                                <input type="text" name="trackingurl" id="trackingurl"
+                                       class="form-control form-control-sm" value="{{ $order->trackingurl }}">
+                                <small id="url_error" class="text-danger d-block mt-1"></small>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="od-label">Tracking Notes</label>
+                                <input type="text" name="trackingdetails" class="form-control form-control-sm"
+                                       value="{{ $order->trackingdetails }}">
+                            </div>
                             <div class="col-md-3">
-                                <label>Status</label>
+                                <label class="od-label">Ship Via</label>
+                                <input type="text" name="ship_via" class="form-control form-control-sm"
+                                       value="{{ $order->ship_via }}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="od-label">F.O.B</label>
+                                <input type="text" name="fob" class="form-control form-control-sm"
+                                       value="{{ $order->fob }}">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="od-label">Terms</label>
+                                <input type="text" name="terms" class="form-control form-control-sm"
+                                       value="{{ $order->terms }}">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="od-label">SLS REP</label>
+                                <input type="text" name="sls_rep" class="form-control form-control-sm"
+                                       value="{{ $order->sls_rep }}">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="od-label">U/M</label>
+                                <input type="text" name="um" class="form-control form-control-sm"
+                                       value="{{ $order->um }}">
+                            </div>
+                        </div>
+                        <div class="border-top pt-3 pb-3 mt-2">
+                            <button class="btn btn-primary btn-sm waves-effect waves-light">
+                                <i class="bx bx-save mr-1"></i> Save Tracking
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
 
-                                @php
-                                    $all_status = App\Models\Order::ORDER_STATUSES;
-                                @endphp
+            {{-- ── REFUND HISTORY ── --}}
+            @if(isset($refunds) && $refunds->isNotEmpty())
+            <div class="card mb-4">
+                <div class="od-card-header">
+                    <h6 class="od-card-header-title">
+                        <i class="bx bx-revision" style="color:#f1b44c;"></i> Refund History
+                    </h6>
+                    <a href="{{ route('admin.refund.show', $order->id) }}"
+                       class="btn btn-warning btn-sm waves-effect waves-light">
+                        <i class="mdi mdi-plus mr-1"></i> Add / Manage
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table od-items-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th class="text-right">Amount (USD)</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($refunds as $r)
+                            <tr>
+                                <td class="text-muted">{{ $r->created_at->format('M d, Y') }}</td>
+                                <td>
+                                    <span class="badge badge-soft-secondary">
+                                        {{ \App\Models\Refund::TYPES[$r->type] ?? ucfirst($r->type) }}
+                                    </span>
+                                </td>
+                                <td class="text-right font-weight-600">${{ number_format($r->amount, 2) }}</td>
+                                <td class="text-muted">{{ $r->reason ?: '—' }}</td>
+                                <td>
+                                    @php
+                                        $rb = $r->status === 'succeeded' ? 'success'
+                                            : ($r->status === 'failed' ? 'danger' : 'warning');
+                                    @endphp
+                                    <span class="badge badge-soft-{{ $rb }}">{{ ucfirst($r->status) }}</span>
+                                </td>
+                                <td class="text-muted">{{ $r->notes ?: '—' }}</td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                        <tfoot>
+                            <tr style="background:#fff8f5;">
+                                <td colspan="2" class="text-right font-weight-600 py-3"
+                                    style="font-size:13px; color:#74788d; border-top:2px solid #eff2f7;">
+                                    Total Refunded
+                                </td>
+                                <td class="text-right font-weight-700 py-3 text-danger"
+                                    style="font-size:14px; border-top:2px solid #eff2f7;">
+                                    ${{ number_format($totalRefunded, 2) }}
+                                </td>
+                                <td colspan="3" style="border-top:2px solid #eff2f7;"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+            @endif
 
-                                <select class="form-select" name="status">
+        </div>{{-- /col-xl-8 --}}
+
+        {{-- ─────────────────────────────────────────────────────
+             RIGHT SIDEBAR — Actions · Summary · Addresses · Invoice
+        ───────────────────────────────────────────────────── --}}
+        <div class="col-xl-4 col-lg-5">
+            <div class="od-sidebar">
+
+                {{-- ── ORDER ACTIONS ── --}}
+                <div class="card mb-4">
+                    <div class="od-card-header">
+                        <h6 class="od-card-header-title">
+                            <i class="bx bx-cog"></i> Order Actions
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" action="{{ route('adminorderupdate', $order->id) }}">
+                            @csrf
+                            <input type="hidden" name="purchasedoc" value="{{ $order->purchasedoc }}">
+                            <input type="hidden" name="email"       value="{{ $order->email }}">
+                            <input type="hidden" name="price"       value="{{ $order->totalamount }}">
+
+                            <div class="mb-3">
+                                <label class="od-label">Order Status</label>
+                                <select class="form-control form-control-sm" name="status">
                                     @foreach ($all_status as $key => $value)
                                         <option value="{{ $key }}" {{ $order->status == $key ? 'selected' : '' }}>
                                             {{ $value }}
                                         </option>
                                     @endforeach
                                 </select>
-
-                                <button class="btn btn-primary mt-3">Update</button>
                             </div>
 
-                            <div class="col-md-3">
-                                <label>PO Number</label>
-                                <input type="number" name="po_no" class="form-control" value="{{ $order->purchaseno }}">
+                            <div class="mb-3">
+                                <label class="od-label">PO Number</label>
+                                <input type="text" name="po_no" class="form-control form-control-sm"
+                                       value="{{ $order->purchaseno }}">
                             </div>
 
-                            <div class="col-md-3">
-                                <label>Spier Order Number</label>
-                                <input type="number" name="spier_order_number" class="form-control"
+                            <div class="mb-3">
+                                <label class="od-label">Spier Order Number</label>
+                                <input type="text" name="spier_order_number" class="form-control form-control-sm"
                                        value="{{ $order->spier_order_number ?? '' }}">
                             </div>
 
-                            <div class="col-md-3">
-                                <label>Order Value</label>
-                                <p class="h4">{{ formatAmount($order->totalamount) }}</p>
-                                <input type="hidden" name="price" value="{{ $order->totalamount }}">
-                            </div>
-                        </div>
-                    </form>
+                            <button class="btn btn-primary btn-sm btn-block waves-effect waves-light">
+                                <i class="bx bx-check mr-1"></i> Update Order
+                            </button>
+                        </form>
+                    </div>
                 </div>
 
-                {{-- ORDER ITEMS --}}
-                <div class="col-md-12">
-                    <div class="card-body p-4 mt-2">
+                {{-- ── ORDER SUMMARY ── --}}
+                <div class="card mb-4">
+                    <div class="od-card-header">
+                        <h6 class="od-card-header-title">
+                            <i class="bx bx-receipt"></i> Order Summary
+                        </h6>
+                    </div>
+                    <div class="card-body px-4 py-3">
 
-                        <h5 class="mb-3">Order Items</h5>
-
-                        <table class="table table-bordered table-striped table-condensed">
-                            <thead>
-                                <tr>
-                                    <th>Image</th>
-                                    <th>Product</th>
-                                    <th>Option</th>
-                                    <th>Quantity</th>
-                                    <th>Price</th>
-                                    <th>Subtotal</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($orderitems as $item)
-                                    <tr>
-                                        <td>
-                                            @if($item->product && $item->product->productimage)
-                                                <img src="{{ asset('storage/uploads/product/' . $item->product->productimage) }}"
-                                                     class="img-fluid img-thumbnail" style="max-width:60px">
-                                            @else
-                                                <img src="{{ asset('images/no-product-image.png') }}"
-                                                     class="img-fluid img-thumbnail" style="max-width:60px">
-                                            @endif
-                                        </td>
-
-                                        <td>
-                                            @if($item->product && $item->product->slug)
-                                                <a href="{{ route('productdetail', $item->product->slug) }}">
-                                                    {{ $item->product ? $item->product->productname : 'Product not available' }}
-                                                </a>
-                                            @else
-                                                {{ $item->product ? $item->product->productname : 'Product not available' }}
-                                            @endif
-                                        </td>
-
-                                        <td>{{ $item->optionname ? 'Option: ' . $item->optionname : '' }}</td>
-                                        <td>{{ $item->qty }}</td>
-                                        <td>{{ formatAmount($item->price) }}</td>
-                                        <td>{{ formatAmount($item->price * $item->qty) }}</td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-
-                        {{-- ADDRESSES + SUMMARY --}}
-                        <div class="row">
-
-                            {{-- SHIPPING ADDRESS --}}
-                            <div class="col-md-6">
-                                <div class="card-header"><strong>Shipping Address</strong></div>
-                                <div class="card-body">
-                                    <p class="mb-0">{{ $order->sfirstname }} {{ $order->slastname }}</p>
-                                    <p class="mb-0">{{ $order->sstreetaddress1 }}</p>
-                                    <p class="mb-0">{{ $order->sstreetaddress2 }}</p>
-                                    <p class="mb-0">{{ $order->scity }} {{ $order->spostcode }}</p>
-                                    <p class="mb-0">{{ $order->scountry }}</p>
-                                </div>
-                            </div>
-
-                            {{-- ORDER SUMMARY --}}
-                            <div class="col-md-6">
-                                <div class="card-header"><strong>Order Summary</strong></div>
-                                <div class="card-body">
-
-                                    <div class="d-flex justify-content-between">
-                                        <span class="mb-1">Subtotal:</span> <strong>{{ formatAmount($order->subtotal) }}</strong>
-                                    </div>
-
-                                    @if ($order->discountamount)
-                                        <div class="d-flex justify-content-between">
-                                            <span class="mb-1">
-                                                Discount
-                                                @if ($order->couponcode)
-                                                    ({{ $order->couponcode }})
-                                                @endif
-                                            </span>
-                                            <strong>{{ formatAmount($order->discountamount) }}</strong>
-                                        </div>
-                                    @endif
-
-                                    @if (isset($order->tax))
-                                        <div class="d-flex justify-content-between">
-                                            <span class="mb-1">Tax:</span> <strong>{{ formatAmount($order->tax) }}</strong>
-                                        </div>
-                                    @endif
-
-                                    @if ($order->shipping)
-                                        <div class="d-flex justify-content-between">
-                                            <span class="mb-1">Shipping:</span> <strong>{{ formatAmount($order->shipping) }}</strong>
-                                        </div>
-                                    @endif
-
-                                    <div class="d-flex justify-content-between">
-                                        <span class="mb-1">Total:</span> <strong>{{ formatAmount($order->totalamount) }}</strong>
-                                    </div>
-
-                                    <div class="d-flex justify-content-between">
-                                        <span class="mb-1">Payment Mode:</span>
-                                        <strong>{{ $order->payment_type }}</strong>
-                                    </div>
-
-                                    {{-- PO INFO --}}
-                                    @if ($order->payment_type == 'Purchase Order')
-
-                                        @if ($order->purchaseno)
-                                            <div class="d-flex justify-content-between">
-                                                <span>PO Number:</span>
-                                                <strong>{{ $order->purchaseno }}</strong>
-                                            </div>
-                                        @endif
-
-                                        @if ($order->purchasedoc)
-                                            @php
-                                                $exists = Storage::disk('public')->exists('/uploads/orders/'.$order->purchasedoc);
-                                            @endphp
-                                            @if ($exists)
-                                                <div class="d-flex justify-content-between">
-                                                    <span>PO Document:</span>
-                                                    <strong>
-                                                        <a href="{{ asset('storage/uploads/orders/'.$order->purchasedoc) }}" target="_blank">View</a>
-                                                    </strong>
-                                                </div>
-                                            @endif
-                                        @endif
-
-                                    @endif
-
-                                    <a href="{{ route('admin.invoice', $order->id) }}"
-                                       class="btn btn-primary  mt-2">
-                                        View | Print Invoice
-                                    </a>
-                                </div>
-                            </div>
+                        <div class="od-meta d-flex justify-content-between align-items-center">
+                            <span class="od-meta-label">Subtotal</span>
+                            <span class="od-meta-value">${{ number_format($order->subtotal, 2) }}</span>
                         </div>
 
-                        {{-- BILLING --}}
-                        <div class="row mt-4">
+                        @if($order->discountamount)
+                        <div class="od-meta d-flex justify-content-between align-items-center">
+                            <span class="od-meta-label">
+                                Discount
+                                @if($order->couponcode)
+                                    <span class="badge badge-soft-success font-size-10 ml-1">{{ $order->couponcode }}</span>
+                                @endif
+                            </span>
+                            <span class="od-meta-value text-success">-${{ number_format($order->discountamount, 2) }}</span>
+                        </div>
+                        @endif
 
-                            <div class="col-md-6">
-                                <div class="card-header"><strong>Billing Address</strong></div>
-                                <div class="card-body">
-                                    <p class="mb-0">{{ $order->bfirstname }} {{ $order->blastname }}</p>
-                                    <p class="mb-0">{{ $order->bstreetaddress1 }}</p>
-                                    <p class="mb-0">{{ $order->bstreetaddress2 }}</p>
-                                    <p class="mb-0">{{ $order->bcity }} {{ $order->bpostcode }}</p>
-                                    <p class="mb-0">{{ $order->bcountry }}</p>
-                                    <p class="mb-0">{{ $order->email }}</p>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="card-header"><strong>Invoice Type</strong></div>
+                        @if($order->tax)
+                        <div class="od-meta d-flex justify-content-between align-items-center">
+                            <span class="od-meta-label">Tax</span>
+                            <span class="od-meta-value">${{ number_format($order->tax, 2) }}</span>
+                        </div>
+                        @endif
 
-                                <div class="card-body">
-                                    <form method="post" action="{{ route('adminOrderInvoiceTypeUpdate', $order->id) }}"
-                                          enctype="multipart/form-data">
-                                        @csrf
+                        @if($order->shipping)
+                        <div class="od-meta d-flex justify-content-between align-items-center">
+                            <span class="od-meta-label">Shipping</span>
+                            <span class="od-meta-value">${{ number_format($order->shipping, 2) }}</span>
+                        </div>
+                        @endif
 
-                                        <div class="mb-3">
-                                            <div class="form-check">
-                                                <input class="form-check-input"
-                                                       type="radio"
-                                                       value="1"
-                                                       name="invoice_type"
-                                                       id="invoice_upload"
-                                                       {{ $order->invoice_type == '1' ? 'checked' : '' }}>
-                                                <label class="form-check-label" for="invoice_upload">
-                                                    Upload BV Invoice
-                                                    @if ($order->invoice_type == '1')
-                                                        (<span class="text-danger">Uploaded</span>)
-                                                    @endif
-                                                </label>
-                                            </div>
-
-                                            <div class="form-check">
-                                                <input class="form-check-input"
-                                                       type="radio"
-                                                       value="2"
-                                                       name="invoice_type"
-                                                       id="invoice_generate"
-                                                       {{ $order->invoice_type == '2' ? 'checked' : '' }}>
-                                                <label class="form-check-label" for="invoice_generate">
-                                                    Generate Invoice Automatically
-                                                    @if ($order->invoice_type == '2')
-                                                        (<span class="text-danger">Generated</span>)
-                                                    @endif
-                                                </label>
-                                            </div>
-                                        </div>
-
-                                        <div class="mb-3">
-                                            <input id="invoice_file"
-                                                   accept="application/pdf"
-                                                   name="invoice_file"
-                                                   type="file"
-                                                   class="form-control"
-                                                   {{ $order->invoice_type == '1' ? '' : 'disabled' }}>
-                                            @error('invoice_file')
-                                            <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-
-                                        <button class="btn btn-primary ">Submit</button>
-                                    </form>
-                                </div>
-                            </div>
-
-                            {{-- TRACKING DETAILS --}}
-                            <div class="col-md-12">
-                                <div class="card-header"><strong>Tracking Details</strong></div>
-                                <div class="card-body">
-
-                                    <form method="post" action="{{ route('updatetrackingdetails', $order->id) }}"
-                                          onsubmit="return ValidatForm()">
-                                        @csrf
-
-                                        <div class="row">
-                                            <div class="col-md-3 mb-3">
-                                                <label>Tracking No</label>
-                                                <input type="text" name="trackingno" class="form-control"
-                                                       value="{{ $order->trackingno }}">
-                                            </div>
-
-                                            <div class="col-md-3 mb-3">
-                                                <label>Tracking Link</label>
-                                                <input type="text" name="trackingurl" class="form-control"
-                                                       id="trackingurl" value="{{ $order->trackingurl }}">
-                                                <small id="url_error" class="text-danger"></small>
-                                            </div>
-
-                                            <div class="col-md-3 mb-3">
-                                                <label>Tracking Notes</label>
-                                                <input type="text" name="trackingdetails" class="form-control"
-                                                       value="{{ $order->trackingdetails }}">
-                                            </div>
-
-                                            <div class="col-md-3 mb-3">
-                                                <label>Ship Via</label>
-                                                <input type="text" name="ship_via" class="form-control"
-                                                       value="{{ $order->ship_via }}">
-                                            </div>
-
-                                            <div class="col-md-3 mb-3">
-                                                <label>F.O.B</label>
-                                                <input type="text" name="fob" class="form-control"
-                                                       value="{{ $order->fob }}">
-                                            </div>
-
-                                            <div class="col-md-3 mb-3">
-                                                <label>Terms</label>
-                                                <input type="text" name="terms" class="form-control"
-                                                       value="{{ $order->terms }}">
-                                            </div>
-
-                                            <div class="col-md-3 mb-3">
-                                                <label>SLS REP</label>
-                                                <input type="text" name="sls_rep" class="form-control"
-                                                       value="{{ $order->sls_rep }}">
-                                            </div>
-
-                                            <div class="col-md-3 mb-3">
-                                                <label>U/M</label>
-                                                <input type="text" name="um" class="form-control"
-                                                       value="{{ $order->um }}">
-                                            </div>
-                                        </div>
-
-                                        <button class="btn btn-primary  mt-3">Update Tracking</button>
-                                    </form>
-                                </div>
-                            </div>
+                        <div class="od-meta od-meta-total d-flex justify-content-between align-items-center
+                                    mt-1 pt-2" style="border-top:2px solid #eff2f7;">
+                            <span class="od-meta-label">Total <span class="text-muted font-weight-400">(USD)</span></span>
+                            <span class="od-meta-value text-primary" style="font-size:17px;">
+                                ${{ number_format($order->totalamount, 2) }}
+                            </span>
                         </div>
 
-                        {{-- INVOICE TYPE SECTION (RESTORED FROM OLD PAGE) --}}
-                        <div class="row mt-4">
+                        @if(isset($totalRefunded) && $totalRefunded > 0)
+                        <div class="od-meta d-flex justify-content-between align-items-center">
+                            <span class="od-meta-label">Refunded</span>
+                            <span class="od-meta-value text-danger">-${{ number_format($totalRefunded, 2) }}</span>
+                        </div>
+                        @endif
 
+                        <hr class="od-divider mt-3 mb-3">
+
+                        <div class="od-meta d-flex justify-content-between align-items-center">
+                            <span class="od-meta-label">Payment Method</span>
+                            <span class="od-meta-value">{{ $order->payment_type }}</span>
+                        </div>
+
+                        @if($order->payment_type === 'Purchase Order' && $order->purchaseno)
+                        <div class="od-meta d-flex justify-content-between align-items-center">
+                            <span class="od-meta-label">PO Number</span>
+                            <span class="od-meta-value">{{ $order->purchaseno }}</span>
+                        </div>
+                        @endif
+
+                        @if($order->payment_type === 'Purchase Order' && $order->purchasedoc)
+                            @php $docExists = Storage::disk('public')->exists('/uploads/orders/'.$order->purchasedoc); @endphp
+                            @if($docExists)
+                            <div class="od-meta d-flex justify-content-between align-items-center">
+                                <span class="od-meta-label">PO Document</span>
+                                <a href="{{ asset('storage/uploads/orders/'.$order->purchasedoc) }}"
+                                   target="_blank" class="font-size-12">
+                                    <i class="bx bx-download mr-1"></i>Download
+                                </a>
+                            </div>
+                            @endif
+                        @endif
+
+                    </div>
+                    <div class="card-footer bg-transparent border-top" style="padding:12px 20px;">
+                        <a href="{{ route('admin.invoice', $order->id) }}"
+                           class="btn btn-outline-primary btn-sm btn-block waves-effect">
+                            <i class="bx bx-printer mr-1"></i> View / Print Invoice
+                        </a>
+                    </div>
+                </div>
+
+                {{-- ── ADDRESSES ── --}}
+                <div class="card mb-4">
+                    <div class="od-card-header">
+                        <h6 class="od-card-header-title">
+                            <i class="bx bx-map-pin"></i> Addresses
+                        </h6>
+                    </div>
+                    <div class="card-body px-4 py-3">
+
+                        <div class="od-address-section">
+                            <p class="od-address-label">Shipping Address</p>
+                            <address>
+                                <strong>{{ $order->sfirstname }} {{ $order->slastname }}</strong><br>
+                                {{ $order->sstreetaddress1 }}<br>
+                                @if($order->sstreetaddress2){{ $order->sstreetaddress2 }}<br>@endif
+                                {{ $order->scity }}@if($order->spostcode), {{ $order->spostcode }}@endif<br>
+                                {{ $order->scountry }}
+                            </address>
+                        </div>
+
+                        <div class="od-address-section">
+                            <p class="od-address-label">Billing Address</p>
+                            <address>
+                                <strong>{{ $order->bfirstname }} {{ $order->blastname }}</strong><br>
+                                {{ $order->bstreetaddress1 }}<br>
+                                @if($order->bstreetaddress2){{ $order->bstreetaddress2 }}<br>@endif
+                                {{ $order->bcity }}@if($order->bpostcode), {{ $order->bpostcode }}@endif<br>
+                                {{ $order->bcountry }}<br>
+                                <a href="mailto:{{ $order->email }}" class="text-primary">{{ $order->email }}</a>
+                            </address>
                         </div>
 
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
-</div>
 
-{{-- URL VALIDATION + INVOICE SWITCH LOGIC --}}
+                {{-- ── INVOICE TYPE ── --}}
+                <div class="card mb-4">
+                    <div class="od-card-header">
+                        <h6 class="od-card-header-title">
+                            <i class="bx bx-file"></i> Invoice Type
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" action="{{ route('adminOrderInvoiceTypeUpdate', $order->id) }}"
+                              enctype="multipart/form-data">
+                            @csrf
+
+                            <div class="custom-control custom-radio mb-2">
+                                <input type="radio" class="custom-control-input" value="1"
+                                       name="invoice_type" id="inv_upload"
+                                       {{ $order->invoice_type == '1' ? 'checked' : '' }}>
+                                <label class="custom-control-label" for="inv_upload" style="font-size:13px;">
+                                    Upload BV Invoice
+                                    @if($order->invoice_type == '1')
+                                        <span class="badge badge-soft-success ml-1">Active</span>
+                                    @endif
+                                </label>
+                            </div>
+
+                            <div class="custom-control custom-radio mb-3">
+                                <input type="radio" class="custom-control-input" value="2"
+                                       name="invoice_type" id="inv_generate"
+                                       {{ $order->invoice_type == '2' ? 'checked' : '' }}>
+                                <label class="custom-control-label" for="inv_generate" style="font-size:13px;">
+                                    Generate Automatically
+                                    @if($order->invoice_type == '2')
+                                        <span class="badge badge-soft-success ml-1">Active</span>
+                                    @endif
+                                </label>
+                            </div>
+
+                            <div class="mb-3">
+                                <input id="invoice_file" accept="application/pdf" name="invoice_file"
+                                       type="file" class="form-control-file"
+                                       style="font-size:13px;"
+                                       {{ $order->invoice_type == '1' ? '' : 'disabled' }}>
+                                @error('invoice_file')
+                                    <span class="text-danger" style="font-size:12px;">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                            <button class="btn btn-primary btn-sm btn-block waves-effect waves-light">
+                                <i class="bx bx-upload mr-1"></i> Save Invoice Settings
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>{{-- /od-sidebar --}}
+        </div>{{-- /col-xl-4 --}}
+
+    </div>{{-- /row --}}
+</div>{{-- /container-fluid --}}
+
 <script>
+(function () {
     function ValidatForm() {
-        let url = $("#trackingurl").val();
-
-        if (url) {
-            if (!isUrlValid(url)) {
-                $("#url_error").html(
-                    "Please enter a valid URL<br>Example: https://www.example.com/"
-                );
-                return false;
-            } else {
-                $("#url_error").text("");
-                return true;
-            }
+        var url = document.getElementById('trackingurl').value;
+        var err = document.getElementById('url_error');
+        if (url && !/^(https?|s?ftp):\/\/.+$/i.test(url)) {
+            err.innerHTML = 'Please enter a valid URL — e.g. https://www.example.com/';
+            return false;
         }
+        err.innerHTML = '';
+        return true;
     }
 
-    function isUrlValid(url) {
-        return /^(https?|s?ftp):\/\/.+$/i.test(url);
-    }
+    window.ValidatForm = ValidatForm;
 
-    $(document).ready(function () {
-        $("input[name='invoice_type']").on('change', function () {
-            if ($(this).val() === '1') {
-                $("#invoice_file").prop('disabled', false);
-            } else {
-                $("#invoice_file").prop('disabled', true);
-            }
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('input[name="invoice_type"]').forEach(function (el) {
+            el.addEventListener('change', function () {
+                document.getElementById('invoice_file').disabled = (this.value !== '1');
+            });
         });
     });
+})();
 </script>
 
 @endsection

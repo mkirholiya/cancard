@@ -36,8 +36,10 @@ return [
     ],
 
     'stripe' => [
-        'secret' => env('STRIPE_SECRET'),
-        'publishable' => env('STRIPE_PUBLISHABLE'),
+        'secret'         => env('STRIPE_SECRET'),
+        'key'            => env('STRIPE_KEY'),
+        'publishable'    => env('STRIPE_KEY'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
     ],
 
     'openai' => [

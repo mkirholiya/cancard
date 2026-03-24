@@ -50,6 +50,7 @@ class TaxService
     {
         // Check if API key is configured
         if (empty($this->apiKey)) {
+            Log::warning('TaxJar: API key not configured – skipping tax calculation.');
             return null;
         }
 
@@ -57,30 +58,64 @@ class TaxService
             $payload = $this->buildTaxPayload($data);
 
             if (!$payload) {
+                Log::warning('TaxJar: buildTaxPayload returned null (unsupported country or missing address).', ['input' => $data]);
                 return null;
             }
 
-            $apiUrl = $this->apiUrl . '/v2/taxes';
+            $endpoint = rtrim($this->apiUrl, '/') . '/v2/taxes';
 
-            $response = $this->client->post('v2/taxes', [
+            Log::info('TaxJar API Request', [
+                'url'     => $endpoint,
+                'payload' => $payload,
+            ]);
+
+            $response = $this->client->post('/v2/taxes', [
                 'json' => $payload
             ]);
 
             $responseBody = $response->getBody()->getContents();
             $result = json_decode($responseBody, true);
 
+            Log::info('TaxJar API Response', [
+                'url'    => $endpoint,
+                'status' => $response->getStatusCode(),
+                'body'   => $result,
+            ]);
+
             $taxData = $result['tax'] ?? null;
 
             // Fallback tax calculation when no nexus is found
             if ($taxData && !$taxData['has_nexus']) {
+                Log::info('TaxJar: no nexus found – applying fallback tax rates.', [
+                    'to_country' => $payload['to_country'] ?? null,
+                    'to_state'   => $payload['to_state'] ?? null,
+                ]);
                 $taxData = $this->calculateFallbackTax($payload);
             }
 
             return $taxData;
 
         } catch (RequestException $e) {
+            $errorContext = [
+                'url'     => rtrim($this->apiUrl, '/') . '/v2/taxes',
+                'payload' => $payload ?? [],
+                'error'   => $e->getMessage(),
+            ];
+
+            if ($e->hasResponse()) {
+                $errorContext['response_status'] = $e->getResponse()->getStatusCode();
+                $errorContext['response_body']   = $e->getResponse()->getBody()->getContents();
+            }
+
+            Log::error('TaxJar API RequestException', $errorContext);
             return null;
         } catch (\Exception $e) {
+            Log::error('TaxJar API Exception', [
+                'url'     => rtrim($this->apiUrl, '/') . '/v2/taxes',
+                'payload' => $payload ?? [],
+                'error'   => $e->getMessage(),
+                'trace'   => $e->getTraceAsString(),
+            ]);
             return null;
         }
     }

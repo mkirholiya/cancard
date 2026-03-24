@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Services\TaxService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Cache;
 
 class TaxController extends Controller
 {
@@ -18,78 +17,57 @@ class TaxController extends Controller
     }
 
     /**
-     * Calculate tax for checkout
+     * Calculate tax for checkout.
+     * Always returns 200 with a tax_amount (0 when unsupported / API unavailable).
      */
     public function calculateTax(Request $request)
     {
+        // Lenient validation – missing fields just produce 0 tax, not a 422
         $request->validate([
-            'amount' => 'required|numeric|min:0',
-            'shipping' => 'nullable|numeric|min:0',
-            'to_country' => 'required_without:address_id|string',
-            'to_zip' => 'required_without:address_id|string',
-            'to_state' => 'nullable|string',
-            'to_city' => 'nullable|string',
-            'to_street' => 'nullable|string',
+            'amount'     => 'required|numeric|min:0',
+            'shipping'   => 'nullable|numeric|min:0',
+            'to_country' => 'nullable|string|max:3',
+            'to_zip'     => 'nullable|string|max:20',
+            'to_state'   => 'nullable|string|max:10',
+            'to_city'    => 'nullable|string|max:100',
+            'to_street'  => 'nullable|string|max:255',
             'address_id' => 'nullable|integer|exists:addresses,id',
         ]);
+
+        // Must have either address_id OR (to_country + to_zip)
+        if (!$request->address_id && (!$request->to_country || !$request->to_zip)) {
+            Log::warning('TaxJar Controller: incomplete address – returning 0 tax.', $request->only([
+                'amount', 'address_id', 'to_country', 'to_zip',
+            ]));
+            return response()->json(['tax_amount' => 0, 'tax_rate' => 0, 'message' => 'Incomplete address']);
+        }
 
         try {
             $data = $request->only([
                 'amount', 'shipping', 'to_country', 'to_zip', 'to_state',
-                'to_city', 'to_street', 'address_id'
+                'to_city', 'to_street', 'address_id',
             ]);
 
-            // Add line items if provided
-            if ($request->has('line_items')) {
-                $data['line_items'] = $request->line_items;
-            }
-
-            // Create cache key based on tax parameters
-            $cacheKey = 'tax_calculation_' . md5(json_encode($data) . session()->getId());
-
-            // Check if tax calculation is already cached
-            if (Cache::has($cacheKey)) {
-                $cachedTaxData = Cache::get($cacheKey);
-                return response()->json([
-                    'tax_amount' => $cachedTaxData['tax_amount'],
-                    'tax_rate' => $cachedTaxData['tax_rate'],
-                    'order_total' => $cachedTaxData['order_total'],
-                    'taxable_amount' => $cachedTaxData['taxable_amount'],
-                    'breakdown' => $cachedTaxData['breakdown'],
-                    'cached' => true
-                ]);
-            }
+            Log::info('TaxJar Controller: calculateTax called.', ['data' => $data]);
 
             $taxData = $this->taxService->calculateTax($data);
 
-            if (!$taxData) {
-                $taxResponse = [
-                    'tax_amount' => 0,
-                    'tax_rate' => 0,
-                    'order_total' => $data['amount'] + ($data['shipping'] ?? 0),
-                    'taxable_amount' => $data['amount'],
-                    'breakdown' => [],
-                    'message' => 'Tax calculation not available'
-                ];
-            } else {
-                $taxResponse = [
-                    'tax_amount' => $taxData['amount_to_collect'] ?? 0,
-                    'tax_rate' => $taxData['rate'] ?? 0,
-                    'order_total' => $taxData['order_total_amount'] ?? 0,
-                    'taxable_amount' => $taxData['taxable_amount'] ?? 0,
-                    'breakdown' => $taxData['breakdown'] ?? [],
-                ];
-            }
+            $taxResponse = [
+                'tax_amount'    => $taxData ? (float) ($taxData['amount_to_collect'] ?? 0) : 0,
+                'tax_rate'      => $taxData ? (float) ($taxData['rate'] ?? 0) : 0,
+                'taxable_amount'=> (float) $data['amount'],
+                'source'        => $taxData ? ($taxData['tax_source'] ?? 'api') : 'unavailable',
+            ];
 
-            // Cache the tax calculation result for 10 hours
-            Cache::put($cacheKey, $taxResponse, 36000); // 10 hours = 36000 seconds
+            Log::info('TaxJar Controller: tax response built.', ['response' => $taxResponse]);
 
             return response()->json($taxResponse);
 
         } catch (\Exception $e) {
-            return response()->json([
-                'error' => 'Tax calculation failed: ' . $e->getMessage()
-            ], 500);
+            Log::warning('TaxJar Controller: calculateTax failed – ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return response()->json(['tax_amount' => 0, 'tax_rate' => 0, 'message' => 'Tax service unavailable']);
         }
     }
 

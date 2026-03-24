@@ -25,6 +25,7 @@ use App\Http\Controllers\Frontend\{
     WebproductController,
     UserController,
     CheckoutController,
+    PaymentController,
     CartController, ContactController, CountryController, ProvinceController,
     QuoteController,
     WebNewsController,
@@ -32,6 +33,7 @@ use App\Http\Controllers\Frontend\{
     TaxController,
 };
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Backend\RefundController;
 use App\Http\Controllers\Frontend\ProductAdviceController;
 use App\Http\Controllers\Backend\ProductAdviceController as ProductAdviceControllerBackend;
 use App\Http\Controllers\OpenAIController;
@@ -225,7 +227,6 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth:sanctum,admin', 'verif
         Route::post('/store', [CustomerController::class, 'storecustomer'])->name('storecustomer');
         Route::any('/edit/{id}', [CustomerController::class, 'editcustomer'])->name('editcustomer');
         Route::any('/update/{id}', [CustomerController::class, 'updatecustomer'])->name('updatecustomer');
-        Route::any('/delete/{id}', [CustomerController::class, 'deletecustomer'])->name('deletecustomer');
         Route::any('/customer-import/', [CustomerController::class, 'customerimport'])->name('customerimport');
         Route::any('/customer-import-process/', [CustomerController::class, 'customerimportprocess'])->name('customerimportprocess');
         Route::any('/customerpricing/{id}', [CustomerController::class, 'customerpricing'])->name('customerpricing');
@@ -239,6 +240,11 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth:sanctum,admin', 'verif
     Route::get('/orderdetail/{id}', [OrderController::class, 'orderdetail'])->name('adminorderdetail');
     Route::get('/order-invoice/{id}', [OrderController::class, 'orderInvoice'])->name('admin.invoice');
     Route::post('/orderupdate/{id}', [OrderController::class, 'orderupdate'])->name('adminorderupdate');
+
+    // Refunds
+    Route::get('/refunds', [RefundController::class, 'index'])->name('admin.refunds.index');
+    Route::get('/refund/{orderId}', [RefundController::class, 'show'])->name('admin.refund.show');
+    Route::post('/refund/{orderId}/process', [RefundController::class, 'process'])->name('admin.refund.process');
     Route::post('/admin-order-invoice-type-update/{id}', [OrderController::class, 'adminOrderInvoiceTypeUpdate'])->name('adminOrderInvoiceTypeUpdate');
     Route::post('/updatetrackingdetails/{id}', [OrderController::class, 'updatetrackingdetails'])->name('updatetrackingdetails');
     Route::get('/myquotes', [OrderController::class, 'myquotes'])->name('adminmyquotes');
@@ -412,6 +418,13 @@ Route::middleware(['auth:sanctum,web', 'verified'])->group(function () {
     Route::post('/checkout/place-predictions', [CheckoutController::class, 'getPlacePredictions'])->name('checkout.place-predictions');
     Route::post('/checkout/place-details', [CheckoutController::class, 'getPlaceDetails'])->name('checkout.place-details');
     Route::get('/order-success', [CheckoutController::class, 'orderSuccess'])->name('order.success');
+
+    // Step 2: Payment
+    Route::get('/checkout/payment/{orderId}', [PaymentController::class, 'show'])->name('checkout.payment');
+    Route::post('/checkout/payment/{orderId}/intent', [PaymentController::class, 'createIntent'])->name('checkout.payment.intent');
+    Route::post('/checkout/payment/confirm', [PaymentController::class, 'confirm'])->name('checkout.payment.confirm');
+    Route::post('/checkout/payment/{orderId}/failed', [PaymentController::class, 'failed'])->name('checkout.payment.failed');
+    Route::post('/checkout/payment/purchase-order', [PaymentController::class, 'processPurchaseOrder'])->name('checkout.payment.po');
     Route::get('/shipping-address', function () {
         return view('frontend.myaccount.shippingaddress'); })->name('shippingaddress');
     Route::get('/billing-address', function () {

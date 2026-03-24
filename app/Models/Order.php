@@ -13,6 +13,8 @@ class Order extends Model
     'user_id',
     'billing_address_id',
     'payment_id',
+    'payment_intent_id',
+    'stripe_status',
     'companyname',
     'email',
     'phone',
@@ -79,6 +81,27 @@ class Order extends Model
   public function order_items()
   {
     return $this->hasMany(OrderItem::class, 'order_id');
+  }
+
+  public function payment()
+  {
+    return $this->belongsTo(OrderPayment::class, 'payment_id');
+  }
+
+  public function refunds()
+  {
+    return $this->hasMany(Refund::class);
+  }
+
+  public function latestRefund()
+  {
+    return $this->hasOne(Refund::class)->latestOfMany();
+  }
+
+  public function isRefundable(): bool
+  {
+    return in_array($this->status, ['cancelled', 'refunded', 'returned'])
+        && !is_null($this->payment_id);
   }
 
   /*public function order_items()

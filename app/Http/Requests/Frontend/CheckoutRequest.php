@@ -120,15 +120,12 @@ class CheckoutRequest extends FormRequest
                 ),
             ],
 
-            'purchaseno' => 'required_if:payment_type,Purchase Order|nullable|string|max:255',
-            'purchasedoc'  => 'required_if:payment_type,Purchase Order|nullable|file|mimes:pdf,doc,docx|max:5120',
+            'purchaseno'  => 'required_if:payment_type,Purchase Order|nullable|string|max:255',
+            'purchasedoc' => 'required_if:payment_type,Purchase Order|nullable|file|mimes:pdf,doc,docx|max:5120',
 
-            // Credit card fields - required when ONLINE payment is selected
-            'card_number' => 'required_if:payment_type,ONLINE|nullable|string|max:19',
-            'card_cvc' => 'required_if:payment_type,ONLINE|nullable|string|digits:3',
-            'card_month' => 'required_if:payment_type,ONLINE|nullable|numeric|between:1,12',
-            'card_year' => 'required_if:payment_type,ONLINE|nullable|string|digits:4',
-            'acceptance' => 'required',
+            // payment_type is required; Stripe card fields are handled separately in PaymentController
+            'payment_type' => 'required|string|in:ONLINE,Purchase Order,COD',
+            'acceptance'   => 'required',
         ];
     }
 
@@ -186,22 +183,16 @@ class CheckoutRequest extends FormRequest
 
             'sprovince_id.integer' => 'Please select a valid province/state',
 
-            'purchaseno.required_if' => 'PO number is required',
-            'purchaseno.max' => 'PO number is too long',
+            'purchaseno.required_if'  => 'PO number is required',
+            'purchaseno.max'          => 'PO number is too long',
             'purchasedoc.required_if' => 'PO document is required',
-            'purchasedoc.mimes' => 'Please upload a PDF, DOC, or DOCX file',
-            'purchasedoc.max' => 'File size must be less than 5MB',
+            'purchasedoc.mimes'       => 'Please upload a PDF, DOC, or DOCX file',
+            'purchasedoc.max'         => 'File size must be less than 5MB',
 
-            'card_number.required_if' => 'Card number is required',
-            'card_cvc.required_if' => 'CVC is required',
-            'card_cvc.digits' => 'CVC must be 3 digits',
-            'card_month.required_if' => 'Expiry month is required',
-            'card_month.between' => 'Expiry month must be between 1 and 12',
-            'card_year.required_if' => 'Expiry year is required',
-            'card_year.digits' => 'Expiry year must be 4 digits',
-
+            'payment_type.required'   => 'Please select a payment method.',
+            'payment_type.in'         => 'Invalid payment method selected.',
             'spostcode.required_without' => 'The post code field is required.',
-            'acceptance.required' => 'You must accept the terms and conditions',
+            'acceptance.required'     => 'You must accept the terms and conditions',
         ];
     }
 }

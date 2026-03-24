@@ -227,22 +227,40 @@
 
                                 @if(Session::has('coupon'))
                                     @php
-                                        $couponname=session('coupon.coupon_name');
-                                        $discount_amount=session('coupon.discount_amount');
-                                        $totalamount=session('coupon.total_amount');
+                                        $couponname      = session('coupon.coupon_name');
+                                        $discount_amount = session('coupon.discount_amount');
+                                        $totalamount     = session('coupon.total_amount');
                                     @endphp
                                     <div class="d-flex justify-content-between mb-2 text-success">
-                                        <span>Coupon ({{$couponname}})</span>
+                                        <span>Coupon ({{ $couponname }})</span>
                                         <strong>- {{ formatAmount($discount_amount) }}</strong>
                                     </div>
                                 @endif
+
+                                <div class="d-flex justify-content-between mb-2 text-muted small">
+                                    <span>Shipping &amp; Tax</span>
+                                    <span>Calculated at checkout</span>
+                                </div>
 
                                 <hr>
 
                                 <div class="d-flex justify-content-between font-weight-bold">
                                     <span>Total Amount</span>
-                                    <span class="text-primary">{{ formatAmount($totalamount) }}</span>
+                                    @if($totalamount <= 0)
+                                        <span class="text-success">
+                                            FREE
+                                        </span>
+                                    @else
+                                        <span class="text-primary">{{ formatAmount($totalamount) }}</span>
+                                    @endif
                                 </div>
+
+                                @if($totalamount <= 0)
+                                    <div class="text-muted small mt-1">
+                                        <i class="fa fa-info-circle mr-1"></i>
+                                        Products are free. Shipping will be added at checkout.
+                                    </div>
+                                @endif
                             </div>
 
                             <a class="btn btn-primary btn-block mt-3" href="{{ route('checkout') }}">

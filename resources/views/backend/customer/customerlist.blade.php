@@ -76,46 +76,6 @@
 
 @push('scripts')
     <script>
-        // delete users
-        $(document).on('click', '.deletecustomer', function(e) {
-            e.preventDefault();
-            var id = $(this).data('id');
-            var url = "/admin/customer/delete/" + id;
-            var token = "{{ csrf_token() }}";
-
-            Swal.fire({
-                title: 'Are you sure?',
-                text: "You won't be able to revert this!",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText: 'Yes, delete it!'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    $.ajax({
-                        url: url,
-                        type: 'POST',
-                        data: { _token: token },
-                        success: function(response) {
-                            if (response.success) {
-
-                                toastr.success(response.message);
-                                UserTable.table.ajax.reload();
-                            } else {
-                                toastr.error(response.message);
-                            }
-                        },
-                        error: function(xhr, status, error) {
-                            toastr.error('Something went wrong!');
-                        }
-                    });
-                }
-            });
-        });
-
-    </script>
-    <script>
         const UserTable = {
             table: null,
 

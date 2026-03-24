@@ -275,6 +275,11 @@ class OrderController extends Controller
         $purchasedoc = $request->purchasedoc ?? null;
         $email = $request->email;
 
+        // Record cancellation timestamp automatically
+        if ($status === 'cancelled' && !$orderdetail->cancel_date) {
+            $orderdetail->cancel_date = now()->format('d F Y');
+        }
+
         $orderdetail->save();
 
         // Send email notification when order is shipped
@@ -356,24 +361,33 @@ class OrderController extends Controller
         $order = DB::table('orders')->Where('id', '=', $id)->first();
         $orderitems = array();
         $orderpaymentdetail = array();
-        //orderlist=array();
+
         if ($order) {
-            $orderids = array();
             $orderitems = OrderItem::with(['product'])
                 ->where('order_id', $id)
                 ->get();
         }
+
         if ($order->payment_id != NULL) {
             $orderpaymentdetail = OrderPayment::find($order->payment_id);
         }
 
-        // $po_upload =DB::table('po_upload')->where('user_id',$order->user_id)->orderBy('id','DESC')->first();
-        // print_r($order);
-        // print_r($orderitems);
-        // print_r($orderpaymentdetail);
-        // die;
+        // Refund data
+        $orderModel      = \App\Models\Order::find($id);
+        $refunds         = $orderModel ? $orderModel->refunds()->orderByDesc('created_at')->get() : collect();
+        $totalRefunded   = $refunds->where('status', 'succeeded')->sum('amount');
+        $isRefundable    = $orderModel && $orderModel->isRefundable();
+        $refundInitiated = $refunds->isNotEmpty();
 
-        return view('backend.order.orderdetail', compact('order', 'orderitems', 'orderpaymentdetail'));
+        return view('backend.order.orderdetail', compact(
+            'order',
+            'orderitems',
+            'orderpaymentdetail',
+            'refunds',
+            'totalRefunded',
+            'isRefundable',
+            'refundInitiated'
+        ));
     }
     public function myquotes(Request $request)
     {

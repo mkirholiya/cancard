@@ -171,7 +171,10 @@ return [
 
         /*
          * Application Service Providers...
+         * SecretsManagerServiceProvider MUST remain first so secrets are available
+         * to all subsequent providers and config reads.
          */
+        App\Providers\SecretsManagerServiceProvider::class,
         App\Providers\AppServiceProvider::class,
         App\Providers\AuthServiceProvider::class,
         // App\Providers\BroadcastServiceProvider::class,

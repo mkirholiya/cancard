@@ -29,7 +29,6 @@ class CustomerController extends Controller
         $this->middleware('permission:admin.customers.show', ['only' => ['editcustomer']]);
         $this->middleware('permission:admin.customers.create', ['only' => ['addcustomer']]);
         $this->middleware('permission:admin.customers.edit', ['only' => ['updatecustomer']]);
-        $this->middleware('permission:admin.customers.delete', ['only' => ['deletecustomer']]);
         $this->middleware('permission:admin.customers.export', ['only' => ['exportcustomers']]);
         $this->middleware('permission:admin.products.import', ['only' => ['customerpricingimport','customerpricingimportprocess']]);
 
@@ -93,11 +92,6 @@ class CustomerController extends Controller
                     $actions .= '<a href="'.route('editcustomer', $user->id).'" class="btn btn-success btn-sm">
                                     <i class="mdi mdi-pencil"></i>
                                 </a>';
-                }
-                if (auth()->user()->can('admin.users.delete')) {
-                    $actions .= '<button type="button" class="btn btn-danger btn-sm deletecustomer" data-id="'.$user->id.'">
-                        <i class="mdi mdi-delete"></i>
-                    </button>';
                 }
                 $actions .= '</div>';
 
@@ -338,20 +332,6 @@ class CustomerController extends Controller
         );
 
         return redirect()->route('allcustomers')->with($notification);
-    }
-    public function deletecustomer($id){
-
-        User::findorfail($id)->delete();
-
-        $notification = array(
-          'message'=> 'Customer deleted sucessfully',
-           'alert-type' =>'success'
-        );
-
-        return response()->json([
-            'success' => true,
-            'message'=> 'Customer deleted sucessfully',
-        ]);
     }
     public function editcustomer($id){
         $customerdetails= User::findorfail($id);
