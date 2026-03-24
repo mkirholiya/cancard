@@ -108,6 +108,10 @@ class RolePermissionSeeder extends Seeder
             'admin.currencies.create',
             'admin.currencies.edit',
             'admin.currencies.delete',
+            'admin.testimonials.index',
+            'admin.testimonials.create',
+            'admin.testimonials.edit',
+            'admin.testimonials.delete',
         ];
 
         foreach ($permissions as $permission) {

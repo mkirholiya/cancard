@@ -462,7 +462,7 @@
                       <i class="fas fa-star {{ $i <= $review->rating ? 'text-warning' : 'text-muted' }}"></i>
                     @endfor
                   </div>
-                  <p class="review-text-clean">{{ $review->review_text }}</p>
+                  <p class="review-text-clean">{!! $review->review_text !!}</p>
                 </div>
 
                 <div class="review-clean-author">

@@ -15,6 +15,7 @@ use App\Http\Controllers\Backend\{
     ProductController,
     PermissionController,
     ReviewController,
+    TestimonialController,
     CouponController,
     SubscriberController,
     CurrencyController,
@@ -148,6 +149,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth:sanctum,admin', 'verif
         Route::resource('roles', RoleController::class);
         Route::resource('productadvice', ProductAdviceControllerBackend::class);
         Route::resource('reviews', ReviewController::class);
+        Route::resource('testimonials', TestimonialController::class);
         // Route::resource('permissions', PermissionController::class);
         Route::resource('coupons', CouponController::class);
         Route::resource('subscribers', SubscriberController::class);

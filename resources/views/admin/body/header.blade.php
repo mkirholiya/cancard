@@ -231,6 +231,14 @@
                             </a>
                         </li>
                     @endcan
+                    @can('admin.testimonials.index')
+                        <li class="{{ $route == 'admin.testimonials.index' ? 'mm-active' : '' }}">
+                            <a href="{{ route('admin.testimonials.index') }}" class="waves-effect">
+                                <i class="bx bx-message-square-dots"></i>
+                                <span key="t-ecommerce">Testimonials</span>
+                            </a>
+                        </li>
+                    @endcan
                     @can('admin.subscribers.index')
                         <li class="{{ $route == 'admin.subscribers.index' ? 'mm-active' : '' }}">
                             <a href="{{ route('admin.subscribers.index') }}" class="waves-effect">
