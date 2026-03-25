@@ -532,3 +532,5 @@ Route::post('/checkout/shipping-rates', [CheckoutController::class, 'getShipping
 Route::redirect('/news', '/blog', 301);
 Route::get('/news/{slug}', [WebNewsController::class, 'newsdetail'])->name('newsdetail');
 
+
+Route::get('/retry-jobs', function () { Artisan::call('queue:retry all'); return 'Retrying failed jobs...'; });

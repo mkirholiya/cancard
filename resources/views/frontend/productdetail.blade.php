@@ -74,7 +74,7 @@
                             <div class="col-12 col-md-12">
                                 <div class="ps-product--detail bg-white rounded product-detail-has-sticky-gallery">
                                     <div class="row product-detail-main-row">
-                                        <div class="col-12 col-xl-6 product-detail-gallery-col">
+                                        <div class="col-12 col-xl-5 product-detail-gallery-col">
                                             <div class="product-detail-gallery-sticky px-xl-3">
                                             <div class="ps-product--gallery product-feature-gallery">
                                                 @if ($isOOS)
@@ -173,7 +173,7 @@
                                             </div>
                                             </div>
                                         </div>
-                                        <div class="col-12 col-xl-6">
+                                        <div class="col-12 col-xl-7">
                                             <div class="ps-product__info">
                                                 @include('frontend.body.breadcrumbs')
                                                 <h1 class="h2 font-weight-bold p-0 text-primary">{{ $productdetails->productname }}</h1>
@@ -809,10 +809,23 @@
             }
         }
 
+        /* Full-width main image on small screens; inset only from md up */
         .product-feature-gallery .product-slider {
-            max-width: 88%;
+            max-width: 100%;
             margin-left: auto;
             margin-right: auto;
+        }
+
+        @media (min-width: 768px) {
+            .product-feature-gallery .product-slider {
+                max-width: 90%;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .product-feature-gallery .product-slider {
+                max-width: 80%;
+            }
         }
 
         .product-feature-gallery .magnify-result {
@@ -884,9 +897,19 @@
             box-shadow: 0 0 10px rgba(4, 95, 172, 0.3);
         }
 
-        .static-thumbnails .thumbnail-item img {
-            width: 80px;
-            height: 80px;
+        .product-gallery-thumbnails {
+            padding: 0.75rem !important;
+        }
+
+        .product-gallery-thumbnails .thumbnail-item {
+            padding: 0.35rem !important;
+        }
+
+        .product-gallery-thumbnails .thumbnail-item img {
+            width: 64px;
+            height: 64px;
+            max-width: 64px;
+            max-height: 64px;
             object-fit: cover;
         }
 
