@@ -62,9 +62,6 @@
                                 <option value="all">All Subcategories</option>
                             </select>
                         </div>
-                    </div>
-                    <div class="row mb-3">
-
 
                         <div class="col-md-3 d-flex align-items-end">
                             <button type="button" class="btn btn-primary px-4 me-2" id="filter-btn">Filter</button>

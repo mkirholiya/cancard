@@ -15,12 +15,42 @@ class Product extends Model
     protected $guarded = [];
     protected $table = 'products';
     protected $casts = [
-        'manual_json_ld' => 'array',
-        'weight' => 'decimal:2',
-        'length' => 'decimal:2',
-        'width' => 'decimal:2',
-        'height' => 'decimal:2',
+        'manual_json_ld'  => 'array',
+        'weight'          => 'decimal:2',
+        'length'          => 'decimal:2',
+        'width'           => 'decimal:2',
+        'height'          => 'decimal:2',
+        'stock_quantity'  => 'integer',
     ];
+
+    /**
+     * Whether this product has stock tracking enabled.
+     * NULL stock_quantity means tracking is off — product is always available.
+     */
+    public function isStockTracked(): bool
+    {
+        return !is_null($this->stock_quantity);
+    }
+
+    /**
+     * True when the product is in stock (or stock tracking is disabled).
+     */
+    public function isInStock(int $qty = 1): bool
+    {
+        if (!$this->isStockTracked()) {
+            return true;
+        }
+
+        return $this->stock_quantity >= $qty;
+    }
+
+    /**
+     * True only when tracking is enabled AND stock_quantity === 0.
+     */
+    public function isOutOfStock(): bool
+    {
+        return $this->isStockTracked() && $this->stock_quantity === 0;
+    }
     public function sluggable(): array
     {
         return [

@@ -148,6 +148,18 @@
                                                             </div>
                                                             <div class="col-md-3">
                                                                 <div class="mb-3">
+                                                                    <label for="stock_quantity" class="form-label">
+                                                                        Stock Quantity
+                                                                        <span class="text-muted small">(leave blank = unlimited)</span>
+                                                                    </label>
+                                                                    <input name="stock_quantity" type="number" min="0" class="form-control" id="stock_quantity" value="{{ old('stock_quantity') }}" placeholder="e.g. 100">
+                                                                    @if(old('stock_quantity') === '0')
+                                                                        <span class="badge bg-danger mt-1">Out of Stock</span>
+                                                                    @endif
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-3">
+                                                                <div class="mb-3">
                                                                     <label for="vendorid" class="form-label">Vendor</label>
                                                                     <select id="vendorid" class="form-select" name="vendorid">
                                                                         <option value="">None</option>

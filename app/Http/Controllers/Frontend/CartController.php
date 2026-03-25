@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Frontend\AddToCartRequest;
 use Illuminate\Http\Request;
 use App\Models\Product;
 use App\Models\Productoptions;
@@ -12,6 +13,7 @@ use App\Models\Coupon;
 use App\Models\SavedForLaterItem;
 use App\Models\Favorite;
 use App\Models\Address;
+use App\Services\InventoryService;
 use App\Services\TaxService;
 use Illuminate\Support\Facades\Log;
 use Auth;
@@ -19,15 +21,21 @@ use Carbon\Carbon;
 use DB;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 
 class CartController extends Controller
 {
-    protected $taxService;
+    /** Saved for later & Buy again listings on the cart page (per page). */
+    private const CART_AUX_PER_PAGE = 8;
 
-    public function __construct(TaxService $taxService)
+    protected $taxService;
+    protected InventoryService $inventoryService;
+
+    public function __construct(TaxService $taxService, InventoryService $inventoryService)
     {
-        $this->taxService = $taxService;
+        $this->taxService       = $taxService;
+        $this->inventoryService = $inventoryService;
     }
     public function getCartCount()
     {
@@ -95,15 +103,24 @@ class CartController extends Controller
         return response()->json(['message' => 'Unauthorized action'], 403);
     }
 
-    public function AddToCart(Request $request, $id)
+    public function AddToCart(AddToCartRequest $request, $id)
     {
         $sessionid = Session::getId();
+        $this->inventoryService->removeNonPositiveCartLines($sessionid);
+        $qty = (int) $request->validated()['qty'];
         if (Session::has('coupon')) {
             Session::forget('coupon');
         }
         $productoption = '';
         $product = Product::findOrFail($id);
         if ($product) {
+            if ((int) $product->status !== 1) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This product is not available for purchase.',
+                ]);
+            }
+
             if (isset($request->optionid)) {
                 $productoption = Productoptions::findOrFail($request->optionid);
                 if ($productoption) {
@@ -115,17 +132,49 @@ class CartController extends Controller
                 $checkcartitem = Cart::where('sessionid', $sessionid)->where('productid', $id)->where('optionid', $request->optionid)->first();
             } else {
                 $checkcartitem = Cart::where('sessionid', $sessionid)->where('productid', $id)->first();
-
             }
+
+            // --- Stock availability check ---
+            if ($this->inventoryService->isTracked($product)) {
+                // Count total qty already in cart for this product across all options
+                $existingCartQty = Cart::where('sessionid', $sessionid)
+                    ->where('productid', $id)
+                    ->sum('qty');
+                $requestedQty = $existingCartQty + $qty;
+
+                if ($product->stock_quantity === 0) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Sorry, this product is out of stock.',
+                    ]);
+                }
+
+                if ($requestedQty > $product->stock_quantity) {
+                    $canAdd = $product->stock_quantity - $existingCartQty;
+                    if ($canAdd <= 0) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => "You already have the maximum available quantity ({$product->stock_quantity}) in your cart.",
+                        ]);
+                    }
+                    return response()->json([
+                        'success' => false,
+                        'message' => "Only {$product->stock_quantity} unit(s) available. You can add {$canAdd} more.",
+                    ]);
+                }
+            }
+            // --- End stock check ---
+
             if ($checkcartitem) {
 
-                $itemqty = $checkcartitem->qty + $request->qty;
+                $itemqty = (int) $checkcartitem->qty + $qty;
                 Cart::findorfail($checkcartitem->id)->update([
                     'qty' => $itemqty,
                 ]);
                 $cartCount = Cart::where('sessionid', $sessionid)->sum('qty');
                 return response()->json([
-                    'success' => 'Item added to Cart',
+                    'success' => true,
+                    'message' => 'Item added to Cart',
                     'cartCount' => $cartCount,
                     'redirect' => route('cart')
                 ]);
@@ -138,19 +187,14 @@ class CartController extends Controller
                 Cart::create([
                     'productid' => $id,
                     'sessionid' => $sessionid,
-                    'qty' => $request->qty,
+                    'qty' => $qty,
                     'optionid' => $optionid,
-
-                    /*'options' => [
-                            'image' => $product->product_thambnail,
-                            'color' => $request->color,
-                            'size' => $request->size,
-                    ],*/
                 ]);
 
                 $cartCount = Cart::where('sessionid', $sessionid)->sum('qty');
                 return response()->json([
-                    'success' => 'Item added to Cart',
+                    'success' => true,
+                    'message' => 'Item added to Cart',
                     'cartCount' => $cartCount,
                     'redirect' => route('cart')
                 ]);
@@ -166,6 +210,11 @@ class CartController extends Controller
     public function GetCartProduct()
     {
         $sessionid = Session::getId();
+
+        $removedInvalid = $this->inventoryService->removeNonPositiveCartLines($sessionid);
+        if ($removedInvalid > 0) {
+            Session::flash('stock_warning', 'Items with invalid quantity were removed from your cart.');
+        }
 
         $cartitems = Cart::with('product')
             ->where('sessionid', $sessionid)
@@ -194,8 +243,9 @@ class CartController extends Controller
             $item = $this->customerpricing($item);
         }
         $savedItems = $this->getSavedForLaterItems();
+        $buyAgainProducts = Auth::check() ? $this->getBuyAgainPaginator() : collect();
 
-        return view('frontend.cart', compact('cartitems', 'savedItems'));
+        return view('frontend.cart', compact('cartitems', 'savedItems', 'buyAgainProducts'));
     } // end method
     public function getcartitems()
     {
@@ -232,12 +282,16 @@ class CartController extends Controller
     {
 
         Cart::findorfail($id)->delete();
-        if ($request->ajax()) {
+        $cartCount = (int) Cart::where('sessionid', Session::getId())->sum('qty');
+
+        if ($request->ajax() || $request->wantsJson()) {
             return response()->json([
-                'success' => 'Successfully Removed from Your Cart',
-                'cartCount' => Cart::where('sessionid', Session::getId())->sum('qty')
+                'success'    => 'Successfully Removed from Your Cart',
+                'cartCount'  => $cartCount,
+                'cart_empty' => $cartCount < 1,
             ]);
         }
+
         return redirect()->route('cart');
     } // end method
 
@@ -436,17 +490,49 @@ class CartController extends Controller
 
     public function updatecart(Request $request)
     {
-
         $sessionid = Session::getId();
-        $itemqty = $request->quantity;
+        $itemqty   = $request->quantity ?? [];
+
         foreach ($itemqty as $key => $value) {
             $checkcartitem = Cart::where('sessionid', $sessionid)->where('id', $key)->first();
-            if ($checkcartitem) {
-                Cart::findorfail($key)->update([
-                    'qty' => $value,
-                ]);
+            if (!$checkcartitem) {
+                continue;
             }
+
+            $qty = max(1, (int) $value);
+
+            $product = Product::find($checkcartitem->productid);
+            if ($product && $this->inventoryService->isTracked($product)) {
+                $othersQty = (int) Cart::where('sessionid', $sessionid)
+                    ->where('productid', $product->id)
+                    ->where('id', '!=', $checkcartitem->id)
+                    ->sum('qty');
+                $cap = (int) $product->stock_quantity - $othersQty;
+                if ($cap < 1) {
+                    $checkcartitem->delete();
+                    continue;
+                }
+                $qty = min($qty, $cap);
+            }
+
+            Cart::where('id', $key)->update(['qty' => $qty]);
         }
+
+        $reconcileMsgs = $this->inventoryService->reconcileCartForAvailability($sessionid);
+        $warning       = !empty($reconcileMsgs) ? implode(' ', $reconcileMsgs) : null;
+
+        if ($request->ajax()) {
+            return response()->json([
+                'success'  => true,
+                'redirect' => route('cart'),
+                'message'  => $warning,
+            ]);
+        }
+
+        if ($warning) {
+            return redirect()->route('cart')->with('stock_warning', $warning);
+        }
+
         return redirect()->route('cart');
     } // end method
 
@@ -842,27 +928,37 @@ class CartController extends Controller
 
         $userId = Auth::id();
 
-        $savedItems = DB::table('saved_for_later_items')
-            ->join('products', 'saved_for_later_items.product_id', '=', 'products.id')
-            ->where('saved_for_later_items.user_id', $userId)
-            ->select(
-                'saved_for_later_items.id',
-                'saved_for_later_items.product_id as pid',
-                'saved_for_later_items.qty',
-                'saved_for_later_items.option_id',
-                'products.slug',
-                'products.productname',
-                'products.price',
-                'products.productimage',
-                'products.productimagealttext',
-                'products.discountprice'
-            )
-            ->paginate(8);
+        $savedForLaterQuery = function () use ($userId) {
+            return DB::table('saved_for_later_items')
+                ->join('products', 'saved_for_later_items.product_id', '=', 'products.id')
+                ->where('saved_for_later_items.user_id', $userId)
+                ->select(
+                    'saved_for_later_items.id',
+                    'saved_for_later_items.product_id as pid',
+                    'saved_for_later_items.qty',
+                    'saved_for_later_items.option_id',
+                    'products.slug',
+                    'products.productname',
+                    'products.price',
+                    'products.productimage',
+                    'products.productimagealttext',
+                    'products.discountprice',
+                    'products.stock_quantity',
+                    'products.hideprice'
+                );
+        };
+
+        // Dedicated page name so ?page= from elsewhere does not empty this list on /cart.
+        $savedItems = $savedForLaterQuery()->paginate(self::CART_AUX_PER_PAGE, ['*'], 'saved_page');
+
+        if ($savedItems->total() > 0 && $savedItems->isEmpty()) {
+            $savedItems = $savedForLaterQuery()->paginate(self::CART_AUX_PER_PAGE, ['*'], 'saved_page', 1);
+        }
 
         foreach ($savedItems as $item) {
             $item->optionname = '';
             if ($item->option_id != null && $item->option_id != '') {
-                $itemoptiondetail = Productoptions::findOrFail($item->option_id);
+                $itemoptiondetail = Productoptions::find($item->option_id);
                 if ($itemoptiondetail) {
                     $item->optionname = $itemoptiondetail->optionname;
                     $item->price = $itemoptiondetail->price;
@@ -872,7 +968,96 @@ class CartController extends Controller
             $item = $this->customerpricing($item);
         }
 
+        $pagePids = $savedItems->pluck('pid')->unique()->filter()->values();
+        $favoritedKeys = [];
+        if ($pagePids->isNotEmpty()) {
+            $favoritedKeys = Favorite::where('user_id', $userId)
+                ->whereIn('product_id', $pagePids)
+                ->pluck('product_id')
+                ->flip()
+                ->all();
+        }
+        foreach ($savedItems as $item) {
+            $item->favorited = isset($favoritedKeys[$item->pid]);
+        }
+
         return $savedItems;
+    }
+
+    /**
+     * Distinct products from the customer's past orders (newest purchase first), paginated.
+     */
+    public function getBuyAgainPaginator(): LengthAwarePaginator
+    {
+        $userId = Auth::id();
+        $excludeStatuses = ['cancelled', 'returned', 'refunded'];
+
+        $rows = DB::table('order_items')
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            ->where('orders.user_id', $userId)
+            ->whereNotIn('orders.status', $excludeStatuses)
+            ->orderByDesc('orders.id')
+            ->select(
+                'order_items.product_id',
+                'order_items.qty',
+                'orders.orderno',
+                'orders.order_date',
+                'orders.id as order_id'
+            )
+            ->limit(500)
+            ->get();
+
+        $metaByProduct = [];
+        foreach ($rows as $r) {
+            $pid = (int) $r->product_id;
+            if (isset($metaByProduct[$pid])) {
+                continue;
+            }
+            $metaByProduct[$pid] = (object) [
+                'last_qty'   => max(1, (int) $r->qty),
+                'orderno'    => $r->orderno,
+                'order_date' => $r->order_date,
+                'order_id'   => $r->order_id,
+            ];
+        }
+
+        if ($metaByProduct === []) {
+            return new LengthAwarePaginator(collect(), 0, self::CART_AUX_PER_PAGE, 1, [
+                'path'     => request()->url(),
+                'pageName' => 'buy_page',
+            ]);
+        }
+
+        $ids = array_keys($metaByProduct);
+        $products = Product::with('favorite')
+            ->where('status', 1)
+            ->whereIn('id', $ids)
+            ->get();
+
+        $orderedList = collect();
+        foreach ($ids as $pid) {
+            $product = $products->firstWhere('id', $pid);
+            if (!$product) {
+                continue;
+            }
+            $product->buy_again_meta = $metaByProduct[$pid];
+            $this->customerpricing($product);
+            $orderedList->push($product);
+        }
+
+        $total = $orderedList->count();
+        $perPage = self::CART_AUX_PER_PAGE;
+        $lastPage = max(1, (int) ceil($total / $perPage));
+        $currentPage = max(1, (int) request()->input('buy_page', 1));
+        if ($currentPage > $lastPage) {
+            $currentPage = $lastPage;
+        }
+        $items = $orderedList->slice(($currentPage - 1) * $perPage, $perPage)->values();
+
+        return new LengthAwarePaginator($items, $total, $perPage, $currentPage, [
+            'path'     => request()->url(),
+            'pageName' => 'buy_page',
+        ]);
     }
 
     public function removeSavedForLaterItem($id)

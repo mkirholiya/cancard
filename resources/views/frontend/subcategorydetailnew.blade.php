@@ -224,5 +224,31 @@ $(function(){
         nav .breadcrumb {
             margin-bottom: 0;
         }
+
+        .metal-tags-listing .metal-tags-toolbar {
+            border: 1px solid #e9ecf3;
+        }
+        .metal-tags-listing .metal-tag-product-card {
+            border-radius: 14px;
+            border: 1px solid #e9ecf3;
+            transition: box-shadow 0.2s ease, transform 0.2s ease;
+        }
+        .metal-tags-listing .metal-tag-product-card:hover {
+            box-shadow: 0 8px 24px rgba(9, 88, 163, 0.08) !important;
+            transform: translateY(-2px);
+        }
+        .metal-tags-listing .metal-tag-product-card__media {
+            border: 1px solid #eef1f6;
+        }
+        .metal-tags-listing .metal-tag-stock-ribbon {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.95);
+        }
     </style>
 @endpush

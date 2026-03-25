@@ -84,6 +84,11 @@ class SecretsManagerService
             return false;
         }
 
+        if (!class_exists(SecretsManagerClient::class)) {
+            Log::warning('SecretsManager: aws/aws-sdk-php is missing – run composer require aws/aws-sdk-php on the server.');
+            return false;
+        }
+
         try {
             $secrets = $this->fetchSecrets($secretName);
 

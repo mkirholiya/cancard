@@ -43,126 +43,119 @@
                 <!-- CART TABLE -->
                 <div class="col-12 col-md-7 col-lg-8 mb-4">
 
-                        <div class="ps-shopping__grid">
+                        <div class="cart-lines-panel">
+                            <div class="cart-lines-panel__head d-flex justify-content-between align-items-center">
+                                <span class="cart-lines-panel__label">Order items</span>
+                                <span class="badge badge-light border text-muted font-weight-normal">{{ $cartitems->count() }} {{ $cartitems->count() === 1 ? 'item' : 'items' }}</span>
+                            </div>
+                            <div class="cart-lines-wrap">
                             @php $subtotalamount=0; $totalamount=0; @endphp
 
                             @foreach($cartitems as $cartitem)
-                            <div class="cart-item-card mb-3 border rounded p-3" data-cart-id="{{$cartitem->id}}"
+                            @php
+                                $qtyMaxLine = null;
+                                if ($cartitem->product->isStockTracked()) {
+                                    $othersQty = $cartitems->where('productid', $cartitem->productid)->where('id', '!=', $cartitem->id)->sum('qty');
+                                    $cap       = (int) $cartitem->product->stock_quantity - (int) $othersQty;
+                                    $qtyMaxLine = $cap >= 1 ? $cap : 1;
+                                }
+                                $lineOOS = $cartitem->product->isOutOfStock();
+                                $lineLow = !$lineOOS && $cartitem->product->isStockTracked() && (int) $cartitem->product->stock_quantity <= 5;
+                                $thumbnailPath = 'uploads/product-thumbnail/'.$cartitem->product->productimage;
+                                $productPath = 'uploads/product/'.$cartitem->product->productimage;
+                                $thumbnailExists = Storage::disk('public')->exists($thumbnailPath);
+                                $productExists = Storage::disk('public')->exists($productPath);
+                                $imgtitle = $cartitem->product->productimagealttext ?: $cartitem->product->productname;
+                                if ($thumbnailExists) {
+                                    $imagePath = 'storage/'.$thumbnailPath;
+                                } elseif ($productExists) {
+                                    $imagePath = 'storage/'.$productPath;
+                                } else {
+                                    $imagePath = 'frontend/img/no-image-placeholder.svg';
+                                }
+                            @endphp
+                            <div class="cart-item-card cart-line-row" data-cart-id="{{$cartitem->id}}"
                                 data-product-id="{{$cartitem->product->id}}"
                                 data-price="{{$cartitem->product->price}}"
                                 data-discount-price="{{$cartitem->product->discountprice}}"
+                                @if($qtyMaxLine !== null) data-stock-max="{{ $qtyMaxLine }}" @endif
                                 data-weight="{{$cartitem->product->weight}}"
                                 data-weight-unit="{{$cartitem->product->weight_unit}}"
                                 data-length="{{$cartitem->product->length}}"
                                 data-width="{{$cartitem->product->width}}"
                                 data-height="{{$cartitem->product->height}}"
                                 data-size-unit="{{$cartitem->product->size_unit}}">
-                                <!-- First Row: Image, Title, Actions -->
-                                <div class="row align-items-center mb-3">
-                                    <!-- Product Image -->
-                                    <div class="col-12 col-sm-4 col-md-3 text-center mb-2 mb-sm-0">
-                                        <a href="{{route('productdetail',$cartitem->product->slug) }}">
-                                            <?php
-                                                $thumbnailPath = 'uploads/product-thumbnail/'.$cartitem->product->productimage;
-                                                $productPath = 'uploads/product/'.$cartitem->product->productimage;
-                                                $thumbnailExists = Storage::disk('public')->exists($thumbnailPath);
-                                                $productExists = Storage::disk('public')->exists($productPath);
-                                                $imgtitle = $cartitem->product->productimagealttext ?: $cartitem->product->productname;
-
-                                                // Determine the correct image path
-                                                if ($thumbnailExists) {
-                                                    $imagePath = 'storage/'.$thumbnailPath;
-                                                } elseif ($productExists) {
-                                                    $imagePath = 'storage/'.$productPath;
-                                                } else {
-                                                    // Fallback to placeholder image
-                                                    $imagePath = 'frontend/img/no-image-placeholder.svg';
-                                                }
-                                            ?>
-                                            <img src="{{ asset($imagePath) }}"
-                                                 alt="{{$imgtitle}}"
-                                                 class="img-fluid rounded"
-                                                 style="max-width:150px;"
-                                                 onerror="this.src='{{ asset('frontend/img/no-image-placeholder.svg') }}'">
-                                        </a>
-                                    </div>
-
-                                    <!-- Product Details with Actions -->
-                                    <div class="col-12 col-sm-8 col-md-9 mb-2 mb-sm-0">
-                                        <h6 class="mb-2">{{$cartitem->product->productname}}</h6>
-                                        @if($cartitem->optionname!='')
-                                            <small class="text-muted d-block mb-2">Option: {{$cartitem->optionname}}</small>
-                                        @endif
-
-                                        <!-- Action Buttons -->
-                                        <div class="action-buttons">
-                                            @if(Auth::check())
-                                            <a href="javascript:void(0)" data-id="{{$cartitem->id}}"
-                                               class="btn btn-sm btn-soft-danger text-danger save-for-later-btn" title="Save for later">
-                                                <i class="far fa-heart"></i> Save for later
-                                            </a>
-                                            @endif
-                                            <a href="javascript:void(0)" data-id="{{$cartitem->id}}"
-                                               class="btn btn-sm btn-soft-danger text-danger remove-cart-item-btn">
-                                                <i class="fa fa-times"></i> Delete
-                                            </a>
+                                <div class="cart-line-row__inner d-flex">
+                                    <a href="{{ route('productdetail', $cartitem->product->slug) }}" class="cart-line-thumb flex-shrink-0">
+                                        <img src="{{ asset($imagePath) }}" alt="{{ $imgtitle }}" class="cart-line-thumb__img"
+                                             onerror="this.src='{{ asset('frontend/img/no-image-placeholder.svg') }}'">
+                                    </a>
+                                    <div class="cart-line-body flex-grow-1 min-w-0">
+                                        <div class="cart-line-header d-flex justify-content-between align-items-start">
+                                            <div class="cart-line-header__main min-w-0 pr-md-2">
+                                                <a href="{{ route('productdetail', $cartitem->product->slug) }}" class="cart-line-title">{{ $cartitem->product->productname }}</a>
+                                                @if($cartitem->optionname != '')
+                                                    <div class="cart-line-option text-muted small">Option: {{ $cartitem->optionname }}</div>
+                                                @endif
+                                                <div class="cart-line-badges mt-1">
+                                                    @if($lineOOS)
+                                                        <span class="cart-stock-badge cart-stock-badge--oos">Out of stock</span>
+                                                    @elseif($lineLow)
+                                                        <span class="cart-stock-badge cart-stock-badge--low">{{ (int) $cartitem->product->stock_quantity }} left in stock</span>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                            <div class="cart-line-actions text-md-right">
+                                                @auth
+                                                <a href="javascript:void(0)" data-id="{{ $cartitem->id }}" class="cart-line-link cart-line-link--pill save-for-later-btn" title="Save for later">
+                                                    <i class="far fa-bookmark" aria-hidden="true"></i> <span class="cart-line-link__text"><span class="d-md-none">Save</span><span class="d-none d-md-inline">Save for later</span></span>
+                                                </a>
+                                                @endauth
+                                                <a href="javascript:void(0)" data-id="{{ $cartitem->id }}" class="cart-line-link cart-line-link--pill cart-line-link--danger remove-cart-item-btn" title="Remove">
+                                                    <i class="fa fa-trash-alt" aria-hidden="true"></i> <span class="cart-line-link__text">Remove</span>
+                                                </a>
+                                            </div>
                                         </div>
-                                        <div class="row align-items-center mt-3">
-                                            <!-- Price -->
-                                            <div class="col-12 col-sm-4 col-md-5 mb-2 mb-sm-0 ">
-                                                <div class="price-display">
-                                                    @auth
-                                                        @if($cartitem->product->discountprice!='')
-                                                            <div class="text-primary font-weight-bold">
-                                                                {{ formatAmount($cartitem->product->discountprice) }} <small class="text-muted text-decoration-line-through">{{ formatAmount($cartitem->product->price) }}</small>
-                                                            </div>
-                                                        @else
-                                                            <div class="font-weight-bold">{{ formatAmount($cartitem->product->price) }}</div>
-                                                        @endif
+                                        <div class="cart-line-grid d-flex flex-wrap align-items-center">
+                                            <div class="cart-line-price">
+                                                @auth
+                                                    @if($cartitem->product->discountprice != '')
+                                                        <span class="cart-line-price__sale">{{ formatAmount($cartitem->product->discountprice) }}</span>
+                                                        <span class="cart-line-price__was text-muted text-decoration-line-through small ml-1">{{ formatAmount($cartitem->product->price) }}</span>
                                                     @else
-                                                        <div class="font-weight-bold">{{ formatAmount($cartitem->product->price) }}</div>
-                                                    @endauth
+                                                        <span class="cart-line-price__val">{{ formatAmount($cartitem->product->price) }}</span>
+                                                    @endif
+                                                @else
+                                                    <span class="cart-line-price__val">{{ formatAmount($cartitem->product->price) }}</span>
+                                                @endauth
+                                            </div>
+                                            <div class="cart-line-qty">
+                                                <div class="cart-qty-stepper" role="group" aria-label="Quantity">
+                                                    <button type="button" class="cart-qty-stepper__btn qty-decrease" data-cart-id="{{ $cartitem->id }}" aria-label="Decrease quantity">−</button>
+                                                    <input type="number" class="cart-qty-stepper__input qty-input"
+                                                        data-cart-id="{{ $cartitem->id }}"
+                                                        value="{{ $cartitem->qty }}" min="1"
+                                                        @if($qtyMaxLine !== null) max="{{ $qtyMaxLine }}" @endif
+                                                        inputmode="numeric" aria-label="Quantity">
+                                                    <button type="button" class="cart-qty-stepper__btn qty-increase" data-cart-id="{{ $cartitem->id }}" aria-label="Increase quantity">+</button>
                                                 </div>
                                             </div>
-
-                                            <!-- Quantity -->
-                                            <div class="col-12 col-sm-4 col-md-4 mb-2 mb-sm-0 text-center">
-                                                <div class="quantity-display">
-                                                    <div class="input-group input-group-sm mx-auto" style="max-width: 120px;">
-                                                        <div class="input-group-prepend">
-                                                            <button class="btn btn-outline-secondary qty-decrease" type="button"
-                                                                data-cart-id="{{$cartitem->id}}"><i class="fa fa-minus"></i></button>
-                                                        </div>
-                                                        <input type="text" class="form-control text-center qty-input"
-                                                        data-cart-id="{{$cartitem->id}}"
-                                                        value="{{$cartitem->qty}}" min="1">
-                                                        <div class="input-group-append">
-                                                            <button class="btn btn-outline-secondary qty-increase" type="button"
-                                                                data-cart-id="{{$cartitem->id}}"><i class="fa fa-plus"></i></button>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <!-- Subtotal -->
-                                            <div class="col-12 col-sm-4 col-md-3 text-center text-md-right">
-                                                <div class="subtotal-display">
-                                                    <div class="font-weight-bold item-subtotal" data-cart-id="{{$cartitem->id}}">
-                                                        @auth
-                                                            @if($cartitem->product->discountprice!='')
-                                                                @php $subtotalamount += $cartitem->product->discountprice * $cartitem->qty; @endphp
-                                                                {{ formatAmount($cartitem->product->discountprice * $cartitem->qty) }}
-                                                            @else
-                                                                @php $subtotalamount += $cartitem->product->price * $cartitem->qty; @endphp
-                                                                {{ formatAmount($cartitem->product->price * $cartitem->qty) }}
-                                                            @endif
+                                            <div class="cart-line-total text-md-right">
+                                                <span class="text-muted small d-md-none mr-1">Line</span>
+                                                <span class="font-weight-semibold item-subtotal text-dark" data-cart-id="{{ $cartitem->id }}">
+                                                    @auth
+                                                        @if($cartitem->product->discountprice != '')
+                                                            @php $subtotalamount += $cartitem->product->discountprice * $cartitem->qty; @endphp
+                                                            {{ formatAmount($cartitem->product->discountprice * $cartitem->qty) }}
                                                         @else
                                                             @php $subtotalamount += $cartitem->product->price * $cartitem->qty; @endphp
                                                             {{ formatAmount($cartitem->product->price * $cartitem->qty) }}
-                                                        @endauth
-
-                                                    </div>
-                                                </div>
+                                                        @endif
+                                                    @else
+                                                        @php $subtotalamount += $cartitem->product->price * $cartitem->qty; @endphp
+                                                        {{ formatAmount($cartitem->product->price * $cartitem->qty) }}
+                                                    @endauth
+                                                </span>
                                             </div>
                                         </div>
                                     </div>
@@ -171,43 +164,30 @@
                             @endforeach
 
                             @php $totalamount = $subtotalamount; @endphp
+                            </div>
                         </div>
 
-                            <!-- COUPON + ACTIONS (UNCHANGED LOGIC) -->
-                            <div class="ps-shopping__footer d-flex flex-wrap justify-content-between align-items-center mt-4">
-
-                                <div class="ps-shopping__coupon mb-2">
-
-                                    <div id="removecoupondiv"
-                                        style="{{ Session::has('coupon') ? '' : 'display:none' }}">
-                                        <button class="btn btn-outline-danger btn-sm"
-                                                type="button" id="remove-coupon-btn">
-                                            Remove coupon
-                                        </button>
-                                    </div>
-
-                                    <div id="couponField"
-                                        style="{{ Session::has('coupon') ? 'display:none' : '' }}">
-                                        <div class="input-group">
-                                            <input class="form-control" type="text"
-                                                   placeholder="Coupon code" id="coupon_name">
-                                            <div class="input-group-append">
-                                                <button class="btn btn-primary"
-                                                        type="button" id="apply-coupon-btn">
-                                                    Apply
-                                                </button>
-                                            </div>
+                            <!-- Coupon + clear cart toolbar (same structure on all breakpoints; mobile stacks) -->
+                            <div class="cart-toolbar mt-3">
+                                <div class="cart-toolbar__coupon">
+                                    <label class="cart-toolbar__label d-block mb-2" for="coupon_name">Promo code</label>
+                                    <div id="removecoupondiv" class="cart-coupon-applied mb-0" style="{{ Session::has('coupon') ? '' : 'display:none' }}">
+                                        <div class="d-flex flex-wrap align-items-center justify-content-between cart-coupon-applied__inner">
+                                            <span class="small text-success mb-0 mr-2"><i class="fa fa-check-circle mr-1"></i>Coupon applied</span>
+                                            <button class="btn btn-sm btn-outline-danger rounded-pill flex-shrink-0" type="button" id="remove-coupon-btn">Remove coupon</button>
                                         </div>
                                     </div>
-
+                                    <div id="couponField" class="cart-coupon-row" style="{{ Session::has('coupon') ? 'display:none' : '' }}">
+                                        <input class="form-control cart-coupon-row__input" type="text" placeholder="Enter coupon code" id="coupon_name" autocomplete="off" aria-label="Coupon code">
+                                        <button class="btn btn-primary cart-coupon-row__apply" type="button" id="apply-coupon-btn">Apply</button>
+                                    </div>
                                 </div>
-
-                                <div class="ps-shopping__button mb-2">
-                                    <a class="btn btn-outline-danger btn-sm" href="{{ route('clearcart') }}">
-                                        Clear All
-                                    </a>
+                                <div class="cart-toolbar__actions">
+                                    <span class="cart-toolbar__label d-block mb-2">Cart</span>
+                                    <button type="button" class="btn btn-outline-secondary btn-block cart-toolbar__clear js-clear-cart-btn" id="clear-cart-btn">
+                                        <i class="fa fa-trash-alt mr-2"></i>Clear cart
+                                    </button>
                                 </div>
-
                             </div>
                 </div>
 
@@ -277,78 +257,246 @@
                 @else
                 <!-- EMPTY CART -->
                 <div class="col-12">
-                    <div class="empty-cart-state">
-                        <i class="fa fa-shopping-cart"></i>
-                        <h3 class="mb-3">Your cart is empty</h3>
-                        <p class="text-muted mb-4">Looks like you haven't added any items to your cart yet.</p>
-                        <a class="btn btn-primary btn-lg rounded-pill" href="{{ route('store') }}">
-                            Start Shopping
-                        </a>
+                    <div class="cart-empty-state mx-auto mb-4">
+                        <div class="cart-empty-state__visual">
+                            <span class="cart-empty-state__ring"></span>
+                            <i class="fa fa-shopping-bag cart-empty-state__icon" aria-hidden="true"></i>
+                        </div>
+                        <h2 class="cart-empty-state__title">Your cart is empty</h2>
+                        <p class="cart-empty-state__lead text-muted">When you add products, they will show up here. Browse the store to find what you need.</p>
+                        <div class="cart-empty-state__actions">
+                            <a class="btn btn-primary btn-lg rounded-pill px-5 shadow-sm" href="{{ route('store') }}">
+                                <i class="fa fa-store mr-2"></i>Browse the store
+                            </a>
+                            <a class="btn btn-link text-secondary mt-2" href="{{ route('homepage') }}">Back to home</a>
+                        </div>
                     </div>
                 </div>
                 @endif
             </div>
 
-            <!-- SAVED FOR LATER -->
-            @if(Auth::check() && isset($savedItems) && !$savedItems->isEmpty())
-            <div class="saved-for-later-section">
-                <h4 class="mb-3">
-                    <i class="fa fa-heart text-danger mr-2"></i> Saved for Later ({{ $savedItems->total() }} items)
-                </h4>
-                    <div class="row">
-                        @foreach($savedItems as $savedItem)
-                        <div class="col-lg-3 col-md-4 mb-4">
-                            <div class="card h-100 shadow-sm">
-                                <div class="card-body">
-                                    <div>
-                                        <?php
-                                            $thumbnailPath = 'uploads/product-thumbnail/'.$savedItem->productimage;
-                                            $productPath = 'uploads/product/'.$savedItem->productimage;
-                                            $thumbnailExists = Storage::disk('public')->exists($thumbnailPath);
-                                            $productExists = Storage::disk('public')->exists($productPath);
-                                            $imgtitle = $savedItem->productimagealttext ?: $savedItem->productname;
 
-                                            // Determine the correct image path
-                                            if ($thumbnailExists) {
-                                                $imagePath = 'storage/'.$thumbnailPath;
-                                            } elseif ($productExists) {
-                                                $imagePath = 'storage/'.$productPath;
-                                            } else {
-                                                // Fallback to placeholder image
-                                                $imagePath = 'frontend/img/no-image-placeholder.svg';
-                                            }
-                                        ?>
-                                        <img src="{{ asset($imagePath) }}"
-                                             class="mr-3 rounded img-fluid border mb-3"
-                                             alt="{{$imgtitle}}"
+        </div>
+
+    </div>
+</div>
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            @auth
+            @php
+                $savedCount = isset($savedItems) && method_exists($savedItems, 'total') ? (int) $savedItems->total() : 0;
+                $buyAgainCount = isset($buyAgainProducts) && method_exists($buyAgainProducts, 'total') ? (int) $buyAgainProducts->total() : 0;
+            @endphp
+            <div class="cart-aux-tabs saved-for-later-section">
+                <ul class="nav nav-tabs cart-aux-tabs__nav border-0 mb-3" id="cartAuxTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link active" id="cart-tab-saved-link" data-toggle="tab" href="#cart-tab-saved" role="tab" aria-controls="cart-tab-saved" aria-selected="true">
+                            Saved for later
+                            @if($savedCount > 0)<span class="badge badge-light border text-muted ml-1">{{ $savedCount }}</span>@endif
+                        </a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" id="cart-tab-buy-link" data-toggle="tab" href="#cart-tab-buyagain" role="tab" aria-controls="cart-tab-buyagain" aria-selected="false">
+                            Buy again
+                            @if($buyAgainCount > 0)<span class="badge badge-light border text-muted ml-1">{{ $buyAgainCount }}</span>@endif
+                        </a>
+                    </li>
+                </ul>
+                <div class="tab-content cart-aux-tabs__panes" id="cartAuxTabContent">
+                    <div class="tab-pane fade show active" id="cart-tab-saved" role="tabpanel" aria-labelledby="cart-tab-saved-link">
+                        @if(isset($savedItems) && !$savedItems->isEmpty())
+                        <div class="row pt-3">
+                            @foreach($savedItems as $savedItem)
+                            @php
+                                $exists = Storage::disk('public')->exists('uploads/product-thumbnail/' . $savedItem->productimage);
+                                $imgtitle = $savedItem->productimagealttext ?: $savedItem->productname;
+                                $imgSrc = ($exists && $savedItem->productimage)
+                                    ? asset('storage/uploads/product-thumbnail/' . $savedItem->productimage)
+                                    : asset('storage/uploads/product/' . $savedItem->productimage);
+                                $sq = $savedItem->stock_quantity;
+                                $stockTracked = !is_null($sq);
+                                $isOOS = $stockTracked && (int) $sq === 0;
+                                $isLow = !$isOOS && $stockTracked && (int) $sq <= 5;
+                                $hidePrice = !empty($savedItem->hideprice);
+                            @endphp
+                            <div class="col-12 col-sm-6 col-md-4 col-lg-3 mb-3">
+                                <div class="pc {{ $isOOS ? 'pc--oos' : '' }}">
+                                    <button type="button" class="pc__wish toggle-favorite" data-product="{{ $savedItem->pid }}"
+                                            title="{{ !empty($savedItem->favorited) ? 'Remove from wishlist' : 'Add to wishlist' }}">
+                                        <i class="{{ !empty($savedItem->favorited) ? 'fas text-danger' : 'far' }} fa-heart favorite-icon"></i>
+                                    </button>
+                                    <a href="{{ route('productdetail', $savedItem->slug) }}" class="pc__media">
+                                        @if($isOOS)
+                                            <span class="pc__oos-badge">Out of stock</span>
+                                        @endif
+                                        <img src="{{ $imgSrc }}" alt="{{ $imgtitle }}" class="pc__img"
                                              onerror="this.src='{{ asset('frontend/img/no-image-placeholder.svg') }}'">
-                                        <div>
-                                            <h6><a href="{{ route('productdetail',$savedItem->slug) }}">{{ $savedItem->productname }}</a></h6>
-                                            <small class="text-muted">Qty: {{$savedItem->qty}}</small>
-                                            <div class="mt-2">
-                                                <button class="btn btn-sm btn-outline-primary move-to-cart-btn" data-id="{{$savedItem->id}}">
-                                                    Move to cart
-                                                </button>
-                                                <button class="btn btn-sm btn-outline-danger ml-2 remove-saved-btn" data-id="{{$savedItem->id}}">
-                                                    Delete
-                                                </button>
-                                            </div>
+                                        @if($isLow)
+                                            <span class="pc__low-chip">{{ (int) $sq }} left in stock</span>
+                                        @endif
+                                    </a>
+                                    <div class="pc__body">
+                                        <a href="{{ route('productdetail', $savedItem->slug) }}" class="pc__name">{{ $savedItem->productname }}</a>
+                                        @if($savedItem->optionname != '')
+                                            <small class="text-muted d-block">{{ $savedItem->optionname }}</small>
+                                        @endif
+                                        <small class="text-muted d-block mt-1">Qty saved: {{ $savedItem->qty }}</small>
+                                        @if (!$hidePrice)
+                                        @php
+                                            $hasDiscount = auth()->check() && $savedItem->discountprice != '' && $savedItem->discountprice !== null;
+                                            $salePrice = $hasDiscount ? $savedItem->discountprice : null;
+                                            $mrpPrice = $savedItem->price;
+                                            $guestPrice = !empty($savedItem->price) ? $savedItem->price : $savedItem->discountprice;
+                                            $offPct = ($hasDiscount && $mrpPrice > 0)
+                                                ? round((($mrpPrice - $salePrice) / $mrpPrice) * 100)
+                                                : 0;
+                                        @endphp
+                                        <div class="pc__price {{ $isOOS ? 'pc__price--oos' : '' }}">
+                                            @guest
+                                                <span class="pc__price-val">{{ formatAmount($guestPrice) }}</span>
+                                            @else
+                                                @if ($hasDiscount)
+                                                    <span class="pc__price-sale">{{ formatAmount($salePrice) }}</span>
+                                                    <div class="pc__price-mrp-row">
+                                                        <span class="pc__price-mrp-label">M.R.P:</span>
+                                                        <span class="pc__price-was">{{ formatAmount($mrpPrice) }}</span>
+                                                        <span class="pc__price-off">({{ $offPct }}% off)</span>
+                                                    </div>
+                                                @else
+                                                    <span class="pc__price-val">{{ formatAmount($mrpPrice) }}</span>
+                                                @endif
+                                            @endguest
                                         </div>
+                                        @endif
+                                    </div>
+                                    <div class="pc__cta">
+                                        @if($hidePrice)
+                                            <a href="{{ route('productdetail', $savedItem->slug) }}" class="pc__btn-cart pc__btn-cart--full">View details</a>
+                                        @elseif($isOOS)
+                                            <span class="pc__btn-oos">Out of Stock</span>
+                                        @else
+                                            <button type="button" class="pc__btn-cart move-to-cart-btn" data-id="{{ $savedItem->id }}">
+                                                <i class="fas fa-cart-plus mr-2"></i>Move to cart
+                                            </button>
+                                        @endif
+                                        <button type="button" class="btn btn-sm btn-link text-danger mt-2 w-100 remove-saved-btn p-0" data-id="{{ $savedItem->id }}">Remove from saved</button>
                                     </div>
                                 </div>
                             </div>
+                            @endforeach
                         </div>
-                        @endforeach
+                        @if($savedItems->hasPages())
+                        <div class="mt-2">
+                            {!! $savedItems->appends(request()->query())->onEachSide(2)->links('pagination::bootstrap-custom', ['rounded' => true]) !!}
+                        </div>
+                        @endif
+                        @else
+                        <div class="cart-aux-empty text-center py-5 px-3">
+                            <i class="fa fa-bookmark text-muted mb-3" style="font-size:2rem;opacity:.5;"></i>
+                            <p class="text-muted mb-0">Nothing saved yet. Use <strong>Save for later</strong> on a cart line to keep items here.</p>
+                        </div>
+                        @endif
                     </div>
-                    {!! $savedItems->onEachSide(2)->links('pagination::bootstrap-custom', ['rounded' => true]) !!}
+                    <div class="tab-pane fade" id="cart-tab-buyagain" role="tabpanel" aria-labelledby="cart-tab-buy-link">
+                        @if(isset($buyAgainProducts) && !$buyAgainProducts->isEmpty())
+                        <div class="row pt-3">
+                            @foreach($buyAgainProducts as $buyProduct)
+                            @php
+                                $meta = $buyProduct->buy_again_meta;
+                                $isOOS = $buyProduct->isOutOfStock();
+                                $isLow = !$isOOS && $buyProduct->isStockTracked() && (int) $buyProduct->stock_quantity <= 5;
+                                $exists = Storage::disk('public')->exists('uploads/product-thumbnail/' . $buyProduct->productimage);
+                                $imgtitle = $buyProduct->productimagealttext ?: $buyProduct->productname;
+                                $imgSrc = ($exists && $buyProduct->productimage)
+                                    ? asset('storage/uploads/product-thumbnail/' . $buyProduct->productimage)
+                                    : asset('storage/uploads/product/' . $buyProduct->productimage);
+                                $hidePrice = !empty($buyProduct->hideprice);
+                                $ordDate = $meta->order_date ? \Carbon\Carbon::parse($meta->order_date)->format('M j, Y') : '';
+                            @endphp
+                            <div class="col-12 col-sm-6 col-md-4 col-lg-3 mb-3">
+                                <div class="pc {{ $isOOS ? 'pc--oos' : '' }}">
+                                    <button type="button" class="pc__wish toggle-favorite" data-product="{{ $buyProduct->id }}"
+                                            title="{{ $buyProduct->favorite ? 'Remove from wishlist' : 'Add to wishlist' }}">
+                                        <i class="{{ $buyProduct->favorite ? 'fas text-danger' : 'far' }} fa-heart favorite-icon"></i>
+                                    </button>
+                                    <a href="{{ route('productdetail', $buyProduct->slug) }}" class="pc__media">
+                                        @if($isOOS)
+                                            <span class="pc__oos-badge">Out of stock</span>
+                                        @endif
+                                        <img src="{{ $imgSrc }}" alt="{{ $imgtitle }}" class="pc__img"
+                                             onerror="this.src='{{ asset('frontend/img/no-image-placeholder.svg') }}'">
+                                        @if($isLow)
+                                            <span class="pc__low-chip">{{ (int) $buyProduct->stock_quantity }} left in stock</span>
+                                        @endif
+                                    </a>
+                                    <div class="pc__body">
+                                        <a href="{{ route('productdetail', $buyProduct->slug) }}" class="pc__name">{{ $buyProduct->productname }}</a>
+                                        <small class="text-muted d-block mt-1 pc__order-meta">
+                                            <i class="fa fa-receipt mr-1"></i>Order {{ $meta->orderno ?? '#' . $meta->order_id }}
+                                            @if($ordDate)<span class="d-block d-sm-inline"> · {{ $ordDate }}</span>@endif
+                                        </small>
+                                        <small class="text-muted d-block">Last qty: {{ $meta->last_qty }}</small>
+                                        @if (!$hidePrice)
+                                        @php
+                                            $hasDiscount = $buyProduct->discountprice != '' && $buyProduct->discountprice !== null;
+                                            $salePrice = $hasDiscount ? $buyProduct->discountprice : null;
+                                            $mrpPrice = $buyProduct->price;
+                                            $offPct = ($hasDiscount && $mrpPrice > 0)
+                                                ? round((($mrpPrice - $salePrice) / $mrpPrice) * 100)
+                                                : 0;
+                                        @endphp
+                                        <div class="pc__price {{ $isOOS ? 'pc__price--oos' : '' }}">
+                                            @if ($hasDiscount)
+                                                <span class="pc__price-sale">{{ formatAmount($salePrice) }}</span>
+                                                <div class="pc__price-mrp-row">
+                                                    <span class="pc__price-mrp-label">M.R.P:</span>
+                                                    <span class="pc__price-was">{{ formatAmount($mrpPrice) }}</span>
+                                                    <span class="pc__price-off">({{ $offPct }}% off)</span>
+                                                </div>
+                                            @else
+                                                <span class="pc__price-val">{{ formatAmount($mrpPrice) }}</span>
+                                            @endif
+                                        </div>
+                                        @endif
+                                    </div>
+                                    <div class="pc__cta">
+                                        @if($hidePrice)
+                                            <a href="{{ route('productdetail', $buyProduct->slug) }}" class="pc__btn-cart pc__btn-cart--full">View details</a>
+                                        @elseif($isOOS)
+                                            <span class="pc__btn-oos">Out of Stock</span>
+                                        @else
+                                            <button type="button" class="pc__btn-cart buy-again-add-cart" data-product-id="{{ $buyProduct->id }}" data-qty="{{ $meta->last_qty }}">
+                                                <i class="fas fa-cart-plus mr-2"></i>Add to cart
+                                            </button>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                            @endforeach
+                        </div>
+                        @if($buyAgainProducts->hasPages())
+                        <div class="mt-2">
+                            {!! $buyAgainProducts->appends(request()->query())->onEachSide(2)->links('pagination::bootstrap-custom', ['rounded' => true]) !!}
+                        </div>
+                        @endif
+                        @else
+                        <div class="cart-aux-empty text-center py-5 px-3">
+                            <i class="fa fa-history text-muted mb-3" style="font-size:2rem;opacity:.5;"></i>
+                            <p class="text-muted mb-0">No order history yet. After you place an order, products you have purchased will appear here for quick reorder.</p>
+                        </div>
+                        @endif
+                    </div>
+                </div>
             </div>
-            @endif
+            @endauth
         </div>
     </div>
 </div>
 @endsection
 
 @push('styles')
+<link rel="stylesheet" href="{{ asset('assets/css/store.css') }}">
 <style>
 /* =========================================================
    CART PAGE ENHANCED STYLING
@@ -405,40 +553,339 @@
     position: relative;
 }
 
-/* Cart Item Cards */
-.cart-item-card {
-    background: #ffffff;
-    border: none;
-    border-radius: 16px;
-    padding: 1.5rem;
-    margin-bottom: 1.5rem;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-}
-
-.cart-item-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
-}
-
-/* Product Image Enhancement */
-.cart-item-card img {
+/* Compact cart lines */
+.cart-lines-panel {
+    background: #fff;
+    border: 1px solid #e9ecf3;
     border-radius: 12px;
-    transition: transform 0.3s ease;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,.04);
+}
+.cart-lines-panel__head {
+    padding: 0.65rem 1rem;
+    background: #f8fafc;
+    border-bottom: 1px solid #e9ecf3;
+}
+.cart-lines-panel__label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #64748b;
+}
+.cart-lines-wrap .cart-line-row {
+    border-bottom: 1px solid #eef2f7;
+}
+.cart-lines-wrap .cart-line-row:last-child {
+    border-bottom: none;
+}
+.cart-item-card.cart-line-row {
+    background: #fff;
+    border-radius: 0;
+    padding: 0;
+    margin-bottom: 0;
+    box-shadow: none;
+    overflow: visible;
+}
+.cart-item-card.cart-line-row:hover {
+    transform: none;
+    box-shadow: none;
+    background: #fbfcfe;
+}
+.cart-line-thumb {
+    width: 88px;
+    min-height: 88px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    border-right: 1px solid #eef2f7;
+    background: #fafbfc;
+}
+.cart-line-thumb__img {
+    max-width: 100%;
+    max-height: 72px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+.cart-line-body {
+    padding: 0.65rem 0.85rem 0.75rem;
+}
+.cart-line-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #1b2540;
+    line-height: 1.35;
+    text-decoration: none;
+    display: block;
+}
+.cart-line-title:hover {
+    color: #0958a3;
+    text-decoration: none;
+}
+.cart-line-option {
+    margin-top: 2px;
+}
+.cart-stock-badge {
+    display: inline-block;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 4px;
+    line-height: 1.25;
+}
+.cart-stock-badge--oos {
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+}
+.cart-stock-badge--low {
+    color: #92400e;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    text-transform: none;
+    letter-spacing: 0.02em;
+    font-weight: 600;
+    font-size: 0.68rem;
+}
+.cart-line-header {
+    gap: 0.25rem;
+}
+.cart-line-actions {
+    line-height: 1.5;
+    flex-shrink: 0;
+}
+.cart-line-link {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #64748b;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.cart-line-link--pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+.cart-line-link__text {
+    font-weight: 600;
+}
+@media (min-width: 768px) {
+    .cart-line-actions .cart-line-link--pill {
+        display: block;
+    }
+    .cart-line-actions .cart-line-link--pill + .cart-line-link--pill {
+        margin-top: 4px;
+    }
+}
+.cart-line-link:hover {
+    color: #0958a3;
+    text-decoration: none;
+}
+.cart-line-link--danger {
+    color: #94a3b8;
+}
+@media (min-width: 768px) {
+    .cart-line-link--danger {
+        margin-top: 4px;
+    }
+}
+.cart-line-link--danger:hover {
+    color: #dc2626;
+}
+.cart-line-grid {
+    gap: 0.75rem 1rem;
+    margin-top: 0.65rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid #f1f5f9;
+}
+.cart-line-price {
+    flex: 1 1 120px;
+    min-width: 100px;
+}
+.cart-line-price__val,
+.cart-line-price__sale {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #111827;
+}
+.cart-line-price__sale {
+    color: #b12704;
+}
+.cart-line-qty {
+    flex: 0 0 auto;
+}
+.cart-qty-stepper {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid #d8dee9;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.cart-qty-stepper__btn {
+    width: 36px;
+    border: none;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1;
+    padding: 0;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+}
+.cart-qty-stepper__btn:hover {
+    background: #e2e8f0;
+    color: #0958a3;
+}
+.cart-qty-stepper__btn:active {
+    background: #cbd5e1;
+}
+.cart-qty-stepper__input {
+    width: 44px;
+    border: none;
+    border-left: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #1e293b;
+    padding: 0.35rem 0.15rem;
+    -moz-appearance: textfield;
+}
+.cart-qty-stepper__input::-webkit-outer-spin-button,
+.cart-qty-stepper__input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+.cart-qty-stepper__input:focus {
+    outline: none;
+    background: #f8fafc;
 }
 
-/* Product Title Styling */
-.cart-item-card h6 {
+/* Coupon + clear toolbar */
+.cart-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    padding: 1rem 1.1rem;
+    background: #fff;
+    border: 1px solid #e9ecf3;
+    border-radius: 12px;
+    align-items: flex-end;
+}
+.cart-toolbar__coupon {
+    flex: 1 1 220px;
+    min-width: 200px;
+}
+.cart-toolbar__actions {
+    flex: 0 0 auto;
+    min-width: 160px;
+}
+.cart-toolbar__label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #64748b;
+}
+.cart-coupon-row {
+    display: flex;
+    gap: 0;
+    border: 1px solid #d8dee9;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+    max-width: 100%;
+}
+.cart-coupon-row__input {
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.9rem;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.cart-coupon-row__input:focus {
+    box-shadow: none !important;
+}
+.cart-coupon-row__apply {
+    border-radius: 0 !important;
+    padding-left: 1.15rem;
+    padding-right: 1.15rem;
     font-weight: 600;
-    color: var(--dark-dark);
-    margin-bottom: 0.5rem;
+    white-space: nowrap;
+}
+.cart-coupon-applied__inner {
+    padding: 0.35rem 0;
+}
+.cart-toolbar__clear {
+    border-radius: 10px !important;
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.55rem 1rem;
+}
+
+/* Tabs: saved / buy again */
+.cart-aux-tabs__nav {
+    gap: 0.35rem;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+}
+.cart-aux-tabs__nav .nav-item {
+    margin-bottom: 0;
+}
+.cart-aux-tabs__nav .nav-link {
+    border: 1px solid transparent;
+    border-radius: 10px 10px 0 0;
+    color: #64748b;
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 0.55rem 1rem;
+    white-space: nowrap;
+}
+.cart-aux-tabs__nav .nav-link:hover {
+    color: #0958a3;
+    border-color: #e9ecf3 #e9ecf3 transparent;
+    background: #f8fafc;
+}
+.cart-aux-tabs__nav .nav-link.active {
+    color: #0958a3;
+    background: #fff;
+    border-color: #e9ecf3 #e9ecf3 #fff;
+    margin-bottom: -1px;
+}
+.cart-aux-tabs__panes {
+    background: #fff;
+    border: 1px solid #e9ecf3;
+    border-radius: 0 12px 12px 12px;
+    padding: 0 0.75rem 1rem;
+    min-height: 120px;
+}
+.cart-aux-tabs .tab-pane:focus {
+    outline: none;
+}
+.pc__order-meta {
+    font-size: 0.72rem;
     line-height: 1.4;
 }
+.cart-line-total {
+    flex: 1 1 100px;
+    min-width: 90px;
+    font-size: 0.95rem;
+}
+.font-weight-semibold {
+    font-weight: 600;
+}
 
-/* Action Buttons */
+/* Action Buttons (coupon area) */
 .action-buttons {
     display: flex;
     gap: 0.5rem;
@@ -565,13 +1012,14 @@
     background: var(--blue-600) !important;
     color: white;
     font-weight: 600;
-    font-size: 1.1rem;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
     border: none;
-    padding: 1.2rem;
+    padding: 0.85rem 1.1rem;
 }
 
 .card-body {
-    padding: 1.5rem;
+    padding: 1.15rem 1.1rem 1.25rem;
     background: white;
 }
 
@@ -655,85 +1103,231 @@
     transform: translateY(-1px);
 }
 
-/* Empty Cart State */
-.empty-cart-state {
+/* Empty cart — cleaner retail-style block */
+.cart-empty-state {
+    max-width: 520px;
     text-align: center;
-    padding: 4rem 2rem;
-    background: white;
-    border-radius: 20px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+.cart-empty-state__visual {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 112px;
+    height: 112px;
+    margin-left: auto;
+    margin-right: auto;
+}
+.cart-empty-state__ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #e8f2fc 0%, #f0f4ff 50%, #fff 100%);
+    border: 1px solid #e4eaf4;
+}
+.cart-empty-state__icon {
+    position: relative;
+    z-index: 1;
+    font-size: 2.5rem;
+    color: #0958a3;
+    opacity: 0.85;
+}
+.cart-empty-state__title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #1b2540;
+    margin-bottom: 0.5rem;
+}
+.cart-empty-state__lead {
+    font-size: 0.95rem;
+    line-height: 1.55;
+    margin-bottom: 1.75rem;
+}
+.cart-empty-state__actions .btn-link {
+    font-size: 0.9rem;
 }
 
-.empty-cart-state i {
-    font-size: 4rem;
-    color: var(--gray-300);
-    margin-bottom: 1.5rem;
-    opacity: 0.6;
-}
-
-/* Saved for Later Section */
+/* Saved for later — same product cards as store listing */
 .saved-for-later-section {
-    margin-top: 3rem;
-    padding: 2rem;
-    background: white;
-    border-radius: 20px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    padding: 1.5rem 1.25rem 1.75rem;
+    background: #fff;
+}
+.saved-for-later-section__title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1b2540;
+    letter-spacing: -0.02em;
 }
 
-.saved-for-later-section h4 {
-    color: var(--dark-dark);
-    font-weight: 600;
-    margin-bottom: 1.5rem;
-}
-
-.saved-for-later-section .card {
-    border: none;
-    border-radius: 12px;
-    transition: all 0.3s ease;
+/* Product card (.pc) — aligned with store listing */
+.pc {
+    position: relative;
+    background: #fff;
+    border: 1px solid #e9ecf3;
+    border-radius: 16px;
     overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
 }
-
-.saved-for-later-section .card:hover {
+.pc:hover {
     transform: translateY(-4px);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 12px 32px rgba(9,88,163,.1), 0 2px 8px rgba(0,0,0,.05);
+    border-color: #aac8f0;
+}
+.pc__wish {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 4;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.93);
+    border: 1px solid #e4eaf4;
+    box-shadow: 0 2px 6px rgba(0,0,0,.09);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: .9rem;
+    transition: transform .18s, box-shadow .18s;
+    padding: 0;
+}
+.pc__wish:hover { transform: scale(1.12); box-shadow: 0 4px 12px rgba(0,0,0,.14); }
+.pc__media {
+    display: block;
+    position: relative;
+    height: 180px;
+    overflow: hidden;
+    flex-shrink: 0;
+    text-decoration: none;
+}
+.pc__img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 12px;
+    transition: transform .32s ease;
+}
+.pc:hover .pc__img { transform: scale(1.05); }
+.pc__oos-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 3;
+    font-size: .62rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    padding: 2px 7px;
+    border-radius: 4px;
+    line-height: 1.25;
+    pointer-events: none;
+}
+.pc__low-chip {
+    position: absolute;
+    bottom: 6px;
+    right: 8px;
+    z-index: 2;
+    font-size: .58rem;
+    font-weight: 500;
+    color: #6b7280;
+    background: rgba(255, 255, 255, .92);
+    padding: 2px 6px;
+    border-radius: 3px;
+    max-width: calc(100% - 16px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.pc--oos { border-color: #e9ecf3; }
+.pc__body {
+    padding: 12px 12px 8px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.pc__name {
+    font-size: .84rem;
+    font-weight: 600;
+    color: #1b2540;
+    text-decoration: none;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.pc__name:hover { color: #0958a3; text-decoration: none; }
+.pc__price { margin-top: 4px; line-height: 1.4; }
+.pc__price-val  { font-size: .95rem; font-weight: 700; color: #111827; display: block; }
+.pc__price-sale { font-size: 1rem; font-weight: 700; color: #b12704; display: block; }
+.pc__price-mrp-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin-top: 2px;
+}
+.pc__price-mrp-label { font-size: .72rem; color: #6b7280; font-weight: 500; }
+.pc__price-was { font-size: .72rem; color: #6b7280; text-decoration: line-through; }
+.pc__price-off { font-size: .72rem; color: #007600; font-weight: 600; }
+.pc__price--oos .pc__price-val,
+.pc__price--oos .pc__price-sale { color: #b0b8c8; font-weight: 500; }
+.pc__cta {
+    padding: 8px 12px 12px;
+    border-top: 1px solid #f1f4fb;
+    margin-top: auto;
+}
+.pc__btn-cart {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    border: 1.5px solid #0958a3;
+    border-radius: 9px;
+    background: #fff;
+    color: #0958a3;
+    font-size: .8rem;
+    font-weight: 600;
+    padding: 7px 0;
+    cursor: pointer;
+    transition: background .18s, color .18s;
+}
+.pc__btn-cart:hover { background: #0958a3; color: #fff; }
+.pc__btn-cart--full { background: #0958a3; color: #fff; text-decoration: none; }
+.pc__btn-cart--full:hover { background: #07408a; color: #fff; text-decoration: none; }
+.pc__btn-oos {
+    display: block;
+    width: 100%;
+    text-align: center;
+    font-size: .78rem;
+    font-weight: 600;
+    color: #9ca3af;
+    border: 1.5px dashed #d1d5db;
+    border-radius: 9px;
+    padding: 7px 0;
+    background: #fafafa;
+}
+@media (max-width: 767px) {
+    .pc__media { height: 150px; }
 }
 
-.saved-for-later-section .card img {
-    border-radius: 8px;
-    transition: transform 0.3s ease;
-}
-
-.saved-for-later-section .card:hover img {
-    transform: scale(1.05);
-}
-
-.saved-for-later-section .btn-outline-primary {
-    border-radius: 8px;
-    border: 1px solid var(--blue-600);
-    color: var(--blue-600);
-    transition: all 0.3s ease;
-}
-
-.saved-for-later-section .btn-outline-primary:hover {
-    background: var(--blue-600);
-    color: white;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(9, 88, 163, 0.3);
-}
-
-.saved-for-later-section .btn-outline-danger {
-    border-radius: 8px;
-    border: 1px solid #dc3545;
-    color: #dc3545;
-    transition: all 0.3s ease;
-}
-
-.saved-for-later-section .btn-outline-danger:hover {
-    background: #dc3545;
-    color: white;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+/* Saved / Buy later: one card per row on phones; two from sm breakpoint */
+@media (max-width: 575px) {
+    .cart-aux-tabs .pc__media { height: 118px; }
+    .cart-aux-tabs .pc__body { padding: 8px 10px 6px; }
+    .cart-aux-tabs .pc__cta { padding: 6px 10px 9px; }
+    .cart-aux-tabs .pc__name { font-size: 0.8rem; -webkit-line-clamp: 2; }
+    .cart-aux-tabs .pc__btn-cart,
+    .cart-aux-tabs .pc__btn-oos { padding: 6px 0; font-size: 0.72rem; }
+    .cart-aux-tabs__panes { padding-left: 0.5rem; padding-right: 0.5rem; }
 }
 
 /* Responsive Design */
@@ -744,9 +1338,141 @@
         border-radius: 16px;
     }
 
-    .cart-item-card {
-        padding: 1rem;
-        margin-bottom: 1rem;
+    .cart-lines-panel__head {
+        padding: 0.5rem 0.75rem;
+    }
+    .cart-line-thumb {
+        width: 58px;
+        min-height: 58px;
+        padding: 5px;
+    }
+    .cart-line-thumb__img {
+        max-height: 48px;
+    }
+    .cart-line-body {
+        padding: 0.45rem 0.5rem 0.5rem 0.55rem;
+    }
+    .cart-line-title {
+        font-size: 0.84rem;
+        line-height: 1.3;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .cart-line-option {
+        font-size: 0.72rem;
+        margin-top: 1px;
+    }
+    .cart-line-badges {
+        margin-top: 4px !important;
+    }
+    .cart-stock-badge {
+        font-size: 0.55rem;
+        padding: 1px 5px;
+    }
+    .cart-line-header {
+        flex-direction: column;
+        align-items: stretch !important;
+    }
+    .cart-line-header__main {
+        padding-right: 0 !important;
+    }
+    .cart-line-actions {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.35rem 0.5rem;
+        width: 100%;
+        max-width: 100%;
+        margin-top: 0.35rem;
+        padding-top: 0.5rem;
+        border-top: 1px solid #eef2f7;
+        text-align: left !important;
+        line-height: 1.3;
+    }
+    .cart-line-link--pill {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        padding: 0.4rem 0.7rem;
+        border-radius: 8px;
+        font-size: 0.78rem !important;
+        font-weight: 600 !important;
+        border: 1px solid #dbe2ef;
+        background: #f0f6fc;
+        color: #0958a3 !important;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    .cart-line-link--pill.cart-line-link--danger {
+        flex: 1 1 auto;
+        background: #fff5f5;
+        border-color: #fecaca;
+        color: #b91c1c !important;
+    }
+    .cart-line-link--pill:hover {
+        background: #e1eef9 !important;
+        color: #074a8c !important;
+    }
+    .cart-line-link--pill.cart-line-link--danger:hover {
+        background: #ffe4e6 !important;
+        color: #991b1b !important;
+    }
+    /* One horizontal row: price | qty | line total — less vertical stack */
+    .cart-line-grid {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center !important;
+        justify-content: space-between;
+        gap: 0.25rem 0.35rem;
+        margin-top: 0.4rem;
+        padding-top: 0.4rem;
+    }
+    .cart-line-price {
+        flex: 0 1 auto;
+        min-width: 0;
+    }
+    .cart-line-price__val,
+    .cart-line-price__sale {
+        font-size: 0.78rem;
+    }
+    .cart-line-price .small {
+        font-size: 0.65rem !important;
+    }
+    .cart-line-qty {
+        flex: 0 0 auto;
+    }
+    .cart-line-total {
+        flex: 0 0 auto;
+        text-align: right !important;
+        min-width: 0;
+    }
+    .cart-line-total .item-subtotal,
+    .cart-line-total .font-weight-semibold {
+        font-size: 0.78rem;
+    }
+    .cart-line-total .text-muted.small {
+        display: none;
+    }
+
+    /* Promo + clear: same as desktop, stacked with comfortable spacing */
+    .cart-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        flex-wrap: nowrap;
+        gap: 1.15rem;
+        padding: 1.15rem 1.05rem;
+    }
+    .cart-toolbar__coupon {
+        flex: 1 1 auto;
+        width: 100%;
+        min-width: 0;
+    }
+    .cart-toolbar__actions {
+        width: 100%;
+        min-width: 0;
     }
 
     .hero-banner h1 {
@@ -765,24 +1491,19 @@
 }
 
 @media (max-width: 576px) {
-    .cart-item-card .row {
-        text-align: center;
+    .cart-qty-stepper__btn {
+        width: 30px;
+        font-size: 1rem;
     }
-
-    .cart-item-card .input-group {
-        max-width: 120px;
-        margin: 0 auto;
+    .cart-qty-stepper__input {
+        width: 34px;
+        font-size: 0.8rem;
+        padding: 0.25rem 0.1rem;
     }
-
     .btn-soft-primary, .btn-link {
         display: inline-block;
         margin: 2px;
         font-size: 0.8rem;
-    }
-
-    .cart-item-card .col-md-6:last-child {
-        text-align: center !important;
-        margin-top: 10px;
     }
 
     .hero-banner {
@@ -795,6 +1516,11 @@
 
     .hero-banner p {
         font-size: 1rem;
+    }
+
+    .ps-shopping > .container.py-5 {
+        padding-top: 1.5rem !important;
+        padding-bottom: 1.5rem !important;
     }
 }
 
@@ -816,8 +1542,8 @@
     }
 }
 
-.cart-item-card {
-    animation: slideIn 0.4s ease-out;
+.cart-line-row {
+    animation: slideIn 0.35s ease-out;
 }
 
 /* Custom scrollbar for cart area */
@@ -846,31 +1572,58 @@ $(document).ready(function() {
     // Store user auth status for JavaScript use
     var isAuthenticated = {{ auth()->check() ? '1' : '0' }};
 
+    if ($('#cart-tab-buy-link').length && window.location.search.indexOf('cart_tab=buy') !== -1) {
+        $('#cart-tab-buy-link').tab('show');
+    }
 
-    // Save for later functionality
-    $(document).on('click', '.save-for-later-btn', function() {
-        var cartId = $(this).data('id');
-        var btn = $(this);
-
-        $.ajax({
-            url: '{{ route("cart.save-for-later", "") }}/' + cartId,
-            type: 'POST',
-            data: {
-                _token: '{{ csrf_token() }}'
-            },
-            success: function(response) {
-                if(response.success) {
-                    toastr.success('Item saved for later');
-                    location.reload();
-                } else {
-                    toastr.error(response.message || 'Error saving item for later');
-                }
-            },
-            error: function() {
-                toastr.error('Error occurred while saving item for later');
+    $(document).on('click', '.js-clear-cart-btn', function() {
+        Swal.fire({
+            title: 'Clear cart?',
+            text: 'All items will be removed from your cart.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Yes, clear it',
+            cancelButtonText: 'Cancel'
+        }).then(function(result) {
+            if (result.isConfirmed) {
+                window.location.href = '{{ route("clearcart") }}';
             }
         });
     });
+
+    $(document).on('click', '.buy-again-add-cart', function() {
+        var pid = $(this).data('product-id');
+        var qty = parseInt($(this).data('qty'), 10) || 1;
+        $.ajax({
+            type: 'POST',
+            dataType: 'json',
+            url: '{{ url("/cart/data/store") }}/' + pid,
+            data: {
+                _token: '{{ csrf_token() }}',
+                qty: qty
+            },
+            success: function(data) {
+                if (data.success) {
+                    toastr.success(data.message || 'Added to cart');
+                    if (data.redirect) {
+                        window.location.href = data.redirect;
+                    }
+                } else {
+                    toastr.error(data.message || 'Could not add to cart');
+                }
+            },
+            error: function(xhr) {
+                var msg = (xhr.responseJSON && xhr.responseJSON.message)
+                    ? xhr.responseJSON.message
+                    : 'Could not add to cart';
+                toastr.error(msg);
+            }
+        });
+    });
+
+    // Save for later: handled globally in layouts.frontend (.save-for-later-btn)
 
     // Apply coupon functionality
     $(document).on('click', '#apply-coupon-btn', function() {
@@ -1008,46 +1761,42 @@ $(document).ready(function() {
         $.ajax({
             url: '{{ route("removecartitem", ":id") }}'.replace(':id', cartId),
             type: 'GET',
+            dataType: 'json',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            },
             data: {
                 _token: '{{ csrf_token() }}'
             },
             beforeSend: function() {
-                btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Deleting...');
+                btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> <span class="cart-line-link__text d-none d-md-inline">Removing…</span>');
             },
             success: function(response) {
                 if(response.success) {
                     toastr.success(response.success);
 
-                    // Get product ID from the cart item card before removing it
-                    var productId = card.data('product-id');
+                    if (response.cart_empty) {
+                        location.reload();
+                        return;
+                    }
 
-                    // Remove corresponding data-storeproduct element from store page
+                    var productId = card.data('product-id');
                     $('[data-storeproduct="' + productId + '"]').remove();
 
                     card.fadeOut(300, function() {
                         $(this).remove();
                         updateCartTotals();
                         refreshcart(response);
-
-                        // Check if cart is empty after removal
-                        if($('.ps-shopping__grid .cart-item-card').length === 0) {
-                            // Only 1 item left (which is being removed), show empty cart message
-                            $('.ps-shopping__grid').closest('.col-md-8').hide();
-                            $('.col-md-4').hide();
-                            $('.row').append('<div class="col-12 text-center py-5"><div><i class="fa fa-shopping-cart text-muted display-2 text-soft-primary mb-4"></i></div><a class="btn btn-primary" href="{{ route("homepage") }}">Continue To Shopping</a></div>');
-                        }
                     });
-
-                    // Remove corresponding data-storeproduct element from store page
-                    $('[data-storeproduct="' + productId + '"]').remove();
                 } else {
                     toastr.error('Error removing item from cart');
-                    btn.prop('disabled', false).html('<i class="fa fa-times"></i> Delete');
+                    btn.prop('disabled', false).html('<i class="fa fa-trash-alt" aria-hidden="true"></i> <span class="cart-line-link__text">Remove</span>');
                 }
             },
             error: function() {
                 toastr.error('Error occurred while removing item');
-                btn.prop('disabled', false).html('<i class="fa fa-times"></i> Delete');
+                btn.prop('disabled', false).html('<i class="fa fa-trash-alt" aria-hidden="true"></i> <span class="cart-line-link__text">Remove</span>');
             }
         });
     });
@@ -1072,7 +1821,7 @@ $(document).ready(function() {
     // Quantity decrease functionality
     $(document).on('click', '.qty-decrease', function() {
         var cartId = $(this).data('cart-id');
-        var input = $(this).closest('.input-group').find('.qty-input');
+        var input = $(this).closest('.cart-qty-stepper').find('.qty-input');
         var currentValue = parseInt(input.val()) || 1;
         var minValue = parseInt(input.attr('min')) || 1;
 
@@ -1085,28 +1834,49 @@ $(document).ready(function() {
 
     // Quantity increase functionality
     $(document).on('click', '.qty-increase', function() {
+        var card = $(this).closest('.cart-item-card');
         var cartId = $(this).data('cart-id');
-        var input = $(this).closest('.input-group').find('.qty-input');
-        var currentValue = parseInt(input.val()) || 1;
-        var maxValue = parseInt(input.attr('max')) || 999;
+        var input = $(this).closest('.cart-qty-stepper').find('.qty-input');
+        var currentValue = parseInt(input.val(), 10) || 1;
+        var maxValue = getQtyMaxForLine(card, input);
 
         if(currentValue < maxValue) {
             var newValue = currentValue + 1;
             input.val(newValue);
             updateCartItemQuantity(cartId, newValue);
+        } else if (maxValue < 999) {
+            toastr.warning('Maximum available quantity for this item is ' + maxValue + '.');
         }
     });
 
+    function getQtyMaxForLine(card, input) {
+        var fromInput = parseInt(input.attr('max'), 10);
+        if (!isNaN(fromInput) && fromInput > 0) {
+            return fromInput;
+        }
+        var fromCard = parseInt(card.data('stock-max'), 10);
+        if (!isNaN(fromCard) && fromCard > 0) {
+            return fromCard;
+        }
+        return 999;
+    }
+
     // Manual quantity input change
     $(document).on('change', '.qty-input', function() {
+        var card = $(this).closest('.cart-item-card');
         var cartId = $(this).data('cart-id');
-        var newValue = parseInt($(this).val()) || 1;
-        var minValue = parseInt($(this).attr('min')) || 1;
+        var newValue = parseInt($(this).val(), 10) || 1;
+        var minValue = parseInt($(this).attr('min'), 10) || 1;
+        var maxValue = getQtyMaxForLine(card, $(this));
 
         if(newValue < minValue) {
             newValue = minValue;
-            $(this).val(newValue);
         }
+        if(newValue > maxValue) {
+            newValue = maxValue;
+            toastr.warning('Quantity limited to ' + maxValue + ' available in stock.');
+        }
+        $(this).val(newValue);
 
         updateCartItemQuantity(cartId, newValue);
     });
@@ -1140,6 +1910,11 @@ $(document).ready(function() {
             url: '{{ route("updatecart") }}',
             type: 'POST',
             data: formData,
+            dataType: 'json',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            },
             processData: false,
             contentType: false,
             beforeSend: function() {
@@ -1147,17 +1922,10 @@ $(document).ready(function() {
                 $('.qty-decrease, .qty-increase').prop('disabled', true);
             },
             success: function(response) {
-                if(response.redirect) {
-                    // If response contains redirect, reload the page
-                    location.reload();
-                } else {
-                    // Update totals and cart count
-                    updateCartTotals();
-                    // Get updated cart count via AJAX
-                    $.get('{{ route("cart.count") }}', function(data) {
-                        refreshcart({cartCount: data.count});
-                    });
+                if (response && response.message) {
+                    toastr.warning(response.message);
                 }
+                location.reload();
             },
             error: function() {
                 toastr.error('Error updating quantity');
@@ -1174,6 +1942,39 @@ $(document).ready(function() {
     function formatAmount(amount) {
         return '₹' + amount.toFixed(2);
     }
+
+    $(document).on('click', '.cart-aux-tabs .toggle-favorite', function(e) {
+        e.preventDefault();
+        @guest
+        toastr.error('Please login to add items to favorites');
+        return;
+        @endguest
+
+        var $button = $(this);
+        var $icon = $button.find('.favorite-icon');
+        var productId = $button.data('product');
+        var isAdding = !$icon.hasClass('fas');
+
+        var url = (isAdding
+            ? '{{ route("favorite.add", "") }}/'
+            : '{{ route("favorite.remove", "") }}/') + productId;
+
+        $.post(url, { _token: '{{ csrf_token() }}' })
+            .done(function(response) {
+                if (!(response && response.success)) {
+                    return;
+                }
+                $icon.toggleClass('fas far text-danger');
+                $button.attr('title', isAdding ? 'Remove from wishlist' : 'Add to wishlist');
+                toastr.success(isAdding ? 'Product added to favorites' : 'Product removed from favorites');
+            })
+            .fail(function(xhr) {
+                var msg = (xhr.responseJSON && xhr.responseJSON.message)
+                    ? xhr.responseJSON.message
+                    : 'Favorite action failed';
+                toastr.error(msg);
+            });
+    });
 });
 </script>
 @endpush

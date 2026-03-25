@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Frontend;
 
+use App\Exceptions\InsufficientStockException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Frontend\PaymentRequest;
 use App\Http\Requests\Frontend\PurchaseOrderRequest;
@@ -9,20 +10,24 @@ use App\Jobs\SendOrderEmailJob;
 use App\Models\Cart;
 use App\Models\Order;
 use App\Models\OrderPayment;
+use App\Services\InventoryService;
 use App\Services\PaymentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 
 class PaymentController extends Controller
 {
     protected PaymentService $paymentService;
+    protected InventoryService $inventoryService;
 
-    public function __construct(PaymentService $paymentService)
+    public function __construct(PaymentService $paymentService, InventoryService $inventoryService)
     {
         $this->middleware(['auth:sanctum,web', 'verified']);
-        $this->paymentService = $paymentService;
+        $this->paymentService   = $paymentService;
+        $this->inventoryService = $inventoryService;
     }
 
     /**
@@ -121,7 +126,13 @@ class PaymentController extends Controller
         }
 
         try {
-            $this->paymentService->confirmPayment($order, $intentId);
+            DB::transaction(function () use ($order, $intentId) {
+                $this->paymentService->confirmPayment($order, $intentId);
+
+                // Deduct stock — locked row-by-row to prevent race conditions
+                $orderItems = $order->order_items()->with('product')->get();
+                $this->inventoryService->decrementOrderStock($orderItems);
+            });
 
             // Payment confirmed — now safe to clear the cart
             Cart::where('sessionid', Session::getId())->delete();
@@ -143,6 +154,19 @@ class PaymentController extends Controller
                 'message'  => 'Payment successful.',
                 'redirect' => route('order.success'),
             ]);
+
+        } catch (InsufficientStockException $e) {
+            Log::warning('PaymentController::confirm stock error', [
+                'order_id'   => $orderId,
+                'product_id' => $e->productId,
+                'available'  => $e->available,
+                'requested'  => $e->requested,
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
 
         } catch (\Exception $e) {
             Log::error('PaymentController::confirm error', [
@@ -217,9 +241,15 @@ class PaymentController extends Controller
                 $updateData['purchasedoc'] = $filename;
             }
 
-            $order->update($updateData);
+            DB::transaction(function () use ($order, $updateData) {
+                $order->update($updateData);
 
-            // Purchase order confirmed from payment page — clear cart now
+                // Deduct stock with row-level lock
+                $orderItems = $order->order_items()->with('product')->get();
+                $this->inventoryService->decrementOrderStock($orderItems);
+            });
+
+            // PO confirmed — clear cart now
             Cart::where('sessionid', Session::getId())->delete();
 
             // Send confirmation emails
@@ -238,6 +268,18 @@ class PaymentController extends Controller
                 'message'  => 'Your order has been placed successfully.',
                 'redirect' => route('order.success'),
             ]);
+
+        } catch (InsufficientStockException $e) {
+            Log::warning('PaymentController::processPurchaseOrder stock error', [
+                'order_id'   => $request->order_id,
+                'product_id' => $e->productId,
+                'available'  => $e->available,
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
 
         } catch (\Exception $e) {
             Log::error('PaymentController::processPurchaseOrder error', [

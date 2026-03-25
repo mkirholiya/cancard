@@ -7,7 +7,7 @@
         $phoneno = $data['phoneno'];
         $company = $data['company'];
         $posttitle = $data['posttitle'];
-        $corporateaddress = $data['corporateaddress'];
+        $corporateaddress = $data['corporateaddress'] ?? '';
     @endphp
     # Hello {{ $fullname }},
     Thank you for submitting your registration request.

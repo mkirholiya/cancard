@@ -170,6 +170,28 @@
                                                             </div>
                                                             <div class="col-md-3">
                                                                 <div class="mb-3">
+                                                                    <label for="stock_quantity" class="form-label">
+                                                                        Stock Quantity
+                                                                        <span class="text-muted small">(blank = unlimited)</span>
+                                                                    </label>
+                                                                    <input name="stock_quantity" type="number" min="0" class="form-control" id="stock_quantity"
+                                                                        value="{{ old('stock_quantity', $product->stock_quantity) }}"
+                                                                        placeholder="e.g. 100">
+                                                                    @if(!is_null($product->stock_quantity))
+                                                                        @if($product->stock_quantity === 0)
+                                                                            <span class="badge bg-danger mt-1">Out of Stock</span>
+                                                                        @elseif($product->stock_quantity <= 5)
+                                                                            <span class="badge bg-warning text-dark mt-1">Low Stock ({{ $product->stock_quantity }} left)</span>
+                                                                        @else
+                                                                            <span class="badge bg-success mt-1">In Stock ({{ $product->stock_quantity }})</span>
+                                                                        @endif
+                                                                    @else
+                                                                        <span class="badge bg-secondary mt-1">Tracking Disabled</span>
+                                                                    @endif
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-3">
+                                                                <div class="mb-3">
                                                                     <label for="vendorid" class="form-label">Vendor</label>
                                                                     <select id="vendorid" class="form-select" name="vendorid">
                                                                         <option value="">None</option>

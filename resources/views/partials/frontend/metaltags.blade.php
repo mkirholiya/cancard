@@ -1,4 +1,4 @@
-<form id="metalTagsFilterForm" action="{{ request()->url() }}">
+<form id="metalTagsFilterForm" class="metal-tags-listing" action="{{ request()->url() }}">
     <div class="row">
         <!-- Filters Sidebar -->
         <div class="col-md-3 d-md-block">
@@ -166,11 +166,12 @@
             </div>
         </div>
         <div class="col-md-9">
-            <div class="bg-white rounded shadow-sm p-3 mb-4">
+            <div class="bg-white rounded-lg shadow-sm border border-light p-3 mb-4 metal-tags-toolbar">
                 <div class="row align-items-center">
                     <div class="col-md-6">
                         <div id="resultCount" class="text-dark mb-2 mb-md-0">
-                            <i class="fas fa-box mr-2"></i><strong>{{ $products->total() }} products found</strong>
+                            <i class="fas fa-th-large mr-2 text-secondary"></i><strong>{{ $products->total() }}</strong>
+                            <span class="text-muted font-weight-normal">products</span>
                         </div>
                     </div>
                     <div class="col-md-6">
@@ -203,10 +204,14 @@
             <div id="activeChips" class="mb-4"></div>
             <div id="productGrid" class="row">
                 @foreach ($products as $product)
-                    <div class="col-md-4 mb-4">
-                        <div class="card h-100 shadow-sm border-0">
-                            <div class="card-body d-flex flex-column">
-                                <div class="mb-2">
+                    @php
+                        $listOOS = $product->isOutOfStock();
+                        $listLow = $product->isStockTracked() && !$listOOS && (int) $product->stock_quantity <= 5;
+                    @endphp
+                    <div class="col-6 col-md-4 mb-4">
+                        <div class="card h-100 shadow-sm border-0 metal-tag-product-card">
+                            <div class="card-body d-flex flex-column p-3">
+                                <div class="mb-2 metal-tag-product-card__media position-relative rounded overflow-hidden">
                                     <?php
                                         if ($product->productimagealttext != '') {
                                             $imgtitle = $product->productimagealttext;
@@ -216,73 +221,81 @@
                                             $imgtitle = $product->productname;
                                         }
                                     ?>
-                                    <a href="{{ route('productdetail', $product->slug) }}" class="text-decoration-none text-dark font-weight-bold">
+                                    <a href="{{ route('productdetail', $product->slug) }}" class="d-block metal-tag-product-card__img-link">
                                         @if ($product->image)
                                             <img src="{{ asset('uploads/products/' . $product->image) }}"
-                                                alt="{{ $imgtitle }}" class="img-fluid rounded"
-                                                style="height: 120px; width: 100%; object-fit: cover;">
+                                                alt="{{ $imgtitle }}" class="img-fluid w-100 metal-tag-product-card__img"
+                                                style="height: 140px; object-fit: cover;">
                                         @else
                                             @if ($product->productimage)
-                                                <img class="px-2 w-100"
+                                                <img class="w-100 metal-tag-product-card__img"
                                                     src="{{ asset('storage/uploads/product-thumbnail/' . $product->productimage) }}"
-                                                    alt="{{ $imgtitle }}">
+                                                    alt="{{ $imgtitle }}"
+                                                    style="height: 140px; object-fit: contain;">
                                             @else
-                                                <div class="d-flex align-items-center justify-content-center rounded" style="height: 120px; width: 100%; background: linear-gradient(130deg, #dbeafe, #e2e8f0);">
-                                                    <span>{{ $product->shape ?? 'Product' }}</span>
+                                                <div class="d-flex align-items-center justify-content-center metal-tag-product-card__img" style="height: 140px; background: linear-gradient(130deg, #dbeafe, #e2e8f0);">
+                                                    <span class="small text-muted">{{ $product->shape ?? 'Product' }}</span>
                                                 </div>
                                             @endif
                                         @endif
                                     </a>
+                                    @if ($listOOS)
+                                        <span class="badge badge-light border text-secondary metal-tag-stock-ribbon">Out of stock</span>
+                                    @elseif ($listLow)
+                                        <span class="badge badge-light border text-secondary metal-tag-stock-ribbon">{{ (int) $product->stock_quantity }} left</span>
+                                    @endif
                                 </div>
-                                <h5 class="card-title" style="line-height: 1.4;">
+                                <h5 class="card-title mb-2" style="line-height: 1.35; font-size: 1rem;">
                                     <a href="{{ route('productdetail', $product->slug) }}" class="text-decoration-none text-dark font-weight-bold">{{ $product->productname }}</a>
                                 </h5>
-                                <div class="mb-3">
-                                    <p class="card-text text-dark small mb-1" style="line-height: 1.5;">
-                                        <strong>SKU:</strong> {{ $product->productsku }}
+                                <div class="mb-2 flex-grow-0">
+                                    <p class="card-text text-muted small mb-1 mb-0" style="line-height: 1.45;">
+                                        <span class="text-dark">SKU</span> {{ $product->productsku }}
                                     </p>
-                                    <p class="card-text text-dark small mb-0" style="line-height: 1.5;">
+                                    <p class="card-text text-muted small mb-0" style="line-height: 1.45;">
                                         @if ($product->shape)
-                                            <strong>Shape:</strong> {{ $product->shape }}
+                                            {{ $product->shape }}
                                         @endif
                                         @if ($product->holes)
-                                            • <strong>Holes:</strong> {{ $product->holes }}
+                                            <span class="mx-1">·</span>{{ $product->holes }} holes
                                         @endif
                                     </p>
                                 </div>
-                                <div class="mt-auto">
+                                <div class="mt-auto pt-2 border-top border-light">
                                     @if (!$product->hideprice)
-                                        <h5>
+                                        <div class="mb-2">
                                             @if (!auth()->check())
                                                 @php
                                                     $displayPrice = !empty($product->price) ? $product->price : $product->discountprice;
                                                 @endphp
-                                                <span class="font-weight-bold">{{ formatAmount($displayPrice) }}</span>
+                                                <span class="font-weight-bold text-dark">{{ formatAmount($displayPrice) }}</span>
                                             @else
                                                 @if ($product->discountprice != '')
-                                                    <span
-                                                        class="text-danger font-weight-bold">{{ formatAmount($product->discountprice) }}</span>
-                                                    <span class="text-muted ml-2 small"
-                                                        style="text-decoration: line-through;">{{ formatAmount($product->price) }}</span>
+                                                    <span class="text-danger font-weight-bold">{{ formatAmount($product->discountprice) }}</span>
+                                                    <span class="text-muted ml-2 small" style="text-decoration: line-through;">{{ formatAmount($product->price) }}</span>
                                                 @else
-                                                    <span class="font-weight-bold">{{ formatAmount($product->price) }}</span>
+                                                    <span class="font-weight-bold text-dark">{{ formatAmount($product->price) }}</span>
                                                 @endif
                                             @endif
-                                        </h5>
+                                        </div>
                                     @endif
-                                    <div role="group">
+                                    <div class="d-flex flex-wrap align-items-center" role="group">
                                         @if ($product->hideprice)
-                                            <a href="{{ route('productdetail', $product->slug) }}" class="btn rounded-sm btn-primary add-quote mr-1" data-id="{{ $product->id }}">
-                                                View Product
+                                            <a href="{{ route('productdetail', $product->slug) }}" class="btn btn-sm btn-primary rounded-sm add-quote mr-1 mb-1" data-id="{{ $product->id }}">
+                                                View product
                                             </a>
                                         @else
-                                            <button type="button" class="btn rounded-sm btn-primary add-cart mr-2"
-                                                data-id="{{ $product->id }}" onclick="addToCart({{ $product->id }}, 1)">
-                                                <i class="fas fa-shopping-cart mr-1"></i>Add to cart
-                                            </button>
+                                            @if ($listOOS)
+                                                <a href="{{ route('productdetail', $product->slug) }}" class="btn btn-sm btn-outline-secondary rounded-sm mr-2 mb-1">View details</a>
+                                            @else
+                                                <button type="button" class="btn btn-sm btn-primary rounded-sm add-cart mr-2 mb-1"
+                                                    data-id="{{ $product->id }}" onclick="addToCart({{ $product->id }}, 1)">
+                                                    <i class="fas fa-shopping-cart mr-1"></i>Add to cart
+                                                </button>
+                                            @endif
                                         @endif
 
-                                        <button class="btn rounded-sm btn-outline-primary add-wishlist toggle-favorite" data-product="{{ $product->id }}">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-sm toggle-favorite mb-1" data-product="{{ $product->id }}">
                                             <i class="{{ $product->favorite ? 'fas text-danger' : 'far' }} fa-heart favorite-icon"></i>
                                         </button>
                                     </div>

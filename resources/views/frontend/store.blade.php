@@ -155,72 +155,100 @@
                             </div>
                             <div class="row">
                                 @foreach ($productlist as $product)
-                                    <div class="col-12 col-md-6 col-lg-4 mb-3">
-                                        <div class="card h-100 p-3 rounded-lg">
-                                            <button type="button" class="btn btn-sm favorite-btn position-absolute end-0 mr-2 rounded-circle bg-white border toggle-favorite" data-product="{{ $product->id }}">
-                                                <i class="{{ $product->favorite ? 'fas text-danger': 'far'}} fa-heart favorite-icon mt-1"></i>
-                                            </button>
-                                            <a href="{{ route('productdetail', $product->slug) }}" class="text-decoration-none rounded-lg overflow-hidden px-2">
-                                                <?php
-                                                $exists = Storage::disk('public')->exists('/uploads/product-thumbnail/' . $product->productimage);
-                                                if ($product->productimagealttext != '') {
-                                                    $imgtitle = $product->productimagealttext;
-                                                } elseif ($product->metatitle != '') {
-                                                    $imgtitle = $product->metatitle;
-                                                } else {
-                                                    $imgtitle = $product->productname;
-                                                }
-                                                ?>
-                                                @if ($exists && $product->productimage != null)
-                                                    <img src="{{ asset('storage/uploads/product-thumbnail/' . $product->productimage) }}"
-                                                        class="card-img-top" alt="{{ $imgtitle }}" />
-                                                @else
-                                                    <img src="{{ asset('storage/uploads/product/' . $product->productimage) }}"
-                                                        class="card-img-top" alt="{{ $imgtitle }}" />
-                                                @endif
+                                @php
+                                    $isOOS  = $product->isOutOfStock();
+                                    $isLow  = !$isOOS && $product->isStockTracked() && $product->stock_quantity <= 5;
+                                    $exists = Storage::disk('public')->exists('uploads/product-thumbnail/' . $product->productimage);
+                                    $imgtitle = $product->productimagealttext ?: ($product->metatitle ?: $product->productname);
+                                    $imgSrc   = ($exists && $product->productimage)
+                                        ? asset('storage/uploads/product-thumbnail/' . $product->productimage)
+                                        : asset('storage/uploads/product/' . $product->productimage);
+                                @endphp
+                                <div class="col-6 col-md-4 col-lg-4 mb-4">
+                                    <div class="pc {{ $isOOS ? 'pc--oos' : '' }}">
+
+                                        {{-- ❤ Wishlist --}}
+                                        <button class="pc__wish toggle-favorite" data-product="{{ $product->id }}"
+                                                title="{{ $product->favorite ? 'Remove from wishlist' : 'Add to wishlist' }}">
+                                            <i class="{{ $product->favorite ? 'fas text-danger' : 'far' }} fa-heart favorite-icon"></i>
+                                        </button>
+
+                                        {{-- Image --}}
+                                        <a href="{{ route('productdetail', $product->slug) }}" class="pc__media">
+                                            @if($isOOS)
+                                                <span class="pc__oos-badge">Out of stock</span>
+                                            @endif
+                                            <img src="{{ $imgSrc }}" alt="{{ $imgtitle }}" class="pc__img"
+                                                 onerror="this.src='{{ asset('frontend/img/no-image-placeholder.svg') }}'">
+
+                                            {{-- Low-stock amber chip --}}
+                                            @if($isLow)
+                                                <span class="pc__low-chip">{{ $product->stock_quantity }} left in stock</span>
+                                            @endif
+                                        </a>
+
+                                        {{-- Body --}}
+                                        <div class="pc__body">
+                                            <a href="{{ route('productdetail', $product->slug) }}" class="pc__name">
+                                                {{ $product->productname }}
                                             </a>
-                                            <div class="card-body py-2 px-2">
-                                                <a href="{{ route('productdetail', $product->slug) }}">
-                                                    <h6 class="card-title mb-2">{{ $product->productname }}</h6>
-                                                </a>
-                                                    @if (!$product->hideprice)
-                                                        <h5>
-                                                            @if (!auth()->check())
-                                                                @php
-                                                                    $displayPrice = !empty($product->price) ? $product->price : $product->discountprice;
-                                                                @endphp
-                                                                <span class="font-weight-bold">{{ formatAmount($displayPrice) }}</span>
-                                                            @else
-                                                                @if ($product->discountprice != '')
-                                                                    <span
-                                                                        class="text-danger font-weight-bold">{{ formatAmount($product->discountprice) }}</span>
-                                                                    <span class="text-muted ml-2 small"
-                                                                        style="text-decoration: line-through;">{{ formatAmount($product->price) }}</span>
-                                                                @else
-                                                                    <span class="font-weight-bold">{{ formatAmount($product->price) }}</span>
-                                                                @endif
-                                                            @endif
-                                                        </h5>
+
+                                            {{-- Price --}}
+                                            @if (!$product->hideprice)
+                                            @php
+                                                $hasDiscount = auth()->check() && $product->discountprice != '';
+                                                $salePrice   = $hasDiscount ? $product->discountprice : null;
+                                                $mrpPrice    = $product->price;
+                                                $guestPrice  = !empty($product->price) ? $product->price : $product->discountprice;
+                                                $offPct      = ($hasDiscount && $mrpPrice > 0)
+                                                    ? round((($mrpPrice - $salePrice) / $mrpPrice) * 100)
+                                                    : 0;
+                                            @endphp
+                                            <div class="pc__price {{ $isOOS ? 'pc__price--oos' : '' }}">
+                                                @if (!auth()->check())
+                                                    <span class="pc__price-val">{{ formatAmount($guestPrice) }}</span>
+                                                @else
+                                                    @if ($hasDiscount)
+                                                        <span class="pc__price-sale">{{ formatAmount($salePrice) }}</span>
+                                                        <div class="pc__price-mrp-row">
+                                                            <span class="pc__price-mrp-label">M.R.P:</span>
+                                                            <span class="pc__price-was">{{ formatAmount($mrpPrice) }}</span>
+                                                            <span class="pc__price-off">({{ $offPct }}% off)</span>
+                                                        </div>
+                                                    @else
+                                                        <span class="pc__price-val">{{ formatAmount($mrpPrice) }}</span>
                                                     @endif
+                                                @endif
                                             </div>
-                                            <div class="card-footer bg-transparent border-0 px-2 py-2">
-                                                <a href="{{ route('productdetail', $product->slug) }}"
-                                                    class="btn btn-primary rounded-pill px-2">
-                                                    View Product
-                                                </a>
-                                                @if (!$product->hideprice)
-                                                    <button type="button" class="btn-add-to-cart btn btn-outline-primary rounded-pill border-lg" onclick="addToCart({{ $product->id }}, 1)">
-                                                        <i class="fas fa-shopping-cart me-2"></i>
+                                            @endif
+
+                                            {{-- Already in cart indicator --}}
+                                            @if($globalcartitems->contains('productid', $product->id))
+                                            <a href="{{ route('cart') }}" class="pc__incart" data-storeproduct="{{ $product->id }}">
+                                                <i class="fas fa-check-circle mr-1"></i>In your cart
+                                            </a>
+                                            @endif
+                                        </div>
+
+                                        {{-- CTA strip — no "View" button, full-width cart action --}}
+                                        <div class="pc__cta">
+                                            @if(!$product->hideprice)
+                                                @if($isOOS)
+                                                    <span class="pc__btn-oos">Out of Stock</span>
+                                                @else
+                                                    <button class="pc__btn-cart btn-add-to-cart" onclick="addToCart({{ $product->id }}, 1)">
+                                                        <i class="fas fa-cart-plus mr-2"></i>Add to Cart
                                                     </button>
                                                 @endif
-                                            </div>
-                                            @if($globalcartitems->contains('productid', $product->id))
-                                                <a href="{{ route('cart') }}" class="text-primary" data-storeproduct="{{ $product->id }}">
-                                                    Go to cart
+                                            @else
+                                                <a href="{{ route('productdetail', $product->slug) }}" class="pc__btn-cart pc__btn-cart--full">
+                                                    View Details
                                                 </a>
                                             @endif
                                         </div>
+
                                     </div>
+                                </div>
                                 @endforeach
                             </div>
                             {!! $productlist->onEachSide(2)->links('pagination::bootstrap-custom', ['rounded' => true]) !!}
@@ -268,4 +296,228 @@ $(document).on('click', '.toggle-favorite', function () {
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('assets/css/store.css') }}">
+<style>
+/* ════════════════════════════════════════════════════
+   PRODUCT CARD — full redesign
+   ════════════════════════════════════════════════════ */
+
+/* ── Card shell ── */
+.pc {
+    position: relative;
+    background: #fff;
+    border: 1px solid #e9ecf3;
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+
+.pc:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 40px rgba(9,88,163,.11), 0 2px 8px rgba(0,0,0,.05);
+    border-color: #aac8f0;
+}
+
+/* ── Wishlist pill ── */
+.pc__wish {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 4;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.93);
+    border: 1px solid #e4eaf4;
+    box-shadow: 0 2px 6px rgba(0,0,0,.09);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: .9rem;
+    transition: transform .18s, box-shadow .18s;
+    padding: 0;
+}
+.pc__wish:hover { transform: scale(1.15); box-shadow: 0 4px 12px rgba(0,0,0,.14); }
+
+/* ── Media / image area ── */
+.pc__media {
+    display: block;
+    position: relative;
+    height: 210px;
+    overflow: hidden;
+    flex-shrink: 0;
+    text-decoration: none;
+}
+
+.pc__img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 14px;
+    transition: transform .32s ease;
+}
+.pc:hover .pc__img { transform: scale(1.06); }
+
+/* ── OOS: small badge above image (top-left, under wishlist side) ── */
+.pc__oos-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 3;
+    font-size: .62rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    padding: 2px 7px;
+    border-radius: 4px;
+    line-height: 1.25;
+    pointer-events: none;
+    box-shadow: 0 1px 2px rgba(0,0,0,.06);
+}
+
+/* ── Low stock: subtle caption (not a loud chip) ── */
+.pc__low-chip {
+    position: absolute;
+    bottom: 6px;
+    right: 8px;
+    left: auto;
+    z-index: 2;
+    font-size: .58rem;
+    font-weight: 500;
+    letter-spacing: .01em;
+    text-transform: none;
+    color: #6b7280;
+    background: rgba(255, 255, 255, .9);
+    padding: 2px 5px;
+    border-radius: 3px;
+    border: 0;
+    box-shadow: none;
+    line-height: 1.2;
+    max-width: calc(100% - 16px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ── OOS card: same shell as in-stock; badge + footer state only ── */
+.pc--oos { border-color: #e9ecf3; }
+
+/* ── Body ── */
+.pc__body {
+    padding: 14px 14px 10px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.pc__name {
+    font-size: .87rem;
+    font-weight: 600;
+    color: #1b2540;
+    text-decoration: none;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: color .15s;
+}
+.pc__name:hover { color: #0958a3; text-decoration: none; }
+
+/* ── Price ── */
+.pc__price { margin-top: 4px; line-height: 1.4; }
+
+.pc__price-val  { font-size: 1rem; font-weight: 700; color: #111827; display: block; }
+.pc__price-sale { font-size: 1.05rem; font-weight: 700; color: #b12704; display: block; }
+
+.pc__price-mrp-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin-top: 2px;
+}
+.pc__price-mrp-label { font-size: .74rem; color: #6b7280; font-weight: 500; }
+.pc__price-was       { font-size: .74rem; color: #6b7280; text-decoration: line-through; font-weight: 400; }
+.pc__price-off       { font-size: .74rem; color: #007600; font-weight: 600; }
+
+/* OOS price — struck and muted */
+.pc__price--oos .pc__price-val,
+.pc__price--oos .pc__price-sale {
+    color: #b0b8c8;
+    font-weight: 500;
+}
+
+/* ── In-cart indicator ── */
+.pc__incart {
+    font-size: .75rem;
+    font-weight: 600;
+    color: #059669;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    margin-top: 2px;
+}
+.pc__incart:hover { text-decoration: underline; color: #047857; }
+
+/* ── CTA strip ── */
+.pc__cta {
+    padding: 10px 14px 14px;
+    border-top: 1px solid #f1f4fb;
+    margin-top: auto;
+}
+
+.pc__btn-cart {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    border: 1.5px solid #0958a3;
+    border-radius: 9px;
+    background: #fff;
+    color: #0958a3;
+    font-size: .82rem;
+    font-weight: 600;
+    padding: 8px 0;
+    cursor: pointer;
+    transition: background .18s, color .18s;
+    letter-spacing: .2px;
+    text-decoration: none;
+}
+.pc__btn-cart:hover { background: #0958a3; color: #fff; text-decoration: none; }
+.pc__btn-cart--full { background: #0958a3; color: #fff; }
+.pc__btn-cart--full:hover { background: #07408a; }
+
+.pc__btn-oos {
+    display: block;
+    width: 100%;
+    text-align: center;
+    font-size: .78rem;
+    font-weight: 600;
+    color: #9ca3af;
+    border: 1.5px dashed #d1d5db;
+    border-radius: 9px;
+    padding: 8px 0;
+    background: #fafafa;
+    cursor: default;
+    letter-spacing: .2px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 767px) {
+    .pc__media { height: 170px; }
+    .pc__name  { font-size: .82rem; }
+}
+@media (max-width: 575px) {
+    .pc__media { height: 150px; }
+    .pc__btn-view { font-size: .75rem; padding: 7px 0; }
+}
+</style>
 @endpush

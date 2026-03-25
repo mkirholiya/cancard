@@ -83,9 +83,16 @@
                                 <br><small class="text-muted">{{ $productOption->optionname }}</small>
                             @endif
                         </a>
-                        <a href="#" class="small pr-3 remove-cartitem" data-row-id="{{ $item->id }}" data-removeproduct="{{ $item->product->id }}">
-                            <i class="fa fa-trash-alt text-danger"></i>
-                        </a>
+                        <div class="d-flex align-items-center flex-shrink-0">
+                            @auth
+                            <a href="#" class="small pr-2 save-for-later-btn" data-id="{{ $item->id }}" title="Save for later">
+                                <i class="far fa-heart text-primary"></i>
+                            </a>
+                            @endauth
+                            <a href="#" class="small pr-3 remove-cartitem" data-row-id="{{ $item->id }}" data-removeproduct="{{ $item->product->id }}">
+                                <i class="fa fa-trash-alt text-danger"></i>
+                            </a>
+                        </div>
                     </div>
                     <div class="d-flex align-items-center justify-content-between pb-2">
                         <div class="small text-success">

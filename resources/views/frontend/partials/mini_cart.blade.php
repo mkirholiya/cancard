@@ -25,9 +25,16 @@
                     <span> <i class="fa fa-times"></i> {{ $item->qty }}</span>
                 </p>
             </div>
-            <a class="ps-product__remove remove-cart-item" data-id="{{ $item->id }}">
-                <i class="icon-cross"></i>
-            </a>
+            <div class="d-flex flex-column align-items-end ml-1">
+                @auth
+                <a href="#" class="save-for-later-btn text-muted mb-1" data-id="{{ $item->id }}" title="Save for later" style="font-size:0.85rem;line-height:1;">
+                    <i class="far fa-heart"></i>
+                </a>
+                @endauth
+                <a class="ps-product__remove remove-cart-item" data-id="{{ $item->id }}">
+                    <i class="icon-cross"></i>
+                </a>
+            </div>
         </div>
     </li>
     @empty

@@ -823,7 +823,7 @@ a:hover {
 .cart-item-text {
     line-height: 22px;
 }
-
+.card.shadow-sm.border-0 {border-top: 1px solid #eeeeee !important;}
 .cart-bedge {
     width: 22px;
     height: 22px;

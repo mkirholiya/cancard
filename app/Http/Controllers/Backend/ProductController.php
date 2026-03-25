@@ -92,7 +92,9 @@ class ProductController extends Controller
                     'created_at'  => formatDate($product->created_at),
                     'actions' =>
                         '<div class="d-flex gap-2">' .
-
+                            '<a href="' . route('productdetail', $product->slug) . '" class="btn btn-info btn-sm waves-effect waves-light" target="_blank">
+                                <i class="mdi mdi-eye"></i>
+                            </a>' .
                         (auth()->user()->can('admin.products.edit')
                             ? '<a href="' . route('editproduct', $product->id) . '" class="btn btn-primary btn-sm waves-effect waves-light">
                                 <i class="mdi mdi-pencil"></i>
@@ -177,30 +179,31 @@ class ProductController extends Controller
             $applications=implode(",",$request['applications']);
         }
         $newproductid =Product::insertGetId([
-          'productname'=>$request->productname,
-          'slug'=>$request->slug,
-          'price'=>$request->price,
-          'status'=>$request->status,
-          'productsku'=>$request->productsku,
-          'productqty'=>$request->productqty,
-          'discountprice'=>$request->discountprice,
-          'rplist'=>$relatedproductlist,
-          'applications'=>$applications,
-          'vendorid'=>$request->vendorid,
-          'producttags'=>$request->producttags,
-          'longdescription'=>$request->longdescription,
+          'productname'    => $request->productname,
+          'slug'           => $request->slug,
+          'price'          => $request->price,
+          'status'         => $request->status,
+          'productsku'     => $request->productsku,
+          'productqty'     => $request->productqty,
+          'stock_quantity' => is_numeric($request->stock_quantity) ? (int) $request->stock_quantity : null,
+          'discountprice'  => $request->discountprice,
+          'rplist'         => $relatedproductlist,
+          'applications'   => $applications,
+          'vendorid'       => $request->vendorid,
+          'producttags'    => $request->producttags,
+          'longdescription'=> $request->longdescription,
           'shortdescription'=>$request->shortdescription,
-          'productimage'=>$productimageName,
-          'catids'=>$request->catids,
-          'order'=>$request->order,
-          'istopproduct'=>$istopproduct,
-          'manual_json_ld'=>$request->manual_json_ld,
-          'weight'=>$request->weight,
-          'weight_unit'=>$request->weight_unit,
-          'length'=>$request->length,
-          'width'=>$request->width,
-          'height'=>$request->height,
-          'size_unit'=>$request->size_unit
+          'productimage'   => $productimageName,
+          'catids'         => $request->catids,
+          'order'          => $request->order,
+          'istopproduct'   => $istopproduct,
+          'manual_json_ld' => $request->manual_json_ld,
+          'weight'         => $request->weight,
+          'weight_unit'    => $request->weight_unit,
+          'length'         => $request->length,
+          'width'          => $request->width,
+          'height'         => $request->height,
+          'size_unit'      => $request->size_unit
         ]);
 
         if(isset($request['add_option_name'])){
@@ -301,15 +304,16 @@ class ProductController extends Controller
             }
         }
         Product::findorfail($productid)->update([
-          'productname'=>$request->productname,
-          'slug'=>$request->slug,
-          'price'=>$request->price,
-          'status'=>$request->status,
-          'productsku'=>$request->productsku,
-          'productqty'=>$request->productqty,
-          'discountprice'=>$request->discountprice,
-          'rplist'=>$relatedproductlist,
-          'applications'=>$applications,
+          'productname'    => $request->productname,
+          'slug'           => $request->slug,
+          'price'          => $request->price,
+          'status'         => $request->status,
+          'productsku'     => $request->productsku,
+          'productqty'     => $request->productqty,
+          'stock_quantity' => is_numeric($request->stock_quantity) ? (int) $request->stock_quantity : null,
+          'discountprice'  => $request->discountprice,
+          'rplist'         => $relatedproductlist,
+          'applications'   => $applications,
           'vendorid'=>$request->vendorid,
           'producttags'=>$request->producttags,
           'longdescription'=>$request->longdescription,

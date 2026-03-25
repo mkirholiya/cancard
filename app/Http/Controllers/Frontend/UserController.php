@@ -31,7 +31,9 @@ use Validator;
 use App\Models\OrderPayment;
 use App\Models\PaymentSetting;
 use App\Models\Address;
+use App\Models\Cart;
 use App\Models\POupload;
+use Illuminate\Support\Facades\Session;
 
 class UserController extends Controller
 {
@@ -241,12 +243,16 @@ class UserController extends Controller
             ]);
         }
 
+        $previousSessionId = Session::getId();
+
         $auth = Auth::attempt(['email' => $email, 'password' => $password]) ||
             Auth::attempt(['customer_id' => $email, 'password' => $password]);
 
         if (!$auth) {
             return response()->json(['errors' => 'User email and password do not match']);
         }
+
+        Cart::mergeGuestSessionInto($previousSessionId, Session::getId());
 
         // Set user's currency preference in session
         if ($user->currency) {
@@ -349,7 +355,16 @@ class UserController extends Controller
             return back()->withErrors(['error' => $e->getMessage()]);
         }
 
-        // Prepare email details
+        // Prepare email details (corporate address from billing fields for mail templates)
+        $corporateaddress = trim(implode(', ', array_filter([
+            $request->bill_address1,
+            $request->bill_address2,
+            $request->bill_city,
+            $bill_state,
+            $request->bill_zipcode,
+            $bill_country,
+        ])));
+
         $emailData = [
             'customer_id' => $customer_id,
             'name' => $user->name,
@@ -357,6 +372,7 @@ class UserController extends Controller
             'phoneno' => $user->phoneno,
             'company' => $user->company,
             'posttitle' => $user->posttitle,
+            'corporateaddress' => $corporateaddress,
         ];
 
         try {
@@ -409,7 +425,11 @@ class UserController extends Controller
             return back()->withErrors('User email and password do not match');
         }
 
+        $previousSessionId = Session::getId();
+
         Auth::login($user);
+
+        Cart::mergeGuestSessionInto($previousSessionId, Session::getId());
 
         // Set user's currency preference in session
         if ($user->currency) {

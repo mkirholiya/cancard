@@ -22,8 +22,10 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use App\Exceptions\InsufficientStockException;
 use App\Jobs\SendOrderEmailJob;
 use App\Services\GooglePlaceService;
+use App\Services\InventoryService;
 use App\Services\ShippingService;
 use App\Services\TaxService;
 
@@ -32,12 +34,18 @@ class CheckoutController extends Controller
     protected $googlePlaceService;
     protected $shippingService;
     protected $taxService;
+    protected InventoryService $inventoryService;
 
-    public function __construct(GooglePlaceService $googlePlaceService, ShippingService $shippingService, TaxService $taxService = null)
-    {
+    public function __construct(
+        GooglePlaceService $googlePlaceService,
+        ShippingService $shippingService,
+        InventoryService $inventoryService,
+        TaxService $taxService = null
+    ) {
         $this->googlePlaceService = $googlePlaceService;
-        $this->shippingService = $shippingService;
-        $this->taxService = $taxService;
+        $this->shippingService    = $shippingService;
+        $this->inventoryService   = $inventoryService;
+        $this->taxService         = $taxService;
     }
 
     /**
@@ -494,6 +502,11 @@ class CheckoutController extends Controller
     }
     public function checkoutdetail(Request $request)
     {
+        $reconcileMsgs = $this->inventoryService->reconcileCartForAvailability(Session::getId());
+        if (!empty($reconcileMsgs)) {
+            Session::flash('stock_warning', implode(' ', $reconcileMsgs));
+        }
+
         $cartitems = $this->getCartItems();
 
         if ($cartitems->count() === 0) {
@@ -606,6 +619,11 @@ class CheckoutController extends Controller
     }
     public function checkoutStore(CheckoutRequest $request)
     {
+        $reconcileMsgs = $this->inventoryService->reconcileCartForAvailability(Session::getId());
+        if (!empty($reconcileMsgs)) {
+            Session::flash('stock_warning', implode(' ', $reconcileMsgs));
+        }
+
         try {
             return DB::transaction(function () use ($request) {
 
@@ -625,6 +643,17 @@ class CheckoutController extends Controller
                     return response()->json([
                         'success' => false,
                         'message' => 'Invalid cart total. Please check your cart items.',
+                    ]);
+                }
+
+                /* ------------------------------
+                | Validate stock availability
+                ------------------------------*/
+                $stockErrors = $this->inventoryService->validateCartStock(collect($cartItems));
+                if (!empty($stockErrors)) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => implode(' ', $stockErrors),
                     ]);
                 }
 
@@ -837,6 +866,7 @@ class CheckoutController extends Controller
                 /* ------------------------------
                 | Order items
                 ------------------------------*/
+                $orderItemsData = [];
                 foreach ($this->getCartItems() as $item) {
                     OrderItem::create([
                         'order_id'    => $orderId,
@@ -846,6 +876,27 @@ class CheckoutController extends Controller
                         'qty'         => $item->qty,
                         'price'       => $item->product->discountprice ?? $item->product->price,
                     ]);
+                    $orderItemsData[] = $item;
+                }
+
+                /* ------------------------------
+                | Deduct stock for confirmed orders (non-ONLINE payment)
+                | ONLINE orders: stock deducted in PaymentController after payment succeeds
+                ------------------------------*/
+                if ($request->payment_type !== 'ONLINE') {
+                    try {
+                        $this->inventoryService->decrementOrderStock(
+                            collect($orderItemsData)->map(fn($i) => (object)[
+                                'product_id' => $i->productid,
+                                'qty'        => $i->qty,
+                            ])
+                        );
+                    } catch (InsufficientStockException $e) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => $e->getMessage(),
+                        ]);
+                    }
                 }
 
                 /* ------------------------------

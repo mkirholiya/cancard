@@ -525,17 +525,20 @@
         });
     }
 
-    // Update mini cart
+    // Update mini cart (Blade partial includes save-for-later for logged-in users)
     function updateMiniCart() {
         $.ajax({
-            url: '/product/mini/cart',
+            url: '/cart/mini',
             type: 'GET',
             dataType: 'json',
             success: function(response) {
-                if (response.carts) {
-                    $('#minicartresults').html(response.carts);
+                var html = response.html || response.carts;
+                if (html) {
+                    $('#minicartresults').html(html);
                 }
-                if (response.cartitemcount !== undefined) {
+                if (response.count !== undefined) {
+                    $('#cartitemcount').text(response.count);
+                } else if (response.cartitemcount !== undefined) {
                     $('#cartitemcount').text(response.cartitemcount);
                 }
             }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Frontend\AddToQuoteItemRequest;
 use App\Http\Requests\Frontend\QuoteRequest;
 use Illuminate\Http\Request;
 use App\Models\Product;
@@ -23,9 +24,10 @@ class QuoteController extends Controller
      * @param mixed $id
      * @return \Illuminate\Http\JsonResponse
      */
-    public function AddToQuoteitem(Request $request, $id)
+    public function AddToQuoteitem(AddToQuoteItemRequest $request, $id)
     {
         $sessionid = Session::getId();
+        $qty = (int) $request->validated()['qty'];
 
         $product = Product::findOrFail($id);
         $productoption = '';
@@ -45,7 +47,7 @@ class QuoteController extends Controller
             }
             if ($checkcartitem) {
 
-                $itemqty = $checkcartitem->qty + $request->qty;
+                $itemqty = (int) $checkcartitem->qty + $qty;
                 Quoteitem::findorfail($checkcartitem->id)->update([
                     'qty' => $itemqty,
                 ]);
@@ -62,7 +64,7 @@ class QuoteController extends Controller
                 Quoteitem::create([
                     'productid' => $id,
                     'quoteid' => $sessionid,
-                    'qty' => $request->qty,
+                    'qty' => $qty,
                     'optionid' => $optionid,
                 ]);
 

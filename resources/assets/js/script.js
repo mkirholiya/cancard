@@ -381,7 +381,7 @@ $(document).ready(function () {
 
     window.Swaltoastr = Swal.mixin({
         toast: true,
-        position: 'top-end',
+        position: 'bottom-start',
         showConfirmButton: false,
         timer: 3000,
         padding: '12px 16px',

@@ -46,6 +46,25 @@
 @stop
 
 @section('content')
+    @php
+        $gallerySlideCount = 0;
+        if ($productgallery->isEmpty()) {
+            $gallerySlideCount = 1;
+        } else {
+            foreach ($productgallery as $productimg) {
+                if (Storage::disk('public')->exists('/uploads/product/' . $productimg->imagename) && $productimg->imagename != null) {
+                    $gallerySlideCount++;
+                }
+            }
+            if ($gallerySlideCount === 0) {
+                $gallerySlideCount = 1;
+            }
+        }
+        $showGalleryThumbnails = $gallerySlideCount > 1;
+        $isOOS = $productdetails->isOutOfStock();
+        $isLowStock = $productdetails->isStockTracked() && ! $isOOS && $productdetails->stock_quantity <= 5;
+        $maxQty = $productdetails->isStockTracked() ? max(0, (int) $productdetails->stock_quantity) : null;
+    @endphp
     <div class="container pt-4 pb-5">
         <div class="myprocancard mainheader">
             <div class="ps-page--product ps-page--product1">
@@ -53,10 +72,16 @@
                     <div class="ps-page__content">
                         <div class="row">
                             <div class="col-12 col-md-12">
-                                <div class="ps-product--detail bg-white rounded">
-                                    <div class="row">
-                                        <div class="col-12 col-xl-6">
-                                            <div class="ps-product--gallery">
+                                <div class="ps-product--detail bg-white rounded product-detail-has-sticky-gallery">
+                                    <div class="row product-detail-main-row">
+                                        <div class="col-12 col-xl-6 product-detail-gallery-col">
+                                            <div class="product-detail-gallery-sticky px-xl-3">
+                                            <div class="ps-product--gallery product-feature-gallery">
+                                                @if ($isOOS)
+                                                    <div class="mb-2">
+                                                        <span class="badge badge-secondary font-weight-normal">Out of stock</span>
+                                                    </div>
+                                                @endif
                                                 <?php
                                                 if ($productdetails->productimagealttext != '') {
                                                     $imgtitle = $productdetails->productimagealttext;
@@ -113,8 +138,9 @@
                                                 <!-- Magnified Result Display -->
                                                 <div class="magnify-result"></div>
 
+                                                @if ($showGalleryThumbnails)
                                                 <!-- Thumbnail Slider -->
-                                                <div class="d-flex justify-content-center flex-wrap p-3">
+                                                <div id="product-gallery-thumbnails" class="d-flex justify-content-center flex-wrap p-3 product-gallery-thumbnails">
                                                     @if ($productgallery->isEmpty())
                                                         <?php $exists = Storage::disk('public')->exists('/uploads/product/' . $productdetails->productimage); ?>
                                                         @if ($exists && $productdetails->productimage != null)
@@ -143,6 +169,8 @@
                                                         @endforeach
                                                     @endif
                                                 </div>
+                                                @endif
+                                            </div>
                                             </div>
                                         </div>
                                         <div class="col-12 col-xl-6">
@@ -226,7 +254,9 @@
                                                 </div>
                                                 <div class="ps-product__variations mt-4">
                                                     <form method="post" id="productaddtocart" class="needs-validation"
-                                                        novalidate>
+                                                        novalidate
+                                                        data-stock-tracked="{{ $productdetails->isStockTracked() ? '1' : '0' }}"
+                                                        data-max-qty="{{ $maxQty !== null ? $maxQty : '' }}">
                                                         @csrf
                                                         <input type="hidden" name="pid" id="pid"
                                                             value="{{ $productdetails->id }}">
@@ -254,31 +284,52 @@
                                                             <div class="col-md-3">
                                                                 <input class="form-control form-control" type="number"
                                                                     name="qty" id="qty" value="1"
-                                                                    min="1" required>
+                                                                    min="1"
+                                                                    @if ($maxQty !== null && !$isOOS) max="{{ $maxQty }}" @endif
+                                                                    required>
                                                                 <div class="invalid-feedback">
                                                                     Please enter a valid quantity.
                                                                 </div>
                                                             </div>
                                                         </div>
 
-                                                        <div class="detailactionbtn d-flex gap-3">
+                                                        @if ($isLowStock)
+                                                            <p class="small text-muted mb-2 product-stock-note" role="status">
+                                                                <i class="fas fa-info-circle mr-1 text-secondary" aria-hidden="true"></i>
+                                                                Low inventory: only {{ (int) $productdetails->stock_quantity }} left in stock.
+                                                            </p>
+                                                        @endif
+
+                                                        <div class="detailactionbtn d-flex flex-wrap align-items-center gap-2">
                                                             @auth
                                                                 @if (!$productdetails->hideprice)
-                                                                    <button type="button" class="btn btn-primary btn-lg px-4 mr-2"
-                                                                        onclick="addToCart({{ $productdetails->id }}, $('#qty').val() || 1)">
-                                                                        <i class="fas fa-shopping-bag me-2"></i> Add to Cart
-                                                                    </button>
+                                                                    @if ($isOOS)
+                                                                        <button type="button" class="btn btn-secondary px-3 mr-2" disabled>
+                                                                            <i class="fas fa-shopping-bag me-1"></i> Unavailable
+                                                                        </button>
+                                                                    @else
+                                                                        <button type="button" class="btn btn-primary px-3 mr-2"
+                                                                            onclick="addToCart({{ $productdetails->id }}, $('#qty').val() || 1)">
+                                                                            <i class="fas fa-shopping-bag me-1"></i> Add to Cart
+                                                                        </button>
+                                                                    @endif
                                                                 @endif
                                                             @endauth
                                                             @guest
                                                                 @if (!$productdetails->hideprice)
-                                                                    <button type="button" class="btn btn-primary btn-lg px-4 mr-2"
-                                                                        onclick="addToCart({{ $productdetails->id }}, $('#qty').val() || 1)">
-                                                                        <i class="fas fa-shopping-bag me-2"></i> Add to Cart
-                                                                    </button>
+                                                                    @if ($isOOS)
+                                                                        <button type="button" class="btn btn-secondary px-3 mr-2" disabled>
+                                                                            <i class="fas fa-shopping-bag me-1"></i> Unavailable
+                                                                        </button>
+                                                                    @else
+                                                                        <button type="button" class="btn btn-primary px-3 mr-2"
+                                                                            onclick="addToCart({{ $productdetails->id }}, $('#qty').val() || 1)">
+                                                                            <i class="fas fa-shopping-bag me-1"></i> Add to Cart
+                                                                        </button>
+                                                                    @endif
                                                                 @endif
                                                             @endguest
-                                                            <button type="button" class="btn btn-primary btn-lg px-4"
+                                                            <button type="button" class="btn btn-primary px-3"
                                                                 onclick="addToQuote()">
                                                                 Get A Quote
                                                             </button>
@@ -303,8 +354,8 @@
                                                                 <?php $exists = Storage::disk('public')->exists('/uploads/product/brochure/fr/' . $productdetails->frenchbrochure); ?>
                                                                 @if ($exists && $productdetails->frenchbrochure != null)
                                                                     <a href="{{ asset('storage/uploads/product/brochure/fr/' . $productdetails->frenchbrochure) }}"
-                                                                        target="_blank" class="btn btn-outline-primary">
-                                                                        <i class="fas fa-file-pdf me-2"></i> French Brochure
+                                                                        target="_blank" class="btn btn-outline-primary btn-sm">
+                                                                        <i class="fas fa-file-pdf me-1"></i> French Brochure
                                                                     </a>
                                                                 @endif
                                                             </div>
@@ -348,47 +399,34 @@
                                                     $site_title = 'Cancard';
                                                     $sharemetadescription = urlencode($productdetails->metadescription);
                                                 @endphp
-                                                <h5 class="mb-3">Share This Product:</h5>
-                                                <ul class="ps-social ps-social--color list-unstyled d-flex gap-2">
-                                                    <!-- Facebook Social Media -->
+                                                <h6 class="mb-2 text-muted">Share this product</h6>
+                                                <ul class="ps-social ps-social--color list-unstyled d-flex align-items-center flex-wrap mb-0" style="gap: 0.5rem;">
                                                     <li>
-                                                        <a class="ps-social__link facebook"
+                                                        <a class="product-detail-share-link facebook"
                                                             href="http://www.facebook.com/sharer.php?u=<?= $site_url ?>"
-                                                            target="_blank" tittle="Facebook">
-                                                            <span class="fa-stack lead">
-                                                                <i class="fas fa-circle fa-stack-2x"></i>
-                                                                <i class="fab fa-facebook-f fa-stack-1x fa-inverse"></i>
-                                                            </span>
-                                                        </a>
-                                                    </li>
-                                                    <li class="ps-social__linkedin">
-                                                        <a class="ps-social__link linkedin"
-                                                            href="http://www.linkedin.com/shareArticle?mini=true&amp;url=<?= $site_url ?>"
-                                                            target="_blank" tittle="Linkedin">
-                                                            <span class="fa-stack lead">
-                                                                <i class="fas fa-circle fa-stack-2x"></i>
-                                                                <i class="fab fa-linkedin-in fa-stack-1x fa-inverse"></i>
-                                                            </span>
+                                                            target="_blank" title="Facebook" aria-label="Share on Facebook">
+                                                            <i class="fab fa-facebook-f"></i>
                                                         </a>
                                                     </li>
                                                     <li>
-                                                        <a class="ps-social__link twitter"
-                                                            href="https://twitter.com/share?url=<?= $site_url ?>&amp;text=<?= $sharemetadescription ?>;hashtags=Cancard"
-                                                            tittle="Twitter">
-                                                            <span class="fa-stack lead">
-                                                                <i class="fas fa-circle fa-stack-2x"></i>
-                                                                <i class="fab fa-x-twitter fa-stack-1x fa-inverse"></i>
-                                                            </span>
+                                                        <a class="product-detail-share-link linkedin"
+                                                            href="http://www.linkedin.com/shareArticle?mini=true&amp;url=<?= $site_url ?>"
+                                                            target="_blank" title="LinkedIn" aria-label="Share on LinkedIn">
+                                                            <i class="fab fa-linkedin-in"></i>
                                                         </a>
                                                     </li>
-                                                    <li class="ps-social__email">
-                                                        <a class="ps-social__link envelope"
+                                                    <li>
+                                                        <a class="product-detail-share-link twitter"
+                                                            href="https://twitter.com/share?url=<?= $site_url ?>&amp;text=<?= $sharemetadescription ?>;hashtags=Cancard"
+                                                            title="X (Twitter)" aria-label="Share on X">
+                                                            <i class="fab fa-x-twitter"></i>
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="product-detail-share-link envelope"
                                                             href="mailto:?Subject=<?= $site_title ?>&amp;Body=I%20saw%20this%20and%20thought%20of%20you!%20 <?= $site_url ?>"
-                                                            tittle="Email">
-                                                            <span class="fa-stack lead">
-                                                                <i class="fas fa-circle fa-stack-2x"></i>
-                                                                <i class="fa fa-envelope fa-stack-1x fa-inverse"></i>
-                                                            </span>
+                                                            title="Email" aria-label="Share by email">
+                                                            <i class="fa fa-envelope"></i>
                                                         </a>
                                                     </li>
                                                 </ul>
@@ -452,7 +490,7 @@
                                                             </div>
                                                         @endforeach
                                                     @else
-                                                       <p class="alert alert-info"><i class="fa fa-info-circle"></i> This product has no reviews yet. </p></div>
+                                                    <p class="text-muted small mb-0"><i class="fa fa-info-circle mr-1" aria-hidden="true"></i>This product has no reviews yet.</p>
                                                     @endif
 
                                                     <!-- </div> -->
@@ -524,42 +562,78 @@
 @push('scripts')
     <script src="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.js"></script>
     <script>
-        $(document).ready(function() {
-            // Initialize main product slider
-            $('.product-slider').slick({
-                slidesToShow: 1,
-                slidesToScroll: 1,
-                arrows: true,
-                fade: true,
-                prevArrow: '<button type="button" class="arrow-prev"><i class="fas fa-chevron-left"></i></button>',
-                nextArrow: '<button type="button" class="arrow-next"><i class="fas fa-chevron-right"></i></button>',
-                responsive: [
-                    {
-                        breakpoint: 768,
-                        settings: {
-                            arrows: true
-                        }
+        window.productDetailGalleryUsesSlick = false;
+        const ProductDetailPage = {
+            init() {
+                this.initGallery();
+                this.initQtyStockCap();
+            },
+            initGallery() {
+                const $slider = $('.product-slider');
+                if (!$slider.length) {
+                    return;
+                }
+                const slideCount = $slider.find('.slide').length;
+                const $thumbs = $('#product-gallery-thumbnails');
+
+                if (slideCount > 1) {
+                    $slider.slick({
+                        slidesToShow: 1,
+                        slidesToScroll: 1,
+                        arrows: true,
+                        fade: true,
+                        prevArrow: '<button type="button" class="arrow-prev"><i class="fas fa-chevron-left"></i></button>',
+                        nextArrow: '<button type="button" class="arrow-next"><i class="fas fa-chevron-right"></i></button>',
+                        responsive: [
+                            {
+                                breakpoint: 768,
+                                settings: {
+                                    arrows: true
+                                }
+                            }
+                        ]
+                    });
+                    $thumbs.addClass('static-thumbnails');
+                    $thumbs.find('.thumbnail-item').on('click', function() {
+                        const slideIndex = $(this).index();
+                        $slider.slick('slickGoTo', slideIndex);
+                    });
+                    $thumbs.find('.thumbnail-item').eq(0).addClass('active-thumb');
+                    $slider.on('beforeChange', function(event, slick, currentSlide, nextSlide) {
+                        $thumbs.find('.thumbnail-item').removeClass('active-thumb');
+                        $thumbs.find('.thumbnail-item').eq(nextSlide).addClass('active-thumb');
+                    });
+                    window.productDetailGalleryUsesSlick = true;
+                } else {
+                    $slider.addClass('product-slider--single');
+                    window.productDetailGalleryUsesSlick = false;
+                }
+            },
+            initQtyStockCap() {
+                const $form = $('#productaddtocart');
+                if (!$form.length) {
+                    return;
+                }
+                const tracked = String($form.data('stockTracked')) === '1';
+                const maxQty = parseInt($form.data('maxQty'), 10);
+                if (!tracked || !Number.isFinite(maxQty) || maxQty < 1) {
+                    return;
+                }
+                const $qty = $('#qty');
+                $qty.on('change input', function() {
+                    const v = parseInt($(this).val(), 10);
+                    if (!Number.isFinite(v)) {
+                        return;
                     }
-                ]
-            });
-
-            // Don't initialize thumbnail slider as slick - keep it static
-            $('.d-flex.justify-content-center.flex-wrap').addClass('static-thumbnails');
-
-            // Handle thumbnail clicks
-            $('.thumbnail-item').on('click', function() {
-                var slideIndex = $(this).index();
-                $('.product-slider').slick('slickGoTo', slideIndex);
-            });
-
-            // Set initial active thumbnail
-            $('.thumbnail-item').eq(0).addClass('active-thumb');
-
-            // Update active thumbnail on slide change
-            $('.product-slider').on('beforeChange', function(event, slick, currentSlide, nextSlide) {
-                $('.thumbnail-item').removeClass('active-thumb');
-                $('.thumbnail-item').eq(nextSlide).addClass('active-thumb');
-            });
+                    if (v > maxQty) {
+                        toastr.error('Maximum available quantity is ' + maxQty + '.');
+                        $(this).val(maxQty);
+                    }
+                });
+            }
+        };
+        $(function() {
+            ProductDetailPage.init();
         });
     </script>
     <script>
@@ -628,7 +702,9 @@
                     const lens = wrapper.find('.magnify-lens');
                     const result = $('.magnify-result');
 
-                    wrapper.on('mouseenter', function() {
+                    wrapper.off('.pdMagnify');
+
+                    wrapper.on('mouseenter.pdMagnify', function() {
                         currentMagnifyWrapper = wrapper;
                         currentLens = lens;
                         currentResult = result;
@@ -640,7 +716,7 @@
                         lens.show();
                     });
 
-                    wrapper.on('mouseleave', function() {
+                    wrapper.on('mouseleave.pdMagnify', function() {
                         lens.hide();
                         result.hide();
                         currentMagnifyWrapper = null;
@@ -649,7 +725,7 @@
                         currentImg = null;
                     });
 
-                    wrapper.on('mousemove', function(e) {
+                    wrapper.on('mousemove.pdMagnify', function(e) {
                         if (!currentLens || !currentResult || !currentImg) return;
 
                         const rect = img[0].getBoundingClientRect();
@@ -695,10 +771,12 @@
             // Initialize magnify on page load
             initMagnify();
 
-            // Re-initialize when slider changes
-            $('.product-slider').on('afterChange', function() {
-                initMagnify();
-            });
+            // Re-initialize when slider changes (multi-image gallery only)
+            if (window.productDetailGalleryUsesSlick) {
+                $('.product-slider').on('afterChange', function() {
+                    initMagnify();
+                });
+            }
         });
     </script>
 @endpush
@@ -709,6 +787,70 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick-theme.min.css" />
     <style>
+        /* Sticky gallery needs a tall left column (row align-items: stretch) */
+        .product-detail-main-row {
+            align-items: stretch;
+        }
+
+        @media (min-width: 1200px) {
+            .product-detail-gallery-col {
+                align-self: stretch;
+            }
+
+            .product-detail-gallery-sticky {
+                position: -webkit-sticky;
+                position: sticky;
+                top: 9.5rem;
+                z-index: 4;
+            }
+
+            .product-detail-has-sticky-gallery {
+                overflow: visible;
+            }
+        }
+
+        .product-feature-gallery .product-slider {
+            max-width: 88%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .product-feature-gallery .magnify-result {
+            right: -300px;
+        }
+
+        .product-slider--single .slide {
+            display: block;
+        }
+
+        .product-detail-share-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.25rem;
+            height: 2.25rem;
+            border-radius: 50%;
+            color: #fff !important;
+            font-size: 0.875rem;
+            line-height: 1;
+            transition: opacity 0.2s ease;
+        }
+
+        .product-detail-share-link:hover {
+            color: #fff !important;
+            opacity: 0.9;
+        }
+
+        .product-stock-note {
+            border-left: 3px solid #e2e8f0;
+            padding-left: 10px;
+        }
+
+        .product-detail-share-link.facebook { background-color: #1877f2; }
+        .product-detail-share-link.linkedin { background-color: #0a66c2; }
+        .product-detail-share-link.twitter { background-color: #000; }
+        .product-detail-share-link.envelope { background-color: #6c757d; }
+
         /* Product Gallery Styles - Bootstrap Compatible */
         .product-slider {
             margin-bottom: 1rem;

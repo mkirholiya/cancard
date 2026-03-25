@@ -371,7 +371,24 @@
                         </a>/
                         <a href="{{ route('register') }}" class="mr-4">Sign Up</a>
                         @endguest
-                        @auth
+
+                        <span>
+                            <button type="button" data-lang="en" title="English" class="btn btn-link nturl notranslate locale active p-2">En</button>
+                            <span class="text-gray-200"> | </span>
+                            <button type="button" data-lang="fr" title="French" class="btn btn-link nturl notranslate locale p-2">Fr</button>
+                        </span>
+                    </div>
+                    <div>
+                        <button type="button" class="open-sidebar nav-link position-relative pl-0 btn btn-link p-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6" style="stroke: black;width: 28px;">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"></path>
+                            </svg>
+                            <span class="cart-count count-primary">
+                                {{ \App\Models\Cart::where('sessionid', session()->getId())->sum('qty') }}
+                            </span>
+                        </button>
+                    </div>
+                    @auth
                         <div class="dropdown d-inline-block">
                             <a class="dropdown-toggle mr-1 no-caret" type="button" id="dropdownMenuButton"
                                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -394,23 +411,7 @@
                                 <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('user.logout')}}"> <i class="fas fa-sign-out-alt mr-2 fa-fw"></i> Sign Out</a>
                             </div>
                         </div>
-                        @endauth
-                        <span>
-                            <button type="button" data-lang="en" title="English" class="btn btn-link nturl notranslate locale active p-2">En</button>
-                            <span class="text-gray-200"> | </span>
-                            <button type="button" data-lang="fr" title="French" class="btn btn-link nturl notranslate locale p-2">Fr</button>
-                        </span>
-                    </div>
-                    <div>
-                        <button type="button" class="open-sidebar nav-link position-relative pl-0 btn btn-link p-2">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6" style="stroke: black;width: 28px;">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"></path>
-                            </svg>
-                            <span class="cart-count count-primary">
-                                {{ \App\Models\Cart::where('sessionid', session()->getId())->sum('qty') }}
-                            </span>
-                        </button>
-                    </div>
+                    @endauth
                 </div>
             </div>
         </div>
@@ -1152,8 +1153,6 @@
                     myquotecount()
                     if ($.isEmptyObject(data.error)) {
                         toastr.success(data.success)
-                        // Show "Go to my quotes" link
-                        $('#go-to-my-quotes').show();
 
                         // Redirect to quote list page if redirect URL is provided
                         if (data.redirect) {
@@ -1168,39 +1167,38 @@
 
         function addToCart(id, qty = 1) {
             var optionId = $('#productoptionid').val() || null;
+            var safeQty = parseInt(qty, 10);
+            if (!Number.isFinite(safeQty) || safeQty < 1) {
+                safeQty = 1;
+            }
+            if (safeQty > 99999) {
+                safeQty = 99999;
+            }
             $.ajax({
                 type: "POST",
                 dataType: 'json',
                 data:{
                     id,
                     _token: $('meta[name="csrf-token"]').attr('content'),
-                    qty: qty,
+                    qty: safeQty,
                     optionid: optionId,
                 },
                 url: "{{ url('/cart/data/store') }}/"+id,
                 success:function(data){
-                    if ($.isEmptyObject(data.error)) {
-                        toastr.success( data.success );
-                        refreshcart(data);
-
-                        // Show "Go to cart" link
-                        $('#go-to-cart').show();
-
-                        // Add "Go to cart" link for this product if it doesn't already exist
-                        var productCard = $('.btn-add-to-cart[onclick*="addToCart(' + id + '"]').closest('.card');
-                        var goToCartLink = productCard.find('[data-storeproduct="' + id + '"]');
-                        if (goToCartLink.length === 0) {
-                            var goToCartHtml = '<a href="{{ route("cart") }}" class="text-primary" data-storeproduct="' + id + '">Go to cart</a>';
-                            productCard.find('.card-footer').parent().append(goToCartHtml);
-                        }
-
-                        // Redirect to cart page if redirect URL is provided
-                        if (data.redirect) {
-                            window.location.href = data.redirect;
-                        }
-                    }else{
-                        toastr.error( data.error );
+                    if (data.success) {
+                        toastr.success( data.message );
+                    } else {
+                        toastr.error( data.message );
                     }
+                    if (data.redirect) {
+                        window.location.href = data.redirect;
+                    }
+                },
+                error:function(xhr){
+                    var msg = (xhr.responseJSON && (xhr.responseJSON.message || xhr.responseJSON.error))
+                        ? (xhr.responseJSON.message || xhr.responseJSON.error)
+                        : 'Could not add to cart.';
+                    toastr.error(msg);
                 }
             })
         }
@@ -1231,6 +1229,51 @@
                     }
                 }
             })
+        });
+
+        $(document).on('click', '.save-for-later-btn', function(e) {
+            e.preventDefault();
+            var cartId = $(this).data('id');
+            if (!cartId) {
+                return;
+            }
+            $.ajax({
+                url: "{{ url('/cart/save-for-later') }}/" + cartId,
+                type: "POST",
+                dataType: 'json',
+                data: {
+                    _token: $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function(response) {
+                    if (response.success) {
+                        toastr.success(response.success);
+                        refreshcart({ cartCount: response.cartCount });
+                        $('#cartitemcount').text(response.cartCount);
+                        $.ajax({
+                            url: "{{ route('cart.mini') }}",
+                            type: "GET",
+                            dataType: 'json',
+                            success: function(mini) {
+                                var html = mini.html || mini.carts;
+                                if (html && $('#minicartresults').length) {
+                                    $('#minicartresults').html(html);
+                                }
+                            }
+                        });
+                        if (/\/cart\/?$/.test(window.location.pathname)) {
+                            location.reload();
+                        }
+                    } else {
+                        toastr.error(response.message || 'Could not save for later');
+                    }
+                },
+                error: function(xhr) {
+                    var msg = (xhr.responseJSON && xhr.responseJSON.message)
+                        ? xhr.responseJSON.message
+                        : 'Error occurred while saving item for later';
+                    toastr.error(msg);
+                }
+            });
         });
 
         function refreshcart(data) {

@@ -7,7 +7,7 @@ $fullname=$data['name'];
 $phoneno=$data['phoneno'];
 $company=$data['company'];
 $posttitle=$data['posttitle'];
-$corporateaddress=$data['corporateaddress'];
+$corporateaddress=$data['corporateaddress'] ?? '';
 @endphp
 # Hello Admin,
 Here are the details of new customer:
@@ -15,7 +15,7 @@ Customer ID: {{$customer_id}}
 Name: {{$fullname}}
 Email: {{$email}}
 Phone No: {{$phoneno}}
-Company: {{$phoneno}}
+Company: {{$company}}
 Post Title: {{$posttitle}}
 Corporate Address: {{$corporateaddress}}
 
