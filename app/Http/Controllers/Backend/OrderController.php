@@ -18,6 +18,7 @@ use Auth;
 use DB;
 use Validator;
 use App\Models\OrderPayment;
+use App\Models\OrderStatus;
 use Mail;
 
 class OrderController extends Controller
@@ -82,7 +83,8 @@ class OrderController extends Controller
                 $nestedData['id'] = $order->id;
                 $nestedData['orderno'] = '<a target="_blank" href="' . route('adminorderdetail', $order->id) . '">' . $order->orderno . '</a>';
                 $nestedData['total_amount'] = '$' . number_format($order->totalamount, 2);
-                $nestedData['status'] = '<span class="badge bg-' . $this->getStatusBadge($order->status) . '">' . ucfirst($order->status) . '</span>';
+                $badgeClass = $this->getStatusBadge($order->status);
+                $nestedData['status'] = '<span class="badge bg-' . $badgeClass . '">' . e(ucfirst($order->status)) . '</span>';
                 $nestedData['date'] = formatDate($order->created_at);
                 $data[] = $nestedData;
             }
@@ -189,17 +191,25 @@ class OrderController extends Controller
         return view('backend.order.myquotes');
     }
 
-    protected function getStatusBadge($status)
+    protected function getStatusBadge(?string $status): string
     {
-        $statuses = [
-            'pending' => 'warning',
-            'processing' => 'info',
-            'completed' => 'success',
-            'cancelled' => 'danger',
-            'refunded' => 'secondary'
-        ];
+        static $fromDb;
 
-        return $statuses[strtolower($status)] ?? 'secondary';
+        if ($fromDb === null) {
+            $fromDb = array_change_key_case(
+                OrderStatus::query()->pluck('badge_color', 'code')->all(),
+                CASE_LOWER
+            );
+        }
+
+        $code = strtolower((string) $status);
+        $color = $fromDb[$code] ?? null;
+
+        if ($color !== null && $color !== '') {
+            return $color;
+        }
+
+        return 'secondary';
     }
 
     public function myorders(Request $request)
@@ -379,6 +389,17 @@ class OrderController extends Controller
         $isRefundable    = $orderModel && $orderModel->isRefundable();
         $refundInitiated = $refunds->isNotEmpty();
 
+        $statusMeta = ['color' => 'secondary', 'icon' => 'bx-circle'];
+        if ($order) {
+            $statusRow = OrderStatus::query()
+                ->where('code', strtolower((string) $order->status))
+                ->first();
+            if ($statusRow) {
+                $statusMeta['color'] = $statusRow->badge_color ?: 'secondary';
+                $statusMeta['icon'] = $statusRow->icon ?: 'bx-circle';
+            }
+        }
+
         return view('backend.order.orderdetail', compact(
             'order',
             'orderitems',
@@ -386,7 +407,8 @@ class OrderController extends Controller
             'refunds',
             'totalRefunded',
             'isRefundable',
-            'refundInitiated'
+            'refundInitiated',
+            'statusMeta'
         ));
     }
     public function myquotes(Request $request)

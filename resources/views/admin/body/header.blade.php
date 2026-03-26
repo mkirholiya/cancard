@@ -247,14 +247,26 @@
                             </a>
                         </li>
                     @endcan
-                    @can('admin.currencies.index')
-                        <li class="{{ $route == 'admin.currencies.index' ? 'mm-active' : '' }}">
-                            <a href="{{ route('admin.currencies.index') }}" class="waves-effect">
-                                <i class="bx bx-dollar"></i>
-                                <span key="t-ecommerce">Currencies</span>
+                    @canany(['admin.currencies.index', 'admin.order-statuses.index'])
+                        <li class="{{ in_array($route, ['admin.currencies.index', 'admin.order-statuses.index'], true) ? 'mm-active' : '' }}">
+                            <a href="javascript: void(0);" class="has-arrow waves-effect">
+                                <i class="bx bx-cog"></i>
+                                <span key="t-ecommerce">Settings</span>
                             </a>
+                            <ul class="sub-menu" aria-expanded="false">
+                                @can('admin.currencies.index')
+                                    <li class="{{ $route == 'admin.currencies.index' ? 'mm-active' : '' }}">
+                                        <a href="{{ route('admin.currencies.index') }}">Currencies</a>
+                                    </li>
+                                @endcan
+                                @can('admin.order-statuses.index')
+                                    <li class="{{ $route == 'admin.order-statuses.index' ? 'mm-active' : '' }}">
+                                        <a href="{{ route('admin.order-statuses.index') }}">Order status</a>
+                                    </li>
+                                @endcan
+                            </ul>
                         </li>
-                    @endcan
+                    @endcanany
                     @can('admin.coupons.index')
                         <li class="{{ $route == 'admin.coupons.index' ? 'mm-active' : '' }}">
                             <a href="{{ route('admin.coupons.index') }}" class="waves-effect">

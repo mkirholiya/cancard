@@ -2,18 +2,7 @@
 @section('admincontent')
 
 @php
-    $statusMap = [
-        'pending'          => ['color' => 'warning',   'icon' => 'bx-time-five'],
-        'processing'       => ['color' => 'info',      'icon' => 'bx-loader-circle'],
-        'shipped'          => ['color' => 'primary',   'icon' => 'bx-trip'],
-        'delivered'        => ['color' => 'success',   'icon' => 'bx-package'],
-        'completed'        => ['color' => 'success',   'icon' => 'bx-check-circle'],
-        'cancelled'        => ['color' => 'danger',    'icon' => 'bx-x-circle'],
-        'awaiting_payment' => ['color' => 'secondary', 'icon' => 'bx-credit-card'],
-        'refunded'         => ['color' => 'dark',      'icon' => 'bx-revision'],
-    ];
-    $sm    = $statusMap[$order->status] ?? ['color' => 'secondary', 'icon' => 'bx-circle'];
-    $all_status = App\Models\Order::ORDER_STATUSES;
+    $all_status = \App\Models\OrderStatus::optionsForSelect();
 @endphp
 
 {{-- ─── PAGE-SCOPED STYLES ─────────────────────────────── --}}
@@ -149,8 +138,8 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                             {{ $order->bfirstname }} {{ $order->blastname }}
                         </p>
                     </div>
-                    <span class="od-status-badge badge-soft-{{ $sm['color'] }} ml-3">
-                        <i class="bx {{ $sm['icon'] }}"></i>
+                    <span class="od-status-badge badge-soft-{{ $statusMeta['color'] }} ml-3">
+                        <i class="bx {{ $statusMeta['icon'] }}"></i>
                         {{ ucfirst(str_replace('_', ' ', $order->status)) }}
                     </span>
                 </div>
