@@ -100,8 +100,6 @@ class SecretsManagerService
             $this->applyToEnvironment($secrets);
             $this->applyToConfig($secrets);
 
-            Log::info('SecretsManager: secrets loaded.', ['secret' => $secretName]);
-
             return true;
 
         } catch (AwsException $e) {
