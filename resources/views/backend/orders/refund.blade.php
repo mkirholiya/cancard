@@ -1,17 +1,6 @@
 @extends('admin.adminmaster')
 @section('admincontent')
 
-@php
-    $statusMap = [
-        'succeeded' => ['color' => 'success',   'icon' => 'bx-check-circle'],
-        'pending'   => ['color' => 'warning',   'icon' => 'bx-time-five'],
-        'failed'    => ['color' => 'danger',    'icon' => 'bx-x-circle'],
-        'cancelled' => ['color' => 'danger',    'icon' => 'bx-x-circle'],
-        'refunded'  => ['color' => 'dark',      'icon' => 'bx-revision'],
-    ];
-    $orderSm = $statusMap[$order->status] ?? ['color' => 'secondary', 'icon' => 'bx-circle'];
-@endphp
-
 {{-- ─── PAGE-SCOPED STYLES ──────────────────────────────────── --}}
 @push('styles')
 <style>
@@ -161,8 +150,8 @@
                             @endif
                         </p>
                     </div>
-                    <span class="rf-status-badge badge-soft-{{ $orderSm['color'] }} ml-3">
-                        <i class="bx {{ $orderSm['icon'] }}"></i>
+                    <span class="rf-status-badge badge-soft-{{ $statusMeta['color'] }} ml-3">
+                        <i class="bx {{ $statusMeta['icon'] }}"></i>
                         {{ ucfirst(str_replace('_', ' ', $order->status)) }}
                     </span>
                 </div>
@@ -208,7 +197,7 @@
                         <h6 class="rf-card-header-title">
                             <i class="bx bx-receipt"></i> Order Summary
                         </h6>
-                        <span class="badge badge-soft-{{ $orderSm['color'] }} font-size-11">
+                        <span class="badge badge-soft-{{ $statusMeta['color'] }} font-size-11">
                             {{ ucfirst(str_replace('_', ' ', $order->status)) }}
                         </span>
                     </div>

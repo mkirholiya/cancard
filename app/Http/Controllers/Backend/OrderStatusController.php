@@ -36,7 +36,7 @@ class OrderStatusController extends Controller
                         'id' => $status->id,
                         'label' => $status->label,
                         'badge_color' => $status->badge_color ?: 'secondary',
-                        'icon' => $status->icon ?: 'bx-circle',
+                        'icon' => $status->icon ?: null,
                         'sort_order' => (int) $status->sort_order,
                         'is_active' => $status->is_active ? 1 : 0,
                     ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
@@ -51,7 +51,7 @@ class OrderStatusController extends Controller
                 $actions .= '</div>';
 
                 $color = $status->badge_color ?: 'secondary';
-                $iconClass = $status->icon ?: 'bx-circle';
+                $iconClass = $status->icon ?: null;
                 $data[] = [
                     'id' => $status->id,
                     'code' => e($status->code),

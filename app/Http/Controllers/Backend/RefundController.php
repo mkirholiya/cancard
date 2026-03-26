@@ -7,6 +7,7 @@ use App\Http\Requests\Backend\RefundRequest;
 use App\Mail\RefundMail;
 use App\Models\Order;
 use App\Models\OrderPayment;
+use App\Models\OrderStatus;
 use App\Models\Refund;
 use App\Services\RefundService;
 use Illuminate\Http\Request;
@@ -132,12 +133,22 @@ class RefundController extends Controller
         $totalRefunded = $refunds->where('status', 'succeeded')->sum('amount');
         $refundable    = max(0, $order->totalamount - $totalRefunded);
 
+        $statusMeta = ['color' => 'secondary', 'icon' => 'bx-circle'];
+        $statusRow = OrderStatus::query()
+            ->where('code', strtolower((string) $order->status))
+            ->first();
+        if ($statusRow) {
+            $statusMeta['color'] = $statusRow->badge_color ?: 'secondary';
+            $statusMeta['icon'] = $statusRow->icon ?: 'bx-circle';
+        }
+
         return view('backend.orders.refund', compact(
             'order',
             'payment',
             'refunds',
             'totalRefunded',
-            'refundable'
+            'refundable',
+            'statusMeta'
         ));
     }
 
