@@ -187,7 +187,7 @@
                         </li>
                         @endforeach
 
-                        <li aria-haspopup="true"><a href="{{route('servicesupport')}}" class="{{Request::routeIs('servicesupport')? 'menuactive':''}}">Service & Support</a></li>
+                        <li aria-haspopup="true"><a href="{{route('servicesupport')}}" class="{{Request::routeIs('servicesupport')? 'menuactive':''}}">Support</a></li>
                         <li aria-haspopup="true"><a href="{{route('store')}}" class="{{Request::routeIs('store')? 'menuactive':''}}">E-Store</a></li>
                         <!--<li aria-haspopup="true"><a href="{{route('aboutus')}}">About Us</a></li>-->
                         <li aria-haspopup="true"><a href="{{route('contactus')}}" class="{{Request::routeIs('contactus')? 'menuactive':''}}">Contact Us</a></li>
@@ -287,7 +287,7 @@
 
                                     </div>
                                 </li>
-                                <li class=""><a href="{{route('servicesupport')}}">Service & Support</a></li>
+                                <li class=""><a href="{{route('servicesupport')}}">Support</a></li>
                                 <li class=""><a href="{{route('store')}}">E-Store</a></li>
                                 <li class=""><a href="{{route('aboutus')}}">About</a></li>
                                 <li class=""><a href="{{route('contactus')}}">Contact</a></li>

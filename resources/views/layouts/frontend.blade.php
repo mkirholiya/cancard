@@ -208,7 +208,7 @@
                     {{-- Static Menus --}}
                     <li class="mb-2">
                         <a href="{{ route('servicesupport') }}" class="d-flex justify-content-between align-items-center py-2 font-weight-medium">
-                            Service & Support
+                            Support
                         </a>
                     </li>
 
@@ -497,7 +497,7 @@
                     @endforeach
 
                     <li class="nav-item">
-                        <a class="nav-link {{ Request::routeIs('servicesupport') ? 'menuactive' : '' }}" href="{{ route('servicesupport') }}">Service & Support</a>
+                        <a class="nav-link {{ Request::routeIs('servicesupport') ? 'menuactive' : '' }}" href="{{ route('servicesupport') }}">Support</a>
                     </li>
 
                     <li class="nav-item">
@@ -512,11 +512,13 @@
                             My Quote (<span id="myquotecount" class="myquotecount" style="right:-12px">0</span>)
                         </a>
                     </li>
+                    {{-- AI Product Request — re-enable nav + @include('frontend.partials.request_product') + search_product button when ready
                     <li class="nav-item">
                         <a class="nav-link position-relative " href="#" data-toggle="modal" data-target="#requestProductModal">
                             AI Product Request
                         </a>
                     </li>
+                    --}}
                     @auth
                     <li class="nav-item">
                         <a href="#" data-toggle="modal" data-target="#uploadPOModal" class="btn btn-primary text-white rounded-pill py-1 px-2 mt-2" style="font-size: 14px">Upload PO</a>
@@ -717,7 +719,7 @@
                     <ul class="footer-links">
                         <li><a href="{{ route('aboutus') }}">About Us</a></li>
                         {{-- <li><a href="{{ route('requestquotelist') }}">My Quote</a></li> --}}
-                        <li><a href="{{ route('servicesupport') }}">Service & Support</a></li>
+                        <li><a href="{{ route('servicesupport') }}">Support</a></li>
                         {{-- <li><a href="{{ route('store') }}">E-Service</a></li> --}}
                         {{-- <li><a href="{{ route('store') }}">E-Stores</a></li> --}}
                         {{-- <li><a href="{{ route('news') }}">News & Events</a></li> --}}
@@ -871,7 +873,7 @@
         });
     </script>
 
-    @include('frontend.partials.request_product')
+    {{-- @include('frontend.partials.request_product') --}}
 
     <script type="text/javascript">
         var vsid = "si275232896dfb8";

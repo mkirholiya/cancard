@@ -48,7 +48,7 @@
            Did not find? Submit a request for a product you are looking for!
         </p>
 
-        <a href="#" data-toggle="modal" data-target="#requestProductModal" class="btn btn-danger mb-4 rounded-pill text-white px-3">
+        <a href="{{ route('contactus') }}" class="btn btn-danger mb-4 rounded-pill text-white px-3">
             Request Product
         </a>
     </div>
