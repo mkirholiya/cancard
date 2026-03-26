@@ -30,7 +30,6 @@
                         <th>Key</th>
                         <th>Value</th>
                         <th>Default</th>
-                        <th>Updated</th>
                         <th data-priority="1">Actions</th>
                     </tr>
                 </thead>
@@ -111,7 +110,6 @@ const SettingsAdmin = {
                 { data: 'key', name: 'key' },
                 { data: 'value', name: 'value', orderable: false, searchable: true },
                 { data: 'is_default', name: 'is_default', orderable: false, searchable: false, width: '90px' },
-                { data: 'updated_at', name: 'updated_at', width: '140px' },
                 {
                     data: 'actions',
                     name: 'actions',

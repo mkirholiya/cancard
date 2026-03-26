@@ -28,7 +28,6 @@
                                 <i class="mdi mdi-drag-vertical text-muted"></i>
                             @endcan
                         </th>
-                        <th>Code</th>
                         <th>Label</th>
                         <th>Icon</th>
                         <th>Badge color</th>
@@ -83,7 +82,8 @@
                     </div>
                     <div class="mb-3">
                         <label for="order-status-sort" class="form-label">Sort order</label>
-                        <input type="number" class="form-control" id="order-status-sort" name="sort_order" value="0" min="0">
+                        <input type="number" class="form-control" id="order-status-sort" name="sort_order" min="0"
+                               placeholder="Leave empty to assign automatically">
                     </div>
                     <div class="mb-0">
                         <input type="hidden" name="is_active" value="0">
@@ -148,7 +148,6 @@ const OrderStatusAdmin = {
                 visible: this.canReorder,
                 render: () => '<span class="order-status-drag-handle text-muted" title="Drag to reorder"><i class="mdi mdi-drag-vertical font-size-18"></i></span>'
             },
-            { data: 'code', name: 'code' },
             { data: 'label', name: 'label' },
             { data: 'icon', name: 'icon', orderable: false, searchable: false },
             { data: 'badge_color', name: 'badge_color', orderable: false, searchable: false },
@@ -274,8 +273,8 @@ const OrderStatusAdmin = {
                 $('<input>', { type: 'hidden', name: '_method', value: 'PUT' }).appendTo($form);
                 $('#order-status-label').val(payload.label || '');
                 $('#order-status-badge-color').val(payload.badge_color || 'secondary');
-                $('#order-status-icon').val(payload.icon || 'bx-circle');
-                $('#order-status-sort').val(payload.sort_order);
+                $('#order-status-icon').val(payload.icon || '');
+                $('#order-status-sort').val(payload.sort_order !== undefined && payload.sort_order !== null ? payload.sort_order : '');
                 $('#order-status-active').prop('checked', Number(payload.is_active) === 1);
                 $('#order-status-code-hint').addClass('d-none');
             } else {
@@ -284,7 +283,8 @@ const OrderStatusAdmin = {
                 $form.attr('action', @json($orderStatusStoreUrl));
                 $form[0].reset();
                 $('#order-status-badge-color').val('secondary');
-                $('#order-status-icon').val('bx-circle');
+                $('#order-status-icon').val('');
+                $('#order-status-sort').val('');
                 $('#order-status-active').prop('checked', true);
                 $('#order-status-code-hint').removeClass('d-none');
             }

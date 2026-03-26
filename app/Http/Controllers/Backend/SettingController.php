@@ -52,7 +52,6 @@ class SettingController extends Controller
                     'is_default' => $setting->is_default
                         ? '<span class="badge badge-soft-success">Yes</span>'
                         : '<span class="badge badge-soft-secondary">No</span>',
-                    'updated_at' => e(optional($setting->updated_at)->format('Y-m-d H:i') ?? ''),
                     'actions' => $actions,
                 ];
             }

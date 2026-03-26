@@ -51,12 +51,14 @@ class OrderStatusController extends Controller
                 $actions .= '</div>';
 
                 $color = $status->badge_color ?: 'secondary';
-                $iconClass = $status->icon ?: null;
+                $iconClass = $status->icon;
+                $iconCell = $iconClass
+                    ? '<i class="bx ' . e($iconClass) . ' font-size-18 text-primary"></i> <span class="text-muted small">' . e($iconClass) . '</span>'
+                    : '<span class="text-muted">—</span>';
                 $data[] = [
                     'id' => $status->id,
-                    'code' => e($status->code),
                     'label' => e($status->label),
-                    'icon' => '<i class="bx ' . e($iconClass) . ' font-size-18 text-primary"></i> <span class="text-muted small">' . e($iconClass) . '</span>',
+                    'icon' => $iconCell,
                     'badge_color' => '<span class="badge bg-' . e($color) . '">' . e($color) . '</span>',
                     'is_active' => $status->is_active
                         ? '<span class="badge badge-soft-success">Active</span>'
@@ -102,9 +104,18 @@ class OrderStatusController extends Controller
     {
         $data = $request->validated();
         $data['code'] = $this->makeUniqueCodeFromLabel($data['label']);
-        if ((int) ($data['sort_order'] ?? 0) === 0) {
+
+        $sortOrder = $data['sort_order'] ?? null;
+        if ($sortOrder === null || (int) $sortOrder === 0) {
             $data['sort_order'] = (int) (OrderStatus::query()->max('sort_order') ?? 0) + 10;
+        } else {
+            $data['sort_order'] = (int) $sortOrder;
         }
+
+        if (! isset($data['icon']) || $data['icon'] === '') {
+            $data['icon'] = null;
+        }
+
         OrderStatus::create($data);
 
         return response()->json([
@@ -118,7 +129,14 @@ class OrderStatusController extends Controller
      */
     public function update(OrderStatusRequest $request, OrderStatus $orderStatus): JsonResponse
     {
-        $orderStatus->update($request->validated());
+        $data = $request->validated();
+        if (array_key_exists('sort_order', $data) && $data['sort_order'] === null) {
+            unset($data['sort_order']);
+        }
+        if (array_key_exists('icon', $data) && ($data['icon'] === '' || $data['icon'] === null)) {
+            $data['icon'] = null;
+        }
+        $orderStatus->update($data);
 
         return response()->json([
             'success' => true,

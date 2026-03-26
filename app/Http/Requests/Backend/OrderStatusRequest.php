@@ -32,9 +32,15 @@ class OrderStatusRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $rawSort = $this->input('sort_order');
+        $sortOrder = null;
+        if ($rawSort !== null && $rawSort !== '') {
+            $sortOrder = (int) $rawSort;
+        }
+
         $this->merge([
             'is_active'  => $this->boolean('is_active'),
-            'sort_order' => $this->input('sort_order', 0),
+            'sort_order' => $sortOrder,
         ]);
     }
 
@@ -45,7 +51,6 @@ class OrderStatusRequest extends FormRequest
             'label.unique'         => 'This display label is already in use.',
             'badge_color.required' => 'Choose a badge color.',
             'badge_color.in'       => 'Choose a valid badge color.',
-            'icon.required'        => 'Icon is required.',
             'icon.max'             => 'Icon may not be greater than 255 characters.',
         ];
     }
