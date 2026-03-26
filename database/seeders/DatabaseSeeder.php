@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
     public function run()
     {
         $this->call([
+            SettingsSeeder::class,
             RolePermissionSeeder::class,  // Creates roles and permissions
             AdminUserSeeder::class,       // Creates admin users and assigns roles
             CountrySeeder::class,         // Creates admin countries

@@ -55,8 +55,8 @@ class CheckoutController extends Controller
     public function getShippingRates(Request $request)
     {
         $sessionid    = Session::getId();
-        $fallbackRate = (float) config('services.shipengine.fallback_rate', 15.00);
-        $freeThreshold = (float) config('services.shipengine.free_shipping_threshold', 400.00);
+        $fallbackRate = getSetting('shipping_fallback_rate', 'float', 15.0);
+        $freeThreshold = getSetting('free_shipping_threshold', 'float', 0);
 
         /* ── cart ── */
         $cartItems = Cart::where('sessionid', $sessionid)->get();
@@ -284,7 +284,7 @@ class CheckoutController extends Controller
      */
     private function calculateShippingAmount($shipping): float
     {
-        $fallbackRate = (float) config('services.shipengine.fallback_rate', 15.00);
+        $fallbackRate = getSetting('shipping_fallback_rate', 'float', 15.0);
 
         $selectedRateId = request()->input('shipping_rate');
 
@@ -423,7 +423,7 @@ class CheckoutController extends Controller
 
             // Use fallback tax if API returns zero or fails
             if ($taxAmount == 0) {
-                $fallbackRate = env('TAX_FALLBACK_RATE', 0.13);
+                $fallbackRate = getSetting('tax_fallback_rate', 'float', 0.13);
                 if ($fallbackRate > 0) {
                     $taxAmount = round($amount * $fallbackRate, 2);
                 }
@@ -433,7 +433,7 @@ class CheckoutController extends Controller
 
         } catch (\Exception $e) {
             // Use fallback tax when API fails
-            $fallbackRate = env('TAX_FALLBACK_RATE', 0.13);
+            $fallbackRate = getSetting('tax_fallback_rate', 'float', 0.13);
             if ($fallbackRate > 0) {
                 return round($amount * $fallbackRate, 2);
             }

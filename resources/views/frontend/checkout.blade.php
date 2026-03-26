@@ -381,7 +381,7 @@
     /* ================================================================
        TAX CALCULATION
     ================================================================ */
-    const FALLBACK_TAX_RATE = {{ env('TAX_FALLBACK_RATE', 0.13) }};
+    const FALLBACK_TAX_RATE = {{ getSetting("tax_fallback_rate", "float", 0.13) }};
 
     function calculateTax() {
         const billing = getBillingAddressPayload();
@@ -561,7 +561,7 @@
 
                 } else {
                     /* ─── NO RATES (should not normally reach here) ─── */
-                    const fbRate = parseFloat('{{ config("services.shipengine.fallback_rate", 15) }}');
+                    const fbRate = parseFloat('{{ getSetting("shipping_fallback_rate", "float", 15) }}');
                     $('#shipping-rates-list').html(
                         `<div class="text-muted small mb-1">
                             <i class="fa fa-truck mr-1"></i>Standard shipping rate applied.
@@ -579,7 +579,7 @@
                 const msg = (xhr.responseJSON && xhr.responseJSON.message)
                     ? xhr.responseJSON.message
                     : 'Could not retrieve shipping rates. A standard rate will be applied at checkout.';
-                const fbRate = parseFloat('{{ config("services.shipengine.fallback_rate", 15) }}');
+                const fbRate = parseFloat('{{ getSetting("shipping_fallback_rate", "float", 15) }}');
                 $('#shipping-rates-list').html(
                     `<div class="text-warning small mb-1"><i class="fa fa-exclamation-triangle mr-1"></i>${msg}</div>
                      <input type="hidden" name="shipping_rate" value="0">`

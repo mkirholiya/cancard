@@ -55,8 +55,6 @@ return [
         'api_url' => env('SHIPENGINE_API_URL', 'https://api.shipengine.com'),
         'api_key' => env('SHIPENGINE_API_KEY'),
         'carrier_ids' => env('SHIPENGINE_CARRIER_IDS') ? explode(',', env('SHIPENGINE_CARRIER_IDS')) : [],
-        'fallback_rate' => env('SHIPENGINE_FALLBACK_RATE', 15.00),
-        'free_shipping_threshold' => env('SHIPENGINE_FREE_SHIPPING_THRESHOLD', 400.00),
     ],
 
     'google' => [

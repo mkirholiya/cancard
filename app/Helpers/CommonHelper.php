@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Currency;
+use App\Models\Setting;
 use App\Http\Controllers\Frontend\CurrencyController;
 
 if (!function_exists('formatAmount')) {
@@ -86,5 +87,61 @@ if (!function_exists('formatDate')) {
             default:
                 return $dateObject->format($format);
         }
+    }
+}
+
+if (!function_exists('getSetting')) {
+    /**
+     * Read application settings from the database.
+     *
+     * @param string|array $key Setting key or list of keys
+     * @param string|null $type Use 'float' to cast numeric values, 'array' to JSON-decode a single key
+     * @param mixed $default When a single key has no row, this value is used before casting
+     * @return mixed Scalar, float, decoded array (single key + type array), or key => value map (array input)
+     */
+    function getSetting($key, $type = null, $default = null)
+    {
+        $toFloat = function ($value) {
+            if ($value === null || $value === '') {
+                return 0.0;
+            }
+            return (float) $value;
+        };
+
+        if (is_array($key)) {
+            $rows = Setting::whereIn('key', $key)->pluck('value', 'key')->all();
+            $out = [];
+            foreach ($key as $k) {
+                $out[$k] = array_key_exists($k, $rows) ? $rows[$k] : null;
+            }
+            if ($type === 'float') {
+                foreach ($out as $k => $v) {
+                    $out[$k] = $toFloat($v);
+                }
+            }
+            return $out;
+        }
+
+        $setting = Setting::where('key', $key)->first();
+
+        if (!$setting) {
+            $value = $default;
+        } else {
+            $value = $setting->value;
+        }
+
+        if ($type === 'float') {
+            return $toFloat($value);
+        }
+
+        if ($type === 'array') {
+            if ($value === null || $value === '') {
+                return [];
+            }
+            $decoded = json_decode($value, true);
+            return is_array($decoded) ? $decoded : [];
+        }
+
+        return $value;
     }
 }

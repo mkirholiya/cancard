@@ -247,8 +247,8 @@
                             </a>
                         </li>
                     @endcan
-                    @canany(['admin.currencies.index', 'admin.order-statuses.index'])
-                        <li class="{{ in_array($route, ['admin.currencies.index', 'admin.order-statuses.index'], true) ? 'mm-active' : '' }}">
+                    @canany(['admin.currencies.index', 'admin.order-statuses.index', 'admin.settings.index'])
+                        <li class="{{ in_array($route, ['admin.currencies.index', 'admin.order-statuses.index', 'admin.settings.index'], true) ? 'mm-active' : '' }}">
                             <a href="javascript: void(0);" class="has-arrow waves-effect">
                                 <i class="bx bx-cog"></i>
                                 <span key="t-ecommerce">Settings</span>
@@ -262,6 +262,11 @@
                                 @can('admin.order-statuses.index')
                                     <li class="{{ $route == 'admin.order-statuses.index' ? 'mm-active' : '' }}">
                                         <a href="{{ route('admin.order-statuses.index') }}">Order status</a>
+                                    </li>
+                                @endcan
+                                @can('admin.settings.index')
+                                    <li class="{{ $route == 'admin.settings.index' ? 'mm-active' : '' }}">
+                                        <a href="{{ route('admin.settings.index') }}">Application settings</a>
                                     </li>
                                 @endcan
                             </ul>

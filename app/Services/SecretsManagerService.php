@@ -42,8 +42,6 @@ class SecretsManagerService
 
         // ── ShipEngine ────────────────────────────────────────────────────
         'SHIPENGINE_API_KEY'                 => 'services.shipengine.api_key',
-        'SHIPENGINE_FALLBACK_RATE'           => 'services.shipengine.fallback_rate',
-        'SHIPENGINE_FREE_SHIPPING_THRESHOLD' => 'services.shipengine.free_shipping_threshold',
 
         // ── Google ────────────────────────────────────────────────────────
         'GOOGLE_GEOCODE_API_KEY' => 'services.google.geocode_api_key',

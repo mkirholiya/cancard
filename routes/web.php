@@ -20,6 +20,7 @@ use App\Http\Controllers\Backend\{
     SubscriberController,
     CurrencyController,
     OrderStatusController,
+    SettingController,
     TwoFactorController,
 };
 use App\Http\Controllers\Frontend\{
@@ -157,6 +158,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth:sanctum,admin', 'verif
         Route::resource('currencies', CurrencyController::class);
         Route::post('order-statuses/reorder', [OrderStatusController::class, 'reorder'])->name('order-statuses.reorder');
         Route::resource('order-statuses', OrderStatusController::class)->except(['show', 'create', 'edit']);
+        Route::resource('settings', SettingController::class);
     });
 
     Route::get('/profile', [AdminProfileController::class, 'AdminProfile'])->name('admin.profile');
