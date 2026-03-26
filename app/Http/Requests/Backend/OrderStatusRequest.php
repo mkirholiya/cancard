@@ -24,7 +24,7 @@ class OrderStatusRequest extends FormRequest
                 'max:32',
                 Rule::in(['warning', 'info', 'success', 'danger', 'secondary', 'primary', 'dark']),
             ],
-            'icon'        => ['required', 'string', 'max:255'],
+            'icon'        => ['string', 'max:255'],
             'sort_order'  => 'nullable|integer|min:0|max:1000',
             'is_active'   => 'nullable|boolean',
         ];

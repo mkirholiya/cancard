@@ -16,7 +16,7 @@ class CreateOrderStatusesTable extends Migration
             $table->string('code', 64)->unique();
             $table->string('label')->unique();
             $table->string('badge_color', 32)->default('secondary');
-            $table->string('icon', 255)->default('bx-circle');
+            $table->string('icon', 255)->nullable();
             $table->unsignedSmallInteger('sort_order')->default(0);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
