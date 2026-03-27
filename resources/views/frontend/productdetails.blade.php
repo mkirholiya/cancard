@@ -338,8 +338,12 @@
                                                             Get A Quote
                                                         </button>
                                                     @endif
-                                                    <button type="button" class="btn rounded-sm btn-outline-secondary mb-2 toggle-favorite" data-product="{{ $productdetails->id }}">
-                                                        <i class="{{ $productdetails->favorite ? 'fas text-danger' : 'far' }} fa-heart favorite-icon"></i>
+                                                    <button type="button"
+                                                        class="btn rounded-sm btn-outline-secondary mb-2 toggle-favorite"
+                                                        data-product="{{ $productdetails->id }}"
+                                                        title="{{ auth()->check() ? ($productdetails->favorite ? 'Remove from favorites' : 'Add to favorites') : 'Add to favorites' }}"
+                                                        aria-label="{{ auth()->check() ? ($productdetails->favorite ? 'Remove from favorites' : 'Add to favorites') : 'Add to favorites' }}">
+                                                        <i class="{{ auth()->check() && $productdetails->favorite ? 'fas text-danger' : 'far' }} fa-heart favorite-icon"></i>
                                                     </button>
                                                 </div>
 
@@ -826,9 +830,9 @@
     </script>
     <script>
         $(document).on('click', '.metal-tag-detail-page .toggle-favorite', function () {
-            @if (!auth()->check())
-                return toastr.error('Please login to add items to favorites');
-            @endif
+            @guest
+                return toastr.error('Please login to add this product to your favorites.');
+            @endguest
 
             const $button = $(this);
             const $icon = $button.find('.favorite-icon');
@@ -843,8 +847,14 @@
 
             $.post(url, { _token: '{{ csrf_token() }}' })
                 .done(function (response) {
-                    if (!response || !response.success) return;
+                    if (!response || !response.success) {
+                        if (response && response.message) {
+                            toastr.error(response.message);
+                        }
+                        return;
+                    }
                     $icon.toggleClass('fas far text-danger');
+                    $button.attr('title', isAdding ? 'Remove from favorites' : 'Add to favorites');
                     toastr.success(isAdding ? 'Product added to favorites' : 'Product removed from favorites');
                 })
                 .fail(function (xhr) {

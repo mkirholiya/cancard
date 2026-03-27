@@ -26,21 +26,17 @@ class OrderStatus extends Model
     ];
 
     /**
-     * Labels keyed by code for dropdowns (DB first, then Order constants).
+     * Labels keyed by code for dropdowns (active rows from order_statuses).
+     *
+     * @return array<string, string>
      */
     public static function optionsForSelect(): array
     {
-        $fromDb = static::query()
+        return static::query()
             ->where('is_active', true)
             ->orderBy('sort_order')
             ->orderBy('label')
             ->pluck('label', 'code')
             ->all();
-
-        if (! empty($fromDb)) {
-            return $fromDb;
-        }
-
-        return Order::ORDER_STATUSES;
     }
 }

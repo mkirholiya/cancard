@@ -158,7 +158,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth:sanctum,admin', 'verif
         Route::resource('currencies', CurrencyController::class);
         Route::post('order-statuses/reorder', [OrderStatusController::class, 'reorder'])->name('order-statuses.reorder');
         Route::resource('order-statuses', OrderStatusController::class)->except(['show', 'create', 'edit']);
-        Route::resource('settings', SettingController::class);
+        Route::resource('settings', SettingController::class)->except(['show', 'create', 'edit']);
     });
 
     Route::get('/profile', [AdminProfileController::class, 'AdminProfile'])->name('admin.profile');

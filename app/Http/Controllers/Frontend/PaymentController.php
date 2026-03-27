@@ -117,7 +117,7 @@ class PaymentController extends Controller
             return response()->json(['success' => false, 'message' => 'Order not found.'], 404);
         }
 
-        if (in_array($order->status, ['processing', 'shipped', 'delivered', 'completed'])) {
+        if (! in_array($order->status, ['pending', 'awaiting_payment'], true)) {
             return response()->json([
                 'success'  => true,
                 'message'  => 'Payment already confirmed.',
@@ -232,7 +232,8 @@ class PaymentController extends Controller
             $updateData = [
                 'payment_type' => 'Purchase Order',
                 'purchaseno'   => $request->purchaseno,
-                'status'       => 'processing',
+                // PO is an offline payment method; align with checkout non-card orders (not card / Stripe).
+                'status'       => resolveOrderStatusFromSetting('default_offline_order_status', 'pending'),
             ];
 
             if ($request->hasFile('purchasedoc')) {

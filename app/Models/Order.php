@@ -113,16 +113,4 @@ class Order extends Model
       'id',
     );
   }*/
-
-  public const ORDER_STATUSES = [
-    'pending' => 'Pending',
-    'processing' => 'Processing',
-    'shipped' => 'Shipped',
-    'unshipped' => 'Unshipped',
-    'delivered' => 'Delivered',
-    'completed' => 'Completed',
-    'cancelled' => 'Cancelled',
-    'returned' => 'Returned',
-    'refunded' => 'Refunded',
-  ];
 }

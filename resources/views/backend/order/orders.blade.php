@@ -26,8 +26,8 @@
                             <label class="form-label">Status</label>
                             <select class="form-select" id="status-filter">
                                 <option value="all">All Status</option>
-                                @foreach(App\Models\Order::ORDER_STATUSES as $status)
-                                <option value="{{$status}}">{{$status}}</option>
+                                @foreach(\App\Models\OrderStatus::optionsForSelect() as $code => $label)
+                                <option value="{{ $code }}">{{ $label }}</option>
                                 @endforeach
                             </select>
                         </div>

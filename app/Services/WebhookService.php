@@ -60,7 +60,7 @@ class WebhookService
         }
 
         // Idempotency: skip if already processing/completed
-        if (in_array($order->status, ['processing', 'shipped', 'delivered', 'completed'])) {
+        if (! in_array($order->status, ['pending', 'awaiting_payment'], true)) {
             Log::info('Webhook: payment_intent.succeeded already handled', ['order_id' => $order->id]);
             return;
         }
@@ -90,7 +90,7 @@ class WebhookService
             'payment_intent_id' => $intent->id,
             'stripe_status'     => $intent->status,
             'payment_type'      => 'Online Paid',
-            'status'            => 'processing',
+            'status'            => resolveOrderStatusFromSetting('default_online_order_status', 'processing'),
         ]);
 
         // Send order confirmation emails

@@ -329,19 +329,20 @@
                                                                     @endif
                                                                 @endif
                                                             @endguest
+
                                                             <button type="button" class="btn btn-primary px-3"
                                                                 onclick="addToQuote()">
                                                                 Get A Quote
                                                             </button>
+                                                            <button type="button"
+                                                                class="btn btn-outline-secondary px-3 toggle-favorite ml-2 rounded-pill"
+                                                                data-product="{{ $productdetails->id }}"
+                                                                title="{{ auth()->check() ? ($productdetails->favorite ? 'Remove from favorites' : 'Add to favorites') : 'Add to favorites' }}"
+                                                                aria-label="{{ auth()->check() ? ($productdetails->favorite ? 'Remove from favorites' : 'Add to favorites') : 'Add to favorites' }}">
+                                                                <i class="{{ auth()->check() && $productdetails->favorite ? 'fas text-danger' : 'far' }} fa-heart favorite-icon"></i>
+                                                            </button>
                                                         </div>
-                                                        <div class="mt-3 d-flex">
-                                                            <a href="{{ route('cart') }}" class="text-primary text-decoration-none" id="go-to-cart" data-productdetailid="{{ $productdetails->id }}" style="display: {{ $globalcartitems->contains('productid', $productdetails->id) ? 'block' : 'none' }};">
-                                                                <i class="fas fa-shopping-cart me-1"></i> Go to cart
-                                                            </a>
-                                                            <a href="{{ route('requestquotelist') }}" class="text-primary text-decoration-none ml-4" id="go-to-my-quotes" style="display: {{ $globalquoteitems->contains('productid', $productdetails->id) ? 'block' : 'none' }};">
-                                                                <i class="fas fa-file-alt me-1"></i> Go to my quotes
-                                                            </a>
-                                                        </div>
+
                                                         @if ($productdetails->englishbrochure != '' || $productdetails->frenchbrochure != '')
                                                             <div class="download-btn-block mt-4 d-flex gap-2">
                                                                 <?php $exists = Storage::disk('public')->exists('/uploads/product/brochure/en/' . $productdetails->englishbrochure); ?>
@@ -459,7 +460,11 @@
                                                     <div class="row row-reverse">
                                                         <div class="col-md-12">
                                                             <div class="table-responsive">
-                                                                {!! $productdetails->longdescription !!}
+                                                                @if ($productdetails->longdescription != '')
+                                                                    {!! $productdetails->longdescription !!}
+                                                                @else
+                                                                    <p class="text-muted small mb-0"><i class="fa fa-info-circle mr-1" aria-hidden="true"></i>This product has no description yet.</p>
+                                                                @endif
                                                             </div>
                                                         </div>
                                                     </div>
@@ -490,7 +495,7 @@
                                                             </div>
                                                         @endforeach
                                                     @else
-                                                    <p class="text-muted small mb-0"><i class="fa fa-info-circle mr-1" aria-hidden="true"></i>This product has no reviews yet.</p>
+                                                        <p class="text-muted small mb-0"><i class="fa fa-info-circle mr-1" aria-hidden="true"></i>This product has no reviews yet.</p>
                                                     @endif
 
                                                     <!-- </div> -->
@@ -634,6 +639,40 @@
         };
         $(function() {
             ProductDetailPage.init();
+        });
+    </script>
+    <script>
+        $(document).on('click', '.ps-product--detail .toggle-favorite', function () {
+            @guest
+                return toastr.error('Please login to add this product to your favorites.');
+            @endguest
+
+            const $button = $(this);
+            const $icon = $button.find('.favorite-icon');
+            const productId = $button.data('product');
+            const isAdding = !$icon.hasClass('fas');
+
+            const url = (
+                isAdding
+                    ? '{{ route("favorite.add", "") }}/'
+                    : '{{ route("favorite.remove", "") }}/'
+            ) + productId;
+
+            $.post(url, { _token: '{{ csrf_token() }}' })
+                .done(function (response) {
+                    if (!response || !response.success) {
+                        if (response && response.message) {
+                            toastr.error(response.message);
+                        }
+                        return;
+                    }
+                    $icon.toggleClass('fas far text-danger');
+                    $button.attr('title', isAdding ? 'Remove from favorites' : 'Add to favorites');
+                    toastr.success(isAdding ? 'Product added to favorites' : 'Product removed from favorites');
+                })
+                .fail(function (xhr) {
+                    toastr.error((xhr.responseJSON && xhr.responseJSON.message) || 'Favorite action failed');
+                });
         });
     </script>
     <script>

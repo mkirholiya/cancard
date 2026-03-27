@@ -859,7 +859,11 @@ class CheckoutController extends Controller
                     'order_date'       => now()->format('d F Y'),
                     'order_month'      => now()->format('F'),
                     'order_year'       => now()->format('Y'),
-                    'status'           => 'pending',
+                    // Checkout always posts payment_type=ONLINE here; user chooses card vs PO on the payment step.
+                    // Pre-pay status stays pending until PaymentService/Webhook (card) or processPurchaseOrder (PO).
+                    'status'           => $request->payment_type === 'ONLINE'
+                        ? 'pending'
+                        : resolveOrderStatusFromSetting('default_offline_order_status', 'pending'),
                     'created_at'       => now(),
                 ]);
 
@@ -940,7 +944,7 @@ class CheckoutController extends Controller
                 // PaymentController::confirm() and processPurchaseOrder() clear it on success.
                 return response()->json([
                     'success'  => true,
-                    'message'  => 'Order created. Redirecting to payment…',
+                    'message'  => 'Redirecting to payment...',
                     'redirect' => route('checkout.payment', $orderId),
                 ]);
             });

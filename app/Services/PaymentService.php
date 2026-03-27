@@ -123,7 +123,7 @@ class PaymentService
                 'payment_intent_id' => $intent->id,
                 'stripe_status'     => $intent->status,
                 'payment_type'      => 'Online Paid',
-                'status'            => 'processing',
+                'status'            => resolveOrderStatusFromSetting('default_online_order_status', 'processing'),
             ]);
 
             Log::info('Payment confirmed', [

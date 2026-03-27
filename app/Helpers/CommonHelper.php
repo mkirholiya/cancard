@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Currency;
+use App\Models\OrderStatus;
 use App\Models\Setting;
 use App\Http\Controllers\Frontend\CurrencyController;
 
@@ -143,5 +144,26 @@ if (!function_exists('getSetting')) {
         }
 
         return $value;
+    }
+}
+
+if (!function_exists('resolveOrderStatusFromSetting')) {
+    /**
+     * Read an order status code from settings and ensure it exists on order_statuses (active).
+     * Falls back when the row is missing, empty, or the code is invalid/inactive.
+     */
+    function resolveOrderStatusFromSetting(string $settingKey, string $fallbackCode): string
+    {
+        $code = getSetting($settingKey, 'string', $fallbackCode);
+        if ($code === null || $code === '') {
+            $code = $fallbackCode;
+        }
+
+        $exists = OrderStatus::query()
+            ->where('code', $code)
+            ->where('is_active', true)
+            ->exists();
+
+        return $exists ? $code : $fallbackCode;
     }
 }
