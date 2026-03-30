@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Backend\RegisterRequest;
+use App\Http\Requests\Frontend\LoginValidation;
 use App\Http\Requests\Frontend\ProfileRequest;
 use App\Http\Requests\Frontend\AddressRequest;
 use App\Http\Requests\Frontend\BillingAddressRequest;
@@ -392,18 +393,9 @@ class UserController extends Controller
         return redirect()->route('login')->with('success', $successMessage);
     }
 
-    public function customlogin(Request $request)
+    public function customlogin(LoginValidation $request)
     {
-        $request->validate(
-            [
-                'email' => 'required',
-                'password' => 'required',
-            ],
-            [
-                'email.required' => 'Email Required',
-                'password.required' => 'Password Required',
-            ]
-        );
+        $wantsJson = $request->wantsStorefrontLoginJson();
 
         $email = $request->email;
         $password = $request->password;
@@ -413,27 +405,58 @@ class UserController extends Controller
             ->first();
 
         if (!$user) {
-            return back()->withErrors('User email and password do not match');
+            if ($wantsJson) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'User email and password do not match.',
+                ], 422);
+            }
+
+            return back()->withErrors('User email and password do not match')->withInput();
         }
 
         if ($user->status != 1) {
             $state = $user->status == 2 ? 'pending for approval' : 'inactive';
-            return back()->withErrors("Your account is {$state}. Please contact us for further query");
+            $msg = "Your account is {$state}. Please contact us for further assistance.";
+            if ($wantsJson) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $msg,
+                ], 422);
+            }
+
+            return back()->withErrors($msg)->withInput();
         }
 
         if (!Hash::check($password, $user->password)) {
-            return back()->withErrors('User email and password do not match');
+            if ($wantsJson) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'User email and password do not match.',
+                ], 422);
+            }
+
+            return back()->withErrors('User email and password do not match')->withInput();
         }
 
         $previousSessionId = Session::getId();
 
-        Auth::login($user);
+        Auth::login($user, $request->boolean('remember'));
 
         Cart::mergeGuestSessionInto($previousSessionId, Session::getId());
 
-        // Set user's currency preference in session
         if ($user->currency) {
             session(['user_currency' => $user->currency]);
+        }
+
+        if ($wantsJson) {
+            $redirectUrl = Session::pull('url.intended', route('orders'));
+
+            return response()->json([
+                'success' => true,
+                'message' => 'You have signed in successfully.',
+                'redirect_url' => $redirectUrl,
+            ]);
         }
 
         return redirect()->intended('orders');

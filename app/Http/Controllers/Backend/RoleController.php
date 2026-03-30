@@ -8,6 +8,7 @@ use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class RoleController extends Controller
 {
@@ -21,16 +22,21 @@ class RoleController extends Controller
 
     public function index()
     {
-        $roles = Role::orderBy('id', 'DESC')->get();
-        $permissions = Permission::orderBy('name', 'asc')->get();
-        return view('backend.role.index', compact('roles', 'permissions'));
+        $roles = Role::where('guard_name', 'admin')
+            ->withCount('permissions')
+            ->orderByRaw("name = 'superadmin' DESC")
+            ->orderBy('name')
+            ->get();
+
+        return view('backend.role.index', compact('roles'));
     }
 
     public function create()
     {
-        $permissions = Permission::orderBy('name', 'asc')->get();
-        $roles = Role::orderBy('name', 'asc')->get();
-        return view('backend.role.create', compact('permissions', 'roles'));
+        $permissionGroups = $this->permissionGroupsForForm();
+        $totalPermissions = array_sum(array_map('count', $permissionGroups));
+
+        return view('backend.role.create', compact('permissionGroups', 'totalPermissions'));
     }
 
     public function store(RoleRequest $request)
@@ -58,8 +64,11 @@ class RoleController extends Controller
 
     public function edit(Role $role)
     {
-        $permissions = Permission::orderBy('name', 'asc')->get();
-        return view('backend.role.edit', compact('role', 'permissions'));
+        $permissionGroups = $this->permissionGroupsForForm();
+        $selectedPermissionIds = $role->permissions->pluck('id');
+        $totalPermissions = array_sum(array_map('count', $permissionGroups));
+
+        return view('backend.role.edit', compact('role', 'permissionGroups', 'selectedPermissionIds', 'totalPermissions'));
     }
 
     public function update(RoleRequest $request, Role $role)
@@ -73,7 +82,6 @@ class RoleController extends Controller
 
             $role->update([
                 'name' => strtolower($request->name),
-                'status' => $request->status,
             ]);
 
             $role->syncPermissions($request->permissions);
@@ -111,5 +119,49 @@ class RoleController extends Controller
             DB::rollBack();
             return redirect()->route('admin.roles.index')->with(['message' => 'Error deleting role: ' . $e->getMessage(), 'alert-type' => 'error']);
         }
+    }
+
+    /**
+     * Group admin permissions as [ resourceKey => [ action => Permission ] ].
+     * Resource is everything after "admin." except the final segment (action).
+     */
+    protected function permissionGroupsForForm(): array
+    {
+        $permissions = Permission::where('guard_name', 'admin')->orderBy('name')->get();
+        $groups = [];
+
+        foreach ($permissions as $permission) {
+            $name = $permission->name;
+            if (! Str::startsWith($name, 'admin.')) {
+                if (! isset($groups['_other'])) {
+                    $groups['_other'] = [];
+                }
+                $groups['_other'][$name] = $permission;
+
+                continue;
+            }
+
+            $rest = substr($name, 6);
+            $segments = explode('.', $rest);
+            if (count($segments) < 2) {
+                if (! isset($groups['_other'])) {
+                    $groups['_other'] = [];
+                }
+                $groups['_other'][$name] = $permission;
+
+                continue;
+            }
+
+            $action = array_pop($segments);
+            $resource = implode('.', $segments);
+            if (! isset($groups[$resource])) {
+                $groups[$resource] = [];
+            }
+            $groups[$resource][$action] = $permission;
+        }
+
+        ksort($groups);
+
+        return $groups;
     }
 }

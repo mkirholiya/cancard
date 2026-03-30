@@ -29,9 +29,6 @@ class LoginResponse implements LoginResponseContract
     public function toResponse($request)
 
     {
-        // logout web guard to prevent users login to admin dashboard
-        auth('web')->logout();
-
         return $request->wantsJson()
 
                     ? response()->json(['two_factor' => false])

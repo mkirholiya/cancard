@@ -16,6 +16,9 @@ class CreateUsersTable extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->string('company')->nullable();
+            $table->string('posttitle')->nullable();
+            $table->string('phoneno')->nullable();
             $table->boolean('terms_check')->nullable();
             $table->string('username')->nullable()->unique();
             $table->string('email')->unique();
@@ -27,6 +30,7 @@ class CreateUsersTable extends Migration
             $table->enum('industry_type', ['Healthcare', 'Industrial', 'all'])->nullable();
             $table->enum('account_type', ['Business', 'Individual'])->nullable();
             $table->tinyInteger('status')->default(2)->comment('2: pending, 1: active, 0: inactive');
+            $table->tinyInteger('actionstatus')->nullable()->default(1);
             $table->timestamps();
             $table->softDeletes();
         });

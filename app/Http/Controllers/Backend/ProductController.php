@@ -26,7 +26,7 @@ class ProductController extends Controller
         $this->middleware('permission:admin.products.edit', ['only' => ['updateproduct']]);
         $this->middleware('permission:admin.products.delete', ['only' => ['deleteproduct']]);
         $this->middleware('permission:admin.products.export', ['only' => ['exportproducts']]);
-        $this->middleware('permission:admin.products.pricingimport', ['only' => ['productpricingimport','productpricingimportprocess']]);
+        $this->middleware('permission:admin.products.import', ['only' => ['productpricingimport','productpricingimportprocess']]);
     }
 
     public function productlist(Request $request)

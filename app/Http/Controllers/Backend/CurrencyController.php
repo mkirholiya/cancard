@@ -9,6 +9,14 @@ use Illuminate\Http\Request;
 
 class CurrencyController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:admin.currencies.index')->only(['index']);
+        $this->middleware('permission:admin.currencies.create')->only(['create', 'store']);
+        $this->middleware('permission:admin.currencies.edit')->only(['update']);
+        $this->middleware('permission:admin.currencies.delete')->only(['destroy']);
+    }
+
     /**
      * Display a listing of the currencies.
      */

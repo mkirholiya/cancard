@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
+use Tests\Feature\Frontend\FrontendFeatureTestCase;
 
-class ExampleTest extends TestCase
+class ExampleTest extends FrontendFeatureTestCase
 {
+
     /**
      * A basic test example.
      *

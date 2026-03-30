@@ -12,70 +12,45 @@ class CreateAddressFromUserTable extends Migration
      */
     public function up()
     {
-        /*
-        |--------------------------------------------------------------------------
-        | OPTIONAL: Create addresses table (use only if table does not exist)
-        |--------------------------------------------------------------------------
-        |
-        | Uncomment this block if you are creating the addresses table fresh.
-        |
-        */
-        /*
-        Schema::create('addresses', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->string('firstname')->nullable();
-            $table->string('lastname')->nullable();
-            $table->string('address1');
-            $table->string('address2')->nullable();
-            $table->string('city')->nullable();
-            $table->string('province')->nullable();
-            $table->string('zipcode')->nullable();
-            $table->string('country')->nullable();
-            $table->enum('address_type', ['billing', 'shipping']);
-            $table->boolean('set_default')->default(false);
-            $table->boolean('migrated_from_users')->default(false);
-            $table->timestamps();
-        });
-        */
-
-        /*
-        |--------------------------------------------------------------------------
-        | OPTIONAL: Drop addresses table completely
-        |--------------------------------------------------------------------------
-        |
-        | Uncomment ONLY if the table was created in this migration.
-        |
-        */
-        // Schema::dropIfExists('addresses');
-
-        /*
-        |--------------------------------------------------------------------------
-        | Ensure required columns exist (safe for existing table)
-        |--------------------------------------------------------------------------
-        */
-        Schema::table('addresses', function (Blueprint $table) {
-
-            if (!Schema::hasColumn('addresses', 'firstname')) {
-                $table->string('firstname')->nullable()->after('user_id');
+        if (! Schema::hasTable('addresses')) {
+            Schema::create('addresses', function (Blueprint $table) {
+                $table->id();
+                $table->unsignedBigInteger('user_id');
+                $table->string('firstname')->nullable();
+                $table->string('lastname')->nullable();
+                $table->string('address1')->nullable();
+                $table->string('address2')->nullable();
+                $table->string('city')->nullable();
+                $table->string('province')->nullable();
+                $table->string('zipcode')->nullable();
+                $table->string('country')->nullable();
+                $table->string('address_type')->default('billing');
+                $table->boolean('set_default')->default(false);
+                $table->boolean('migrated_from_users')->default(false);
+                $table->timestamps();
+            });
+        } else {
+            if (! Schema::hasColumn('addresses', 'firstname')) {
+                Schema::table('addresses', function (Blueprint $table) {
+                    $table->string('firstname')->nullable();
+                });
             }
-
-            if (!Schema::hasColumn('addresses', 'lastname')) {
-                $table->string('lastname')->nullable()->after('firstname');
+            if (! Schema::hasColumn('addresses', 'lastname')) {
+                Schema::table('addresses', function (Blueprint $table) {
+                    $table->string('lastname')->nullable();
+                });
             }
-
-            if (!Schema::hasColumn('addresses', 'address_type')) {
-                $table->enum('address_type', ['billing', 'shipping'])
-                      ->default('billing')
-                      ->after('country');
+            if (! Schema::hasColumn('addresses', 'address_type')) {
+                Schema::table('addresses', function (Blueprint $table) {
+                    $table->string('address_type')->default('billing');
+                });
             }
-
-            if (!Schema::hasColumn('addresses', 'migrated_from_users')) {
-                $table->boolean('migrated_from_users')
-                      ->default(false)
-                      ->after('address_type');
+            if (! Schema::hasColumn('addresses', 'migrated_from_users')) {
+                Schema::table('addresses', function (Blueprint $table) {
+                    $table->boolean('migrated_from_users')->default(false);
+                });
             }
-        });
+        }
 
         $this->migrateAddresses();
     }

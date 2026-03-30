@@ -5,6 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="customer-auth" content="{{ auth()->check() ? '1' : '0' }}">
     <title>@yield('title', 'Cancard Inc. | Healthcare & Industrial Solutions')</title>
     <meta name="description" content="@yield('description', 'Cancard Inc. delivers advanced healthcare and industrial solutions, including medical carts and workstations designed for safety, mobility, and performance.')">
     <meta name="keywords" content="@yield('metakeywords', '')">
@@ -238,8 +239,10 @@
                 </ul>
                 @guest
                     <div class="border-top pt-3">
-                        <a href="{{ route('login') }}" class="d-inline mb-2"><img src="{{ asset('assets/images/icons/User.svg') }}" alt="User" /> Login </a> /
-                        <a href="{{ route('register') }}" class="d-inline mb-2">Sign Up</a>
+                        <a href="{{ route('login') }}" class="d-inline-flex align-items-center mb-2">
+                            <img src="{{ asset('assets/images/icons/User.svg') }}" alt="" width="20" height="20" class="mr-1" />
+                            Sign in
+                        </a>
                     </div>
                 @endguest
             </div>
@@ -270,7 +273,7 @@
                     </button>
                     <a href="#" id="mobileSearchToggle" class="pl-2" aria-controls="mobileSearch"
                         aria-expanded="false"><img src="{{ asset('/assets/images/icons/search.svg') }}" alt="Search" height="18"></a>
-                    <a href="{{ route('login') }}" class="pl-1"><img src="{{ asset('assets/images/icons/User.svg') }}" alt="User" height="22"></a>
+                    <a href="{{ route('login') }}" class="pl-1" title="Sign in" aria-label="Sign in"><img src="{{ asset('assets/images/icons/User.svg') }}" alt="" height="22"></a>
                 </div>
             </div>
             <div class="mobile-search collapse" id="mobileSearch">
@@ -363,13 +366,12 @@
                     <div>
                         @guest
                         {{-- <img src="{{ asset('assets/images/icons/User.svg') }}" alt="User" /> --}}
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6" style="width:18px;">
+                        <a href="{{ route('login') }}" class="d-inline-flex align-items-center mr-4 text-body" title="Sign in">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 mr-1" style="width:18px;" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
                         </svg>
-                        <a href="{{ route('login') }}" class="mr-1">
-                            Login
-                        </a>/
-                        <a href="{{ route('register') }}" class="mr-4">Sign Up</a>
+                            Sign in
+                        </a>
                         @endguest
 
                         <span>
@@ -1235,6 +1237,10 @@
 
         $(document).on('click', '.save-for-later-btn', function(e) {
             e.preventDefault();
+            if ($('meta[name="customer-auth"]').attr('content') !== '1') {
+                toastr.info('Please log in to save items for later.');
+                return;
+            }
             var cartId = $(this).data('id');
             if (!cartId) {
                 return;

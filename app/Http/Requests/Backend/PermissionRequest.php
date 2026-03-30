@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Backend;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class PermissionRequest extends FormRequest
 {
@@ -13,7 +14,10 @@ class PermissionRequest extends FormRequest
 
     public function rules()
     {
-        $id = $this->route('permission');
+        $permission = $this->route('permission');
+        $permissionId = $permission instanceof \Spatie\Permission\Models\Permission
+            ? $permission->getKey()
+            : null;
 
         return [
             'name' => [
@@ -21,10 +25,12 @@ class PermissionRequest extends FormRequest
                 'string',
                 'min:3',
                 'max:255',
-                'unique:permissions,name,' . $id,
-                'regex:/^[a-z]+\.[a-z]+\.[a-z]+$/u',
+                'regex:/^admin(\.[a-z0-9-]+)+$/i',
+                Rule::unique('permissions', 'name')
+                    ->where('guard_name', 'admin')
+                    ->ignore($permissionId),
             ],
-            'guard_name' => 'required|string|max:255',
+            'guard_name' => 'required|string|in:admin',
         ];
     }
 
@@ -36,10 +42,10 @@ class PermissionRequest extends FormRequest
             'name.min' => 'Name must be minimum 3 characters.',
             'name.max' => 'Name must be maximum 255 characters.',
             'name.unique' => 'Name already exists.',
-            'name.regex' => 'Name must be in valid format (e.g. admin.user.create).',
+            'name.regex' => 'Name must be in valid format (e.g. admin.users.create).',
             'guard_name.required' => 'Please enter guard name.',
             'guard_name.string' => 'Guard name must be string.',
-            'guard_name.max' => 'Guard name must be maximum 255 characters.',
+            'guard_name.in' => 'Guard must be admin.',
         ];
     }
 }

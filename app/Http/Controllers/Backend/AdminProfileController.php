@@ -43,8 +43,12 @@ class AdminProfileController extends Controller
         if(Hash::check($request->currentpassword,$hashedpassword)){
             $admindata->password=Hash::make($request->password);
             $admindata->save();
-            Auth::logout();
-            return redirect()->route('admin.logout');
+            Auth::guard('admin')->logout();
+            $request->session()->regenerateToken();
+            return redirect()->route('admin.login')->with([
+                'message' => 'Password updated successfully. Please log in again.',
+                'action' => 'success',
+            ]);
         }
         else{
             $notification=array(

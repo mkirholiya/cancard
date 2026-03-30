@@ -118,8 +118,6 @@
                                 @csrf
                                 <input type="hidden" name="order_id" value="{{ $order->id }}">
 
-                                <div id="po-message" class="alert d-none mb-3"></div>
-
                                 <div class="form-group">
                                     <label class="font-weight-bold">PO Number</label>
                                     <input type="text" name="purchaseno" class="form-control"
@@ -142,7 +140,7 @@
                                     </div>
                                 </div>
 
-                                <div class="form-check mb-3">
+                                <div class="form-check mb-2">
                                     <input class="form-check-input" type="checkbox" id="accept-po">
                                     <label class="form-check-label small" for="accept-po">
                                         I have read and agree to the
@@ -150,6 +148,9 @@
                                         and <a href="{{ route('privacypolicy') }}" target="_blank">Privacy Policy</a> *
                                     </label>
                                 </div>
+
+                                {{-- PO / terms errors: directly under the checkbox so users see what to fix --}}
+                                <div id="po-message" class="alert d-none mb-3" role="alert"></div>
 
                                 <button type="submit" id="btn-submit-po"
                                         class="btn btn-success btn-block py-3"
@@ -395,8 +396,13 @@
        PURCHASE ORDER – helpers
     ================================================================ */
     function showPoMsg(msg, type = 'danger') {
-        $('#po-message').removeClass('d-none alert-danger alert-success alert-warning')
+        const $el = $('#po-message');
+        $el.removeClass('d-none alert-danger alert-success alert-warning')
             .addClass('alert-' + type).text(msg);
+        const el = $el[0];
+        if (el && typeof el.scrollIntoView === 'function') {
+            el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
     }
 
     function resetPoBtn() {

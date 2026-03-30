@@ -401,6 +401,13 @@ class CartController extends Controller
             }
         }
 
+        // Matches cart.blade.php: shipping/tax are finalized at checkout (shown even when coupon applies).
+        $cartShippingTaxNotice = '
+                <div class="d-flex justify-content-between mb-2 text-muted small">
+                    <span>Shipping &amp; Tax</span>
+                    <span>Calculated at checkout</span>
+                </div>';
+
         // Check for coupon
         if (Session::has('coupon')) {
             $couponname = session('coupon.coupon_name');
@@ -420,7 +427,8 @@ class CartController extends Controller
                 <div class="d-flex justify-content-between mb-2 text-success">
                     <span>Coupon (' . $couponname . ')</span>
                     <strong>- ' . formatAmount($discount_amount) . '</strong>
-                </div>
+                </div>' .
+                $cartShippingTaxNotice . '
                 <hr>
                 <div class="d-flex justify-content-between font-weight-bold">
                     <span>Total Amount</span>
@@ -437,7 +445,8 @@ class CartController extends Controller
                 <div class="d-flex justify-content-between mb-2">
                     <span>Tax</span>
                     <strong>' . formatAmount($taxamount) . '</strong>
-                </div>' : '') . '
+                </div>' : '') .
+                $cartShippingTaxNotice . '
                 <hr>
                 <div class="d-flex justify-content-between font-weight-bold">
                     <span>Total Amount</span>
@@ -623,25 +632,32 @@ class CartController extends Controller
 
     public function CouponApply(Request $request)
     {
-        $coupon = Coupon::where('coupon_name', $request->coupon_name)->first();
+        $rawCode = (string) $request->input('coupon_name', '');
+        $normalizedCode = strtoupper(preg_replace('/\s+/', '', $rawCode));
+
+        if ($normalizedCode === '') {
+            return response()->json(['success' => false, 'message' => 'Please enter a coupon code.']);
+        }
+
+        $coupon = Coupon::whereRaw('LOWER(coupon_name) = ?', [strtolower($normalizedCode)])->first();
 
         if (!$coupon) {
-            return response()->json(['message' => 'Invalid coupon code']);
+            return response()->json(['success' => false, 'message' => 'Invalid coupon code.']);
         }
 
         // Check if coupon is active
         if (!$coupon->status) {
-            return response()->json(['message' => 'Coupon is not active']);
+            return response()->json(['success' => false, 'message' => 'Coupon is not active.']);
         }
 
         $now = Carbon::now();
 
         if ($coupon->start_date && $now->lt(Carbon::parse($coupon->start_date)->startOfDay())) {
-            return response()->json(['message' => 'Coupon is not yet valid']);
+            return response()->json(['success' => false, 'message' => 'Coupon is not yet valid.']);
         }
 
         if ($coupon->coupon_validity && $now->gt(Carbon::parse($coupon->coupon_validity)->endOfDay())) {
-            return response()->json(['message' => 'Coupon has expired']);
+            return response()->json(['success' => false, 'message' => 'Coupon has expired.']);
         }
 
         // Check usage limit
@@ -655,7 +671,7 @@ class CartController extends Controller
         }
 
         if ($coupon->used_count >= $maxUses) {
-            return response()->json(['message' => 'Coupon usage limit reached']);
+            return response()->json(['success' => false, 'message' => 'Coupon usage limit reached.']);
         }
 
         // Get cart items and total
@@ -664,44 +680,51 @@ class CartController extends Controller
 
         // Check minimum spend
         if ($coupon->minimum_spend && $totalAmount < $coupon->minimum_spend) {
-            return response()->json(['message' => "Minimum spend of \${$coupon->minimum_spend} required"]);
+            return response()->json(['success' => false, 'message' => "Minimum spend of \${$coupon->minimum_spend} required."]);
         }
 
+        $restrictedProductIds = array_filter(array_map('intval', (array) $coupon->products));
+        $restrictedCategoryIds = array_filter(array_map('intval', (array) $coupon->categories));
+        $restrictedUserIds = array_filter(array_map('intval', (array) $coupon->users));
+
         // Check product restrictions
-        if ($coupon->products && !empty($coupon->products)) {
+        if (!empty($restrictedProductIds)) {
             $validProducts = false;
             foreach ($cartItems as $item) {
-                if (in_array($item->product->id, $coupon->products)) {
+                if (!$item->product) {
+                    continue;
+                }
+                if (in_array((int) $item->product->id, $restrictedProductIds, true)) {
                     $validProducts = true;
                     break;
                 }
             }
             if (!$validProducts) {
-                return response()->json(['message' => 'Coupon not applicable to these products']);
+                return response()->json(['success' => false, 'message' => 'Coupon not applicable to these products.']);
             }
         }
 
         // Check category restrictions
-        if ($coupon->categories && !empty($coupon->categories)) {
+        if (!empty($restrictedCategoryIds)) {
             $validCategories = false;
             foreach ($cartItems as $item) {
-                if ($item->product && in_array($item->product->category_id, $coupon->categories)) {
+                if ($item->product && in_array((int) $item->product->category_id, $restrictedCategoryIds, true)) {
                     $validCategories = true;
                     break;
                 }
             }
             if (!$validCategories) {
-                return response()->json(['message' => 'Coupon not applicable to these categories']);
+                return response()->json(['success' => false, 'message' => 'Coupon not applicable to these categories.']);
             }
         }
 
         // Check user restrictions
-        if ($coupon->users && !empty($coupon->users)) {
+        if (!empty($restrictedUserIds)) {
             if (!Auth::check()) {
-                return response()->json(['message' => 'Login required to use this coupon']);
+                return response()->json(['success' => false, 'message' => 'Login required to use this coupon.']);
             }
-            if (!in_array(Auth::id(), $coupon->users)) {
-                return response()->json(['message' => 'Coupon not applicable to your account']);
+            if (!in_array((int) Auth::id(), $restrictedUserIds, true)) {
+                return response()->json(['success' => false, 'message' => 'Coupon not applicable to your account.']);
             }
         }
 
@@ -736,8 +759,8 @@ class CartController extends Controller
         ]);
 
         return response()->json([
-            'validity' => true,
-            'success' => 'Coupon applied successfully'
+            'success' => true,
+            'message' => 'Coupon applied successfully.',
         ]);
     }
 
@@ -768,7 +791,10 @@ class CartController extends Controller
     public function CouponRemove()
     {
         Session::forget('coupon');
-        return response()->json(['success' => 'Coupon Remove Successfully']);
+        return response()->json([
+            'success' => true,
+            'message' => 'Coupon removed successfully.',
+        ]);
     }
 
     public function CartSubTotal()

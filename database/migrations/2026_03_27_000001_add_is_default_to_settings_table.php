@@ -11,8 +11,12 @@ class AddIsDefaultToSettingsTable extends Migration
      */
     public function up()
     {
+        if (! Schema::hasTable('settings') || Schema::hasColumn('settings', 'is_default')) {
+            return;
+        }
+
         Schema::table('settings', function (Blueprint $table) {
-            $table->boolean('is_default')->default(false)->after('value');
+            $table->boolean('is_default')->default(false);
         });
     }
 
@@ -21,6 +25,10 @@ class AddIsDefaultToSettingsTable extends Migration
      */
     public function down()
     {
+        if (! Schema::hasTable('settings') || ! Schema::hasColumn('settings', 'is_default')) {
+            return;
+        }
+
         Schema::table('settings', function (Blueprint $table) {
             $table->dropColumn('is_default');
         });

@@ -33,27 +33,26 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        $headerindustries = Application::where('status', '1')->latest()->get();
+        // Queries run inside the composer so PHPUnit can bootstrap before migrations (e.g. sqlite :memory:).
+        View::composer('*', function ($view) {
+            $headerindustries = Application::where('status', '1')->latest()->get();
+            $currencies = Currency::active()->orderBy('currency_name')->get();
+            $currentCurrency = CurrencyController::getCurrentCurrency();
 
-        // Share currencies globally
-        $currencies = Currency::active()->orderBy('currency_name')->get();
-        $currentCurrency = CurrencyController::getCurrentCurrency();
-
-        // View composer for categories and subcategories with user-specific filtering
-        View::composer('*', function ($view) use ($headerindustries, $currencies, $currentCurrency) {
             $userApplications = [];
 
             // Get user applications if logged in
             if (auth('web')->check()) {
-                $userApplications = auth()->user()->applications->pluck('id')->toArray();
+                // Use web guard explicitly: default guard may be "admin" on backend requests.
+                $userApplications = auth('web')->user()->applications->pluck('id')->toArray();
             }
 
             // Determine if filtering should be applied
             $shouldFilter = !empty($userApplications);
 
             // Build base queries
-            $categoriesQuery = Category::where('status', '1')->orderByRaw('ISNULL(sortorder), sortorder ASC');
-            $subcategoriesQuery = Category::where('status', '1')->orderByRaw('ISNULL(sortorder), sortorder ASC');
+            $categoriesQuery = Category::where('status', '1')->orderByRaw('(sortorder IS NULL), sortorder ASC');
+            $subcategoriesQuery = Category::where('status', '1')->orderByRaw('(sortorder IS NULL), sortorder ASC');
 
             if ($shouldFilter) {
                 // Apply application filtering

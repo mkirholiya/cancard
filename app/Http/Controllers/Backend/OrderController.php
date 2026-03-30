@@ -25,8 +25,13 @@ class OrderController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('permission:admin.orders.index')->only(['myorders']);
-        $this->middleware('permission:admin.orders.edit')->only(['orderupdate']);
+        $this->middleware('permission:admin.orders.index')->only(['myorders', 'customerOrders', 'customerQuotes']);
+        $this->middleware('permission:admin.orders.show')->only(['orderdetail', 'orderInvoice']);
+        $this->middleware('permission:admin.orders.edit')->only([
+            'orderupdate',
+            'adminOrderInvoiceTypeUpdate',
+            'updatetrackingdetails',
+        ]);
 
         $this->middleware('permission:admin.quotes.index')->only(['myquotes']);
         $this->middleware('permission:admin.quotes.edit')->only(['myquotedetail']);

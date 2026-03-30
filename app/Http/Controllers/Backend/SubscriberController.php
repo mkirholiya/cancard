@@ -8,6 +8,14 @@ use Illuminate\Http\Request;
 
 class SubscriberController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:admin.subscribers.index')->only(['index']);
+        $this->middleware('permission:admin.subscribers.create')->only(['create', 'store']);
+        $this->middleware('permission:admin.subscribers.edit')->only(['edit', 'update']);
+        $this->middleware('permission:admin.subscribers.delete')->only(['destroy']);
+    }
+
     /**
      * Display a listing of the subscribers.
      */

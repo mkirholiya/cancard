@@ -13,26 +13,26 @@ class OrderStatusesSeeder extends Seeder
     public function run(): void
     {
         $rows = [
-            ['pending', 'Pending', 'warning', 1],
-            ['received', 'Received', 'info', 2],
-            ['under_review', 'Under review', 'info', 3],
-            ['processing', 'Processing', 'primary', 4],
-            ['shipped', 'Shipped', 'primary', 5],
-            ['delivered', 'Delivered', 'success', 6],
-            ['not_delivered', 'Not delivered', 'danger', 7],
-            ['requested_return', 'Requested Return', 'warning', 8],
-            ['returned', 'Returned', 'secondary', 9],
-            ['refunded', 'Refunded', 'dark', 10],
-            ['cancelled', 'Cancelled', 'danger', 11],
+            ['pending', 'Pending', 'warning', 'bx-time-five', 1],
+            ['received', 'Received', 'info', null, 2],
+            ['under_review', 'Under review', 'primary', null, 3],
+            ['processing', 'processing', 'success', 'bx-loader-circle', 4],
+            ['shipped', 'Shipped', 'primary', 'bx-trip', 5],
+            ['delivered', 'Delivered', 'success', 'bx-package', 6],
+            ['not_delivered', 'Not delivered', 'danger', 'bx-package', 7],
+            ['requested_return', 'Requested Return', 'warning', 'bx-undo', 8],
+            ['returned', 'Returned', 'secondary', 'bx-undo', 9],
+            ['refunded', 'Refunded', 'dark', 'bx-revision', 10],
+            ['cancelled', 'Cancelled', 'danger', 'bx-x-circle', 11],
         ];
 
-        foreach ($rows as [$code, $label, $badge, $sort]) {
+        foreach ($rows as [$code, $label, $badge, $icon, $sort]) {
             OrderStatus::updateOrCreate(
                 ['code' => $code],
                 [
                     'label' => $label,
                     'badge_color' => $badge,
-                    'icon' => null,
+                    'icon' => $icon,
                     'sort_order' => $sort,
                     'is_active' => true,
                 ]

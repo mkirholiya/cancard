@@ -13,6 +13,7 @@ class TestimonialController extends Controller
     public function __construct()
     {
         $this->middleware('permission:admin.testimonials.index')->only(['index']);
+        $this->middleware('permission:admin.testimonials.show')->only(['show']);
         $this->middleware('permission:admin.testimonials.create')->only(['store']);
         $this->middleware('permission:admin.testimonials.edit')->only(['update']);
         $this->middleware('permission:admin.testimonials.delete')->only(['destroy']);

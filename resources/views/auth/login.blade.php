@@ -1,5 +1,5 @@
 @extends('layouts.frontend')
-@section('title', 'login,register, Cancard Inc')
+@section('title', 'Sign in — Cancard Inc')
 @section('description', 'New Customer registration Cancard Inc')
 @section('content')
         <div class="ps-page--product ps-page--product1 loginpage">
@@ -8,7 +8,12 @@
                     <div class="auth-wrap col-md-5 offset-md-4 my-5 card p-4">
                         <div class="row">
                             <div class='col-md-12'>
-                                <h1 style="font-size: 26px;">Login</h1>
+                                <h1 class="mb-0" style="font-size: 26px;">Sign in</h1>
+                                @if (Route::has('register'))
+                                    <p class="text-muted small mb-3">
+                                        Sign in below with your email or customer ID.
+                                    </p>
+                                @endif
                             </div>
                             <div class='col-md-12'>
                                 @if (session()->has('notification'))
@@ -21,18 +26,16 @@
                                         <p>{{ Session::get('success') }}</p>
                                     </div>
                                 @endif
-                                <x-jet-validation-errors class="mb-4 validation-error-block" />
-
                                 @if (session('status'))
                                     <div class="mb-4 font-medium text-sm text-green-600">
                                         {{ session('status') }}
                                     </div>
                                 @endif
 
-                                <form method="POST" action="{{route('customlogin')}}">
+                                <form id="customer-login-form" method="POST" action="{{ route('customlogin') }}" novalidate>
                                     @csrf
                                     <div>
-                                        <x-jet-label for="email" value="{{ __('Email/Customer ID') }}" />
+                                        <x-jet-label for="email" value="{{ __('Email / Customer ID') }}" />
                                         <x-jet-input id="email" class="block form-control mt-1 w-full" type="text" name="email" :value="old('email')" required autofocus />
                                     </div>
 
@@ -60,30 +63,15 @@
                                         </div>
                                     </div>
 
-                                    <div class="d-flex align-items-center mt-4">
-                                        <!-- @if (Route::has('password.request'))
-                                            <a class="underline text-sm text-gray-600 hover:text-gray-900" href="{{ route('password.request') }}">
-                                                {{ __('Forgot your password?') }}
-                                            </a>
-                                        @endif -->
-
-                                        <!-- <x-jet-button class="ml-4">
-                                            {{ __('Login') }}
-                                        </x-jet-button> -->
-                                        <div class="login-btn-block">
-                                            <button class="btn btn-primary">{{ __('Login') }}</button>
-                                        </div>
-                                        <div class="register-btn-block ml-3">
-                                            @if (Route::has('register'))
-                                                <a href="{{ route('register') }}" class="registerlink btn btn-secondary w-100">Register</a>
-                                            @endif
-                                        </div>
+                                    <div class="mt-4">
+                                        <button type="submit" class="btn btn-primary btn-block rounded-pill w-100">{{ __('Sign in') }}</button>
                                     </div>
-                                    <!-- <div class="mt-4 register-link">
-                                        @if (Route::has('register'))
-                                            <a href="{{ route('register') }}" class="registerlink btn btn-secondary w-100">Register</a>
-                                        @endif
-                                    </div> -->
+                                    @if (Route::has('register'))
+                                        <p class="text-center small text-muted border-top pt-3 mt-4 mb-0">
+                                            Not registered yet?
+                                            <a href="{{ route('register') }}" class="font-weight-semibold">Go to registration</a>
+                                        </p>
+                                    @endif
                                 </form>
                             </div>
                         </div>
@@ -91,19 +79,79 @@
                 </div>
             </div>
         </div>
-        <script>
-            $(document).ready(function() {
-                // Password eye toggle
-                $('.password-eye').click(function() {
-                    var input = $(this).siblings('input');
-                    if (input.attr('type') === 'password') {
-                        input.attr('type', 'text');
-                        $(this).find('i').removeClass('fa-eye-slash').addClass('fa-eye');
-                    } else {
-                        input.attr('type', 'password');
-                        $(this).find('i').removeClass('fa-eye').addClass('fa-eye-slash');
-                    }
-                });
-            });
-        </script>
 @endsection
+
+@push('scripts')
+<script>
+const CustomerLogin = {
+    init() {
+        this.bindPasswordEye();
+        this.bindForm();
+    },
+
+    bindPasswordEye() {
+        $(document).on('click', '.password-eye', function () {
+            const input = $(this).siblings('input');
+            if (input.attr('type') === 'password') {
+                input.attr('type', 'text');
+                $(this).find('i').removeClass('fa-eye-slash').addClass('fa-eye');
+            } else {
+                input.attr('type', 'password');
+                $(this).find('i').removeClass('fa-eye').addClass('fa-eye-slash');
+            }
+        });
+    },
+
+    bindForm() {
+        $('#customer-login-form').on('submit', function (e) {
+            e.preventDefault();
+            const $form = $(this);
+            const $btn = $form.find('button[type="submit"]');
+            $btn.prop('disabled', true);
+
+            const ordersUrl = @json(route('orders'));
+
+            $.ajax({
+                url: $form.attr('action'),
+                method: 'POST',
+                dataType: 'json',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    Accept: 'application/json',
+                },
+                data: $form.serialize(),
+            })
+                .done(function (response) {
+                    if (response.success) {
+                        toastr.success(response.message || 'You have signed in successfully.');
+                        setTimeout(() => {
+                            window.location.href = response.redirect_url || ordersUrl;
+                        }, 1000);
+                    } else {
+                        toastr.error(response.message || 'Sign in failed.');
+                        $btn.prop('disabled', false);
+                    }
+                })
+                .fail(function (xhr) {
+                    let msg = 'Something went wrong. Please try again.';
+                    if (xhr.responseJSON) {
+                        if (xhr.responseJSON.message) {
+                            msg = xhr.responseJSON.message;
+                        } else if (xhr.responseJSON.errors) {
+                            const errs = xhr.responseJSON.errors;
+                            const key = Object.keys(errs)[0];
+                            if (key && errs[key] && errs[key][0]) {
+                                msg = errs[key][0];
+                            }
+                        }
+                    }
+                    toastr.error(msg);
+                    $btn.prop('disabled', false);
+                });
+        });
+    },
+};
+
+$(() => CustomerLogin.init());
+</script>
+@endpush

@@ -106,11 +106,9 @@
                                                 </div>
                                             </div>
                                             <div class="cart-line-actions text-md-right">
-                                                @auth
                                                 <a href="javascript:void(0)" data-id="{{ $cartitem->id }}" class="cart-line-link cart-line-link--pill save-for-later-btn" title="Save for later">
                                                     <i class="far fa-bookmark" aria-hidden="true"></i> <span class="cart-line-link__text"><span class="d-md-none">Save</span><span class="d-none d-md-inline">Save for later</span></span>
                                                 </a>
-                                                @endauth
                                                 <a href="javascript:void(0)" data-id="{{ $cartitem->id }}" class="cart-line-link cart-line-link--pill cart-line-link--danger remove-cart-item-btn" title="Remove">
                                                     <i class="fa fa-trash-alt" aria-hidden="true"></i> <span class="cart-line-link__text">Remove</span>
                                                 </a>
@@ -1642,8 +1640,8 @@ $(document).ready(function() {
                 _token: '{{ csrf_token() }}'
             },
             success: function(response) {
-                if(response.success) {
-                    toastr.success('Coupon applied successfully');
+                if(response.success === true) {
+                    toastr.success(response.message || 'Coupon applied successfully');
                     // Update UI without page reload
                     $('#couponField').hide();
                     $('#removecoupondiv').show();
@@ -1668,8 +1666,8 @@ $(document).ready(function() {
             url: '{{ route("coupon-remove") }}',
             type: 'GET',
             success: function(response) {
-                if(response.success) {
-                    toastr.success('Coupon removed successfully');
+                if(response.success === true) {
+                    toastr.success(response.message || 'Coupon removed successfully');
                     // Update UI without page reload
                     $('#removecoupondiv').hide();
                     $('#couponField').show();

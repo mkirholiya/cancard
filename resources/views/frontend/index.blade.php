@@ -393,7 +393,7 @@
           <div class="product-list-item {{ $index === 0 ? 'active' : '' }}"
                data-product-index="{{ $index }}"
                data-product-name="{{ $product->productname }}"
-               data-product-category="{{ $category->name ?? 'Featured' }}"
+               data-product-category="{{ $categoryName ?: 'Featured' }}"
                data-product-image="{{ asset('storage/uploads/product-thumbnail/'.$product->productimage) }}"
                data-product-alt="{{ $imgtitle }}"
                data-product-url="{{ route('productdetail', $product->slug) }}">
@@ -415,7 +415,10 @@
       <div class="col-md-7">
         @php
           $featured = $topproducts[0] ?? null;
-          $featuredCategory = $headersubcategories->firstWhere('id', $featured->catids) ?? null;
+          $featuredCategory = $featured
+            ? ($headersubcategories->firstWhere('id', $featured->catids)
+              ?? $headercategories->firstWhere('id', $featured->catids))
+            : null;
         @endphp
 
         @if($featured)

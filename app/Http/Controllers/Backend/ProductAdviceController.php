@@ -13,6 +13,7 @@ class ProductAdviceController extends Controller
     public function __construct()
     {
         $this->middleware('permission:admin.productadvice.index')->only(['index']);
+        $this->middleware('permission:admin.productadvice.show')->only(['show']);
         $this->middleware('permission:admin.productadvice.create')->only(['store']);
         $this->middleware('permission:admin.productadvice.edit')->only(['update']);
         $this->middleware('permission:admin.productadvice.delete')->only(['destroy']);

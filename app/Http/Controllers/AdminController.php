@@ -14,7 +14,6 @@ use App\Actions\Fortify\AttemptToAuthenticate;
 use Laravel\Fortify\Actions\EnsureLoginIsNotThrottled;
 use Laravel\Fortify\Actions\PrepareAuthenticatedSession;
 use App\Actions\Fortify\RedirectIfTwoFactorAuthenticatable;
-use App\Http\Responses\LoginResponse;
 use Laravel\Fortify\Contracts\LoginViewResponse;
 use Laravel\Fortify\Contracts\LogoutResponse;
 use Laravel\Fortify\Features;
@@ -136,8 +135,7 @@ class AdminController extends Controller
     {
         $this->guard->logout();
 
-        $request->session()->invalidate();
-
+        // Do not invalidate the whole session — frontend users share the same session cookie.
         $request->session()->regenerateToken();
 
         return app(LogoutResponse::class);

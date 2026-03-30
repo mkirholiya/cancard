@@ -13,6 +13,14 @@ use Illuminate\Support\Str;
 
 class OrderStatusController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:admin.order-statuses.index')->only(['index']);
+        $this->middleware('permission:admin.order-statuses.create')->only(['store']);
+        $this->middleware('permission:admin.order-statuses.edit')->only(['update', 'reorder']);
+        $this->middleware('permission:admin.order-statuses.delete')->only(['destroy']);
+    }
+
     /**
      * Display a listing of the resource (HTML or DataTables JSON).
      */

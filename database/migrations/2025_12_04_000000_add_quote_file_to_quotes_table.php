@@ -8,17 +8,35 @@ class AddQuoteFileToQuotesTable extends Migration
 {
     public function up()
     {
-        Schema::table('quotes', function (Blueprint $table) {
-            $table->string('quote_file')->nullable()->after('message');
-            $table->string('phone')->nullable()->after('email');
-        });
+        if (! Schema::hasTable('quotes')) {
+            return;
+        }
+
+        if (! Schema::hasColumn('quotes', 'quote_file')) {
+            Schema::table('quotes', function (Blueprint $table) {
+                $table->string('quote_file')->nullable();
+            });
+        }
+        if (! Schema::hasColumn('quotes', 'phone')) {
+            Schema::table('quotes', function (Blueprint $table) {
+                $table->string('phone')->nullable();
+            });
+        }
     }
 
     public function down()
     {
+        if (! Schema::hasTable('quotes')) {
+            return;
+        }
+
         Schema::table('quotes', function (Blueprint $table) {
-            $table->dropColumn('quote_file');
-            $table->dropColumn('phone');
+            if (Schema::hasColumn('quotes', 'quote_file')) {
+                $table->dropColumn('quote_file');
+            }
+            if (Schema::hasColumn('quotes', 'phone')) {
+                $table->dropColumn('phone');
+            }
         });
     }
 }

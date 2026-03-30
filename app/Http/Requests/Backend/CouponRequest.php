@@ -13,10 +13,26 @@ class CouponRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('coupon_name')) {
+            $this->merge([
+                'coupon_name' => strtoupper(preg_replace('/\s+/', '', (string) $this->input('coupon_name'))),
+            ]);
+        }
+    }
+
     public function rules(): array
     {
+        $coupon = $this->route('coupon');
+        $couponId = $coupon && is_object($coupon) && isset($coupon->id) ? $coupon->id : null;
+        $uniqueCouponName = Rule::unique('coupons', 'coupon_name');
+        if ($couponId !== null) {
+            $uniqueCouponName->ignore($couponId);
+        }
+
         $rules = [
-            'coupon_name' => ['required', 'alpha_num', 'min:3', 'max:255', Rule::unique('coupons', 'coupon_name')->ignore($this->coupon)],
+            'coupon_name' => ['required', 'string', 'alpha_dash', 'min:3', 'max:255', $uniqueCouponName],
             'discount_type' => ['required', 'string', 'in:percentage,fixed'],
             'coupon_discount' => ['required', 'numeric', 'min:0'],
             'maximum_discount_amount' => ['nullable', 'numeric', 'min:0'],

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Backend;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Backend\PermissionRequest;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -14,22 +13,20 @@ class PermissionController extends Controller
     public function __construct()
     {
         $this->middleware('permission:admin.permissions.index')->only(['index']);
-        $this->middleware('permission:admin.permissions.create')->only(['create', 'store']);
-        $this->middleware('permission:admin.permissions.edit')->only(['edit', 'update']);
+        $this->middleware('permission:admin.permissions.create')->only(['store']);
+        $this->middleware('permission:admin.permissions.edit')->only(['update']);
         $this->middleware('permission:admin.permissions.delete')->only(['destroy']);
     }
 
     public function index()
     {
-        $permissions = Permission::orderBy('id', 'DESC')->get();
-        return view('backend.permission.index', compact('permissions'));
-    }
+        $permissions = Permission::query()
+            ->where('guard_name', 'admin')
+            ->withCount('roles')
+            ->orderBy('name')
+            ->get();
 
-    public function create()
-    {
-        $permissions = Permission::get();
-        $roles = Role::get();
-        return view('backend.permission.create', compact('permissions', 'roles'));
+        return view('backend.permission.index', compact('permissions'));
     }
 
     public function store(PermissionRequest $request)
@@ -37,12 +34,10 @@ class PermissionController extends Controller
         try {
             DB::beginTransaction();
 
-            $permission = Permission::create([
+            Permission::create([
                 'name' => strtolower($request->name),
-                'guard_name' => 'admin',
+                'guard_name' => $request->input('guard_name', 'admin'),
             ]);
-
-            $permission->syncPermissions($request->permissions);
 
             DB::commit();
 
@@ -53,12 +48,6 @@ class PermissionController extends Controller
             Log::error('Error creating permission: ' . $e->getMessage());
             return redirect()->back()->withInput()->with('error', 'Error creating permission: ' . $e->getMessage());
         }
-    }
-
-    public function edit(Permission $permission)
-    {
-        $permissions = Permission::all();
-        return view('backend.permission.edit', compact('permission', 'permissions'));
     }
 
     public function update(PermissionRequest $request, Permission $permission)
@@ -72,10 +61,8 @@ class PermissionController extends Controller
 
             $permission->update([
                 'name' => strtolower($request->name),
-                'status' => $request->status,
+                'guard_name' => $request->input('guard_name', 'admin'),
             ]);
-
-            $permission->syncPermissions($request->permissions);
 
             DB::commit();
 

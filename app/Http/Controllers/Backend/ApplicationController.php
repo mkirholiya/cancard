@@ -14,7 +14,7 @@ class ApplicationController extends Controller
         // admin.applications.delete
         $this->middleware('permission:admin.applications.index', ['only' => ['applicationlist']]);
         $this->middleware('permission:admin.applications.create', ['only' => ['addapplication','storeapplication']]);
-        $this->middleware('permission:admin.applications.update', ['only' => ['editapplication','updateapplication']]);
+        $this->middleware('permission:admin.applications.edit', ['only' => ['editapplication','updateapplication']]);
         $this->middleware('permission:admin.applications.delete', ['only' => ['deleteapplication']]);
     }
 

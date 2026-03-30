@@ -2,14 +2,33 @@
 
 namespace Tests\Feature;
 
-use App\Providers\RouteServiceProvider;
+use App\Models\Application;
+use App\Models\Country;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Jetstream\Jetstream;
+use Laravel\Fortify\Fortify;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Country::query()->firstOrCreate(
+            ['iso_code' => 'US'],
+            ['title' => 'United States', 'status' => 'active']
+        );
+
+        Application::query()->firstOrCreate(
+            ['slug' => 'test-app'],
+            [
+                'applicationname' => 'Test Application',
+                'status' => true,
+            ]
+        );
+    }
 
     public function test_registration_screen_can_be_rendered()
     {
@@ -22,13 +41,18 @@ class RegistrationTest extends TestCase
     {
         $response = $this->post('/register', [
             'name' => 'Test User',
+            'company' => 'Test Company Inc',
             'email' => 'test@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
-            'terms' => Jetstream::hasTermsAndPrivacyPolicyFeature(),
+            'phoneno' => '1234567890',
+            'posttitle' => 'Manager',
+            'corporateaddress' => '1 Test Street',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
         ]);
 
-        $this->assertAuthenticated();
-        $response->assertRedirect(RouteServiceProvider::HOME);
+        $this->assertGuest();
+        $response->assertRedirect(Fortify::redirects('register'));
+        $response->assertSessionHas('notification');
+        $this->assertDatabaseHas('users', ['email' => 'test@example.com']);
     }
 }

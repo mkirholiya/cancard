@@ -6,21 +6,23 @@ use Illuminate\Support\Facades\Schema;
 
 class AddGroupNameToSettingsTable extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up()
     {
+        if (! Schema::hasTable('settings') || Schema::hasColumn('settings', 'group_name')) {
+            return;
+        }
+
         Schema::table('settings', function (Blueprint $table) {
-            $table->string('group_name', 64)->default('general')->after('key');
+            $table->string('group_name', 64)->default('general');
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down()
     {
+        if (! Schema::hasTable('settings') || ! Schema::hasColumn('settings', 'group_name')) {
+            return;
+        }
+
         Schema::table('settings', function (Blueprint $table) {
             $table->dropColumn('group_name');
         });

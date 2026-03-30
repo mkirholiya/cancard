@@ -661,89 +661,58 @@
  //  end mini cart remove
 
     function applyCoupon(){
-    var coupon_name = $('#coupon_name').val();
+    var coupon_name = ($('#coupon_name').val() || '').trim();
+    const Toast = Swal.mixin({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 3000
+    });
     $.ajax({
         type: 'POST',
         dataType: 'json',
         data: {coupon_name:coupon_name,"_token": "{{ csrf_token() }}"},
         url: "{{ url('/coupon-apply') }}",
         success:function(data){
-               couponCalculation();
-               if (data.validity == true) {
+            if (data.success === true) {
+                couponCalculation();
                 $('#couponField').hide();
                 $('#removecoupondiv').show();
-               }
-
-             // Start Message
-                const Toast = Swal.mixin({
-                      toast: true,
-                      position: 'top-end',
-
-                      showConfirmButton: false,
-                      timer: 3000
-                    })
-                if ($.isEmptyObject(data.error)) {
-                    Toast.fire({
-                        type: 'success',
-                        icon: 'success',
-                        title: data.success
-                    })
-
-                }else{
-                    Toast.fire({
-                        type: 'error',
-                        icon: 'error',
-                        title: data.error
-                    })
-
-                }
-
-                // End Message
-
+                Toast.fire({ type: 'success', icon: 'success', title: data.message || 'Coupon applied.' });
+            } else {
+                Toast.fire({ type: 'error', icon: 'error', title: data.message || 'Could not apply coupon.' });
+            }
+        },
+        error: function () {
+            Toast.fire({ type: 'error', icon: 'error', title: 'Error applying coupon.' });
         }
-
     })
   }
 
   function couponRemove(){
+        const Toast = Swal.mixin({
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000
+        });
         $.ajax({
             type:'GET',
             url: "{{ url('/coupon-remove') }}",
             dataType: 'json',
             success:function(data){
-                couponCalculation();
-                $('#coupon_name').val('');
-                $('#removecoupondiv').hide();
-                $('#couponField').show();
-
-
-
-                 // Start Message
-                const Toast = Swal.mixin({
-                      toast: true,
-                      position: 'top-end',
-
-                      showConfirmButton: false,
-                      timer: 3000
-                    })
-                if ($.isEmptyObject(data.error)) {
-                    Toast.fire({
-                        type: 'success',
-                        icon: 'success',
-                        title: data.success
-                    })
-
-                }else{
-                    Toast.fire({
-                        type: 'error',
-                        icon: 'error',
-                        title: data.error
-                    })
-
+                if (data.success === true) {
+                    couponCalculation();
+                    $('#coupon_name').val('');
+                    $('#removecoupondiv').hide();
+                    $('#couponField').show();
+                    Toast.fire({ type: 'success', icon: 'success', title: data.message || 'Coupon removed.' });
+                } else {
+                    Toast.fire({ type: 'error', icon: 'error', title: data.message || 'Could not remove coupon.' });
                 }
-
-                // End Message
-
+            },
+            error: function () {
+                Toast.fire({ type: 'error', icon: 'error', title: 'Error removing coupon.' });
             }
         });
 

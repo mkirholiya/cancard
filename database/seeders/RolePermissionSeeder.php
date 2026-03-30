@@ -3,17 +3,15 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class RolePermissionSeeder extends Seeder
 {
     public function run()
     {
-        // Reset cached roles and permissions
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
-        // Create permissions
         $permissions = [
             'admin.admins.create',
             'admin.admins.delete',
@@ -30,10 +28,16 @@ class RolePermissionSeeder extends Seeder
             'admin.blog.edit',
             'admin.blog.index',
             'admin.blog.show',
+            'admin.blogcategory.create',
+            'admin.blogcategory.delete',
+            'admin.blogcategory.edit',
+            'admin.blogcategory.index',
+            'admin.blogcategory.show',
             'admin.customers.create',
             'admin.customers.delete',
             'admin.customers.edit',
             'admin.customers.export',
+            'admin.customers.import',
             'admin.customers.index',
             'admin.customers.show',
             'admin.customertype.create',
@@ -43,6 +47,7 @@ class RolePermissionSeeder extends Seeder
             'admin.customertype.show',
             'admin.dashboard.index',
             'admin.orders.create',
+            'admin.orders.delete',
             'admin.orders.edit',
             'admin.orders.index',
             'admin.orders.show',
@@ -63,6 +68,11 @@ class RolePermissionSeeder extends Seeder
             'admin.products.import',
             'admin.products.index',
             'admin.products.show',
+            'admin.productadvice.create',
+            'admin.productadvice.delete',
+            'admin.productadvice.edit',
+            'admin.productadvice.index',
+            'admin.productadvice.show',
             'admin.quotes.create',
             'admin.quotes.delete',
             'admin.quotes.edit',
@@ -79,20 +89,16 @@ class RolePermissionSeeder extends Seeder
             'admin.vendors.edit',
             'admin.vendors.index',
             'admin.vendors.show',
-            'admin.productadvice.index',
-            'admin.productadvice.create',
-            'admin.productadvice.edit',
-            'admin.productadvice.delete',
             'admin.reviews.index',
             'admin.reviews.show',
             'admin.reviews.create',
             'admin.reviews.edit',
             'admin.reviews.delete',
-            'admin.promocodes.index',
-            'admin.promocodes.show',
-            'admin.promocodes.create',
-            'admin.promocodes.edit',
-            'admin.promocodes.delete',
+            'admin.testimonials.index',
+            'admin.testimonials.create',
+            'admin.testimonials.edit',
+            'admin.testimonials.delete',
+            'admin.testimonials.show',
             'admin.coupons.index',
             'admin.coupons.show',
             'admin.coupons.create',
@@ -118,29 +124,30 @@ class RolePermissionSeeder extends Seeder
             'admin.settings.create',
             'admin.settings.edit',
             'admin.settings.delete',
-            'admin.testimonials.index',
-            'admin.testimonials.create',
-            'admin.testimonials.edit',
-            'admin.testimonials.delete',
         ];
 
-        foreach ($permissions as $permission) {
-            Permission::create(['name' => $permission, 'guard_name' => 'admin']);
+        foreach ($permissions as $name) {
+            Permission::firstOrCreate(
+                ['name' => $name, 'guard_name' => 'admin']
+            );
         }
 
-        // Create roles and assign created permissions
+        $superAdmin = Role::firstOrCreate(
+            ['name' => 'superadmin', 'guard_name' => 'admin']
+        );
+        $superAdmin->syncPermissions(Permission::where('guard_name', 'admin')->pluck('name'));
 
-        // Super Admin - gets all permissions
-        $superAdmin = Role::create(['name' => 'superadmin', 'guard_name' => 'admin']);
-        $superAdmin->givePermissionTo(Permission::all());
-
-        // setting default roles
-        $admin = Role::create(['name' => 'admin', 'guard_name' => 'admin']);
-        $admin->givePermissionTo([
+        $admin = Role::firstOrCreate(
+            ['name' => 'admin', 'guard_name' => 'admin']
+        );
+        $admin->syncPermissions([
+            'admin.dashboard.index',
             'admin.customers.index',
             'admin.customers.show',
             'admin.customers.create',
             'admin.customers.edit',
+            'admin.orders.index',
+            'admin.orders.show',
         ]);
     }
 }

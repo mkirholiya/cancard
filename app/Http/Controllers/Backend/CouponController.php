@@ -12,7 +12,7 @@ class CouponController extends Controller
 
     public function __construct()
     {
-        $this->middleware('permission:admin.coupons.index|admin.coupons.create|admin.coupons.edit|admin.coupons.delete', ['only' => ['index', 'store']]);
+        $this->middleware('permission:admin.coupons.index', ['only' => ['index']]);
         $this->middleware('permission:admin.coupons.create', ['only' => ['create', 'store']]);
         $this->middleware('permission:admin.coupons.edit', ['only' => ['edit', 'update']]);
         $this->middleware('permission:admin.coupons.delete', ['only' => ['destroy']]);

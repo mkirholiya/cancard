@@ -7,6 +7,11 @@ use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:admin.dashboard.index')->only(['index']);
+    }
+
     /**
      * Display a listing of the resource.
      *
