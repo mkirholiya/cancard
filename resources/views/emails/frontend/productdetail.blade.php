@@ -65,7 +65,7 @@
                                                         </div>
 
                                                     @else
-                                                        <img class="card-img-top" src="{{asset('frontend/img/public')}}/images/defaultproduct.jpg">
+                                                        <img src="{{ asset('assets/images/product-default.jpg') }}" alt="{{ $imgtitle }}"
                                                     @endif
                                                 @endif
                                                 @foreach($productgallery as $productimg)
@@ -88,7 +88,7 @@
                                                         </div>
 
                                                     @else
-                                                        <img class="card-img-top" src="{{asset('frontend/img/public')}}/images/defaultproduct.jpg">
+                                                        <img src="{{ asset('assets/images/product-default.jpg') }}" alt="{{ $imgtitle }}" />
                                                     @endif
                                                 @endif
                                                     @foreach($productgallery as $productimg)

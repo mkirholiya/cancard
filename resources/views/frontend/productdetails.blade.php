@@ -76,7 +76,7 @@
                 $u = asset('storage/uploads/product/' . $productdetails->productimage);
                 $galleryImageUrls[] = ['src' => $u, 'src_full' => $u];
             } else {
-                $u = asset('frontend/img/public/images/defaultproduct.jpg');
+                $u = asset('assets/images/product-default.jpg');
                 $galleryImageUrls[] = ['src' => $u, 'src_full' => $u];
             }
         } else {
@@ -88,7 +88,7 @@
                 }
             }
             if (count($galleryImageUrls) === 0) {
-                $u = asset('frontend/img/public/images/defaultproduct.jpg');
+                $u = asset('assets/images/product-default.jpg');
                 $galleryImageUrls[] = ['src' => $u, 'src_full' => $u];
             }
         }

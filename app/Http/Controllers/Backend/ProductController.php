@@ -6,6 +6,7 @@ use Cviebrock\EloquentSluggable\Services\SlugService;
 use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Http\Requests\Backend\ProductRequest;
 use App\Models\Vendor;
 use App\Models\Application;
 use App\Models\Category;
@@ -133,25 +134,8 @@ class ProductController extends Controller
 
         return view('backend.product.addproduct',compact('allproducts','categories','vendors','applications'));
     }
-    public function storeproduct(Request $request){
+    public function storeproduct(ProductRequest $request){
         $istopproduct=0;
-        $validateData=$request->validate(
-            [
-                'productname'=>'required',
-                'status'=>'required',
-                'slug'=>'required',
-                'price'=>'required|integer|min:0',
-                'weight'=>'nullable|numeric|min:0',
-                'length'=>'nullable|numeric|min:0',
-                'width'=>'nullable|numeric|min:0',
-                'height'=>'nullable|numeric|min:0',
-            ],
-            [
-                'name.required'=>'Please enter product name',
-                'status.required'=>'Please select status',
-                'slug.required'=>'Please enter product slug'
-            ]
-        );
 
         if($request->istopproduct=='on')
             $istopproduct=1;
@@ -170,6 +154,16 @@ class ProductController extends Controller
               //  $image->move($destinationPath, $productimageName);
             //$request->productimage->storeAs('uploads/product-thumbnail',$productimageName,'public');
         }
+        $englishbrochureName = '';
+        if ($request->hasFile('englishbrochure')) {
+            $englishbrochureName = hexdec(uniqid()).'.'.$request->englishbrochure->getClientOriginalExtension();
+            $request->englishbrochure->storeAs('uploads/product/brochure/en', $englishbrochureName, 'public');
+        }
+        $frenchbrochureName = '';
+        if ($request->hasFile('frenchbrochure')) {
+            $frenchbrochureName = hexdec(uniqid()).'.'.$request->frenchbrochure->getClientOriginalExtension();
+            $request->frenchbrochure->storeAs('uploads/product/brochure/fr', $frenchbrochureName, 'public');
+        }
         $relatedproductlist='';
         if(isset($request['rplist'])){
             $relatedproductlist=implode(",",$request['rplist']);
@@ -187,6 +181,7 @@ class ProductController extends Controller
           'productqty'     => $request->productqty,
           'stock_quantity' => is_numeric($request->stock_quantity) ? (int) $request->stock_quantity : null,
           'discountprice'  => $request->discountprice,
+          'hideprice'      => $request->input('hideprice', 0),
           'rplist'         => $relatedproductlist,
           'applications'   => $applications,
           'vendorid'       => $request->vendorid,
@@ -194,9 +189,16 @@ class ProductController extends Controller
           'longdescription'=> $request->longdescription,
           'shortdescription'=>$request->shortdescription,
           'productimage'   => $productimageName,
+          'productimagealttext' => $request->productimagealttext,
           'catids'         => $request->catids,
           'order'          => $request->order,
           'istopproduct'   => $istopproduct,
+          'metatitle'      => $request->metatitle,
+          'metakeywords'   => $request->metakeywords,
+          'metadescription'=> $request->metadescription,
+          'sourcelink'     => $request->sourcelink,
+          'englishbrochure'=> $englishbrochureName,
+          'frenchbrochure' => $frenchbrochureName,
           'manual_json_ld' => $request->manual_json_ld,
           'weight'         => $request->weight,
           'weight_unit'    => $request->weight_unit,
@@ -205,6 +207,17 @@ class ProductController extends Controller
           'height'         => $request->height,
           'size_unit'      => $request->size_unit
         ]);
+
+        if ($request->hasFile('productgallery')) {
+            foreach ($request->file('productgallery') as $file) {
+                $galleryImageName = 'pi'.hexdec(uniqid()).'.'.$file->getClientOriginalExtension();
+                $file->storeAs('uploads/product', $galleryImageName, 'public');
+                Productgallery::create([
+                    'productid' => $newproductid,
+                    'imagename' => $galleryImageName,
+                ]);
+            }
+        }
 
         if(isset($request['add_option_name'])){
             foreach ($request['add_option_name'] as $key =>$value) {
@@ -217,36 +230,27 @@ class ProductController extends Controller
               ]);
             }
         }
-        $notification = array(
-          'message'=> 'Product added sucessfully',
-           'alert-type' =>'success'
-        );
+        $message = 'Product added successfully';
 
-        return redirect()->route('allproduct')->with($notification);
+        if ($request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'redirect' => route('allproduct'),
+            ]);
+        }
+
+        return redirect()->route('allproduct')->with([
+            'message' => $message,
+            'alert-type' => 'success',
+        ]);
     }
-    public function updateproduct(Request $request){
+    public function updateproduct(ProductRequest $request){
         $productid=$request->id;
         $oldimage=$request->oldimage;
         $oldEbrochure=$request->oldenglishbrochure;
         $oldFbrochure=$request->oldfrenchbrochure;
         $istopproduct=0;
-        $validateData=$request->validate(
-            [
-                'productname'=>'required',
-                'status'=>'required',
-                'slug'=>'required',
-                'price'=>'required|integer|min:0',
-                'weight'=>'nullable|numeric|min:0',
-                'length'=>'nullable|numeric|min:0',
-                'width'=>'nullable|numeric|min:0',
-                'height'=>'nullable|numeric|min:0',
-            ],
-            [
-                'productname.required'=>'Please enter product name',
-                'status.required'=>'Please select status',
-                'slug.required'=>'Please enter product slug'
-            ]
-        );
         if($request->istopproduct=='on')
             $istopproduct=1;
 
@@ -365,12 +369,20 @@ class ProductController extends Controller
                 $i ++;
             }
         }
-        $notification = array(
-          'message'=> 'Product updated sucessfully',
-           'alert-type' =>'success'
-        );
+        $message = 'Product updated successfully';
 
-        return redirect()->back()->with($notification);
+        if ($request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'redirect' => route('editproduct', $productid),
+            ]);
+        }
+
+        return redirect()->back()->with([
+            'message' => $message,
+            'alert-type' => 'success',
+        ]);
         //return redirect()->route('allproducts')->with($notification);
     }
     public function deleteproduct($id){

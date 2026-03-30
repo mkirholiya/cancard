@@ -110,8 +110,8 @@
                                                             <div class="slide">
                                                                 <div class="magnify-wrapper">
                                                                     <img class="img-fluid magnify-image"
-                                                                        src="{{ asset('frontend/img/public/images/defaultproduct.jpg') }}"
-                                                                        data-magnify-src="{{ asset('frontend/img/public/images/defaultproduct.jpg') }}"
+                                                                        src="{{ asset('assets/images/product-default.jpg') }}"
+                                                                        data-magnify-src="{{ asset('assets/images/product-default.jpg') }}"
                                                                         alt="{{ $imgtitle }}">
                                                                     <div class="magnify-lens"></div>
                                                                 </div>
@@ -152,7 +152,7 @@
                                                         @else
                                                             <div class="p-2 cursor-pointer thumbnail-item">
                                                                 <img class="img-fluid"
-                                                                    src="{{ asset('frontend/img/public/images/defaultproduct.jpg') }}"
+                                                                    src="{{ asset('assets/images/product-default.jpg') }}"
                                                                     alt="{{ $imgtitle }}">
                                                             </div>
                                                         @endif
