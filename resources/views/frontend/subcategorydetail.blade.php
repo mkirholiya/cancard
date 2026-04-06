@@ -104,6 +104,7 @@
 
                     $thumbnailPath = 'storage/uploads/product-thumbnail/' . $product->productimage;
                     $fallbackPath  = 'storage/uploads/product/' . $product->productimage;
+                    $unitPackLabel = $product->unitPackagingLabel();
                 @endphp
 
                 <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
@@ -116,6 +117,9 @@
                             <h6 class="card-title mb-0">
                                 {{ $product->productname }}
                             </h6>
+                            @if ($unitPackLabel)
+                                <p class="small text-muted mb-0 mt-1">{{ $unitPackLabel }}</p>
+                            @endif
                         </div>
                         <div class="bg-transparent border-0 text-center pb-4">
                             <a href="{{ route('productdetail', ['slug' => $product->slug]) }}" class="btn btn-primary rounded-pill px-4">

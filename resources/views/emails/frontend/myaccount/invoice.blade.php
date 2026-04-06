@@ -151,7 +151,20 @@
                     @foreach($order['order_items'] as $item)
                         <tr>
                             <td>{{$item['id']}}</td>
-                            <td colspan="4">{{strip_tags($item['productname'])}}</td>
+                            <td colspan="4">{{strip_tags($item['productname'])}}
+                                @if(!empty($item['optionname']))<br><small style="color:#666;">{{ $item['optionname'] }}</small>@endif
+                                @if(!empty($item['accessories_json']))
+                                    @php $accInvM = json_decode($item['accessories_json'], true); @endphp
+                                    @if(is_array($accInvM))
+                                        @foreach($accInvM as $aim)
+                                            @if(is_array($aim))
+                                                @php $accP = isset($aim['price']) ? (float) $aim['price'] : 0; @endphp
+                                                <br><small style="color:#666;">{{ ($aim['group_name'] ?? '') !== '' ? ($aim['group_name'] ?? '').' — ' : '' }}{{ $aim['item_name'] ?? '' }}@if($accP > 0) (+{{ formatAmount($accP) }})@endif</small>
+                                            @endif
+                                        @endforeach
+                                    @endif
+                                @endif
+                            </td>
                             <td></td>
                             <td>{{$item['qty']}}</td>
                             <td></td>

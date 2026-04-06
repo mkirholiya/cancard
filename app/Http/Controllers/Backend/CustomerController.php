@@ -96,6 +96,7 @@ class CustomerController extends Controller
                 $actions .= '</div>';
 
                 $data[] = [
+                    'name'              => $user->name,
                     'username'          => $user->username,
                     'email'             => $user->email,
                     'phone'             => $user->phoneno,
@@ -105,7 +106,7 @@ class CustomerController extends Controller
                     'province'          => $user->province,
                     'user_type'         => $user->account_type,
                     'last_ordered_at'   => $latest_order ? formatDate($latest_order->created_at) : null,
-                    'last_order_amount' => $latest_order ? $latest_order->totalamount : null,
+                    'last_order_amount' => $latest_order ? formatAmount($latest_order->totalamount, '$', false) : null,
                     'created_at'        => formatDate($user->created_at),
                     'status'            => $user->status,
                     'id'                => $user->id,

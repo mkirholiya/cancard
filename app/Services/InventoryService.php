@@ -26,11 +26,15 @@ class InventoryService
      */
     public function isInStock(Product $product, int $qty = 1): bool
     {
-        if (!$this->isTracked($product)) {
-            return true;
-        }
+        return $product->isInStock($qty);
+    }
 
-        return $product->stock_quantity >= $qty;
+    /**
+     * Tracked products with backorders may sell below zero on-hand.
+     */
+    public function allowsBackorders(Product $product): bool
+    {
+        return $product->allowsBackorders();
     }
 
     /**
@@ -64,6 +68,10 @@ class InventoryService
             }
 
             if (!$this->isTracked($product)) {
+                continue;
+            }
+
+            if ($product->allowsBackorders()) {
                 continue;
             }
 
@@ -200,7 +208,7 @@ class InventoryService
                 );
             }
 
-            if ($product->stock_quantity < $qty) {
+            if (!$product->allowsBackorders() && $product->stock_quantity < $qty) {
                 throw new InsufficientStockException(
                     $product->stock_quantity === 0
                         ? "\"{$product->productname}\" is out of stock."
@@ -217,8 +225,10 @@ class InventoryService
                 'stock_quantity' => $newQty,
             ]);
 
-            if ($newQty === 0) {
-                Log::info("InventoryService: product #{$productId} '{$product->productname}' is now out of stock.");
+            if ($newQty < 0) {
+                Log::info("InventoryService: product #{$productId} '{$product->productname}' backorder — stock now {$newQty}.");
+            } elseif ($newQty === 0) {
+                Log::info("InventoryService: product #{$productId} '{$product->productname}' is now out of stock (on hand).");
             }
         });
     }
@@ -250,7 +260,7 @@ class InventoryService
                     );
                 }
 
-                if ($product->stock_quantity < $qty) {
+                if (!$product->allowsBackorders() && $product->stock_quantity < $qty) {
                     throw new InsufficientStockException(
                         $product->stock_quantity === 0
                             ? "\"{$product->productname}\" is out of stock."
@@ -267,8 +277,10 @@ class InventoryService
                     'stock_quantity' => $newQty,
                 ]);
 
-                if ($newQty === 0) {
-                    Log::info("InventoryService: product #{$productId} '{$product->productname}' is now out of stock.");
+                if ($newQty < 0) {
+                    Log::info("InventoryService: product #{$productId} '{$product->productname}' backorder — stock now {$newQty}.");
+                } elseif ($newQty === 0) {
+                    Log::info("InventoryService: product #{$productId} '{$product->productname}' is now out of stock (on hand).");
                 }
             }
         });

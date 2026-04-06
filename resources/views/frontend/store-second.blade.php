@@ -187,6 +187,10 @@
                             </div>
                             <div class="ps-blog__content related-prd-content">
                                 <h3>{{$product->productname}}</h3>
+                                @php $unitPackLabelSs = $product->unitPackagingLabel(); @endphp
+                                @if ($unitPackLabelSs)
+                                    <p class="small text-muted mb-1">{{ $unitPackLabelSs }}</p>
+                                @endif
                                 @auth
                                 @if(!$product->hideprice)
                                 <div class="ps-product__meta" translate="no">

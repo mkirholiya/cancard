@@ -163,6 +163,7 @@
                                     $imgSrc   = ($exists && $product->productimage)
                                         ? asset('storage/uploads/product-thumbnail/' . $product->productimage)
                                         : asset('storage/uploads/product/' . $product->productimage);
+                                    $unitPackLabel = $product->unitPackagingLabel();
                                 @endphp
                                 <div class="col-6 col-md-4 col-lg-4 mb-4">
                                     <div class="pc {{ $isOOS ? 'pc--oos' : '' }}">
@@ -177,6 +178,8 @@
                                         <a href="{{ route('productdetail', $product->slug) }}" class="pc__media">
                                             @if($isOOS)
                                                 <span class="pc__oos-badge">Out of stock</span>
+                                            @elseif($product->isStockTracked() && (int) $product->stock_quantity === 0 && $product->allowsBackorders())
+                                                <span class="pc__oos-badge pc__oos-badge--backorder">Backorder</span>
                                             @endif
                                             <img src="{{ $imgSrc }}" alt="{{ $imgtitle }}" class="pc__img"
                                                  onerror="this.src='{{ asset('frontend/img/no-image-placeholder.svg') }}'">
@@ -192,6 +195,9 @@
                                             <a href="{{ route('productdetail', $product->slug) }}" class="pc__name">
                                                 {{ $product->productname }}
                                             </a>
+                                            @if ($unitPackLabel)
+                                                <div class="pc__unit-label small text-muted mt-1 mb-0">{{ $unitPackLabel }}</div>
+                                            @endif
 
                                             {{-- Price --}}
                                             @if (!$product->hideprice)
@@ -379,6 +385,11 @@ $(document).on('click', '.toggle-favorite', function () {
     line-height: 1.25;
     pointer-events: none;
     box-shadow: 0 1px 2px rgba(0,0,0,.06);
+}
+.pc__oos-badge--backorder {
+    color: #0c4a6e;
+    background: #e0f2fe;
+    border-color: #7dd3fc;
 }
 
 /* ── Low stock: subtle caption (not a loud chip) ── */

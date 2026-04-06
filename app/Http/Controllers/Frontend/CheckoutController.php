@@ -24,8 +24,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Exceptions\InsufficientStockException;
 use App\Jobs\SendOrderEmailJob;
+use App\Services\CartLineHydrationService;
 use App\Services\GooglePlaceService;
 use App\Services\InventoryService;
+use App\Services\ProductAccessoryService;
+use App\Services\ProductLinePricingService;
 use App\Services\ShippingService;
 use App\Services\TaxService;
 
@@ -253,24 +256,11 @@ class CheckoutController extends Controller
 
         $subtotalamount = 0;
         foreach ($cartitems as $item) {
-            if ($item->optionid != null || $item->optionid != '') {
-                $itemoptiondetail = Productoptions::findorfail($item->optionid);
-                if ($itemoptiondetail) {
-                    $item->optionname = $itemoptiondetail->optionname;
-                    // Add option price to base product price instead of replacing
-                    $baseProduct = Product::find($item->productid);
-                    $item->product->price = $baseProduct->price + $itemoptiondetail->price;
-                    if ($itemoptiondetail->discountprice) {
-                        $item->product->discountprice = $baseProduct->discountprice + $itemoptiondetail->discountprice;
-                    } else {
-                        $item->product->discountprice = $baseProduct->discountprice + $itemoptiondetail->price;
-                    }
-                }
-            }
-            // Use authenticated user pricing logic (checkout is only for logged-in users)
-            $price = $item->product->discountprice ?: $item->product->price;
-            $subtotalamount += $price * $item->qty;
+            CartLineHydrationService::hydrateSaleLine($item);
+            $pf = ProductLinePricingService::computeForHydratedLine($item, false);
+            $subtotalamount += $pf['line_subtotal_usd'];
         }
+
         return $subtotalamount;
     }
 
@@ -482,22 +472,9 @@ class CheckoutController extends Controller
         $cartitems = Cart::with('product')->where('sessionid', $sessionid)->get();
 
         foreach ($cartitems as $item) {
-            $item->optionname = '';
-            if ($item->optionid != null || $item->optionid != '') {
-                $itemoptiondetail = Productoptions::findorfail($item->optionid);
-                if ($itemoptiondetail) {
-                    $item->optionname = $itemoptiondetail->optionname;
-                    // Add option price to base product price instead of replacing
-                    $baseProduct = Product::find($item->productid);
-                    $item->product->price = $baseProduct->price + $itemoptiondetail->price;
-                    if ($itemoptiondetail->discountprice) {
-                        $item->product->discountprice = $baseProduct->discountprice + $itemoptiondetail->discountprice;
-                    } else {
-                        $item->product->discountprice = $baseProduct->discountprice + $itemoptiondetail->price;
-                    }
-                }
-            }
+            CartLineHydrationService::hydrateSaleLine($item);
         }
+
         return $cartitems;
     }
     public function checkoutdetail(Request $request)
@@ -872,13 +849,21 @@ class CheckoutController extends Controller
                 ------------------------------*/
                 $orderItemsData = [];
                 foreach ($this->getCartItems() as $item) {
+                    CartLineHydrationService::hydrateSaleLine($item);
+                    $pf = ProductLinePricingService::computeForHydratedLine($item, false);
                     OrderItem::create([
                         'order_id'    => $orderId,
                         'product_id'  => $item->productid,
                         'productname' => $item->product->productname,
                         'optionname'  => $item->optionname,
                         'qty'         => $item->qty,
-                        'price'       => $item->product->discountprice ?? $item->product->price,
+                        'price'       => $pf['unit_price_effective'],
+                        'qty_discount_percent' => $pf['qty_discount_percent'] > 0 ? $pf['qty_discount_percent'] : null,
+                        'unit_price_before_qty_discount' => $pf['qty_discount_percent'] > 0 ? $pf['unit_price_before_qty_discount'] : null,
+                        'accessories_json' => ProductAccessoryService::buildOrderSnapshot(
+                            (int) $item->productid,
+                            $item->accessories_json
+                        ),
                     ]);
                     $orderItemsData[] = $item;
                 }

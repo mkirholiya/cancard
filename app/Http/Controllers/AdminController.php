@@ -64,7 +64,7 @@ class AdminController extends Controller
      */
     public function store(LoginRequest $request)
     {
-        $credentials = $request->only('email', 'password');
+        $wantsJson = $request->expectsJson() || $request->ajax();
 
         // Find admin by email
         $admin = \App\Models\Admin::where('email', $request->email)->first();
@@ -81,6 +81,14 @@ class AdminController extends Controller
                     'login.remember' => $request->filled('remember'),
                 ]);
 
+                if ($wantsJson) {
+                    return response()->json([
+                        'success' => true,
+                        'message' => __('Two-factor authentication required.'),
+                        'redirect' => route('admin.2fa.challenge'),
+                    ]);
+                }
+
                 return redirect()->route('admin.2fa.challenge');
             }
 
@@ -88,12 +96,31 @@ class AdminController extends Controller
             Auth::guard('admin')->login($admin, $request->filled('remember'));
             $request->session()->regenerate();
 
-            return redirect()->intended(route('admin.dashboard'));
+            $dashboard = route('admin.dashboard');
+            if ($wantsJson) {
+                $targetUrl = $request->session()->pull('url.intended', $dashboard);
+
+                return response()->json([
+                    'success' => true,
+                    'message' => __('Logged in successfully.'),
+                    'redirect' => $targetUrl,
+                ]);
+            }
+
+            return redirect()->intended($dashboard);
         }
 
-        // Authentication failed
+        $message = trans('auth.failed');
+
+        if ($wantsJson) {
+            return response()->json([
+                'success' => false,
+                'message' => $message,
+            ], 422);
+        }
+
         throw ValidationException::withMessages([
-            'email' => [trans('auth.failed')],
+            'email' => [$message],
         ]);
     }
 

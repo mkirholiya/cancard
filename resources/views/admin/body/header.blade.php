@@ -62,18 +62,89 @@
             </div>
 
             <div class="d-flex">
+                {{-- view website button--}}
 
-                <div class="dropdown d-none d-lg-inline-block ms-1">
-                    <button type="button" class="btn header-item noti-icon waves-effect" data-toggle="fullscreen">
-                        <i class="mdi mdi-fullscreen font-size-20"></i>
-                    </button>
+                <div class="dropdown d-inline-block ms-1">
+                    <a href="{{ route('homepage') }}" target="_blank" class="btn header-item noti-icon waves-effect admin-notif-bell-wrap" title="View website">
+                        <i class="mdi mdi-open-in-new font-size-20"></i> &nbsp; Website
+                    </a>
                 </div>
+
+                @auth('admin')
+                    @php
+                        $_admin = auth('admin')->user();
+                        $_adminNotifications = $_admin->notifications()->latest()->limit(15)->get();
+                        $_adminUnreadCount = $_admin->unreadNotifications()->count();
+                    @endphp
+                    <div class="dropdown d-inline-block ms-1">
+                        <button type="button" class="btn header-item noti-icon waves-effect admin-notif-bell-wrap" id="admin-header-notifications"
+                            data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+                            title="Notifications">
+                            <i class="mdi mdi-bell-outline font-size-20"></i>
+                            @if ($_adminUnreadCount > 0)
+                                <span class="badge rounded p-0 bg-danger admin-notif-badge">{{ $_adminUnreadCount > 99 ? '99+' : $_adminUnreadCount }}</span>
+                            @endif
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end p-0 shadow-lg admin-notif-dropdown"
+                            aria-labelledby="admin-header-notifications">
+                            <div class="admin-notif-header d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                                <span class="fw-semibold small text-dark mb-0">Notifications</span>
+                                @if ($_adminUnreadCount > 0)
+                                    <form method="post" action="{{ route('admin.notifications.mark-all-read') }}" class="mb-0">
+                                        @csrf
+                                        <button type="submit" class="btn btn-link btn-sm text-primary p-0 small text-decoration-none">
+                                            Mark all read
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+                            <div class="admin-notif-scroll">
+                                @forelse ($_adminNotifications as $n)
+                                    @php
+                                        $d = $n->data ?? [];
+                                        $type = $d['type'] ?? '';
+                                        $title = $d['title'] ?? 'Notification';
+                                        $body = $d['body'] ?? '';
+                                        $isUnread = $n->read_at === null;
+                                        $icon = 'mdi-bell-outline';
+                                        if ($type === 'customer_registered') {
+                                            $icon = 'mdi-account-plus-outline';
+                                        } elseif ($type === 'quote_submitted') {
+                                            $icon = 'mdi-file-document-outline';
+                                        }
+                                    @endphp
+                                    <a href="{{ route('admin.notifications.read', ['id' => $n->id]) }}"
+                                        class="admin-notif-item {{ $isUnread ? 'admin-notif-item--unread' : '' }}">
+                                        <span class="admin-notif-icon" aria-hidden="true"><i class="mdi {{ $icon }}"></i></span>
+                                        <span class="admin-notif-body">
+                                            <span class="d-block small fw-semibold text-dark">{{ $title }}</span>
+                                            @if ($body !== '')
+                                                <span class="d-block text-muted small mt-1">{{ \Illuminate\Support\Str::limit($body, 140) }}</span>
+                                            @endif
+                                            <span class="admin-notif-meta d-block">{{ $n->created_at ? $n->created_at->diffForHumans() : '' }}</span>
+                                        </span>
+                                    </a>
+                                @empty
+                                    <div class="py-5 px-3 text-center text-muted small">
+                                        <i class="mdi mdi-bell-off-outline d-block mb-2 font-size-24 text-muted"></i>
+                                        No notifications yet
+                                    </div>
+                                @endforelse
+                            </div>
+                            <div class="admin-notif-footer text-center border-top py-2 bg-light">
+                                <a href="{{ route('admin.notifications.index') }}" class="small text-primary text-decoration-none fw-medium">
+                                    View all notifications
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                @endauth
 
                 <div class="dropdown d-inline-block">
                     <button type="button" class="btn header-item waves-effect" id="page-header-user-dropdown"
                         data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                         <i class="mdi mdi-account-circle-outline font-size-18 align-middle me-1"></i>
-                        <span class="d-none d-xl-inline-block ms-1"
+                        <span class="d-none d-xl-inline-block"
                             key="t-henry">{{ Str::ucfirst(auth()->user()->name) }}</span>
                         <i class="mdi mdi-chevron-down d-none d-xl-inline-block"></i>
                     </button>
@@ -85,9 +156,14 @@
                         <a class="dropdown-item" href="{{ route('admin.profile') }}"><i
                                 class="mdi mdi-lock-reset font-size-16 align-middle me-1"></i> <span key="t-profile">Change
                                 Password</span></a>
-                        <!--<a class="dropdown-item" href="#"><i class="bx bx-wallet font-size-16 align-middle me-1"></i> <span key="t-my-wallet">My Wallet</span></a>
-                                <a class="dropdown-item d-block" href="#"><span class="badge bg-success float-end">11</span><i class="bx bx-wrench font-size-16 align-middle me-1"></i> <span key="t-settings">Settings</span></a>
-                                <a class="dropdown-item" href="#"><i class="bx bx-lock-open font-size-16 align-middle me-1"></i> <span key="t-lock-screen">Lock screen</span></a>-->
+                        @can('admin.settings.index')
+                            <a class="dropdown-item" href="{{ route('admin.settings.index') }}"><i
+                                    class="mdi mdi-cog-outline font-size-16 align-middle me-1"></i> <span>Settings</span></a>
+                        @endcan
+                        @auth('admin')
+                            <a class="dropdown-item" href="{{ route('admin.notifications.index') }}"><i
+                                    class="mdi mdi-bell-outline font-size-16 align-middle me-1"></i> <span>Notifications</span></a>
+                        @endauth
                         <div class="dropdown-divider"></div>
                         <a class="dropdown-item text-danger" href="{{ route('admin.logout') }}"><i
                                 class="mdi mdi-logout font-size-16 align-middle me-1 text-danger"></i> <span

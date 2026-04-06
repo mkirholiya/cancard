@@ -10,6 +10,9 @@ use App\Models\Product;
 use App\Models\Productoptions;
 use App\Models\Quote;
 use App\Models\Quoteitem;
+use App\Notifications\NewQuoteSubmittedNotification;
+use App\Services\AdminNotifier;
+use App\Services\ProductAccessoryService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Session;
 use Auth;
@@ -32,6 +35,12 @@ class QuoteController extends Controller
         $product = Product::findOrFail($id);
         $productoption = '';
         if ($product) {
+            $accResult = ProductAccessoryService::validateForCart((int) $id, $request->input('accessories_json'));
+            if (!$accResult['ok']) {
+                return response()->json(['error' => $accResult['message']]);
+            }
+            $accCanon = $accResult['canonical'];
+
             if (isset($request->optionid)) {
                 $productoption = Productoptions::findOrFail($request->optionid);
                 if ($productoption) {
@@ -40,9 +49,9 @@ class QuoteController extends Controller
                     return response()->json(['error' => 'Something went wrong. Pease try again']);
                 }
 
-                $checkcartitem = Quoteitem::where('quoteid', $sessionid)->where('productid', $id)->where('optionid', $request->optionid)->first();
+                $checkcartitem = $this->findMatchingQuoteRow($sessionid, (int) $id, $request->optionid, $accCanon);
             } else {
-                $checkcartitem = Quoteitem::where('quoteid', $sessionid)->where('productid', $id)->first();
+                $checkcartitem = $this->findMatchingQuoteRow($sessionid, (int) $id, null, $accCanon);
 
             }
             if ($checkcartitem) {
@@ -66,6 +75,7 @@ class QuoteController extends Controller
                     'quoteid' => $sessionid,
                     'qty' => $qty,
                     'optionid' => $optionid,
+                    'accessories_json' => $accCanon,
                 ]);
 
                 if ($request->ajax()) {
@@ -97,7 +107,18 @@ class QuoteController extends Controller
         $quoteitems = DB::table('quoteitems')
             ->join('products', 'quoteitems.productid', '=', 'products.id')
             ->where('quoteitems.quoteid', $sessionid)
-            ->select('products.id', 'products.catids', 'products.slug', 'products.productname', 'products.productimage', 'products.productimagealttext', 'quoteitems.id', 'quoteitems.qty', 'quoteitems.optionid')
+            ->select(
+                'products.catids',
+                'products.slug',
+                'products.productname',
+                'products.productimage',
+                'products.productimagealttext',
+                'quoteitems.id',
+                'quoteitems.productid',
+                'quoteitems.qty',
+                'quoteitems.optionid',
+                'quoteitems.accessories_json'
+            )
             ->get();
 
         foreach ($quoteitems as $item) {
@@ -110,6 +131,7 @@ class QuoteController extends Controller
 
             }
         }
+        ProductAccessoryService::attachAccessoryLabelsToQuoteRows($quoteitems);
 
         return view('frontend.requestquotelist', compact('quoteitems'));
     }
@@ -176,7 +198,8 @@ class QuoteController extends Controller
             $userid = $user->id;
         }
         $latestquote = Quote::orderBy('created_at', 'DESC')->first();
-        $quoteno = '#1' . str_pad($latestquote->id + 1, 8, "0", STR_PAD_LEFT);
+        $nextQuoteNumericId = $latestquote ? ((int) $latestquote->id + 1) : 1;
+        $quoteno = '#1' . str_pad($nextQuoteNumericId, 8, '0', STR_PAD_LEFT);
         $quoteid = Quote::insertGetId([
             'quoteno' => $quoteno,
             'firstname' => $request->firstname,
@@ -191,12 +214,33 @@ class QuoteController extends Controller
         Quoteitem::where('quoteid', $sessionid)->update(['userid' => $userid, 'quoteid' => $quoteid]);
 
         if ($quoteid) {
+            try {
+                $contactName = trim($request->firstname.' '.$request->lastname);
+                AdminNotifier::notifyAllActive(new NewQuoteSubmittedNotification(
+                    (int) $quoteid,
+                    $quoteno,
+                    (string) $request->email,
+                    $contactName
+                ));
+            } catch (\Exception $ex) {
+                \Log::warning('Admin notification (new quote) failed: '.$ex->getMessage());
+            }
             $messagetype = "alertsuccess";
             $message = "Thank you for your quote request. We will get back to you soon";
             $quoteitems = DB::table('quoteitems')
                 ->join('products', 'quoteitems.productid', '=', 'products.id')
                 ->where('quoteitems.quoteid', $quoteid)
-                ->select('products.id', 'products.catids', 'products.slug', 'products.productname', 'products.productimage', 'quoteitems.id', 'quoteitems.qty', 'quoteitems.optionid')
+                ->select(
+                    'products.catids',
+                    'products.slug',
+                    'products.productname',
+                    'products.productimage',
+                    'quoteitems.id',
+                    'quoteitems.productid',
+                    'quoteitems.qty',
+                    'quoteitems.optionid',
+                    'quoteitems.accessories_json'
+                )
                 ->get();
             foreach ($quoteitems as $item) {
                 $item->optionname = '';
@@ -207,6 +251,7 @@ class QuoteController extends Controller
                     }
                 }
             }
+            ProductAccessoryService::attachAccessoryLabelsToQuoteRows($quoteitems);
 
             try {
                 $details = [
@@ -254,5 +299,29 @@ class QuoteController extends Controller
         }
 
         return redirect()->route('requestquotelist')->with($messagetype, $message);
+    }
+
+    /**
+     * Match quote line the same way as cart: product + option + canonical accessories JSON.
+     */
+    private function findMatchingQuoteRow(string $sessionQuoteId, int $productId, $optionId, ?string $accessoriesCanonical)
+    {
+        $q = Quoteitem::where('quoteid', $sessionQuoteId)->where('productid', $productId);
+        if ($optionId !== null && $optionId !== '') {
+            $q->where('optionid', $optionId);
+        } else {
+            $q->where(function ($qq) {
+                $qq->whereNull('optionid')->orWhere('optionid', '');
+            });
+        }
+        if ($accessoriesCanonical === null || $accessoriesCanonical === '') {
+            $q->where(function ($qq) {
+                $qq->whereNull('accessories_json')->orWhere('accessories_json', '');
+            });
+        } else {
+            $q->where('accessories_json', $accessoriesCanonical);
+        }
+
+        return $q->first();
     }
 }

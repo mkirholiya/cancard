@@ -19,7 +19,7 @@ class SettingController extends Controller
         }
 
         $sectionIds = Setting::distinctGroupNames()->all();
-        $allSettings = Setting::query()->orderBy('key')->get();
+        $allSettings = Setting::query()->orderBy('title')->orderBy('key')->get();
         $settingsBySection = [];
         foreach ($sectionIds as $sectionId) {
             $settingsBySection[$sectionId] = $allSettings->where('group_name', $sectionId)->values();
@@ -46,13 +46,19 @@ class SettingController extends Controller
             return response()->json(['success' => false, 'message' => 'Unauthorized.'], 403);
         }
 
-        Setting::create(array_merge($request->validated(), [
+        $data = $request->validated();
+        $setting = Setting::create([
+            'key' => Setting::uniqueKeyFromTitle($data['title']),
+            'title' => $data['title'],
+            'group_name' => $data['group_name'],
+            'value' => $data['value'] ?? null,
             'is_default' => false,
-        ]));
+        ]);
 
         return response()->json([
             'success' => true,
             'message' => 'Setting created successfully.',
+            'data' => $setting,
         ], 201);
     }
 
@@ -64,15 +70,16 @@ class SettingController extends Controller
         }
 
         $data = $request->validated();
+        unset($data['key']);
         if ($setting->is_default) {
-            unset($data['key'], $data['group_name']);
+            unset($data['group_name']);
         }
         $setting->update($data);
 
         return response()->json([
             'success' => true,
             'message' => 'Setting updated successfully.',
-            'data' => $setting,
+            'data' => $setting->fresh(),
         ]);
     }
 

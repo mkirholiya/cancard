@@ -17,6 +17,7 @@ class AddToCartRequest extends FormRequest
     {
         return [
             'qty' => 'required|integer|min:1|max:99999',
+            'accessories_json' => 'nullable|string',
         ];
     }
 

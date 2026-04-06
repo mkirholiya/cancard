@@ -13,6 +13,8 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\Productoptions;
 use App\Models\Productgallery;
+use App\Models\ProductAccessoryGroup;
+use App\Models\ProductAccessoryItem;
 use DB;
 use Validator;
 use Image;
@@ -131,8 +133,10 @@ class ProductController extends Controller
         $categories=Category::latest()->get();
         $vendors=Vendor::latest()->get();
         $applications=Application::latest()->get();
+        $productgallery = collect();
+        $accessoryGroups = collect();
 
-        return view('backend.product.addproduct',compact('allproducts','categories','vendors','applications'));
+        return view('backend.product.addproduct',compact('allproducts','categories','vendors','applications','productgallery','accessoryGroups'));
     }
     public function storeproduct(ProductRequest $request){
         $istopproduct=0;
@@ -172,6 +176,10 @@ class ProductController extends Controller
         if(isset($request['applications'])){
             $applications=implode(",",$request['applications']);
         }
+        $unitMultRaw = $request->input('unit_multiplier');
+        $unitMultiplier = ($unitMultRaw === null || $unitMultRaw === '') ? 1.0 : (float) $unitMultRaw;
+        $unitMultiplier = max(0.0001, min(999999.0, $unitMultiplier));
+
         $newproductid =Product::insertGetId([
           'productname'    => $request->productname,
           'slug'           => $request->slug,
@@ -180,6 +188,9 @@ class ProductController extends Controller
           'productsku'     => $request->productsku,
           'productqty'     => $request->productqty,
           'stock_quantity' => is_numeric($request->stock_quantity) ? (int) $request->stock_quantity : null,
+          'unit_multiplier' => $unitMultiplier,
+          'qty_discount_tiers' => $this->normalizeQtyDiscountTiersForStorage($request),
+          'allow_backorders' => $request->boolean('allow_backorders', true),
           'discountprice'  => $request->discountprice,
           'hideprice'      => $request->input('hideprice', 0),
           'rplist'         => $relatedproductlist,
@@ -230,6 +241,9 @@ class ProductController extends Controller
               ]);
             }
         }
+        $this->syncProductAccessories($newproductid, $request);
+        $this->syncProductAccessoryGalleryPriority($newproductid, $request);
+        $this->syncGalleryAccessoryTags($newproductid, $request);
         $message = 'Product added successfully';
 
         if ($request->ajax()) {
@@ -266,17 +280,39 @@ class ProductController extends Controller
                     $constraint->upsize();
                 })->save($destinationPath.'/'.$productimageName, 90);
         }
-        $englishbrochureName=$oldEbrochure;
-         if($request->hasFile('englishbrochure')) {
-             Storage::disk('public')->delete('/uploads/product/brochure/en/' . $oldEbrochure);
-            $englishbrochureName = hexdec(uniqid()).'.'.request()->englishbrochure->getClientOriginalExtension();
-            $request->englishbrochure->storeAs('uploads/product/brochure/en',$englishbrochureName,'public');
+        $englishbrochureName = $oldEbrochure;
+        if ($request->hasFile('englishbrochure')) {
+            $keepEnglishName = $request->boolean('replace_englishbrochure')
+                && is_string($oldEbrochure)
+                && $oldEbrochure !== '';
+
+            if ($keepEnglishName) {
+                $request->englishbrochure->storeAs('uploads/product/brochure/en', $oldEbrochure, 'public');
+                $englishbrochureName = $oldEbrochure;
+            } else {
+                if ($oldEbrochure) {
+                    Storage::disk('public')->delete('/uploads/product/brochure/en/' . $oldEbrochure);
+                }
+                $englishbrochureName = hexdec(uniqid()) . '.' . $request->englishbrochure->getClientOriginalExtension();
+                $request->englishbrochure->storeAs('uploads/product/brochure/en', $englishbrochureName, 'public');
+            }
         }
-        $frenchbrochureName=$oldFbrochure;
-        if($request->hasFile('frenchbrochure')) {
-             Storage::disk('public')->delete('/uploads/product/brochure/fr/' . $oldFbrochure);
-            $frenchbrochureName = hexdec(uniqid()).'.'.request()->frenchbrochure->getClientOriginalExtension();
-            $request->frenchbrochure->storeAs('uploads/product/brochure/fr',$frenchbrochureName,'public');
+        $frenchbrochureName = $oldFbrochure;
+        if ($request->hasFile('frenchbrochure')) {
+            $keepFrenchName = $request->boolean('replace_frenchbrochure')
+                && is_string($oldFbrochure)
+                && $oldFbrochure !== '';
+
+            if ($keepFrenchName) {
+                $request->frenchbrochure->storeAs('uploads/product/brochure/fr', $oldFbrochure, 'public');
+                $frenchbrochureName = $oldFbrochure;
+            } else {
+                if ($oldFbrochure) {
+                    Storage::disk('public')->delete('/uploads/product/brochure/fr/' . $oldFbrochure);
+                }
+                $frenchbrochureName = hexdec(uniqid()) . '.' . $request->frenchbrochure->getClientOriginalExtension();
+                $request->frenchbrochure->storeAs('uploads/product/brochure/fr', $frenchbrochureName, 'public');
+            }
         }
         $relatedproductlist='';
         if(isset($request['rplist'])){
@@ -307,6 +343,10 @@ class ProductController extends Controller
               ]);
             }
         }
+        $unitMultRaw = $request->input('unit_multiplier');
+        $unitMultiplier = ($unitMultRaw === null || $unitMultRaw === '') ? 1.0 : (float) $unitMultRaw;
+        $unitMultiplier = max(0.0001, min(999999.0, $unitMultiplier));
+
         Product::findorfail($productid)->update([
           'productname'    => $request->productname,
           'slug'           => $request->slug,
@@ -315,6 +355,9 @@ class ProductController extends Controller
           'productsku'     => $request->productsku,
           'productqty'     => $request->productqty,
           'stock_quantity' => is_numeric($request->stock_quantity) ? (int) $request->stock_quantity : null,
+          'unit_multiplier' => $unitMultiplier,
+          'qty_discount_tiers' => $this->normalizeQtyDiscountTiersForStorage($request),
+          'allow_backorders' => $request->boolean('allow_backorders', true),
           'discountprice'  => $request->discountprice,
           'rplist'         => $relatedproductlist,
           'applications'   => $applications,
@@ -369,6 +412,9 @@ class ProductController extends Controller
                 $i ++;
             }
         }
+        $this->syncProductAccessories($productid, $request);
+        $this->syncProductAccessoryGalleryPriority($productid, $request);
+        $this->syncGalleryAccessoryTags($productid, $request);
         $message = 'Product updated successfully';
 
         if ($request->ajax()) {
@@ -411,8 +457,14 @@ class ProductController extends Controller
         $applications=Application::latest()->get();
         $productgallery=Productgallery::where('productid',$id)->get();
         $productoptions=Productoptions::where('productid',$id)->get();
+        $accessoryGroups = ProductAccessoryGroup::where('product_id', $id)
+            ->with(['items' => function ($q) {
+                $q->orderBy('sort_order');
+            }])
+            ->orderBy('sort_order')
+            ->get();
 
-        return view('backend.product.editproduct',compact('product','allproducts','categories','vendors','applications','productgallery','productoptions'));
+        return view('backend.product.editproduct', compact('product', 'allproducts', 'categories', 'vendors', 'applications', 'productgallery', 'productoptions', 'accessoryGroups'));
     }
     public function checkproductslug(Request $request)
     {
@@ -607,6 +659,273 @@ class ProductController extends Controller
         );
 
         return redirect()->back()->with($notification);
+    }
+
+    /**
+     * Replace accessory groups and items from acc_groups[] (full replace per save).
+     */
+    protected function syncProductAccessories(int $productId, Request $request): void
+    {
+        $oldImageFiles = ProductAccessoryItem::query()
+            ->whereHas('group', function ($q) use ($productId) {
+                $q->where('product_id', $productId);
+            })
+            ->pluck('item_image')
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        ProductAccessoryGroup::where('product_id', $productId)->delete();
+
+        $groups = $request->input('acc_groups');
+        if (!is_array($groups)) {
+            foreach ($oldImageFiles as $img) {
+                Storage::disk('public')->delete('uploads/product-accessories/'.$img);
+            }
+
+            return;
+        }
+
+        $usedImageFiles = [];
+
+        foreach (array_values($groups) as $sort => $group) {
+            if (!is_array($group)) {
+                continue;
+            }
+            $name = isset($group['name']) ? trim((string) $group['name']) : '';
+            if ($name === '') {
+                continue;
+            }
+            $g = ProductAccessoryGroup::create([
+                'product_id' => $productId,
+                'name' => $name,
+                'sort_order' => $sort,
+            ]);
+            $items = isset($group['items']) && is_array($group['items']) ? array_values($group['items']) : [];
+            foreach ($items as $iSort => $item) {
+                if (!is_array($item)) {
+                    continue;
+                }
+                $itemName = isset($item['name']) ? trim((string) $item['name']) : '';
+                if ($itemName === '') {
+                    continue;
+                }
+                $price = isset($item['price']) && is_numeric($item['price']) ? (float) $item['price'] : 0;
+
+                $itemImage = null;
+                $fileKey = 'acc_groups.'.$sort.'.items.'.$iSort.'.item_image';
+                if ($request->hasFile($fileKey)) {
+                    $file = $request->file($fileKey);
+                    $itemImage = 'acc'.hexdec(uniqid()).'.'.$file->getClientOriginalExtension();
+                    $file->storeAs('uploads/product-accessories', $itemImage, 'public');
+                } elseif (!empty($item['item_image_existing'])) {
+                    $safe = basename((string) $item['item_image_existing']);
+                    if (preg_match('/^[A-Za-z0-9._-]+$/', $safe)
+                        && Storage::disk('public')->exists('uploads/product-accessories/'.$safe)) {
+                        $itemImage = $safe;
+                    }
+                }
+                if ($itemImage !== null) {
+                    $usedImageFiles[] = $itemImage;
+                }
+
+                ProductAccessoryItem::create([
+                    'product_accessory_group_id' => $g->id,
+                    'item_name' => $itemName,
+                    'item_image' => $itemImage,
+                    'price' => $price,
+                    'product_gallery_id' => null,
+                    'sort_order' => $iSort,
+                ]);
+            }
+        }
+
+        foreach ($oldImageFiles as $img) {
+            if (!in_array($img, $usedImageFiles, true)) {
+                Storage::disk('public')->delete('uploads/product-accessories/'.$img);
+            }
+        }
+    }
+
+    protected function normalizeAccessoryGalleryPriorityInput($input, int $productId): ?array
+    {
+        $groups = ProductAccessoryGroup::where('product_id', $productId)
+            ->orderBy('sort_order')
+            ->pluck('name')
+            ->map(function ($n) {
+                return trim((string) $n);
+            })
+            ->filter()
+            ->values()
+            ->all();
+
+        if (count($groups) === 0) {
+            return null;
+        }
+
+        $seen = [];
+        $out = [];
+        if (is_array($input)) {
+            foreach ($input as $name) {
+                $needle = trim((string) $name);
+                if ($needle === '') {
+                    continue;
+                }
+                foreach ($groups as $g) {
+                    if (strcasecmp($g, $needle) === 0 && !in_array($g, $seen, true)) {
+                        $out[] = $g;
+                        $seen[] = $g;
+                        break;
+                    }
+                }
+            }
+        }
+        foreach ($groups as $g) {
+            if (!in_array($g, $seen, true)) {
+                $out[] = $g;
+            }
+        }
+
+        return $out;
+    }
+
+    protected function syncProductAccessoryGalleryPriority(int $productId, Request $request): void
+    {
+        $normalized = $this->normalizeAccessoryGalleryPriorityInput(
+            $request->input('accessory_gallery_priority'),
+            $productId
+        );
+        Product::where('id', $productId)->update(['accessory_gallery_priority' => $normalized]);
+    }
+
+    protected function syncGalleryAccessoryTags(int $productId, Request $request): void
+    {
+        $galleryTags = $request->input('gallery_accessory_tags');
+        if (!is_array($galleryTags)) {
+            return;
+        }
+
+        // Get current groups mapped by name (they were recreated with new IDs)
+        $currentGroups = ProductAccessoryGroup::where('product_id', $productId)
+            ->get()
+            ->keyBy(fn ($g) => trim((string) $g->name));
+
+        foreach ($galleryTags as $galleryId => $groupTags) {
+            $galleryId = (int) $galleryId;
+            if ($galleryId <= 0 || !is_array($groupTags)) {
+                continue;
+            }
+
+            $row = Productgallery::where('id', $galleryId)->where('productid', $productId)->first();
+            if (!$row) {
+                continue;
+            }
+
+            $tags = [];
+            foreach ($groupTags as $groupId => $itemName) {
+                $itemName = trim((string) $itemName);
+
+                if ($itemName === '') {
+                    continue; // Skip "Any" option
+                }
+
+                // Find group by the submitted ID to get its name, then find current group by name
+                $submittedGroup = ProductAccessoryGroup::where('id', (int) $groupId)
+                    ->where('product_id', $productId)
+                    ->first();
+
+                if ($submittedGroup) {
+                    $groupName = trim((string) $submittedGroup->name);
+                } else {
+                    // Fallback: try to find by name if group was already replaced
+                    // This handles edge case where sync ran before this method
+                    $groupName = null;
+                    foreach ($currentGroups as $name => $group) {
+                        // Match if the itemName exists in this group's items
+                        $hasItem = $group->items->contains(fn ($i) => strcasecmp((string) $i->item_name, $itemName) === 0);
+                        if ($hasItem) {
+                            $groupName = $name;
+                            break;
+                        }
+                    }
+                }
+
+                if ($groupName === null || !$currentGroups->has($groupName)) {
+                    continue;
+                }
+
+                $tags[$groupName] = $itemName;
+            }
+
+            $row->accessory_tags = $tags;
+            $row->save();
+        }
+    }
+
+    protected function parseAccessoryTagsJsonInput($raw): array
+    {
+        if ($raw === null || $raw === '') {
+            return [];
+        }
+        if (is_array($raw)) {
+            return $this->sanitizeAccessoryTagsArray($raw);
+        }
+        $s = trim((string) $raw);
+        if ($s === '') {
+            return [];
+        }
+        $decoded = json_decode($s, true);
+        if (!is_array($decoded)) {
+            return [];
+        }
+
+        return $this->sanitizeAccessoryTagsArray($decoded);
+    }
+
+    protected function sanitizeAccessoryTagsArray(array $decoded): array
+    {
+        $out = [];
+        foreach ($decoded as $k => $v) {
+            $ks = trim((string) $k);
+            if ($ks === '') {
+                continue;
+            }
+            if (is_array($v) || is_object($v)) {
+                continue;
+            }
+            $out[$ks] = trim((string) $v);
+        }
+
+        return $out;
+    }
+
+    /**
+     * @return string|null JSON string for DB json column
+     */
+    protected function normalizeQtyDiscountTiersForStorage(ProductRequest $request): ?string
+    {
+        $tiers = $request->input('qty_discount_tiers', []);
+        if (!is_array($tiers)) {
+            return null;
+        }
+        $out = [];
+        foreach ($tiers as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $mq = isset($row['min_qty']) && $row['min_qty'] !== '' ? (int) $row['min_qty'] : 0;
+            $pc = isset($row['percent']) && $row['percent'] !== '' ? (float) $row['percent'] : 0.0;
+            if ($mq < 1 || $pc <= 0) {
+                continue;
+            }
+            $out[] = ['min_qty' => $mq, 'percent' => min(100.0, $pc)];
+        }
+        usort($out, function ($a, $b) {
+            return $a['min_qty'] <=> $b['min_qty'];
+        });
+
+        return empty($out) ? null : json_encode($out);
     }
 
     public function deleteproductoption($id){

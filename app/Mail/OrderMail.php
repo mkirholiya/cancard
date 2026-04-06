@@ -3,14 +3,12 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Http\Request;
 class OrderMail extends Mailable
 {
     use Queueable, SerializesModels;
-    public $details; 
+    public $details;
     /**
      * Create a new message instance.
      *
@@ -36,7 +34,17 @@ class OrderMail extends Mailable
             return $this->subject($subject)->markdown('emails.customerorder')->with('data',$this->details);
         }
         else{
-            return $this->subject($subject)->markdown('emails.adminorder')->with('data',$this->details);
+            $mail = $this->subject($subject)->markdown('emails.adminorder')->with('data',$this->details);
+
+            // Attach purchase order document if exists and payment type is Purchase Order
+            if(isset($this->details['order']->purchasedoc) &&
+               $this->details['order']->purchasedoc != '' &&
+               $this->details['order']->payment_type == 'Purchase Order' &&
+               file_exists(public_path('storage/uploads/orders/'.$this->details['order']->purchasedoc))) {
+                $mail->attach(public_path('storage/uploads/orders/'.$this->details['order']->purchasedoc));
+            }
+
+            return $mail;
         }
     }
 }

@@ -14,11 +14,13 @@ use App\Models\Product;
 use App\Models\Productoptions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Auth;
 use DB;
 use Validator;
 use App\Models\OrderPayment;
 use App\Models\OrderStatus;
+use App\Services\ProductAccessoryService;
 use Mail;
 
 class OrderController extends Controller
@@ -509,33 +511,60 @@ class OrderController extends Controller
 
     public function myquotedetail(Request $request, $id)
     {
-        if (Auth::check()) {
-            $user = Auth::user();
-            $userid = $user->id;
-        } else {
-            return redirect()->route('login');
+        $quote = Quote::find($id);
+        if (!$quote) {
+            return redirect()->route('adminmyquotes')->with('message', 'Quote not found.')->with('alert-type', 'error');
         }
-        $quote = Quote::where('id', $id)->first();
-        $quoteitems = array();
-        //quotelist=array();
-        if ($quote) {
-            $quoteids = array();
-            $quoteitems = DB::table('quoteitems')
-                ->join('products', 'quoteitems.productid', '=', 'products.id')
-                ->Where('quoteitems.quoteid', $id)
-                ->select('products.id', 'products.slug', 'products.productname', 'products.productimage', 'quoteitems.id', 'quoteitems.qty', 'quoteitems.optionid')
-                ->get();
-            foreach ($quoteitems as $item) {
-                $item->optionname = '';
-                if ($item->optionid != null || $item->optionid != '') {
-                    $itemoptiondetail = Productoptions::findorfail($item->optionid);
-                    if ($itemoptiondetail) {
-                        $item->optionname = $itemoptiondetail->optionname;
-                    }
+
+        $quoteitems = DB::table('quoteitems')
+            ->join('products', 'quoteitems.productid', '=', 'products.id')
+            ->where('quoteitems.quoteid', $id)
+            ->select(
+                'products.slug',
+                'products.productname',
+                'products.productimage',
+                'quoteitems.id',
+                'quoteitems.productid',
+                'quoteitems.qty',
+                'quoteitems.optionid',
+                'quoteitems.accessories_json'
+            )
+            ->get();
+
+        foreach ($quoteitems as $item) {
+            $item->optionname = '';
+            if ($item->optionid !== null && $item->optionid !== '') {
+                $itemoptiondetail = Productoptions::find($item->optionid);
+                if ($itemoptiondetail) {
+                    $item->optionname = $itemoptiondetail->optionname;
                 }
             }
         }
-        return view('backend.order.myquotedetail', compact('quote', 'quoteitems'));
+        ProductAccessoryService::attachAccessoryLabelsToQuoteRows($quoteitems);
+
+        $quoteFileLinks = [];
+        if (!empty($quote->quote_file)) {
+            $raw = $quote->quote_file;
+            $paths = is_array($raw) ? $raw : json_decode($raw, true);
+            if (!is_array($paths)) {
+                $paths = [$raw];
+            }
+            $disk = Storage::disk('public');
+            foreach ($paths as $path) {
+                $path = is_string($path) ? trim($path) : '';
+                if ($path === '') {
+                    continue;
+                }
+                if ($disk->exists($path)) {
+                    $quoteFileLinks[] = [
+                        'url' => $disk->url($path),
+                        'name' => basename($path),
+                    ];
+                }
+            }
+        }
+
+        return view('backend.order.myquotedetail', compact('quote', 'quoteitems', 'quoteFileLinks'));
     }
     public function deletequote($id)
     {

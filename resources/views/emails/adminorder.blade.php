@@ -27,16 +27,24 @@ $orderpaymentdetailcheck=1;
 @endphp
 # New Customer Order {{$orderno}},
 You have received an order from {{$order->email}}.
+@if($order->companyname != '')
+**Company:** {{$order->companyname}}
+@endif
+**Email:** {{$order->email}}
+**Phone:** {{$order->phone}}
 [Order {{$orderno}}] ({{ $orderdate }})
 
 #Items
 @component('mail::table')
 
-| Product Name         | Quantity         | Price         |
-| :------------- | :------------- | :-------------
+| Product | Qty | Configuration | Unit price |
+| :------------- | :---: | :------------- | :------------- |
 @foreach ($orderitems as $orderitem)
-| {{ Str::limit($orderitem->productname, 60) }} | {{$orderitem->qty}} | {{$orderitem->price}}
- @endforeach
+@php
+$configCell = \App\Services\ProductAccessoryService::orderItemConfigurationSummary($orderitem->optionname ?? null, $orderitem->accessories_json ?? null);
+@endphp
+| {{ Str::limit($orderitem->productname, 60) }} | {{ $orderitem->qty }} | {{ Str::limit($configCell, 220) }} | {{ formatAmount($orderitem->price) }}
+@endforeach
 
 @endcomponent
 

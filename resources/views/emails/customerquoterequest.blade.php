@@ -18,11 +18,11 @@ Message:
 
 #Items
 @component('mail::table')
-| Product Name         | Quantity         |
- | :------------- | :------------- |
+| Product Name | Accessories | Qty |
+| :------------- | :------------- | :------------- |
 @foreach ($quoteitems as $quoteitem)
-    <a href="{{route('productdetail',$quoteitem->slug)}}">{{ Str::limit($quoteitem->productname, 60) }}</a> | {{$quoteitem->qty}}
- @endforeach
+| <a href="{{ route('productdetail', $quoteitem->slug) }}">{{ Str::limit($quoteitem->productname, 60) }}</a> | {{ !empty($quoteitem->accessories_label) ? Str::limit($quoteitem->accessories_label, 120) : '—' }} | {{ $quoteitem->qty }}
+@endforeach
 @endcomponent
 
 Thanks,

@@ -36,6 +36,17 @@
                                          @if($orderitem->optionname!='')
                                          <br><span>Option : {{$orderitem->optionname}}</span>
                                           @endif
+                                         @if (!empty($orderitem->accessories_json))
+                                             @php $accEm = json_decode($orderitem->accessories_json, true); @endphp
+                                             @if (is_array($accEm))
+                                                 @foreach ($accEm as $ae)
+                                                     @if (is_array($ae))
+                                                         @php $aeP = isset($ae['price']) ? (float) $ae['price'] : 0; @endphp
+                                                         <br><span>{{ ($ae['group_name'] ?? '') !== '' ? ($ae['group_name'] ?? '').' — ' : '' }}{{ $ae['item_name'] ?? '' }}@if($aeP > 0) (+{{ formatAmount($aeP) }})@endif</span>
+                                                     @endif
+                                                 @endforeach
+                                             @endif
+                                         @endif
                                          </td>
 
                                          <td class="ps-product__quantity">

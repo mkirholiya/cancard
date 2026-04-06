@@ -69,7 +69,7 @@
                                        title="Toggle all permissions in this module"
                                        aria-label="Select all permissions in {{ $resourceLabel }}">
                             </div>
-                            <button class="accordion-button collapsed flex-grow-1 rounded-0 py-2 px-3"
+                            <button class="accordion-button border-1 collapsed flex-grow-1 rounded-0 py-2 px-3"
                                     type="button"
                                     data-bs-toggle="collapse"
                                     data-bs-target="#collapse-{{ $slug }}"
@@ -81,7 +81,7 @@
                         </div>
                     </div>
                     <div id="collapse-{{ $slug }}"
-                         class="accordion-collapse collapse"
+                         class="accordion-collapse border-1 collapse"
                          aria-labelledby="heading-{{ $slug }}">
                         <div class="accordion-body">
                             <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-2">

@@ -63,6 +63,10 @@
                                                                     <br><span class="text-muted small">Option :
                                                                         {{ $quoteitem->optionname }}</span>
                                                                 @endif
+                                                                @if (!empty($quoteitem->accessories_label))
+                                                                    <br><span class="text-muted small">Accessories:
+                                                                        {{ $quoteitem->accessories_label }}</span>
+                                                                @endif
                                                             </td>
 
                                                             <td class="ps-product__quantity align-middle text-center">

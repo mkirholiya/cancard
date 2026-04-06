@@ -2,14 +2,6 @@
 
 @section('title', 'Application settings')
 
-@push('styles')
-<style>
-    /* Only here: Bootstrap makes <code> ~87.5% of parent; stacked styles made keys look microscopic */
-    .settings-keys-table code {
-        font-size: 1em;
-    }
-</style>
-@endpush
 
 @section('admincontent')
 <div class="container-fluid">
@@ -78,7 +70,7 @@
                                                 @php
                                                     $editPayload = [
                                                         'id' => $setting->id,
-                                                        'key' => $setting->key,
+                                                        'title' => $setting->displayTitle(),
                                                         'group_name' => $setting->group_name ?: 'general',
                                                         'value' => $setting->value,
                                                         'is_default' => (bool) $setting->is_default,
@@ -93,8 +85,9 @@
                                                 @endphp
                                                 <tr data-setting-id="{{ (int) $setting->id }}">
                                                     <td class="align-middle {{ $loop->last ? 'border-0' : '' }}">
-                                                        <code>{{ $setting->key }}</code>
-                                                        <p class="mb-0 setting-value">
+                                                        <strong class="d-block setting-title">{{ $setting->displayTitle() }}</strong>
+                                                        <code class="d-block setting-key">{{ $setting->key }}</code>
+                                                        <p class="mb-0 setting-value text-muted">
                                                             {{ $setting->value ?? '—' }}
                                                         </p>
                                                     </td>
@@ -129,7 +122,7 @@
                                                 </tr>
                                             @empty
                                                 <tr>
-                                                    <td colspan="4" class="text-center text-muted py-4">No settings in this section.</td>
+                                                    <td colspan="2" class="text-center text-muted py-4">No settings in this section.</td>
                                                 </tr>
                                             @endforelse
                                         </tbody>
@@ -162,13 +155,19 @@
                                 <option value="{{ $groupName }}">{{ \App\Models\Setting::groupLabel($groupName) }}</option>
                             @endforeach
                         </select>
-                        <small class="text-muted d-block mt-1">Choose which section this key belongs to.</small>
+                        <small class="text-muted d-block mt-1">Choose which section this setting belongs to.</small>
                     </div>
-                    <div class="mb-3" id="setting-key-wrap">
-                        <label for="setting-key" class="form-label">Key</label>
-                        <input type="text" class="form-control" id="setting-key" name="key" required
-                               placeholder="e.g. shipping_fallback_rate" autocomplete="off">
-                        <small class="text-muted d-block mt-1">Lowercase, use underscores. Cannot be changed for built-in keys.</small>
+                    <div class="mb-3">
+                        <label for="setting-title" class="form-label">Title</label>
+                        <input type="text" class="form-control" id="setting-title" name="title" required
+                               maxlength="255" placeholder="e.g. Free shipping threshold" autocomplete="off">
+                        <small class="text-muted d-block mt-1">Shown in the list; you can change it anytime.</small>
+                    </div>
+                    <div class="mb-3 d-none" id="setting-key-preview-wrap">
+                        <div class="alert alert-light border small mb-0 py-2" role="status">
+                            <span class="text-muted">Internal key (saved once):</span>
+                            <code class="ms-1" id="setting-key-preview">—</code>
+                        </div>
                     </div>
                     <div class="mb-0">
                         <label for="setting-value" class="form-label">Value</label>
@@ -193,6 +192,14 @@
 <script type="text/javascript" src="{{ asset('vendor/jsvalidation/js/jsvalidation.js')}}"></script>
 {!! JsValidator::formRequest('App\Http\Requests\Backend\SettingRequest', '#setting-form') !!}
 <script>
+function titleToKeyPreview(title) {
+    if (!title || typeof title !== 'string') {
+        return 'setting';
+    }
+    let s = title.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    return s || 'setting';
+}
+
 function decodeSettingPayloadFromB64(b64) {
     if (!b64 || typeof b64 !== 'string') {
         return null;
@@ -272,35 +279,40 @@ const SettingsAdmin = {
                 $form.attr('action', @json($settingsBaseUrl) + '/' + payload.id);
                 $('<input>', { type: 'hidden', name: '_method', value: 'PUT' }).appendTo($form);
 
-                const $key = $('#setting-key');
+                const $title = $('#setting-title');
                 const $group = $('#setting-group');
-                const $keyWrap = $('#setting-key-wrap');
                 const $groupWrap = $('#setting-group-wrap');
+                const $previewWrap = $('#setting-key-preview-wrap');
+                $previewWrap.addClass('d-none');
+                $title.val(payload.title || '').prop('readonly', false);
                 if (payload.is_default) {
-                    $key.val(payload.key || '').prop('readonly', true);
-                    $keyWrap.find('small').text('Built-in key; only the value can be changed.');
                     $group.val(payload.group_name || 'general').prop('disabled', true);
                     $groupWrap.find('small').text('Built-in group cannot be changed.');
                 } else {
-                    $key.val(payload.key || '').prop('readonly', false);
-                    $keyWrap.find('small').text('You can change the key; ensure it stays unique.');
                     $group.val(payload.group_name || 'general').prop('disabled', false);
-                    $groupWrap.find('small').text('Choose which section this key belongs to.');
+                    $groupWrap.find('small').text('Choose which section this setting belongs to.');
                 }
                 $('#setting-value').val(payload.value != null ? payload.value : '');
             } else {
                 $('#settingModalLabel').text('Add setting');
                 $form.attr('action', @json($settingsStoreUrl));
                 $form[0].reset();
-                $('#setting-key').prop('readonly', false);
-                $('#setting-key-wrap').find('small').text('Lowercase, use underscores. Cannot be changed for built-in keys.');
                 $('#setting-group').prop('disabled', false);
-                $('#setting-group-wrap').find('small').text('Choose which section this key belongs to.');
+                $('#setting-group-wrap').find('small').text('Choose which section this setting belongs to.');
                 $('#setting-group').val(this.activeSection);
+                $('#setting-key-preview-wrap').removeClass('d-none');
+                $('#setting-key-preview').text(titleToKeyPreview($('#setting-title').val() || ''));
             }
         });
         modalEl.addEventListener('hidden.bs.modal', () => {
             $('#setting-group').prop('disabled', false);
+        });
+
+        $('#setting-title').on('input', function () {
+            if ($('#settingModalLabel').text() !== 'Add setting') {
+                return;
+            }
+            $('#setting-key-preview').text(titleToKeyPreview($(this).val()));
         });
     },
 
@@ -327,20 +339,29 @@ const SettingsAdmin = {
                 data: formData,
                 processData: false,
                 contentType: false,
-                success(res) {
+                success(res, _textStatus, xhr) {
                     if (res.success) {
                         $('#settingModal').modal('hide');
                         toastr.success(res.message);
+                        if (xhr && xhr.status === 201) {
+                            window.location.reload();
+                            return;
+                        }
                         if (res.data && res.data.id) {
                             const display = (res.data.value != null && res.data.value !== '')
                                 ? String(res.data.value)
                                 : '—';
+                            const titleText = (res.data.title != null && res.data.title !== '')
+                                ? String(res.data.title)
+                                : '';
                             const $row = $(`tr[data-setting-id="${res.data.id}"]`);
                             if ($row.length) {
+                                if (titleText) {
+                                    $row.find('.setting-title').text(titleText);
+                                }
                                 $row.find('.setting-value').text(display);
                             }
                         }
-
                     } else {
                         toastr.error(res.message || 'Something went wrong.');
                     }

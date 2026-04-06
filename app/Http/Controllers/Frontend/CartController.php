@@ -13,7 +13,10 @@ use App\Models\Coupon;
 use App\Models\SavedForLaterItem;
 use App\Models\Favorite;
 use App\Models\Address;
+use App\Services\CartLineHydrationService;
 use App\Services\InventoryService;
+use App\Services\ProductAccessoryService;
+use App\Services\ProductLinePricingService;
 use App\Services\TaxService;
 use Illuminate\Support\Facades\Log;
 use Auth;
@@ -121,6 +124,15 @@ class CartController extends Controller
                 ]);
             }
 
+            $accResult = ProductAccessoryService::validateForCart((int) $id, $request->input('accessories_json'));
+            if (!$accResult['ok']) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $accResult['message'],
+                ]);
+            }
+            $accCanon = $accResult['canonical'];
+
             if (isset($request->optionid)) {
                 $productoption = Productoptions::findOrFail($request->optionid);
                 if ($productoption) {
@@ -128,15 +140,12 @@ class CartController extends Controller
                 } else {
                     return response()->json(['message' => 'Something went wrong. Pease try again']);
                 }
-
-                $checkcartitem = Cart::where('sessionid', $sessionid)->where('productid', $id)->where('optionid', $request->optionid)->first();
-            } else {
-                $checkcartitem = Cart::where('sessionid', $sessionid)->where('productid', $id)->first();
             }
 
-            // --- Stock availability check ---
-            if ($this->inventoryService->isTracked($product)) {
-                // Count total qty already in cart for this product across all options
+            $checkcartitem = $this->findMatchingCartRow($sessionid, (int) $id, $request->optionid ?? null, $accCanon);
+
+            // --- Stock availability check (respects allow_backorders) ---
+            if ($this->inventoryService->isTracked($product) && !$product->allowsBackorders()) {
                 $existingCartQty = Cart::where('sessionid', $sessionid)
                     ->where('productid', $id)
                     ->sum('qty');
@@ -157,6 +166,7 @@ class CartController extends Controller
                             'message' => "You already have the maximum available quantity ({$product->stock_quantity}) in your cart.",
                         ]);
                     }
+
                     return response()->json([
                         'success' => false,
                         'message' => "Only {$product->stock_quantity} unit(s) available. You can add {$canAdd} more.",
@@ -189,6 +199,7 @@ class CartController extends Controller
                     'sessionid' => $sessionid,
                     'qty' => $qty,
                     'optionid' => $optionid,
+                    'accessories_json' => $accCanon,
                 ]);
 
                 $cartCount = Cart::where('sessionid', $sessionid)->sum('qty');
@@ -220,28 +231,28 @@ class CartController extends Controller
             ->where('sessionid', $sessionid)
             ->get();
 
-        foreach ($cartitems as $item) {
-            $item->optionname = '';
-            if ($item->optionid != null || $item->optionid != '') {
-                $itemoptiondetail = Productoptions::findorfail($item->optionid);
-                if ($itemoptiondetail) {
-                    //$optionname=$itemoptiondetail->optionname;
-                    //$optionprice=$itemoptiondetail->price;
-                    //$optionfinalprice=$this->getoptionfinalprice($itemoptiondetail->id);
-                    $item->optionname = $itemoptiondetail->optionname;
-                    // Add option price to base product price instead of replacing
-                    $baseProduct = Product::find($item->productid);
-                    $item->product->price = $baseProduct->price + $itemoptiondetail->price;
-                    if ($itemoptiondetail->discountprice) {
-                        $item->product->discountprice = $baseProduct->discountprice + $itemoptiondetail->discountprice;
-                    } else {
-                        $item->product->discountprice = $baseProduct->discountprice + $itemoptiondetail->price;
-                    }
-                }
-
-            }
-            $item = $this->customerpricing($item);
+        $sumByProduct = [];
+        foreach ($cartitems as $it) {
+            $pid = (int) $it->productid;
+            $sumByProduct[$pid] = ($sumByProduct[$pid] ?? 0) + (int) $it->qty;
         }
+
+        $isGuest = Auth::guest();
+        foreach ($cartitems as $item) {
+            CartLineHydrationService::hydrateSaleLine($item);
+            $pf = ProductLinePricingService::computeForHydratedLine($item, $isGuest);
+            $item->line_subtotal_usd = $pf['line_subtotal_usd'];
+            $item->qty_discount_percent_applied = $pf['qty_discount_percent'];
+            $item->unit_price_before_qty_discount = $pf['unit_price_before_qty_discount'];
+            $item->unit_price_effective = $pf['unit_price_effective'];
+
+            $p = $item->product;
+            $item->includes_backorder_qty = $p
+                && $p->isStockTracked()
+                && $p->allowsBackorders()
+                && (int) ($sumByProduct[(int) $p->id] ?? 0) > (int) $p->stock_quantity;
+        }
+
         $savedItems = $this->getSavedForLaterItems();
         $buyAgainProducts = Auth::check() ? $this->getBuyAgainPaginator() : collect();
 
@@ -254,21 +265,9 @@ class CartController extends Controller
         $cartitems = Cart::with('product')->where('sessionid', $sessionid)->get();
 
         foreach ($cartitems as $item) {
-            $item->optionname = '';
-            if ($item->optionid != null || $item->optionid != '') {
-                $itemoptiondetail = Productoptions::findorfail($item->optionid);
-                if ($itemoptiondetail) {
-                    //$optionname=$itemoptiondetail->optionname;
-                    //$optionprice=$itemoptiondetail->price;
-                    //$optionfinalprice=$this->getoptionfinalprice($itemoptiondetail->id);
-                    $item->optionname = $itemoptiondetail->optionname;
-                    $item->product->price = $itemoptiondetail->price;
-                    $item->product->discountprice = $itemoptiondetail->discountprice;
-                }
-
-            }
-            $item = $this->customerpricing($item);
+            CartLineHydrationService::hydrateSaleLine($item);
         }
+
         return $cartitems;
     }
 
@@ -310,31 +309,11 @@ class CartController extends Controller
             ->where('sessionid', $sessionid)
             ->get();
 
+        $isGuest = Auth::guest();
         foreach ($cartitems as $item) {
-            $item->optionname = '';
-            if ($item->optionid != null || $item->optionid != '') {
-                $itemoptiondetail = Productoptions::findorfail($item->optionid);
-                if ($itemoptiondetail) {
-                    $item->optionname = $itemoptiondetail->optionname;
-                    // Add option price to base product price instead of replacing
-                    $baseProduct = Product::find($item->productid);
-                    $item->product->price = $baseProduct->price + $itemoptiondetail->price;
-                    if ($itemoptiondetail->discountprice) {
-                        $item->product->discountprice = $baseProduct->discountprice + $itemoptiondetail->discountprice;
-                    } else {
-                        $item->product->discountprice = $baseProduct->discountprice + $itemoptiondetail->price;
-                    }
-                }
-            }
-            $item = $this->customerpricing($item);
-
-            // Apply auth/guest pricing logic
-            if (auth()->check()) {
-                $price = $item->product->discountprice ?: $item->product->price;
-            } else {
-                $price = $item->product->price;
-            }
-            $subtotalamount += $price * $item->qty;
+            CartLineHydrationService::hydrateSaleLine($item);
+            $pf = ProductLinePricingService::computeForHydratedLine($item, $isGuest);
+            $subtotalamount += $pf['line_subtotal_usd'];
         }
 
         $totalamount = $subtotalamount;
@@ -376,13 +355,14 @@ class CartController extends Controller
             if (!empty($taxData)) {
                 $lineItems = [];
                 foreach ($cartitems as $cartitem) {
+                    CartLineHydrationService::hydrateSaleLine($cartitem);
+                    $pf = ProductLinePricingService::computeForHydratedLine($cartitem, $isGuest);
                     $product = Product::find($cartitem->productid);
                     if ($product) {
-                        $price = $product->discountprice ?? $product->price;
                         $lineItems[] = [
                             'id' => $cartitem->id,
                             'quantity' => $cartitem->qty,
-                            'unit_price' => $price,
+                            'unit_price' => $pf['unit_price_effective'],
                             'description' => $product->productname,
                         ];
                     }
@@ -802,24 +782,13 @@ class CartController extends Controller
         $sessionid = Session::getId();
         $cartitems = Cart::with('product')->where('sessionid', $sessionid)->get();
         $subtotalamount = 0;
+        $isGuest = Auth::guest();
         foreach ($cartitems as $item) {
-            if ($item->optionid != null || $item->optionid != '') {
-                $itemoptiondetail = Productoptions::findorfail($item->optionid);
-                if ($itemoptiondetail) {
-                    $item->optionname = $itemoptiondetail->optionname;
-                    $item->product->price = $itemoptiondetail->price;
-                    $item->product->discountprice = $itemoptiondetail->discountprice;
-                }
-
-            }
-            $item = $this->customerpricing($item);
-            if ($item->product->discountprice != '')
-                $subtotalamount = $subtotalamount + ($item->product->discountprice * $item->qty);
-            else
-                $subtotalamount = $subtotalamount + ($item->product->price * $item->qty);
-
-
+            CartLineHydrationService::hydrateSaleLine($item);
+            $pf = ProductLinePricingService::computeForHydratedLine($item, $isGuest);
+            $subtotalamount += $pf['line_subtotal_usd'];
         }
+
         return $subtotalamount;
     }
 
@@ -970,6 +939,7 @@ class CartController extends Controller
                     'products.productimagealttext',
                     'products.discountprice',
                     'products.stock_quantity',
+                    'products.allow_backorders',
                     'products.hideprice'
                 );
         };
@@ -1179,5 +1149,33 @@ class CartController extends Controller
         }
 
         return view('frontend.myaccount.favorites', compact('products'));
+    }
+
+    /**
+     * Match cart row by product, option, and accessory selection (canonical JSON or null).
+     */
+    private function findMatchingCartRow(string $sessionid, int $productId, $optionId, ?string $accessoriesCanonical)
+    {
+        $q = Cart::query()
+            ->where('sessionid', $sessionid)
+            ->where('productid', $productId);
+
+        if ($optionId !== null && $optionId !== '') {
+            $q->where('optionid', $optionId);
+        } else {
+            $q->where(function ($qq) {
+                $qq->whereNull('optionid')->orWhere('optionid', '');
+            });
+        }
+
+        if ($accessoriesCanonical === null || $accessoriesCanonical === '') {
+            $q->where(function ($qq) {
+                $qq->whereNull('accessories_json')->orWhere('accessories_json', '');
+            });
+        } else {
+            $q->where('accessories_json', $accessoriesCanonical);
+        }
+
+        return $q->first();
     }
 }

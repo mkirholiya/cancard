@@ -9,6 +9,9 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\Customerpricing;
 use App\Models\Productoptions;
+use App\Models\ProductAccessoryGroup;
+use App\Models\Productgallery;
+use Illuminate\Support\Facades\Storage;
 use App\Models\Application;
 use DB;
 
@@ -254,7 +257,18 @@ class WebproductController extends Controller
             return response()->view('frontend.page404', [], 404);
         }
 
-        return view('frontend.productdetails', ['productdetails' => $productdetails]);
+        $accessoryGroups = $this->accessoryGroupsForProduct($productdetails->id);
+        $productgallery = Productgallery::where('productid', $productdetails->id)->orderBy('id')->get();
+        $accessoryGalleryPriority = $this->resolvedAccessoryGalleryPriorityForFrontend($productdetails, $accessoryGroups);
+        $productGalleryAccessoryMeta = $this->buildProductGalleryAccessoryMeta($productgallery);
+
+        return view('frontend.productdetails', [
+            'productdetails' => $productdetails,
+            'accessoryGroups' => $accessoryGroups,
+            'productgallery' => $productgallery,
+            'accessoryGalleryPriority' => $accessoryGalleryPriority,
+            'productGalleryAccessoryMeta' => $productGalleryAccessoryMeta,
+        ]);
     }
 
     public function productdetail(Request $request)
@@ -277,7 +291,7 @@ class WebproductController extends Controller
           $relatedproducts=array();
         if($productdetails){
             //$subcatresults= DB::table('categories')->where('status','1')->where('parentid',$maincatresults->id)->orderBy('order', 'desc')->get();
-          $productgallery = DB::table('productgalleries')->where('productid',$productdetails->id)->get();
+          $productgallery = Productgallery::where('productid', $productdetails->id)->orderBy('id')->get();
           $categorydetails = DB::table('categories')->where('id',$productdetails->catids)->first();
           //$relatedproducts = DB::table('products')->where('status','1')->where('catids',$productdetails->catids)->where('id','!=',$productdetails->id)->get();
 
@@ -313,11 +327,126 @@ class WebproductController extends Controller
           }
           $product_rating =  ($sum*5)/(count($user_reviews)*5);
         }
+        $accessoryGroups = $this->accessoryGroupsForProduct($productdetails->id);
+        $accessoryGalleryPriority = $this->resolvedAccessoryGalleryPriorityForFrontend($productdetails, $accessoryGroups);
+        $productGalleryAccessoryMeta = $this->buildProductGalleryAccessoryMeta($productgallery);
+
         if (in_array($productdetails->catids, $catIds)) {
-            return view('frontend.productdetails',['applications' => $applications,'productdetails' => $productdetails,'productoptions' => $productoptions,'productgallery'=>$productgallery,'categorydetails'=>$categorydetails,'relatedproducts'=>$relatedproducts,'categories'=>$categories,'subcategories'=>$subcategories,'product_rating'=>$product_rating,'user_reviews'=>$user_reviews]);
+            return view('frontend.productdetails', [
+                'applications' => $applications,
+                'productdetails' => $productdetails,
+                'productoptions' => $productoptions,
+                'productgallery' => $productgallery,
+                'categorydetails' => $categorydetails,
+                'relatedproducts' => $relatedproducts,
+                'categories' => $categories,
+                'subcategories' => $subcategories,
+                'product_rating' => $product_rating,
+                'user_reviews' => $user_reviews,
+                'accessoryGroups' => $accessoryGroups,
+                'accessoryGalleryPriority' => $accessoryGalleryPriority,
+                'productGalleryAccessoryMeta' => $productGalleryAccessoryMeta,
+            ]);
         }
-        return view('frontend.productdetail',['applications' => $applications,'productdetails' => $productdetails,'productoptions' => $productoptions,'productgallery'=>$productgallery,'categorydetails'=>$categorydetails,'relatedproducts'=>$relatedproducts,'categories'=>$categories,'subcategories'=>$subcategories,'product_rating'=>$product_rating,'user_reviews'=>$user_reviews]);
+
+        return view('frontend.productdetail', [
+            'applications' => $applications,
+            'productdetails' => $productdetails,
+            'productoptions' => $productoptions,
+            'productgallery' => $productgallery,
+            'categorydetails' => $categorydetails,
+            'relatedproducts' => $relatedproducts,
+            'categories' => $categories,
+            'subcategories' => $subcategories,
+            'product_rating' => $product_rating,
+            'user_reviews' => $user_reviews,
+            'accessoryGroups' => $accessoryGroups,
+            'accessoryGalleryPriority' => $accessoryGalleryPriority,
+            'productGalleryAccessoryMeta' => $productGalleryAccessoryMeta,
+        ]);
     }
+
+    /**
+     * Accessory groups that have at least one purchasable item.
+     */
+    protected function accessoryGroupsForProduct(int $productId)
+    {
+        return ProductAccessoryGroup::where('product_id', $productId)
+            ->with(['items' => function ($q) {
+                $q->orderBy('sort_order');
+            }])
+            ->orderBy('sort_order')
+            ->get()
+            ->filter(function ($g) {
+                return $g->items->count() > 0;
+            })
+            ->values();
+    }
+
+    /**
+     * Accessory group names: highest priority first (for tag-based gallery fallback).
+     */
+    protected function resolvedAccessoryGalleryPriorityForFrontend(Product $product, $accessoryGroups): array
+    {
+        $groupNames = collect($accessoryGroups)->pluck('name')->map(function ($n) {
+            return trim((string) $n);
+        })->filter()->values()->all();
+
+        if (count($groupNames) === 0) {
+            return [];
+        }
+
+        $seen = [];
+        $out = [];
+        $saved = $product->accessory_gallery_priority;
+        if (is_array($saved)) {
+            foreach ($saved as $name) {
+                $needle = trim((string) $name);
+                if ($needle === '') {
+                    continue;
+                }
+                foreach ($groupNames as $g) {
+                    if (strcasecmp($g, $needle) === 0 && !in_array($g, $seen, true)) {
+                        $out[] = $g;
+                        $seen[] = $g;
+                        break;
+                    }
+                }
+            }
+        }
+        foreach ($groupNames as $g) {
+            if (!in_array($g, $seen, true)) {
+                $out[] = $g;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * Gallery rows with file on disk, for storefront tag matching (slide order = array order).
+     */
+    protected function buildProductGalleryAccessoryMeta($productgallery): array
+    {
+        $disk = Storage::disk('public');
+        $out = [];
+        foreach ($productgallery as $row) {
+            if (!$row->imagename || !$disk->exists('uploads/product/' . $row->imagename)) {
+                continue;
+            }
+            $tags = is_array($row->accessory_tags) ? $row->accessory_tags : [];
+            $url = asset('storage/uploads/product/' . $row->imagename);
+            $out[] = [
+                'id' => (int) $row->id,
+                'tags' => $tags,
+                'img_src' => $url,
+                'img_zoom' => $url,
+            ];
+        }
+
+        return $out;
+    }
+
     public function customerpricing($product){
         if (Auth::check())
         {

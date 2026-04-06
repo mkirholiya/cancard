@@ -89,6 +89,9 @@
                                                 @if($quoteitem->optionname)
                                                     <div class="text-muted small mt-1">Option: {{ $quoteitem->optionname }}</div>
                                                 @endif
+                                                @if(!empty($quoteitem->accessories_label))
+                                                    <div class="text-muted small mt-1">Accessories: {{ $quoteitem->accessories_label }}</div>
+                                                @endif
                                             </td>
                                             <td>
                                                 <div class="quote-qty input-group input-group-sm mx-auto">
@@ -119,7 +122,7 @@
                         </div>
 
                         <p class="text-muted small mt-3 mb-0">
-                            <i class="fas fa-info-circle mr-1"></i>Quantity changes save automatically. Use the form to submit your quote when you’re ready.
+                            <i class="fas fa-info-circle mr-1"></i>Use the form to submit your quote when you're ready.
                         </p>
                     </form>
                 </div>

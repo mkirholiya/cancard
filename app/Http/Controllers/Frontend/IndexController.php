@@ -226,11 +226,14 @@ class IndexController extends Controller
 	public function SearchProduct(Request $request){
 		$request->validate(["search" => "required"]);
 		$item = $request->search;
-		$products = Product::where('productname','LIKE',"%$item%")
+		$products = Product::where(function ($query) use ($item) {
+            $query->where('productname','LIKE',"%$item%")
             ->orWhere('shortdescription', 'LIKE', '%' . $item . '%')
-            ->orWhere('longdescription', 'LIKE', '%' . $item . '%')
-            ->limit(4)
-            ->get();
+            ->orWhere('longdescription', 'LIKE', '%' . $item . '%');
+        })
+        ->where('status', '1')
+        ->limit(4)
+        ->get();
 
         if (!auth('web')->check()) {
             foreach ($products as $product) {
@@ -319,7 +322,7 @@ class IndexController extends Controller
                     }
                 }
             }
-            
+
             $productlist = Product::with('favorite')
             ->whereNotIn('catids', $catIds)
             ->whereIn('products.catids', $categorylist)

@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Backend\RegisterRequest;
+use App\Notifications\NewCustomerRegisteredNotification;
+use App\Services\AdminNotifier;
 use App\Http\Requests\Frontend\LoginValidation;
 use App\Http\Requests\Frontend\ProfileRequest;
 use App\Http\Requests\Frontend\AddressRequest;
@@ -13,6 +15,7 @@ use App\Mail\NewsletterMail;
 use App\Models\Country;
 use App\Models\Province;
 use App\Models\Subscriber;
+use App\Services\ProductAccessoryService;
 use App\Models\User;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -178,7 +181,16 @@ class UserController extends Controller
             $quoteitems = DB::table('quoteitems')
                 ->join('products', 'quoteitems.productid', '=', 'products.id')
                 ->Where('quoteitems.quoteid', $id)
-                ->select('products.id', 'products.slug', 'products.productname', 'products.productimage', 'quoteitems.id', 'quoteitems.qty', 'quoteitems.optionid')
+                ->select(
+                    'products.slug',
+                    'products.productname',
+                    'products.productimage',
+                    'quoteitems.id',
+                    'quoteitems.productid',
+                    'quoteitems.qty',
+                    'quoteitems.optionid',
+                    'quoteitems.accessories_json'
+                )
                 ->get();
             foreach ($quoteitems as $item) {
                 $item->optionname = '';
@@ -190,6 +202,7 @@ class UserController extends Controller
 
                 }
             }
+            ProductAccessoryService::attachAccessoryLabelsToQuoteRows($quoteitems);
         }
         return view('frontend.myaccount.myquotedetail', compact('quote', 'quoteitems'));
     }
@@ -382,6 +395,17 @@ class UserController extends Controller
             Mail::to($user->email)->send(new RegisterMail(array_merge($emailData, ['sendtocustomer' => 1])));
         } catch (\Exception $ex) {
             info($ex->getMessage());
+        }
+
+        try {
+            AdminNotifier::notifyAllActive(new NewCustomerRegisteredNotification(
+                (int) $user->id,
+                (string) $user->name,
+                (string) $user->email,
+                (string) $customer_id
+            ));
+        } catch (\Exception $ex) {
+            \Log::warning('Admin notification (new registration) failed: '.$ex->getMessage());
         }
 
         // $successMessage = 'Registration successful. Once we approve you can login and check our products';

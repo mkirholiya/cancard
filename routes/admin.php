@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Backend\{
     AdminController as BackendAdminController,
+    AdminNotificationController,
     AdminProfileController,
     ApplicationController,
     BlogCategoryController,
@@ -56,6 +57,9 @@ Route::prefix('admin')->group(function () {
 Route::middleware(['auth:admin', 'verified'])->prefix('admin')->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
     Route::get('logout', [AdminController::class, 'destroy'])->name('admin.logout');
+    Route::get('notifications', [AdminNotificationController::class, 'index'])->name('admin.notifications.index');
+    Route::get('notifications/read/{id}', [AdminNotificationController::class, 'readAndRedirect'])->name('admin.notifications.read');
+    Route::post('notifications/mark-all-read', [AdminNotificationController::class, 'markAllRead'])->name('admin.notifications.mark-all-read');
 
     Route::get('customer/{id}/orders', [OrderController::class, 'customerOrders'])->name('admin.customer.orders');
     Route::get('customer/{email}/quotes', [OrderController::class, 'customerQuotes'])->name('admin.customer.quotes');

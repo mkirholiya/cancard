@@ -138,7 +138,7 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                             {{ $order->bfirstname }} {{ $order->blastname }}
                         </p>
                     </div>
-                    <span class="od-status-badge badge-soft-{{ $statusMeta['color'] }} ml-3">
+                    <span class="od-status-badge badge-soft-{{ $statusMeta['color'] }} ms-5">
                         <i class="bx {{ $statusMeta['icon'] }}"></i>
                         {{ ucfirst(str_replace('_', ' ', $order->status)) }}
                     </span>
@@ -232,7 +232,27 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                                         </span>
                                     @endif
                                 </td>
-                                <td class="text-muted">{{ $item->optionname ?: '—' }}</td>
+                                <td class="text-muted">
+                                    <div>{{ $item->optionname ?: '—' }}</div>
+                                    @if (!empty($item->accessories_json))
+                                        @php $accRows = json_decode($item->accessories_json, true); @endphp
+                                        @if (is_array($accRows) && count($accRows) > 0)
+                                            <ul class="list-unstyled mb-0 mt-1 small text-body">
+                                                @foreach ($accRows as $row)
+                                                    @if (is_array($row))
+                                                        <li>
+                                                            <span class="font-weight-600">{{ $row['group_name'] ?? '' }}</span>:
+                                                            {{ $row['item_name'] ?? '' }}
+                                                            @if (isset($row['price']))
+                                                                <span class="text-muted">(+${{ number_format((float) $row['price'], 2) }})</span>
+                                                            @endif
+                                                        </li>
+                                                    @endif
+                                                @endforeach
+                                            </ul>
+                                        @endif
+                                    @endif
+                                </td>
                                 <td class="text-center font-weight-600">{{ $item->qty }}</td>
                                 <td class="text-right">${{ number_format($item->price, 2) }}</td>
                                 <td class="text-right font-weight-600">
@@ -256,7 +276,43 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                     </table>
                 </div>
             </div>
-
+{{-- ── ADDRESSES ── --}}
+                <div class="card mb-4">
+                    <div class="od-card-header">
+                        <h6 class="od-card-header-title">
+                            <i class="bx bx-map-pin"></i> Addresses
+                        </h6>
+                    </div>
+                    <div class="card-body px-4 py-3">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="od-address-section">
+                                    <p class="od-address-label">Billing Address</p>
+                                    <address>
+                                        <strong>{{ $order->bfirstname }} {{ $order->blastname }}</strong><br>
+                                        {{ $order->bstreetaddress1 }}<br>
+                                        @if($order->bstreetaddress2){{ $order->bstreetaddress2 }}<br>@endif
+                                        {{ $order->bcity }}@if($order->bpostcode), {{ $order->bpostcode }}@endif<br>
+                                        {{ $order->bcountry }}<br>
+                                        <a href="mailto:{{ $order->email }}" class="text-primary">{{ $order->email }}</a>
+                                    </address>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="od-address-section">
+                                    <p class="od-address-label">Shipping Address</p>
+                                    <address>
+                                        <strong>{{ $order->sfirstname }} {{ $order->slastname }}</strong><br>
+                                        {{ $order->sstreetaddress1 }}<br>
+                                        @if($order->sstreetaddress2){{ $order->sstreetaddress2 }}<br>@endif
+                                        {{ $order->scity }}@if($order->spostcode), {{ $order->spostcode }}@endif<br>
+                                        {{ $order->scountry }}
+                                    </address>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             {{-- ── TRACKING DETAILS ── --}}
             <div class="card mb-4">
                 <div class="od-card-header">
@@ -405,22 +461,26 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                             <input type="hidden" name="purchasedoc" value="{{ $order->purchasedoc }}">
                             <input type="hidden" name="email"       value="{{ $order->email }}">
                             <input type="hidden" name="price"       value="{{ $order->totalamount }}">
-
-                            <div class="mb-3">
-                                <label class="od-label">Order Status</label>
-                                <select class="form-control form-control-sm" name="status">
-                                    @foreach ($all_status as $key => $value)
-                                        <option value="{{ $key }}" {{ $order->status == $key ? 'selected' : '' }}>
-                                            {{ $value }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="od-label">PO Number</label>
-                                <input type="text" name="po_no" class="form-control form-control-sm"
-                                       value="{{ $order->purchaseno }}">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="od-label">Order Status</label>
+                                        <select class="form-control form-control-sm" name="status">
+                                            @foreach ($all_status as $key => $value)
+                                                <option value="{{ $key }}" {{ $order->status == $key ? 'selected' : '' }}>
+                                                    {{ $value }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="od-label">PO Number</label>
+                                        <input type="text" name="po_no" class="form-control form-control-sm"
+                                                value="{{ $order->purchaseno }}">
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="mb-3">
@@ -444,7 +504,6 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                         </h6>
                     </div>
                     <div class="card-body px-4 py-3">
-
                         <div class="od-meta d-flex justify-content-between align-items-center">
                             <span class="od-meta-label">Subtotal</span>
                             <span class="od-meta-value">${{ number_format($order->subtotal, 2) }}</span>
@@ -512,7 +571,7 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                                 <span class="od-meta-label">PO Document</span>
                                 <a href="{{ asset('storage/uploads/orders/'.$order->purchasedoc) }}"
                                    target="_blank" class="font-size-12">
-                                    <i class="bx bx-download mr-1"></i>Download
+                                    <i class="mdi mdi-download mr-1"></i> Download
                                 </a>
                             </div>
                             @endif
@@ -521,44 +580,9 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                     </div>
                     <div class="card-footer bg-transparent border-top" style="padding:12px 20px;">
                         <a href="{{ route('admin.invoice', $order->id) }}"
-                           class="btn btn-outline-primary btn-sm btn-block waves-effect">
+                           class="btn btn-primary btn-sm btn-block waves-effect">
                             <i class="bx bx-printer mr-1"></i> View / Print Invoice
                         </a>
-                    </div>
-                </div>
-
-                {{-- ── ADDRESSES ── --}}
-                <div class="card mb-4">
-                    <div class="od-card-header">
-                        <h6 class="od-card-header-title">
-                            <i class="bx bx-map-pin"></i> Addresses
-                        </h6>
-                    </div>
-                    <div class="card-body px-4 py-3">
-
-                        <div class="od-address-section">
-                            <p class="od-address-label">Shipping Address</p>
-                            <address>
-                                <strong>{{ $order->sfirstname }} {{ $order->slastname }}</strong><br>
-                                {{ $order->sstreetaddress1 }}<br>
-                                @if($order->sstreetaddress2){{ $order->sstreetaddress2 }}<br>@endif
-                                {{ $order->scity }}@if($order->spostcode), {{ $order->spostcode }}@endif<br>
-                                {{ $order->scountry }}
-                            </address>
-                        </div>
-
-                        <div class="od-address-section">
-                            <p class="od-address-label">Billing Address</p>
-                            <address>
-                                <strong>{{ $order->bfirstname }} {{ $order->blastname }}</strong><br>
-                                {{ $order->bstreetaddress1 }}<br>
-                                @if($order->bstreetaddress2){{ $order->bstreetaddress2 }}<br>@endif
-                                {{ $order->bcity }}@if($order->bpostcode), {{ $order->bpostcode }}@endif<br>
-                                {{ $order->bcountry }}<br>
-                                <a href="mailto:{{ $order->email }}" class="text-primary">{{ $order->email }}</a>
-                            </address>
-                        </div>
-
                     </div>
                 </div>
 
@@ -574,7 +598,7 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                               enctype="multipart/form-data">
                             @csrf
 
-                            <div class="custom-control custom-radio mb-2">
+                            <div class="custom-control custom-radio">
                                 <input type="radio" class="custom-control-input" value="1"
                                        name="invoice_type" id="inv_upload"
                                        {{ $order->invoice_type == '1' ? 'checked' : '' }}>

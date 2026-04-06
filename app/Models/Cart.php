@@ -44,6 +44,14 @@ class Cart extends Model
                         $q->where('optionid', $opt);
                     }
                 })
+                ->where(function ($q) use ($guest) {
+                    $acc = $guest->accessories_json;
+                    if ($acc === null || $acc === '') {
+                        $q->whereNull('accessories_json')->orWhere('accessories_json', '');
+                    } else {
+                        $q->where('accessories_json', $acc);
+                    }
+                })
                 ->first();
 
             if ($existing) {

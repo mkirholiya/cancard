@@ -49,9 +49,7 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk('public
                                     <i class="fas fa-calendar-alt"></i>
                                     Placed on {{ formatDate($order->order_date) }}
                                     &nbsp;&bull;&nbsp;
-                                    <span class="od-status-pill badge-{{ $sc['color'] }}
-                                          {{ in_array($sc['color'], ['warning','secondary']) ? 'text-dark' : '' }}"
-                                          style="display:inline-flex; vertical-align:middle;">
+                                    <span class="od-status-pill badge-{{ $sc['color'] }}" style="display:inline-flex; vertical-align:middle;">
                                         <i class="fas {{ $sc['icon'] }}"></i>
                                         {{ $sc['label'] }}
                                     </span>
@@ -168,6 +166,19 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk('public
                                                             <i class="fas fa-tag" style="font-size:10px;"></i>
                                                             {{ $item->optionname }}
                                                         </div>
+                                                    @endif
+                                                    @if (!empty($item->accessories_json))
+                                                        @php $accFe = json_decode($item->accessories_json, true); @endphp
+                                                        @if (is_array($accFe) && count($accFe) > 0)
+                                                            <div class="od-product-option small text-muted mt-1">
+                                                                @foreach ($accFe as $ar)
+                                                                    @if (is_array($ar))
+                                                                        @php $arP = isset($ar['price']) ? (float) $ar['price'] : 0; @endphp
+                                                                        <div><i class="fas fa-puzzle-piece" style="font-size:10px;"></i> {{ ($ar['group_name'] ?? '') !== '' ? ($ar['group_name'] ?? '').' — ' : '' }}{{ $ar['item_name'] ?? '' }}@if($arP > 0) <span class="text-nowrap">(+{{ formatAmount($arP) }})</span>@endif</div>
+                                                                    @endif
+                                                                @endforeach
+                                                            </div>
+                                                        @endif
                                                     @endif
                                                     @if($canReview)
                                                         <button type="button"

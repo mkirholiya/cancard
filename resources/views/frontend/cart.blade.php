@@ -54,7 +54,7 @@
                             @foreach($cartitems as $cartitem)
                             @php
                                 $qtyMaxLine = null;
-                                if ($cartitem->product->isStockTracked()) {
+                                if ($cartitem->product->isStockTracked() && ! $cartitem->product->allowsBackorders()) {
                                     $othersQty = $cartitems->where('productid', $cartitem->productid)->where('id', '!=', $cartitem->id)->sum('qty');
                                     $cap       = (int) $cartitem->product->stock_quantity - (int) $othersQty;
                                     $qtyMaxLine = $cap >= 1 ? $cap : 1;
@@ -74,10 +74,11 @@
                                     $imagePath = 'frontend/img/no-image-placeholder.svg';
                                 }
                             @endphp
-                            <div class="cart-item-card cart-line-row" data-cart-id="{{$cartitem->id}}"
+                            <div class="cart-item-card cart-line-row"                                 data-cart-id="{{$cartitem->id}}"
                                 data-product-id="{{$cartitem->product->id}}"
                                 data-price="{{$cartitem->product->price}}"
                                 data-discount-price="{{$cartitem->product->discountprice}}"
+                                data-qty-tiers='@json($cartitem->product->qty_discount_tiers ?? [])'
                                 @if($qtyMaxLine !== null) data-stock-max="{{ $qtyMaxLine }}" @endif
                                 data-weight="{{$cartitem->product->weight}}"
                                 data-weight-unit="{{$cartitem->product->weight_unit}}"
@@ -97,9 +98,14 @@
                                                 @if($cartitem->optionname != '')
                                                     <div class="cart-line-option text-muted small">Option: {{ $cartitem->optionname }}</div>
                                                 @endif
+                                                @if(!empty($cartitem->accessories_label))
+                                                    <div class="cart-line-option text-muted small">Accessories: {{ $cartitem->accessories_label }}</div>
+                                                @endif
                                                 <div class="cart-line-badges mt-1">
                                                     @if($lineOOS)
                                                         <span class="cart-stock-badge cart-stock-badge--oos">Out of stock</span>
+                                                    @elseif(!empty($cartitem->includes_backorder_qty))
+                                                        <span class="cart-stock-badge cart-stock-badge--backorder">Includes backordered qty</span>
                                                     @elseif($lineLow)
                                                         <span class="cart-stock-badge cart-stock-badge--low">{{ (int) $cartitem->product->stock_quantity }} left in stock</span>
                                                     @endif
@@ -116,16 +122,29 @@
                                         </div>
                                         <div class="cart-line-grid d-flex flex-wrap align-items-center">
                                             <div class="cart-line-price">
-                                                @auth
-                                                    @if($cartitem->product->discountprice != '')
-                                                        <span class="cart-line-price__sale">{{ formatAmount($cartitem->product->discountprice) }}</span>
-                                                        <span class="cart-line-price__was text-muted text-decoration-line-through small ml-1">{{ formatAmount($cartitem->product->price) }}</span>
+                                                @php
+                                                    $pctLine = (float) ($cartitem->qty_discount_percent_applied ?? 0);
+                                                    $unitEff = (float) ($cartitem->unit_price_effective ?? 0);
+                                                    $unitBefore = (float) ($cartitem->unit_price_before_qty_discount ?? 0);
+                                                @endphp
+                                                @if ($pctLine > 0 && $unitEff >= 0)
+                                                    <span class="cart-line-price__sale">{{ formatAmount($unitEff) }}</span>
+                                                    @if ($unitBefore > $unitEff)
+                                                        <span class="cart-line-price__was text-muted text-decoration-line-through small ml-1">{{ formatAmount($unitBefore) }}</span>
+                                                    @endif
+                                                    <div class="small text-success">Volume {{ rtrim(rtrim(number_format($pctLine, 2, '.', ''), '0'), '.') }}% off</div>
+                                                @else
+                                                    @auth
+                                                        @if($cartitem->product->discountprice != '')
+                                                            <span class="cart-line-price__sale">{{ formatAmount($cartitem->product->discountprice) }}</span>
+                                                            <span class="cart-line-price__was text-muted text-decoration-line-through small ml-1">{{ formatAmount($cartitem->product->price) }}</span>
+                                                        @else
+                                                            <span class="cart-line-price__val">{{ formatAmount($cartitem->product->price) }}</span>
+                                                        @endif
                                                     @else
                                                         <span class="cart-line-price__val">{{ formatAmount($cartitem->product->price) }}</span>
-                                                    @endif
-                                                @else
-                                                    <span class="cart-line-price__val">{{ formatAmount($cartitem->product->price) }}</span>
-                                                @endauth
+                                                    @endauth
+                                                @endif
                                             </div>
                                             <div class="cart-line-qty">
                                                 <div class="cart-qty-stepper" role="group" aria-label="Quantity">
@@ -141,18 +160,8 @@
                                             <div class="cart-line-total text-md-right">
                                                 <span class="text-muted small d-md-none mr-1">Line</span>
                                                 <span class="font-weight-semibold item-subtotal text-dark" data-cart-id="{{ $cartitem->id }}">
-                                                    @auth
-                                                        @if($cartitem->product->discountprice != '')
-                                                            @php $subtotalamount += $cartitem->product->discountprice * $cartitem->qty; @endphp
-                                                            {{ formatAmount($cartitem->product->discountprice * $cartitem->qty) }}
-                                                        @else
-                                                            @php $subtotalamount += $cartitem->product->price * $cartitem->qty; @endphp
-                                                            {{ formatAmount($cartitem->product->price * $cartitem->qty) }}
-                                                        @endif
-                                                    @else
-                                                        @php $subtotalamount += $cartitem->product->price * $cartitem->qty; @endphp
-                                                        {{ formatAmount($cartitem->product->price * $cartitem->qty) }}
-                                                    @endauth
+                                                    @php $subtotalamount += (float) ($cartitem->line_subtotal_usd ?? 0); @endphp
+                                                    {{ formatAmount($cartitem->line_subtotal_usd ?? 0) }}
                                                 </span>
                                             </div>
                                         </div>
@@ -196,7 +205,6 @@
                             Cart totals
                         </div>
                         <div class="card-body">
-
                             <div id="couponCalField">
                                 <div class="d-flex justify-content-between mb-2">
                                     <span>Subtotal</span>
@@ -314,7 +322,8 @@
                                     : asset('storage/uploads/product/' . $savedItem->productimage);
                                 $sq = $savedItem->stock_quantity;
                                 $stockTracked = !is_null($sq);
-                                $isOOS = $stockTracked && (int) $sq === 0;
+                                $allowsBoSaved = isset($savedItem->allow_backorders) ? (bool) $savedItem->allow_backorders : true;
+                                $isOOS = $stockTracked && (int) $sq === 0 && ! $allowsBoSaved;
                                 $isLow = !$isOOS && $stockTracked && (int) $sq <= 5;
                                 $hidePrice = !empty($savedItem->hideprice);
                             @endphp
@@ -644,6 +653,15 @@
     color: #92400e;
     background: #fffbeb;
     border: 1px solid #fde68a;
+    text-transform: none;
+    letter-spacing: 0.02em;
+    font-weight: 600;
+    font-size: 0.68rem;
+}
+.cart-stock-badge--backorder {
+    color: #0c4a6e;
+    background: #e0f2fe;
+    border: 1px solid #7dd3fc;
     text-transform: none;
     letter-spacing: 0.02em;
     font-weight: 600;
@@ -1879,24 +1897,48 @@ $(document).ready(function() {
         updateCartItemQuantity(cartId, newValue);
     });
 
+    function qtyTierPercentFromCard(card, qty) {
+        var raw = card.attr('data-qty-tiers');
+        var tiers = [];
+        try {
+            tiers = raw ? JSON.parse(raw) : [];
+        } catch (e) {
+            tiers = [];
+        }
+        if (!Array.isArray(tiers) || !tiers.length) {
+            return 0;
+        }
+        var best = 0;
+        for (var i = 0; i < tiers.length; i++) {
+            var t = tiers[i];
+            if (!t) {
+                continue;
+            }
+            var mq = parseInt(t.min_qty, 10) || 0;
+            var p = parseFloat(t.percent) || 0;
+            if (qty >= mq && mq >= 1 && p > best) {
+                best = Math.min(100, p);
+            }
+        }
+        return best;
+    }
+
     // Update cart item quantity via AJAX
     function updateCartItemQuantity(cartId, quantity) {
-        // Update item subtotal immediately for better UX
         var card = $('.cart-item-card[data-cart-id="' + cartId + '"]');
         var price = parseFloat(card.data('price'));
         var discountPrice = parseFloat(card.data('discount-price')) || 0;
 
-        // Apply same auth/guest logic as Blade template
         var actualPrice;
         if (isAuthenticated == '1') {
-            // For authenticated users: use discount price if available
             actualPrice = discountPrice > 0 ? discountPrice : price;
         } else {
-            // For guest users: always use regular price
             actualPrice = price;
         }
 
-        var newSubtotal = actualPrice * quantity;
+        var pct = qtyTierPercentFromCard(card, quantity);
+        var unitAfter = actualPrice * (1 - pct / 100);
+        var newSubtotal = unitAfter * quantity;
 
         $('.item-subtotal[data-cart-id="' + cartId + '"]').text(formatAmount(newSubtotal));
 

@@ -4,11 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class Setting extends Model
 {
     protected $fillable = [
         'key',
+        'title',
         'group_name',
         'value',
         'is_default',
@@ -25,7 +27,38 @@ class Setting extends Model
      */
     public static function formGroupNames(): array
     {
-        return ['general', 'tax_shipping', 'orders'];
+        return ['general', 'tax_shipping', 'orders', 'shop_messages'];
+    }
+
+    /**
+     * Generate a unique settings key from a human title (lowercase, underscores).
+     */
+    public static function uniqueKeyFromTitle(string $title): string
+    {
+        $base = Str::slug(trim($title), '_');
+        if ($base === '') {
+            $base = 'setting';
+        }
+        $key = $base;
+        $i = 2;
+        while (static::query()->where('key', $key)->exists()) {
+            $key = $base . '_' . $i;
+            $i++;
+        }
+
+        return $key;
+    }
+
+    /**
+     * Admin-facing label when title is missing (legacy rows).
+     */
+    public function displayTitle(): string
+    {
+        if ($this->title !== null && $this->title !== '') {
+            return (string) $this->title;
+        }
+
+        return ucwords(str_replace('_', ' ', (string) $this->key));
     }
 
     /**

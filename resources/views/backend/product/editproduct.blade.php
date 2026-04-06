@@ -4,7 +4,7 @@
 <div class="container-fluid pb-4">
     <div class="row">
         <div class="col-12">
-            <div class="page-title-box d-sm-flex align-items-center justify-content-between mb-3">
+            <div class="page-title-box d-sm-flex align-items-center justify-content-between ">
                 <div>
                     <h4 class="mb-1 font-size-18">Edit product</h4>
                     <p class="text-muted mb-0 small">
@@ -51,7 +51,7 @@
                 <div class="accordion product-form-accordion" id="productFormAccordion">
 
                     {{-- General --}}
-                    <div class="accordion-item border mb-2 overflow-hidden">
+                    <div class="accordion-item mb-2 overflow-hidden">
                         <h2 class="accordion-header" id="heading-product-general">
                             <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-general" aria-expanded="true" aria-controls="collapse-product-general">
                                 <span class="d-flex align-items-center gap-2">
@@ -60,7 +60,7 @@
                                 </span>
                             </button>
                         </h2>
-                        <div id="collapse-product-general" class="accordion-collapse collapse show" aria-labelledby="heading-product-general">
+                        <div id="collapse-product-general" class="accordion-collapse border-1 collapse show" aria-labelledby="heading-product-general">
                             <div class="accordion-body p-4">
                                 <div class="row g-3">
                                     <div class="col-md-6">
@@ -112,24 +112,39 @@
                                         @enderror
                                     </div>
                                     <div class="col-12 col-lg-3">
-                                        <label for="stock_quantity" class="form-label">Stock <span class="text-muted small fw-normal">(blank = unlimited)</span></label>
-                                        <input name="stock_quantity" type="number" min="0" class="form-control" id="stock_quantity"
-                                            value="{{ old('stock_quantity', $product->stock_quantity) }}" placeholder="e.g. 100">
-                                        <div class="mt-1">
+                                        <label for="stock_quantity" class="form-label">
+                                            Stock <span class="text-muted small fw-normal">(blank = unlimited)</span>
+                                        </label>
+
+                                        <div class="input-group">
+
+                                            <input name="stock_quantity"
+                                                   type="number"
+                                                   min="0"
+                                                   class="form-control"
+                                                   id="stock_quantity"
+                                                   value="{{ old('stock_quantity', $product->stock_quantity) }}"
+                                                   placeholder="e.g. 100">
+
                                             @if(!is_null($product->stock_quantity))
                                                 @if($product->stock_quantity === 0)
-                                                    <span class="badge bg-danger">Out of stock</span>
+                                                    <span class="input-group-text bg-danger text-white">Out</span>
                                                 @elseif($product->stock_quantity <= 5)
-                                                    <span class="badge bg-warning text-dark">Low stock ({{ $product->stock_quantity }})</span>
+                                                    <span class="input-group-text bg-warning text-dark">Low</span>
                                                 @else
-                                                    <span class="badge bg-success">In stock ({{ $product->stock_quantity }})</span>
+                                                    <span class="input-group-text bg-success text-white">In</span>
                                                 @endif
                                             @else
-                                                <span class="badge bg-secondary">Tracking off</span>
+                                                <span class="input-group-text bg-secondary text-white">Off</span>
                                             @endif
                                         </div>
+                                        <input type="hidden" name="allow_backorders" value="0">
+                                        <div class="form-check mt-2">
+                                            <input class="form-check-input" type="checkbox" name="allow_backorders" id="allow_backorders" value="1" {{ (string) old('allow_backorders', ($product->allow_backorders ?? true) ? '1' : '0') === '1' ? 'checked' : '' }}>
+                                            <label class="form-check-label" for="allow_backorders">Allow backorders when stock is insufficient</label>
+                                        </div>
                                     </div>
-                                    <div class="col-md-6 col-lg-3">
+                                    {{-- <div class="col-md-6 col-lg-3">
                                         <label for="vendorid" class="form-label">Vendor</label>
                                         <select id="vendorid" class="form-select" name="vendorid">
                                             <option value="">None</option>
@@ -140,11 +155,11 @@
                                         @error('vendorid')
                                             <span class="text-danger small d-block mt-1">{{ $message }}</span>
                                         @enderror
-                                    </div>
+                                    </div> --}}
                                 </div>
 
                                 <div class="row g-3 mt-1">
-                                    <div class="col-md-4">
+                                    <div class="col-md-2">
                                         <label for="weight" class="form-label">Weight</label>
                                         <div class="input-group">
                                             <input name="weight" type="number" step="0.01" class="form-control" id="weight" value="{{ old('weight', $product->weight) }}">
@@ -158,7 +173,7 @@
                                             <span class="text-danger small d-block mt-1">{{ $message }}</span>
                                         @enderror
                                     </div>
-                                    <div class="col-md-8">
+                                    <div class="col-md-6">
                                         <label class="form-label">Dimensions (L × W × H)</label>
                                         <div class="input-group flex-nowrap">
                                             <input name="length" type="number" step="0.01" class="form-control" placeholder="L" value="{{ old('length', $product->length) }}">
@@ -174,6 +189,13 @@
                                         @error('length')<span class="text-danger small d-block mt-1">{{ $message }}</span>@enderror
                                         @error('width')<span class="text-danger small d-block mt-1">{{ $message }}</span>@enderror
                                         @error('height')<span class="text-danger small d-block mt-1">{{ $message }}</span>@enderror
+                                    </div>
+                                    <div class="col-6 col-lg-4">
+                                        <label for="unit_multiplier" class="form-label">Pack size (X pcs / unit)</label>
+                                        <input type="number" step="0.0001" min="0.0001" class="form-control" name="unit_multiplier" id="unit_multiplier" value="{{ old('unit_multiplier', $product->unit_multiplier ?? 1) }}">
+                                        @error('unit_multiplier')
+                                            <span class="text-danger small d-block mt-1">{{ $message }}</span>
+                                        @enderror
                                     </div>
                                 </div>
 
@@ -247,17 +269,76 @@
                         </div>
                     </div>
 
+                    @php
+                        $tierRowsEdit = old('qty_discount_tiers');
+                        if ($tierRowsEdit === null) {
+                            $tierRowsEdit = $product->qty_discount_tiers ?? [];
+                        }
+                        if (!is_array($tierRowsEdit) || count($tierRowsEdit) === 0) {
+                            $tierRowsEdit = [[]];
+                        }
+                        $openQtyTiersAccordion = false;
+                        foreach ($errors->keys() as $ek) {
+                            if (strpos((string) $ek, 'qty_discount_tiers') === 0) {
+                                $openQtyTiersAccordion = true;
+                                break;
+                            }
+                        }
+                    @endphp
+                    {{-- Quantity discount tiers --}}
+                    <div class="accordion-item mb-2 overflow-hidden">
+                        <h2 class="accordion-header" id="heading-product-qty-tiers">
+                            <button class="accordion-button border-1 {{ $openQtyTiersAccordion ? '' : 'collapsed' }}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-qty-tiers" aria-expanded="{{ $openQtyTiersAccordion ? 'true' : 'false' }}" aria-controls="collapse-product-qty-tiers">
+                                <span class="d-flex align-items-center gap-2">
+                                    <i class="mdi mdi-chart-timeline-variant text-primary"></i>
+                                    <span>Product level discounts</span>
+                                </span>
+                            </button>
+                        </h2>
+                        <div id="collapse-product-qty-tiers" class="accordion-collapse border-1 collapse {{ $openQtyTiersAccordion ? 'show' : '' }}" aria-labelledby="heading-product-qty-tiers">
+                            <div class="accordion-body p-4">
+                                <p class="text-muted small mb-3">Per cart line, USD unit price. Largest matching tier applies (e.g. min 2 → 5%, min 5 → 10%). Leave rows empty if you do not use volume pricing.</p>
+                                <div class="row g-2 mb-1 small text-muted fw-semibold d-none d-md-flex">
+                                    <div class="col-md-3">Minimum quantity</div>
+                                    <div class="col-md-3">Discount %</div>
+                                    <div class="col-md-1"></div>
+                                </div>
+                                <div id="qty-tier-rows" class="mb-2">
+                                    @foreach($tierRowsEdit as $idx => $tier)
+                                        <div class="row g-2 mb-2 qty-tier-row align-items-center">
+                                            <div class="col-12 col-md-3">
+                                                <label class="form-label d-md-none small text-muted mb-0">Min qty</label>
+                                                <input type="number" min="1" class="form-control" name="qty_discount_tiers[{{ $idx }}][min_qty]" placeholder="Min qty" value="{{ $tier['min_qty'] ?? '' }}">
+                                            </div>
+                                            <div class="col-12 col-md-3">
+                                                <label class="form-label d-md-none small text-muted mb-0">Discount %</label>
+                                                <input type="number" step="0.01" min="0" max="100" class="form-control" name="qty_discount_tiers[{{ $idx }}][percent]" placeholder="%" value="{{ isset($tier['percent']) ? $tier['percent'] : '' }}">
+                                            </div>
+                                            <div class="col-auto col-md-1 d-flex align-items-end align-items-md-center">
+                                                <button type="button" class="btn btn-sm btn-outline-danger qty-tier-remove" title="Remove">&times;</button>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="qty-tier-add">Add tier</button>
+                                @error('qty_discount_tiers')
+                                    <span class="text-danger small d-block mt-2">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+
                     {{-- Options --}}
-                    <div class="accordion-item border mb-2 overflow-hidden">
+                    <div class="accordion-item mb-2 overflow-hidden">
                         <h2 class="accordion-header" id="heading-product-options">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-options" aria-expanded="false" aria-controls="collapse-product-options">
+                            <button class="accordion-button border-1 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-options" aria-expanded="false" aria-controls="collapse-product-options">
                                 <span class="d-flex align-items-center gap-2">
                                     <i class="mdi mdi-tune-variant text-primary"></i>
                                     <span>Options / variations</span>
                                 </span>
                             </button>
                         </h2>
-                        <div id="collapse-product-options" class="accordion-collapse collapse" aria-labelledby="heading-product-options">
+                        <div id="collapse-product-options" class="accordion-collapse border-1 collapse" aria-labelledby="heading-product-options">
                             <div class="accordion-body p-4">
                                 @foreach($productoptions as $productoption)
                                     <div class="row g-3 align-items-start border-bottom pb-3 mb-3">
@@ -303,27 +384,29 @@
                         </div>
                     </div>
 
+                    @include('backend.product.partials.accessory-groups', ['accessoryGroups' => $accessoryGroups])
+
                     {{-- Gallery --}}
-                    <div class="accordion-item border mb-2 overflow-hidden">
+                    <div class="accordion-item mb-2 overflow-hidden">
                         <h2 class="accordion-header" id="heading-product-gallery">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-gallery" aria-expanded="false" aria-controls="collapse-product-gallery">
+                            <button class="accordion-button border-1 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-gallery" aria-expanded="false" aria-controls="collapse-product-gallery">
                                 <span class="d-flex align-items-center gap-2">
                                     <i class="mdi mdi-image-multiple-outline text-primary"></i>
                                     <span>Gallery</span>
                                 </span>
                             </button>
                         </h2>
-                        <div id="collapse-product-gallery" class="accordion-collapse collapse" aria-labelledby="heading-product-gallery">
+                        <div id="collapse-product-gallery" class="accordion-collapse border-1 collapse" aria-labelledby="heading-product-gallery">
                             <div class="accordion-body p-4">
                                 <div class="row g-4">
                                     <div class="col-lg-7">
                                         <label class="form-label">Existing images</label>
                                         @if(!$productgallery->isEmpty())
-                                            <div class="table-responsive border rounded">
+                                            <div class="table-responsive">
                                                 <table class="table table-sm table-hover align-middle mb-0">
                                                     <thead class="table-light">
                                                         <tr>
-                                                            <th>Preview</th>
+                                                            <th colspan="2">Preview</th>
                                                             <th class="text-end">Remove</th>
                                                         </tr>
                                                     </thead>
@@ -333,10 +416,17 @@
                                                             <tr>
                                                                 <td>
                                                                     @if($gExists && $productgalleryimage->imagename)
-                                                                        <img src="{{ asset('storage/uploads/product/'.$productgalleryimage->imagename) }}" alt="" class="rounded" width="72" height="72" style="object-fit: cover;">
+                                                                        <img src="{{ asset('storage/uploads/product/'.$productgalleryimage->imagename) }}" alt="" width="72" height="72" style="object-fit: cover;">
                                                                     @else
                                                                         <span class="text-muted small">Missing file</span>
                                                                     @endif
+
+                                                                </td>
+                                                                <td>
+                                                                    @include('backend.product.partials.gallery-accessory-tag-picks', [
+                                                                        'image' => $productgalleryimage,
+                                                                        'accessoryGroups' => $accessoryGroups,
+                                                                    ])
                                                                 </td>
                                                                 <td class="text-end">
                                                                     <div class="form-check d-inline-flex justify-content-end">
@@ -364,16 +454,16 @@
                     </div>
 
                     {{-- Long description --}}
-                    <div class="accordion-item border mb-2 overflow-hidden">
+                    <div class="accordion-item mb-2 overflow-hidden">
                         <h2 class="accordion-header" id="heading-product-longdesc">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-longdesc" aria-expanded="false" aria-controls="collapse-product-longdesc">
+                            <button class="accordion-button border-1 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-longdesc" aria-expanded="false" aria-controls="collapse-product-longdesc">
                                 <span class="d-flex align-items-center gap-2">
                                     <i class="mdi mdi-text-box-outline text-primary"></i>
                                     <span>Long description</span>
                                 </span>
                             </button>
                         </h2>
-                        <div id="collapse-product-longdesc" class="accordion-collapse collapse" aria-labelledby="heading-product-longdesc">
+                        <div id="collapse-product-longdesc" class="accordion-collapse border-1 collapse" aria-labelledby="heading-product-longdesc">
                             <div class="accordion-body p-4">
                                 <label for="specification" class="form-label">Full product copy</label>
                                 <textarea name="longdescription" id="specification" class="form-control" rows="8" placeholder="Detailed description">{{ $product->longdescription }}</textarea>
@@ -382,16 +472,16 @@
                     </div>
 
                     {{-- Related --}}
-                    <div class="accordion-item border mb-2 overflow-hidden">
+                    <div class="accordion-item mb-2 overflow-hidden">
                         <h2 class="accordion-header" id="heading-product-related">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-related" aria-expanded="false" aria-controls="collapse-product-related">
+                            <button class="accordion-button border-1 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-related" aria-expanded="false" aria-controls="collapse-product-related">
                                 <span class="d-flex align-items-center gap-2">
                                     <i class="mdi mdi-link-variant text-primary"></i>
                                     <span>Related products</span>
                                 </span>
                             </button>
                         </h2>
-                        <div id="collapse-product-related" class="accordion-collapse collapse" aria-labelledby="heading-product-related">
+                        <div id="collapse-product-related" class="accordion-collapse border-1 collapse" aria-labelledby="heading-product-related">
                             <div class="accordion-body p-4">
                                 <label for="rplist" class="form-label">Cross-sells</label>
                                 <select class="select2 form-control select2-multiple w-100" multiple="multiple" id="rplist" name="rplist[]" data-placeholder="Search products…">
@@ -410,16 +500,16 @@
                     </div>
 
                     {{-- Applications --}}
-                    <div class="accordion-item border mb-2 overflow-hidden">
+                    <div class="accordion-item mb-2 overflow-hidden">
                         <h2 class="accordion-header" id="heading-product-apps">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-apps" aria-expanded="false" aria-controls="collapse-product-apps">
+                            <button class="accordion-button border-1 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-apps" aria-expanded="false" aria-controls="collapse-product-apps">
                                 <span class="d-flex align-items-center gap-2">
                                     <i class="mdi mdi-factory text-primary"></i>
                                     <span>Industry / applications</span>
                                 </span>
                             </button>
                         </h2>
-                        <div id="collapse-product-apps" class="accordion-collapse collapse" aria-labelledby="heading-product-apps">
+                        <div id="collapse-product-apps" class="accordion-collapse border-1 collapse" aria-labelledby="heading-product-apps">
                             <div class="accordion-body p-4">
                                 <label for="applications" class="form-label">Applications</label>
                                 <select class="select2 form-control select2-multiple w-100" multiple="multiple" id="applications" name="applications[]" data-placeholder="Choose…">
@@ -438,16 +528,16 @@
                     </div>
 
                     {{-- SEO --}}
-                    <div class="accordion-item border mb-2 overflow-hidden">
+                    <div class="accordion-item mb-2 overflow-hidden">
                         <h2 class="accordion-header" id="heading-product-seo">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-seo" aria-expanded="false" aria-controls="collapse-product-seo">
+                            <button class="accordion-button border-1 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-seo" aria-expanded="false" aria-controls="collapse-product-seo">
                                 <span class="d-flex align-items-center gap-2">
                                     <i class="mdi mdi-code-json text-primary"></i>
                                     <span>SEO / JSON-LD</span>
                                 </span>
                             </button>
                         </h2>
-                        <div id="collapse-product-seo" class="accordion-collapse collapse" aria-labelledby="heading-product-seo">
+                        <div id="collapse-product-seo" class="accordion-collapse border-1 collapse" aria-labelledby="heading-product-seo">
                             <div class="accordion-body p-4">
                                 <label for="manual_json_ld" class="form-label">Manual JSON-LD <span class="text-muted fw-normal small">(optional)</span></label>
                                 @php
@@ -469,16 +559,16 @@
                     </div>
 
                     {{-- Meta --}}
-                    <div class="accordion-item border mb-2 overflow-hidden">
+                    <div class="accordion-item mb-2 overflow-hidden">
                         <h2 class="accordion-header" id="heading-product-meta">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-meta" aria-expanded="false" aria-controls="collapse-product-meta">
+                            <button class="accordion-button border-1 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-meta" aria-expanded="false" aria-controls="collapse-product-meta">
                                 <span class="d-flex align-items-center gap-2">
                                     <i class="mdi mdi-tag-text-outline text-primary"></i>
                                     <span>Meta tags</span>
                                 </span>
                             </button>
                         </h2>
-                        <div id="collapse-product-meta" class="accordion-collapse collapse" aria-labelledby="heading-product-meta">
+                        <div id="collapse-product-meta" class="accordion-collapse border-1 collapse" aria-labelledby="heading-product-meta">
                             <div class="accordion-body p-4">
                                 <div class="row g-3">
                                     <div class="col-md-6">
@@ -507,26 +597,33 @@
                     </div>
 
                     {{-- Brochures --}}
-                    <div class="accordion-item border mb-2 overflow-hidden">
+                    <div class="accordion-item mb-2 overflow-hidden">
                         <h2 class="accordion-header" id="heading-product-brochure">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-brochure" aria-expanded="false" aria-controls="collapse-product-brochure">
+                            <button class="accordion-button border-1 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-brochure" aria-expanded="false" aria-controls="collapse-product-brochure">
                                 <span class="d-flex align-items-center gap-2">
                                     <i class="mdi mdi-file-pdf-box text-primary"></i>
                                     <span>Brochures</span>
                                 </span>
                             </button>
                         </h2>
-                        <div id="collapse-product-brochure" class="accordion-collapse collapse" aria-labelledby="heading-product-brochure">
+                        <div id="collapse-product-brochure" class="accordion-collapse border-1 collapse" aria-labelledby="heading-product-brochure">
                             <div class="accordion-body p-4">
                                 <div class="row g-4">
                                     <div class="col-md-6">
                                         <label for="englishbrochure" class="form-label">English PDF</label>
                                         <input class="form-control" type="file" id="englishbrochure" name="englishbrochure" accept=".pdf,application/pdf">
+                                        @php $enBro = $product->englishbrochure && Storage::disk('public')->exists('/uploads/product/brochure/en/'.$product->englishbrochure); @endphp
+                                        <div class="form-check mt-2 {{ $enBro ? '' : 'd-none' }}" id="brochure-replace-wrap-englishbrochure">
+                                            <input class="form-check-input" type="checkbox" name="replace_englishbrochure" id="replace_englishbrochure" value="1" {{ old('replace_englishbrochure') ? 'checked' : '' }}>
+                                            <label class="form-check-label small" for="replace_englishbrochure">
+                                                <strong>Replace existing brochure</strong> — overwrites the PDF on disk using the <span class="text-nowrap">same stored file name</span> so the public URL does not change.
+                                            </label>
+                                        </div>
                                         <div class="mt-2">
-                                            @php $enBro = Storage::disk('public')->exists('/uploads/product/brochure/en/'.$product->englishbrochure); @endphp
-                                            @if($enBro && $product->englishbrochure)
+                                            @if($enBro)
                                                 <a href="{{ asset('storage/uploads/product/brochure/en/'.$product->englishbrochure) }}" class="d-inline-block me-2 small" id="englishbrochurelink" target="_blank" rel="noopener">Download current</a>
                                                 <button type="button" class="btn btn-sm btn-outline-danger" onclick="removebrochure('englishbrochure')">Clear reference</button>
+                                                <div class="small text-muted mt-1 font-monospace">{{ $product->englishbrochure }}</div>
                                             @else
                                                 <span class="text-muted small">No file uploaded.</span>
                                             @endif
@@ -535,11 +632,18 @@
                                     <div class="col-md-6">
                                         <label for="frenchbrochure" class="form-label">French PDF</label>
                                         <input class="form-control" type="file" id="frenchbrochure" name="frenchbrochure" accept=".pdf,application/pdf">
+                                        @php $frBro = $product->frenchbrochure && Storage::disk('public')->exists('/uploads/product/brochure/fr/'.$product->frenchbrochure); @endphp
+                                        <div class="form-check mt-2 {{ $frBro ? '' : 'd-none' }}" id="brochure-replace-wrap-frenchbrochure">
+                                            <input class="form-check-input" type="checkbox" name="replace_frenchbrochure" id="replace_frenchbrochure" value="1" {{ old('replace_frenchbrochure') ? 'checked' : '' }}>
+                                            <label class="form-check-label small" for="replace_frenchbrochure">
+                                                <strong>Replace existing brochure</strong> — overwrites the PDF on disk using the <span class="text-nowrap">same stored file name</span> so the public URL does not change.
+                                            </label>
+                                        </div>
                                         <div class="mt-2">
-                                            @php $frBro = Storage::disk('public')->exists('/uploads/product/brochure/fr/'.$product->frenchbrochure); @endphp
-                                            @if($frBro && $product->frenchbrochure)
+                                            @if($frBro)
                                                 <a href="{{ asset('storage/uploads/product/brochure/fr/'.$product->frenchbrochure) }}" class="d-inline-block me-2 small" id="frenchbrochurelink" target="_blank" rel="noopener">Download current</a>
                                                 <button type="button" class="btn btn-sm btn-outline-danger" onclick="removebrochure('frenchbrochure')">Clear reference</button>
+                                                <div class="small text-muted mt-1 font-monospace">{{ $product->frenchbrochure }}</div>
                                             @else
                                                 <span class="text-muted small">No file uploaded.</span>
                                             @endif
@@ -644,7 +748,33 @@ const AdminProductForm = {
         });
     }
 };
-$(() => AdminProductForm.init());
+
+const QtyTierRows = {
+    init() {
+        $('#qty-tier-add').on('click', function () {
+            const i = Date.now();
+            const html = '<div class="row g-2 mb-2 qty-tier-row align-items-center">' +
+                '<div class="col-12 col-md-3"><label class="form-label d-md-none small text-muted mb-0">Min qty</label><input type="number" min="1" class="form-control" name="qty_discount_tiers[' + i + '][min_qty]" placeholder="Min qty"></div>' +
+                '<div class="col-12 col-md-3"><label class="form-label d-md-none small text-muted mb-0">Discount %</label><input type="number" step="0.01" min="0" max="100" class="form-control" name="qty_discount_tiers[' + i + '][percent]" placeholder="%"></div>' +
+                '<div class="col-auto col-md-1 d-flex align-items-end align-items-md-center"><button type="button" class="btn btn-sm btn-outline-danger qty-tier-remove" title="Remove">&times;</button></div>' +
+                '</div>';
+            $('#qty-tier-rows').append(html);
+        });
+        $(document).on('click', '.qty-tier-remove', function () {
+            const $rows = $('.qty-tier-row');
+            if ($rows.length <= 1) {
+                $(this).closest('.qty-tier-row').find('input').val('');
+                return;
+            }
+            $(this).closest('.qty-tier-row').remove();
+        });
+    }
+};
+
+$(() => {
+    QtyTierRows.init();
+    AdminProductForm.init();
+});
 
 $(document).on('click', '.delete-option', function (){
     var optionId = $(this).data('id');

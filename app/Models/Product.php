@@ -15,12 +15,16 @@ class Product extends Model
     protected $guarded = [];
     protected $table = 'products';
     protected $casts = [
-        'manual_json_ld'  => 'array',
+        'manual_json_ld'               => 'array',
+        'accessory_gallery_priority'   => 'array',
+        'qty_discount_tiers'           => 'array',
         'weight'          => 'decimal:2',
         'length'          => 'decimal:2',
         'width'           => 'decimal:2',
         'height'          => 'decimal:2',
         'stock_quantity'  => 'integer',
+        'unit_multiplier' => 'decimal:4',
+        'allow_backorders' => 'boolean',
     ];
 
     /**
@@ -33,6 +37,14 @@ class Product extends Model
     }
 
     /**
+     * Whether customers may order above on-hand quantity (tracked products only).
+     */
+    public function allowsBackorders(): bool
+    {
+        return (bool) ($this->allow_backorders ?? true);
+    }
+
+    /**
      * True when the product is in stock (or stock tracking is disabled).
      */
     public function isInStock(int $qty = 1): bool
@@ -41,15 +53,74 @@ class Product extends Model
             return true;
         }
 
+        if ($this->allowsBackorders()) {
+            return true;
+        }
+
         return $this->stock_quantity >= $qty;
     }
 
     /**
-     * True only when tracking is enabled AND stock_quantity === 0.
+     * True when the product cannot be purchased (tracked, no stock, backorders off).
      */
     public function isOutOfStock(): bool
     {
-        return $this->isStockTracked() && $this->stock_quantity === 0;
+        return $this->isStockTracked()
+            && (int) $this->stock_quantity === 0
+            && !$this->allowsBackorders();
+    }
+
+    /**
+     * Best matching quantity-tier discount percent for a single cart line (0–100).
+     */
+    public function resolveQuantityDiscountPercent(int $lineQty): float
+    {
+        $tiers = $this->qty_discount_tiers;
+
+        if ($tiers === null || $tiers === '') {
+            return 0.0;
+        }
+        if (is_string($tiers)) {
+            $decoded = json_decode($tiers, true);
+            $tiers = is_array($decoded) ? $decoded : [];
+        }
+        if (!is_array($tiers) || $lineQty < 1) {
+            return 0.0;
+        }
+        $best = 0.0;
+        foreach ($tiers as $row) {
+            if (is_object($row)) {
+                $row = (array) $row;
+            }
+            if (!is_array($row)) {
+                continue;
+            }
+            $min = isset($row['min_qty']) ? (int) $row['min_qty'] : 0;
+            $pct = isset($row['percent']) ? (float) $row['percent'] : 0.0;
+            if ($min >= 1 && $lineQty >= $min && $pct > $best) {
+                $best = min(100.0, $pct);
+            }
+        }
+
+        return $best;
+    }
+
+    /**
+     * Static label for listing / product detail only (not cart-dependent), e.g. "5,000 pcs / unit".
+     */
+    public function unitPackagingLabel(): ?string
+    {
+        $m = (float) ($this->unit_multiplier ?? 1);
+        if ($m <= 1) {
+            return null;
+        }
+        if (abs($m - round($m)) < 0.0000001) {
+            $formatted = number_format((int) round($m), 0, '.', ',');
+        } else {
+            $formatted = rtrim(rtrim(number_format($m, 4, '.', ''), '0'), '.');
+        }
+
+        return $formatted . ' pcs / unit';
     }
     public function sluggable(): array
     {
@@ -159,5 +230,10 @@ class Product extends Model
         }
 
         return $this->favorite()->first();
+    }
+
+    public function accessoryGroups()
+    {
+        return $this->hasMany(ProductAccessoryGroup::class, 'product_id')->orderBy('sort_order');
     }
 }

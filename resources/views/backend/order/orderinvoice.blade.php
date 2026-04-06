@@ -575,6 +575,16 @@ body {
                         @if(!empty($item['optionname']))
                             <br><span style="font-size:11.5px; color:#6b7280;">{{ $item['optionname'] }}</span>
                         @endif
+                        @if(!empty($item['accessories_json']))
+                            @php $accInv = json_decode($item['accessories_json'], true); @endphp
+                            @if(is_array($accInv))
+                                @foreach($accInv as $arow)
+                                    @if(is_array($arow))
+                                        <br><span style="font-size:11.5px; color:#6b7280;">{{ $arow['group_name'] ?? '' }}: {{ $arow['item_name'] ?? '' }}@if(isset($arow['price'])) (+${{ number_format((float) $arow['price'], 2) }})@endif</span>
+                                    @endif
+                                @endforeach
+                            @endif
+                        @endif
                     </td>
                     <td class="ctr" style="color:#6b7280;">{{ $item['um'] ?? '—' }}</td>
                     <td class="ctr font-weight-bold">{{ $item['qty'] }}</td>
