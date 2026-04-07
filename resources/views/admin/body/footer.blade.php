@@ -26,15 +26,6 @@
                 $('.select2-multiple').select2();
                 $('.select2-single').select2();
             });
-
-            function removebrochure(lang){
-                 $('input[name="old'+lang+'"]').val('');
-                 $('#'+lang+'link').attr('style','display:none');
-                 var $wrap = $('#brochure-replace-wrap-' + lang);
-                 if ($wrap.length) {
-                     $wrap.addClass('d-none').find('input[type="checkbox"]').prop('checked', false);
-                 }
-            }
         </script>
 
         <!-- apexcharts -->
