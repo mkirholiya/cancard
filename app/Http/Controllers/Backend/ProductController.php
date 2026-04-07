@@ -266,17 +266,39 @@ class ProductController extends Controller
                     $constraint->upsize();
                 })->save($destinationPath.'/'.$productimageName, 90);
         }
-        $englishbrochureName=$oldEbrochure;
-         if($request->hasFile('englishbrochure')) {
-             Storage::disk('public')->delete('/uploads/product/brochure/en/' . $oldEbrochure);
-            $englishbrochureName = hexdec(uniqid()).'.'.request()->englishbrochure->getClientOriginalExtension();
-            $request->englishbrochure->storeAs('uploads/product/brochure/en',$englishbrochureName,'public');
+        $englishbrochureName = $oldEbrochure;
+        if ($request->hasFile('englishbrochure')) {
+            $keepEnglishName = $request->boolean('replace_englishbrochure')
+                && is_string($oldEbrochure)
+                && $oldEbrochure !== '';
+
+            if ($keepEnglishName) {
+                $request->englishbrochure->storeAs('uploads/product/brochure/en', $oldEbrochure, 'public');
+                $englishbrochureName = $oldEbrochure;
+            } else {
+                if ($oldEbrochure) {
+                    Storage::disk('public')->delete('/uploads/product/brochure/en/' . $oldEbrochure);
+                }
+                $englishbrochureName = hexdec(uniqid()) . '.' . $request->englishbrochure->getClientOriginalExtension();
+                $request->englishbrochure->storeAs('uploads/product/brochure/en', $englishbrochureName, 'public');
+            }
         }
-        $frenchbrochureName=$oldFbrochure;
-        if($request->hasFile('frenchbrochure')) {
-             Storage::disk('public')->delete('/uploads/product/brochure/fr/' . $oldFbrochure);
-            $frenchbrochureName = hexdec(uniqid()).'.'.request()->frenchbrochure->getClientOriginalExtension();
-            $request->frenchbrochure->storeAs('uploads/product/brochure/fr',$frenchbrochureName,'public');
+        $frenchbrochureName = $oldFbrochure;
+        if ($request->hasFile('frenchbrochure')) {
+            $keepFrenchName = $request->boolean('replace_frenchbrochure')
+                && is_string($oldFbrochure)
+                && $oldFbrochure !== '';
+
+            if ($keepFrenchName) {
+                $request->frenchbrochure->storeAs('uploads/product/brochure/fr', $oldFbrochure, 'public');
+                $frenchbrochureName = $oldFbrochure;
+            } else {
+                if ($oldFbrochure) {
+                    Storage::disk('public')->delete('/uploads/product/brochure/fr/' . $oldFbrochure);
+                }
+                $frenchbrochureName = hexdec(uniqid()) . '.' . $request->frenchbrochure->getClientOriginalExtension();
+                $request->frenchbrochure->storeAs('uploads/product/brochure/fr', $frenchbrochureName, 'public');
+            }
         }
         $relatedproductlist='';
         if(isset($request['rplist'])){
