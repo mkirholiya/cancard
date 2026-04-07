@@ -28,12 +28,8 @@
             });
 
             function removebrochure(lang){
-                 $('input[name="old'+lang+'"]').val('');
-                 $('#'+lang+'link').attr('style','display:none');
-                 var $wrap = $('#brochure-replace-wrap-' + lang);
-                 if ($wrap.length) {
-                     $wrap.addClass('d-none').find('input[type="checkbox"]').prop('checked', false);
-                 }
+                 $('input[name="old'+lang+'"]').val('')
+                 $('#'+lang+'link').attr('style',"display:none")
             }
         </script>
 

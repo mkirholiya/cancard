@@ -46,8 +46,6 @@ class ProductRequest extends FormRequest
             'qty_discount_tiers' => 'nullable|array',
             'qty_discount_tiers.*.min_qty' => 'nullable|integer|min:1',
             'qty_discount_tiers.*.percent' => 'nullable|numeric|min:0|max:100',
-            'replace_englishbrochure' => 'nullable|boolean',
-            'replace_frenchbrochure' => 'nullable|boolean',
         ];
     }
 

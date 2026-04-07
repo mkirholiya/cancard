@@ -612,18 +612,11 @@
                                     <div class="col-md-6">
                                         <label for="englishbrochure" class="form-label">English PDF</label>
                                         <input class="form-control" type="file" id="englishbrochure" name="englishbrochure" accept=".pdf,application/pdf">
-                                        @php $enBro = $product->englishbrochure && Storage::disk('public')->exists('/uploads/product/brochure/en/'.$product->englishbrochure); @endphp
-                                        <div class="form-check mt-2 {{ $enBro ? '' : 'd-none' }}" id="brochure-replace-wrap-englishbrochure">
-                                            <input class="form-check-input" type="checkbox" name="replace_englishbrochure" id="replace_englishbrochure" value="1" {{ old('replace_englishbrochure') ? 'checked' : '' }}>
-                                            <label class="form-check-label small" for="replace_englishbrochure">
-                                                <strong>Replace existing brochure</strong> — overwrites the PDF on disk using the <span class="text-nowrap">same stored file name</span> so the public URL does not change.
-                                            </label>
-                                        </div>
                                         <div class="mt-2">
-                                            @if($enBro)
+                                            @php $enBro = Storage::disk('public')->exists('/uploads/product/brochure/en/'.$product->englishbrochure); @endphp
+                                            @if($enBro && $product->englishbrochure)
                                                 <a href="{{ asset('storage/uploads/product/brochure/en/'.$product->englishbrochure) }}" class="d-inline-block me-2 small" id="englishbrochurelink" target="_blank" rel="noopener">Download current</a>
                                                 <button type="button" class="btn btn-sm btn-outline-danger" onclick="removebrochure('englishbrochure')">Clear reference</button>
-                                                <div class="small text-muted mt-1 font-monospace">{{ $product->englishbrochure }}</div>
                                             @else
                                                 <span class="text-muted small">No file uploaded.</span>
                                             @endif
@@ -632,18 +625,11 @@
                                     <div class="col-md-6">
                                         <label for="frenchbrochure" class="form-label">French PDF</label>
                                         <input class="form-control" type="file" id="frenchbrochure" name="frenchbrochure" accept=".pdf,application/pdf">
-                                        @php $frBro = $product->frenchbrochure && Storage::disk('public')->exists('/uploads/product/brochure/fr/'.$product->frenchbrochure); @endphp
-                                        <div class="form-check mt-2 {{ $frBro ? '' : 'd-none' }}" id="brochure-replace-wrap-frenchbrochure">
-                                            <input class="form-check-input" type="checkbox" name="replace_frenchbrochure" id="replace_frenchbrochure" value="1" {{ old('replace_frenchbrochure') ? 'checked' : '' }}>
-                                            <label class="form-check-label small" for="replace_frenchbrochure">
-                                                <strong>Replace existing brochure</strong> — overwrites the PDF on disk using the <span class="text-nowrap">same stored file name</span> so the public URL does not change.
-                                            </label>
-                                        </div>
                                         <div class="mt-2">
-                                            @if($frBro)
+                                            @php $frBro = Storage::disk('public')->exists('/uploads/product/brochure/fr/'.$product->frenchbrochure); @endphp
+                                            @if($frBro && $product->frenchbrochure)
                                                 <a href="{{ asset('storage/uploads/product/brochure/fr/'.$product->frenchbrochure) }}" class="d-inline-block me-2 small" id="frenchbrochurelink" target="_blank" rel="noopener">Download current</a>
                                                 <button type="button" class="btn btn-sm btn-outline-danger" onclick="removebrochure('frenchbrochure')">Clear reference</button>
-                                                <div class="small text-muted mt-1 font-monospace">{{ $product->frenchbrochure }}</div>
                                             @else
                                                 <span class="text-muted small">No file uploaded.</span>
                                             @endif
