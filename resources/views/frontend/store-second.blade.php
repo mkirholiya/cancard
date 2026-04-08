@@ -169,7 +169,11 @@
                         <div class="ps-blog--latset">
                             <div class="ps-blog__thumbnail">
                                 <a href="{{route('productdetail',$product->slug)}}">
-                                    <?php  $exists = Storage::disk('public')->exists('/uploads/product-thumbnail/'.$product->productimage);
+                                    <?php
+                                    $storageDisk = config('filesystems.default', 'public');
+                                    $thumbPath = 'uploads/product-thumbnail/'.$product->productimage;
+                                    $productPath = 'uploads/product/'.$product->productimage;
+                                    $exists = Storage::disk()->exists($thumbPath);
                                     if($product->productimagealttext!='')
                                     $imgtitle=$product->productimagealttext;
                                     else if($product->metatitle!='')
@@ -178,9 +182,9 @@
                                     $imgtitle=$product->productname;
                                     ?>
                                     @if($exists && $product->productimage!=NULL)
-                                        <img class="" src="{{ asset('storage/uploads/product-thumbnail/'.$product->productimage) }}" alt="{{$imgtitle}}"/>
+                                        <img class="" src="{{ Storage::disk()->url($thumbPath) }}" alt="{{$imgtitle}}"/>
                                     @else
-                                         <img class="" src="{{ asset('storage/uploads/product/'.$product->productimage) }}" alt="{{$imgtitle}}"/>
+                                         <img class="" src="{{ Storage::disk()->url($productPath) }}" alt="{{$imgtitle}}"/>
                                     @endif
 
                                 </a>

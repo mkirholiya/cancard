@@ -24,7 +24,7 @@
         <div class="container">
             <div class="ne-list-block">
                 <div class="ne-details-item-block">
-                    <?php  $exists = Storage::disk('public')->exists('/uploads/news/'.$newsdetail->bannerimage);?>
+                    <?php  $exists = Storage::disk()->exists('/uploads/news/'.$newsdetail->bannerimage);?>
                      <?php
                         if($newsdetail->bannerimagealttext!='')
                          $imgtitle=$newsdetail->bannerimagealttext;
@@ -33,7 +33,7 @@
                          ?>
                     @if($exists && $newsdetail->bannerimage!=NULL)
                         <div class="ne-item-img-block">
-                            <img src="{{ asset('storage/uploads/news/'.$newsdetail->bannerimage) }}"  alt="{{$imgtitle}}"/>
+                            <img src="{{ Storage::disk()->url('uploads/news/'.$newsdetail->bannerimage) }}"  alt="{{$imgtitle}}"/>
                         </div>
                     @endif
 

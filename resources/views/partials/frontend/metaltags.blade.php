@@ -220,22 +220,32 @@
                                         } else {
                                             $imgtitle = $product->productname;
                                         }
+
+                                        $legacyImagePath = 'uploads/products/' . $product->image;
+                                        $thumbPath = 'uploads/product-thumbnail/' . $product->productimage;
+                                        $productPath = 'uploads/product/' . $product->productimage;
                                     ?>
                                     <a href="{{ route('productdetail', $product->slug) }}" class="d-block metal-tag-product-card__img-link">
-                                        @if ($product->image)
-                                            <img src="{{ asset('uploads/products/' . $product->image) }}"
+                                        @if ($product->image && Storage::disk()->exists($legacyImagePath))
+                                            <img src="{{ Storage::disk()->url($legacyImagePath) }}"
                                                 alt="{{ $imgtitle }}" class="img-fluid w-100 metal-tag-product-card__img"
                                                 style="height: 140px; object-fit: cover;">
                                         @else
-                                            @if ($product->productimage)
+                                            @if ($product->productimage && Storage::disk()->exists($thumbPath))
                                                 <img class="w-100 metal-tag-product-card__img"
-                                                    src="{{ asset('storage/uploads/product-thumbnail/' . $product->productimage) }}"
+                                                    src="{{ Storage::disk()->url($thumbPath) }}"
+                                                    alt="{{ $imgtitle }}"
+                                                    style="height: 140px; object-fit: contain;">
+                                            @elseif ($product->productimage && Storage::disk()->exists($productPath))
+                                                <img class="w-100 metal-tag-product-card__img"
+                                                    src="{{ Storage::disk()->url($productPath) }}"
                                                     alt="{{ $imgtitle }}"
                                                     style="height: 140px; object-fit: contain;">
                                             @else
-                                                <div class="d-flex align-items-center justify-content-center metal-tag-product-card__img" style="height: 140px; background: linear-gradient(130deg, #dbeafe, #e2e8f0);">
-                                                    <span class="small text-muted">{{ $product->shape ?? 'Product' }}</span>
-                                                </div>
+                                                <img class="w-100 metal-tag-product-card__img"
+                                                    src="{{ asset('assets/images/product-default.jpg') }}"
+                                                    alt="{{ $imgtitle }}"
+                                                    style="height: 140px; object-fit: contain;">
                                             @endif
                                         @endif
                                     </a>

@@ -136,6 +136,7 @@ class ProductController extends Controller
     }
     public function storeproduct(ProductRequest $request){
         $istopproduct=0;
+        $storageDisk = config('filesystems.default', 'public');
 
         if($request->istopproduct=='on')
             $istopproduct=1;
@@ -143,7 +144,7 @@ class ProductController extends Controller
         $productimageName='';
         if($request->hasFile('productimage')) {
             $productimageName = 'pi'.hexdec(uniqid()).'.'.request()->productimage->getClientOriginalExtension();
-            $request->productimage->storeAs('uploads/product',$productimageName,'public');
+            $request->productimage->storeAs('uploads/product',$productimageName,config('filesystems.default', 'public'));
             $destinationPath = storage_path('app/public/uploads/product-thumbnail');
                 $img = Image::make($request->productimage->path());
                 $img->resize(500, 500, function ($constraint) {
@@ -157,12 +158,12 @@ class ProductController extends Controller
         $englishbrochureName = '';
         if ($request->hasFile('englishbrochure')) {
             $englishbrochureName = hexdec(uniqid()).'.'.$request->englishbrochure->getClientOriginalExtension();
-            $request->englishbrochure->storeAs('uploads/product/brochure/en', $englishbrochureName, 'public');
+            $request->englishbrochure->storeAs('uploads/product/brochure/en', $englishbrochureName, $storageDisk);
         }
         $frenchbrochureName = '';
         if ($request->hasFile('frenchbrochure')) {
             $frenchbrochureName = hexdec(uniqid()).'.'.$request->frenchbrochure->getClientOriginalExtension();
-            $request->frenchbrochure->storeAs('uploads/product/brochure/fr', $frenchbrochureName, 'public');
+            $request->frenchbrochure->storeAs('uploads/product/brochure/fr', $frenchbrochureName, $storageDisk);
         }
         $relatedproductlist='';
         if(isset($request['rplist'])){
@@ -211,7 +212,7 @@ class ProductController extends Controller
         if ($request->hasFile('productgallery')) {
             foreach ($request->file('productgallery') as $file) {
                 $galleryImageName = 'pi'.hexdec(uniqid()).'.'.$file->getClientOriginalExtension();
-                $file->storeAs('uploads/product', $galleryImageName, 'public');
+                $file->storeAs('uploads/product', $galleryImageName, config('filesystems.default', 'public'));
                 Productgallery::create([
                     'productid' => $newproductid,
                     'imagename' => $galleryImageName,
@@ -247,6 +248,7 @@ class ProductController extends Controller
     }
     public function updateproduct(ProductRequest $request){
         $productid=$request->id;
+        $storageDisk = config('filesystems.default', 'public');
         $oldimage=$request->oldimage;
         $oldEbrochure=$request->oldenglishbrochure;
         $oldFbrochure=$request->oldfrenchbrochure;
@@ -256,9 +258,9 @@ class ProductController extends Controller
 
         $productimageName=$oldimage;
          if($request->hasFile('productimage')) {
-             Storage::disk('public')->delete('/uploads/product/' . $oldimage);
+             Storage::disk()->delete('/uploads/product/' . $oldimage);
             $productimageName = 'pi'.hexdec(uniqid()).'.'.request()->productimage->getClientOriginalExtension();
-            $request->productimage->storeAs('uploads/product',$productimageName,'public');
+            $request->productimage->storeAs('uploads/product',$productimageName,config('filesystems.default', 'public'));
              $destinationPath = storage_path('app/public/uploads/product-thumbnail');
                 $img = Image::make($request->productimage->path());
                 $img->resize(500, 500, function ($constraint) {
@@ -273,14 +275,14 @@ class ProductController extends Controller
                 && $oldEbrochure !== '';
 
             if ($keepEnglishName) {
-                $request->englishbrochure->storeAs('uploads/product/brochure/en', $oldEbrochure, 'public');
+                $request->englishbrochure->storeAs('uploads/product/brochure/en', $oldEbrochure, $storageDisk);
                 $englishbrochureName = $oldEbrochure;
             } else {
                 if ($oldEbrochure) {
-                    Storage::disk('public')->delete('/uploads/product/brochure/en/' . $oldEbrochure);
+                    Storage::disk()->delete('/uploads/product/brochure/en/' . $oldEbrochure);
                 }
                 $englishbrochureName = hexdec(uniqid()) . '.' . $request->englishbrochure->getClientOriginalExtension();
-                $request->englishbrochure->storeAs('uploads/product/brochure/en', $englishbrochureName, 'public');
+                $request->englishbrochure->storeAs('uploads/product/brochure/en', $englishbrochureName, $storageDisk);
             }
         }
         $frenchbrochureName = $oldFbrochure;
@@ -290,14 +292,14 @@ class ProductController extends Controller
                 && $oldFbrochure !== '';
 
             if ($keepFrenchName) {
-                $request->frenchbrochure->storeAs('uploads/product/brochure/fr', $oldFbrochure, 'public');
+                $request->frenchbrochure->storeAs('uploads/product/brochure/fr', $oldFbrochure, $storageDisk);
                 $frenchbrochureName = $oldFbrochure;
             } else {
                 if ($oldFbrochure) {
-                    Storage::disk('public')->delete('/uploads/product/brochure/fr/' . $oldFbrochure);
+                    Storage::disk()->delete('/uploads/product/brochure/fr/' . $oldFbrochure);
                 }
                 $frenchbrochureName = hexdec(uniqid()) . '.' . $request->frenchbrochure->getClientOriginalExtension();
-                $request->frenchbrochure->storeAs('uploads/product/brochure/fr', $frenchbrochureName, 'public');
+                $request->frenchbrochure->storeAs('uploads/product/brochure/fr', $frenchbrochureName, $storageDisk);
             }
         }
         $relatedproductlist='';
@@ -367,12 +369,12 @@ class ProductController extends Controller
 
 
       if(isset($request['removeimages'])){
-                       //     Storage::disk('public')->delete('/uploads/product/' . $oldimage);
+                       //     Storage::disk()->delete('/uploads/product/' . $oldimage);
             $removeimageids = $request['removeimages'];
             foreach($removeimageids as $removeimageid){
                 $rimage= Productgallery::findorfail($removeimageid);
                 $productImage= $rimage->imagename;
-                Storage::disk('public')->delete('/uploads/product/' . $productImage);
+                Storage::disk()->delete('/uploads/product/' . $productImage);
                 Productgallery::findorfail($removeimageid)->delete();
                 //File::delete($filename);
             }
@@ -383,7 +385,7 @@ class ProductController extends Controller
             $i = 0;
             foreach ($files as $file) {
                 $productimageName = 'pi'.hexdec(uniqid()).'.'.$file->getClientOriginalExtension();
-                $file->storeAs('uploads/product',$productimageName,'public');
+                $file->storeAs('uploads/product',$productimageName,config('filesystems.default', 'public'));
                 Productgallery::create([
                     'productid' => $productid,
                     'imagename' => $productimageName,
@@ -409,10 +411,11 @@ class ProductController extends Controller
     }
     public function deleteproduct($id){
         $product= Product::findorfail($id);
-        Storage::disk('public')->delete('/uploads/product/' . $product->productimage);
-        Storage::disk('public')->delete('/uploads/product-thumbnail/' . $product->productimage);
-        Storage::disk('public')->delete('/uploads/product/brochure/fr/' . $product->frenchbrochure);
-        Storage::disk('public')->delete('/uploads/product/brochure/en/' . $product->englishbrochure);
+        $storageDisk = config('filesystems.default', 'public');
+        Storage::disk()->delete('/uploads/product/' . $product->productimage);
+        Storage::disk()->delete('/uploads/product-thumbnail/' . $product->productimage);
+        Storage::disk()->delete('/uploads/product/brochure/fr/' . $product->frenchbrochure);
+        Storage::disk()->delete('/uploads/product/brochure/en/' . $product->englishbrochure);
         Product::findorfail($id)->delete();
         Productoptions::where('productid', $id)->delete();
         $notification = array(
@@ -538,9 +541,9 @@ class ProductController extends Controller
 
        $file = $request->file('productpricingcsv');
         $filename = 'cif'.hexdec(uniqid()).'.'.request()->productpricingcsv->getClientOriginalExtension();
-         $request->productpricingcsv->storeAs('uploads/files',$filename,'public');
-         $exists = Storage::disk('public')->exists('/uploads/files/'.$filename);
-                $currentfile = Storage::disk('public')->path('/uploads/files/'.$filename);
+         $request->productpricingcsv->storeAs('uploads/files',$filename,config('filesystems.default', 'public'));
+         $exists = Storage::disk()->exists('/uploads/files/'.$filename);
+                $currentfile = Storage::disk()->path('/uploads/files/'.$filename);
 
          if (!$exists)
              return redirect()->back()->withErrors(['msg' => 'Something went wrong please try again']);

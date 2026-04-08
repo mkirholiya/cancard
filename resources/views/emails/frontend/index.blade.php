@@ -193,7 +193,7 @@
                                 <div class="ps-section__product">
                                     <div class="ps-product ps-product--standard">
                                         <div class="ps-product__thumbnail"><a class="ps-product__image" href="{{route('productdetail',$product->slug)}}">
-                                                <?php  $exists = Storage::disk('public')->exists('/uploads/product-thumbnail/'.$product->productimage);
+                                                <?php  $exists = Storage::disk()->exists('/uploads/product-thumbnail/'.$product->productimage);
                                                         if($product->productimagealttext!='')
                                                         $imgtitle=$product->productimagealttext;
                                                         else if($product->metatitle!='')
@@ -203,9 +203,9 @@
 
                                                 ?>
                                                     @if($exists && $product->productimage!=NULL)
-                                                        <figure><img class="" src="{{ asset('storage/uploads/product-thumbnail/'.$product->productimage) }}" alt="{{$imgtitle}}"/></figure>
+                                                        <figure><img class="" src="{{ Storage::disk()->url('uploads/product-thumbnail/'.$product->productimage) }}" alt="{{$imgtitle}}"/></figure>
                                                     @else
-                                                         <figure><img class="" src="{{ asset('storage/uploads/product/'.$product->productimage) }}" alt="{{$imgtitle}}"/></figure>
+                                                         <figure><img class="" src="{{ Storage::disk()->url('uploads/product/'.$product->productimage) }}" alt="{{$imgtitle}}"/></figure>
                                                     @endif
                                             </a>
 
@@ -350,9 +350,9 @@
                                     <div class="ibox clearfix">
                                         <!-- <div class="ilt">
                                             @foreach($news as $newsdetail)
-                                                <?php  $exists = Storage::disk('public')->exists('/uploads/news/'.$newsdetail->bannerimage);?>
+                                                <?php  $exists = Storage::disk()->exists('/uploads/news/'.$newsdetail->bannerimage);?>
                                                 @if($exists && $newsdetail->bannerimage!=NULL)
-                                                        <img data-src="{{ asset('storage/uploads/news/'.$newsdetail->bannerimage) }}" class="lazyloaded" alt="{{ $newsdetail->title }}" src="{{ asset('storage/uploads/news/'.$newsdetail->bannerimage) }}">
+                                                        <img data-src="{{ Storage::disk()->url('uploads/news/'.$newsdetail->bannerimage) }}" class="lazyloaded" alt="{{ $newsdetail->title }}" src="{{ Storage::disk()->url('uploads/news/'.$newsdetail->bannerimage) }}">
                                                 @endif
                                             @endforeach
                                         </div>
@@ -370,7 +370,7 @@
 
                                         <div class="newCard-list-block">
                                              @foreach($news as $newsdetail)
-                                                 <?php  $exists = Storage::disk('public')->exists('/uploads/news/'.$newsdetail->bannerimage);?>
+                                                 <?php  $exists = Storage::disk()->exists('/uploads/news/'.$newsdetail->bannerimage);?>
                                                 <div class="newCard-item">
                                                     <div class="newCard-img-block">
                                                         <?php
@@ -380,7 +380,7 @@
                                                         $imgtitle=$newsdetail->title;
                                                          ?>
                                                         @if($exists && $newsdetail->bannerimage!=NULL)
-                                                            <img src="{{ asset('storage/uploads/news/'.$newsdetail->bannerimage) }}" alt="{{$imgtitle}}">
+                                                            <img src="{{ Storage::disk()->url('uploads/news/'.$newsdetail->bannerimage) }}" alt="{{$imgtitle}}">
                                                             @endif
                                                         <div class="newsdate">{{ date('F d, Y', strtotime($newsdetail->created_at)) }}</div>
                                                     </div>

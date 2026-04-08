@@ -21,12 +21,12 @@
     @else
         <meta property="og:title" content="{{ $productdetails->productname }}" />
     @endif
-    <?php $exists = Storage::disk('public')->exists('/uploads/product-thumbnail/' . $productdetails->productimage); ?>
+    <?php $exists = Storage::disk()->exists('/uploads/product-thumbnail/' . $productdetails->productimage); ?>
     @if ($exists && $productdetails->productimage != null)
         <meta property="og:image"
-            content="{{ asset('storage/uploads/product-thumbnail/' . $productdetails->productimage) }}" />
+            content="{{ Storage::disk()->url('uploads/product-thumbnail/' . $productdetails->productimage) }}" />
     @else
-        <meta property="og:image" content="{{ asset('storage/uploads/product/' . $productdetails->productimage) }}" />
+        <meta property="og:image" content="{{ Storage::disk()->url('uploads/product/' . $productdetails->productimage) }}" />
     @endif
     <meta property="og:url" content="{{ route('productdetail', $productdetails->slug) }}" />
     <meta property="og:description" content="{{ $productdetails->metadescription }}" />
@@ -39,7 +39,7 @@
             "@context": "https://schema.org",
             "@type": "Product",
             "name": {!! json_encode($productdetails->productname) !!},
-            "image": {!! json_encode(asset('storage/uploads/product/'.$productdetails->productimage)) !!},
+            "image": {!! json_encode(Storage::disk()->url('uploads/product/'.$productdetails->productimage)) !!},
             "description": {!! json_encode(strip_tags(html_entity_decode($productdetails->shortdescription))) !!},
             "brand": {
                 "@type": "Organization",
@@ -71,9 +71,9 @@
 
         $galleryImageUrls = [];
         if ($productgallery->isEmpty()) {
-            $pexists = Storage::disk('public')->exists('/uploads/product/' . $productdetails->productimage);
+            $pexists = Storage::disk()->exists('/uploads/product/' . $productdetails->productimage);
             if ($pexists && $productdetails->productimage != null) {
-                $u = asset('storage/uploads/product/' . $productdetails->productimage);
+                $u = Storage::disk()->url('uploads/product/' . $productdetails->productimage);
                 $galleryImageUrls[] = ['src' => $u, 'src_full' => $u];
             } else {
                 $u = asset('assets/images/product-default.jpg');
@@ -81,9 +81,9 @@
             }
         } else {
             foreach ($productgallery as $productimg) {
-                $gexists = Storage::disk('public')->exists('/uploads/product/' . $productimg->imagename);
+                $gexists = Storage::disk()->exists('/uploads/product/' . $productimg->imagename);
                 if ($gexists && $productimg->imagename != null) {
-                    $u = asset('storage/uploads/product/' . $productimg->imagename);
+                    $u = Storage::disk()->url('uploads/product/' . $productimg->imagename);
                     $galleryImageUrls[] = ['src' => $u, 'src_full' => $u];
                 }
             }
@@ -349,15 +349,15 @@
 
                                                 @if ($productdetails->englishbrochure != '' || $productdetails->frenchbrochure != '')
                                                     <div class="download-btn-block mb-3 d-flex flex-wrap">
-                                                        <?php $bren = Storage::disk('public')->exists('/uploads/product/brochure/en/' . $productdetails->englishbrochure); ?>
+                                                        <?php $bren = Storage::disk()->exists('/uploads/product/brochure/en/' . $productdetails->englishbrochure); ?>
                                                         @if ($bren && $productdetails->englishbrochure != null)
-                                                            <a href="{{ asset('storage/uploads/product/brochure/en/' . $productdetails->englishbrochure) }}" target="_blank" class="btn btn-outline-primary btn-sm rounded-sm mr-2 mb-2">
+                                                            <a href="{{ Storage::disk()->url('uploads/product/brochure/en/' . $productdetails->englishbrochure) }}" target="_blank" class="btn btn-outline-primary btn-sm rounded-sm mr-2 mb-2">
                                                                 <i class="fas fa-file-pdf mr-1"></i> English brochure
                                                             </a>
                                                         @endif
-                                                        <?php $bfr = Storage::disk('public')->exists('/uploads/product/brochure/fr/' . $productdetails->frenchbrochure); ?>
+                                                        <?php $bfr = Storage::disk()->exists('/uploads/product/brochure/fr/' . $productdetails->frenchbrochure); ?>
                                                         @if ($bfr && $productdetails->frenchbrochure != null)
-                                                            <a href="{{ asset('storage/uploads/product/brochure/fr/' . $productdetails->frenchbrochure) }}" target="_blank" class="btn btn-outline-primary btn-sm rounded-sm mb-2">
+                                                            <a href="{{ Storage::disk()->url('uploads/product/brochure/fr/' . $productdetails->frenchbrochure) }}" target="_blank" class="btn btn-outline-primary btn-sm rounded-sm mb-2">
                                                                 <i class="fas fa-file-pdf mr-1"></i> French brochure
                                                             </a>
                                                         @endif
@@ -475,11 +475,11 @@
                                         <div class="px-2">
                                             <div class="card h-100 shadow-sm">
                                                 <a href="{{ route('productdetail', $relatedproduct->slug) }}">
-                                                    <?php $re = Storage::disk('public')->exists('/uploads/product-thumbnail/' . $relatedproduct->productimage); ?>
+                                                    <?php $re = Storage::disk()->exists('/uploads/product-thumbnail/' . $relatedproduct->productimage); ?>
                                                     @if ($re && $relatedproduct->productimage != null)
-                                                        <img class="img-fluid" src="{{ asset('storage/uploads/product-thumbnail/' . $relatedproduct->productimage) }}" alt="{{ $relatedproduct->productname }}" />
+                                                        <img class="img-fluid" src="{{ Storage::disk()->url('uploads/product-thumbnail/' . $relatedproduct->productimage) }}" alt="{{ $relatedproduct->productname }}" />
                                                     @else
-                                                        <img class="img-fluid" src="{{ asset('storage/uploads/product/' . $relatedproduct->productimage) }}" alt="{{ $relatedproduct->productname }}" />
+                                                        <img class="img-fluid" src="{{ Storage::disk()->url('uploads/product/' . $relatedproduct->productimage) }}" alt="{{ $relatedproduct->productname }}" />
                                                     @endif
                                                 </a>
                                                 <div class="card-body text-center py-2">

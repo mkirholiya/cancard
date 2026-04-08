@@ -49,11 +49,11 @@
                                             <li class="ps-cart__item">
                                                 <div class="ps-product--mini-cart">
                                                     <a class="ps-product__thumbnail" href="#">
-                                                        <?php $exists = Storage::disk('public')->exists('/uploads/product-thumbnail/' . $cartitem->productimage); ?>
+                                                        <?php $exists = Storage::disk()->exists('/uploads/product-thumbnail/' . $cartitem->productimage); ?>
                                                         @if($exists && $cartitem->productimage!=NULL)
-                                                        <img class="img-fluid z-depth-1" src="{{ asset('storage/uploads/product-thumbnail/'.$cartitem->productimage) }}" />
+                                                        <img class="img-fluid z-depth-1" src="{{ Storage::disk()->url('uploads/product-thumbnail/'.$cartitem->productimage) }}" />
                                                         @else
-                                                        <img class="img-fluid z-depth-1" src="{{ asset('storage/uploads/product/'.$cartitem->productimage) }}" />
+                                                        <img class="img-fluid z-depth-1" src="{{ Storage::disk()->url('uploads/product/'.$cartitem->productimage) }}" />
                                                         @endif
                                                     </a>
                                                     <div class="ps-product__content"><a class="ps-product__name" href="#">{{$cartitem->productname}}</a>

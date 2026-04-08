@@ -66,7 +66,7 @@
                                                         <td>
                                                             <div class="ps-product__thumbnail">
                                                                 <a class="ps-product__image" href="{{route('productdetail', $quoteitem->slug)}}">
-                                                                    <?php $exists = Storage::disk('public')->exists('/uploads/product-thumbnail/' . $quoteitem->productimage);
+                                                                    <?php $exists = Storage::disk()->exists('/uploads/product-thumbnail/' . $quoteitem->productimage);
                                                                     if ($quoteitem->productimagealttext != '') {
                                                                         $imgtitle = $quoteitem->productimagealttext;
                                                                     } else {
@@ -74,9 +74,9 @@
                                                                     }
                                                                     ?>
                                                                     @if($exists && $quoteitem->productimage != NULL)
-                                                                        <figure><img src="{{ asset('storage/uploads/product-thumbnail/' . $quoteitem->productimage) }}" alt="{{$imgtitle}}"></figure>
+                                                                        <figure><img src="{{ Storage::disk()->url('uploads/product-thumbnail/' . $quoteitem->productimage) }}" alt="{{$imgtitle}}"></figure>
                                                                     @else
-                                                                        <figure><img src="{{ asset('storage/uploads/product/' . $quoteitem->productimage) }}" alt="{{$imgtitle}}"></figure>
+                                                                        <figure><img src="{{ Storage::disk()->url('uploads/product/' . $quoteitem->productimage) }}" alt="{{$imgtitle}}"></figure>
                                                                     @endif
                                                                 </a>
                                                             </div>

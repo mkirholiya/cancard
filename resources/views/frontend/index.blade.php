@@ -381,9 +381,9 @@
         @foreach($topproducts as $index => $product)
           @php
             $imgtitle = $product->productimagealttext ?: ($product->metatitle ?: $product->productname);
-            $imagePath = Storage::disk('public')->exists("uploads/product-thumbnail/{$product->productimage}") && $product->productimage
-              ? asset("storage/uploads/product-thumbnail/{$product->productimage}")
-              : asset("storage/uploads/product/{$product->productimage}");
+            $imagePath = Storage::disk()->exists("uploads/product-thumbnail/{$product->productimage}") && $product->productimage
+              ? Storage::disk()->url("uploads/product-thumbnail/{$product->productimage}")
+              : Storage::disk()->url("uploads/product/{$product->productimage}");
 
             $category = $headersubcategories->firstWhere('id', $product->catids)
                       ?: $headercategories->firstWhere('id', $product->catids);
@@ -394,7 +394,7 @@
                data-product-index="{{ $index }}"
                data-product-name="{{ $product->productname }}"
                data-product-category="{{ $categoryName ?: 'Featured' }}"
-               data-product-image="{{ asset('storage/uploads/product-thumbnail/'.$product->productimage) }}"
+               data-product-image="{{ Storage::disk()->url('uploads/product-thumbnail/'.$product->productimage) }}"
                data-product-alt="{{ $imgtitle }}"
                data-product-url="{{ route('productdetail', $product->slug) }}">
             <div class="product-info">
@@ -424,7 +424,7 @@
         @if($featured)
           <div class="featured-product-container" id="featured-product">
             <div class="featured-product-image">
-              <img id="featured-img" src="{{ asset('storage/uploads/product-thumbnail/'.$featured->productimage) }}" class="img-fluid" alt="{{ $featured->productimagealttext ?: 'Featured Product' }}">
+              <img id="featured-img" src="{{ Storage::disk()->url('uploads/product-thumbnail/'.$featured->productimage) }}" class="img-fluid" alt="{{ $featured->productimagealttext ?: 'Featured Product' }}">
             </div>
             <div class="featured-product-details">
               <span class="featured-badge">Featured Product</span>
@@ -813,7 +813,7 @@
 
     <div class="row">
       @foreach($news as $index => $newsdetail)
-        <?php $exists = Storage::disk('public')->exists('/uploads/news/'.$newsdetail->bannerimage); ?>
+        <?php $exists = Storage::disk()->exists('/uploads/news/'.$newsdetail->bannerimage); ?>
 
         @if($index == 0)
           <!-- Featured News -->
@@ -821,7 +821,7 @@
             <article class="blog-card featured-blog h-100">
               <a href="{{ route('blogdetail', $newsdetail->slug) }}" class="blog-link" aria-label="Read more about {{ $newsdetail->title }}">
                 <div class="blog-image">
-                    <img src="{{ asset('storage/uploads/news/'.$newsdetail->bannerimage) }}" alt="{{ $newsdetail->bannerimagealttext ?: $newsdetail->title }}" class="img-fluid" loading="lazy">
+                    <img src="{{ Storage::disk()->url('uploads/news/'.$newsdetail->bannerimage) }}" alt="{{ $newsdetail->bannerimagealttext ?: $newsdetail->title }}" class="img-fluid" loading="lazy">
                 </div>
                 <div class="blog-content p-3">
                   <time datetime="{{ $newsdetail->created_at->format('Y-m-d') }}" class="blog-date text-muted small d-block mb-2">
@@ -842,7 +842,7 @@
               <article class="blog-card-small mb-3">
                 <a href="{{ route('blogdetail', $newsdetail->slug) }}" class="blog-link-small" aria-label="Read more about {{ $newsdetail->title }}">
                   <div class="blog-image-small flex-shrink-0 pl-3">
-                    <img src="{{ asset('storage/uploads/news/'.$newsdetail->bannerimage) }}" alt="{{ $newsdetail->bannerimagealttext ?: $newsdetail->title }}" loading="lazy">
+                    <img src="{{ Storage::disk()->url('uploads/news/'.$newsdetail->bannerimage) }}" alt="{{ $newsdetail->bannerimagealttext ?: $newsdetail->title }}" loading="lazy">
                   </div>
                   <div class="blog-content-small p-3">
                     <time datetime="{{ $newsdetail->created_at->format('Y-m-d') }}" class="blog-date text-muted small d-block mb-2">

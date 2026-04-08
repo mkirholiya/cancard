@@ -213,7 +213,7 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                             <tr>
                                 <td>
                                     @if($item->product && $item->product->productimage)
-                                        <img src="{{ asset('storage/uploads/product/'.$item->product->productimage) }}"
+                                        <img src="{{ Storage::disk()->url('uploads/product/'.$item->product->productimage) }}"
                                              class="od-product-img" alt="">
                                     @else
                                         <img src="{{ asset('images/no-product-image.png') }}"
@@ -506,7 +506,7 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                         @endif
 
                         @if($order->payment_type === 'Purchase Order' && $order->purchasedoc)
-                            @php $docExists = Storage::disk('public')->exists('/uploads/orders/'.$order->purchasedoc); @endphp
+                            @php $docExists = Storage::disk()->exists('/uploads/orders/'.$order->purchasedoc); @endphp
                             @if($docExists)
                             <div class="od-meta d-flex justify-content-between align-items-center">
                                 <span class="od-meta-label">PO Document</span>

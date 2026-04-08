@@ -20,7 +20,7 @@
             <section class="ps-banner--container row">
                 <div class="col-md-12 col-sm-12 pdr-0">
                     <div class="static-banner-block">
-                            <?php  $exists = Storage::disk('public')->exists('/uploads/categorybanner/'.$categorydetail->banner);
+                            <?php  $exists = Storage::disk()->exists('/uploads/categorybanner/'.$categorydetail->banner);
                             if($categorydetail->banneralttext!='')
                             $imgtitle=$categorydetail->banneralttext;
                             else if($categorydetail->metatitle!='')
@@ -30,11 +30,11 @@
                             ?>
                             @if($exists && $categorydetail->banner!=NULL)
                              <div class="static-banner-img">
-                                <img class="" src="{{ asset('storage/uploads/categorybanner/'.$categorydetail->banner) }}" alt="{{$imgtitle}}"/>
+                                <img class="" src="{{ Storage::disk()->url('uploads/categorybanner/'.$categorydetail->banner) }}" alt="{{$imgtitle}}"/>
                                 </div>
                             @else
                                 <div class="static-banner-img">
-                                <img class="" src="{{ asset('storage/uploads/categorybanner/'.$categorydetail->banner) }}" alt="{{$imgtitle}}"/>
+                                <img class="" src="{{ Storage::disk()->url('uploads/categorybanner/'.$categorydetail->banner) }}" alt="{{$imgtitle}}"/>
                                 </div>
                             @endif
 
@@ -77,7 +77,7 @@
                         <div class="ps-blog--latset estorelisting ">
                             <div class="ps-blog__thumbnail">
                                 <a href="{{route('productdetail',$product->slug)}}">
-                                    <?php  $exists = Storage::disk('public')->exists('/uploads/product-thumbnail/'.$product->productimage);
+                                    <?php  $exists = Storage::disk()->exists('/uploads/product-thumbnail/'.$product->productimage);
                                     if($product->productimagealttext!='')
                                     $imgtitle=$product->productimagealttext;
                                     else if($product->metatitle!='')
@@ -86,9 +86,9 @@
                                     $imgtitle=$product->productname;
                                     ?>
                                     @if($exists && $product->productimage!=NULL)
-                                        <img class="" src="{{ asset('storage/uploads/product-thumbnail/'.$product->productimage) }}" alt="{{$imgtitle}}"/>
+                                        <img class="" src="{{ Storage::disk()->url('uploads/product-thumbnail/'.$product->productimage) }}" alt="{{$imgtitle}}"/>
                                     @else
-                                         <img class="" src="{{ asset('storage/uploads/product/'.$product->productimage) }}" alt="{{$imgtitle}}"/>
+                                         <img class="" src="{{ Storage::disk()->url('uploads/product/'.$product->productimage) }}" alt="{{$imgtitle}}"/>
                                     @endif
 
                                 </a>

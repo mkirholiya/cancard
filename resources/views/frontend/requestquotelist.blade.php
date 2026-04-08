@@ -68,17 +68,15 @@
                                                 <a href="{{ route('productdetail', $quoteitem->slug) }}" class="quote-request-thumb d-inline-block">
                                                     @if(!empty($quoteitem->productimage))
                                                         @php
-                                                            $exists = Storage::disk('public')->exists('/uploads/product-thumbnail/'.$quoteitem->productimage);
+                                                            $exists = Storage::disk()->exists('/uploads/product-thumbnail/'.$quoteitem->productimage);
                                                             $imgtitle = $quoteitem->productimagealttext ?: $quoteitem->productname;
                                                             $src = $exists
-                                                                ? asset('storage/uploads/product-thumbnail/'.$quoteitem->productimage)
-                                                                : asset('storage/uploads/product/'.$quoteitem->productimage);
+                                                                ? Storage::disk()->url('uploads/product-thumbnail/'.$quoteitem->productimage)
+                                                                : Storage::disk()->url('uploads/product/'.$quoteitem->productimage);
                                                         @endphp
-                                                        <img src="{{ $src }}" class="quote-request-thumb__img" alt="{{ $imgtitle }}"
-                                                             onerror="this.src='{{ asset('frontend/img/no-image-placeholder.svg') }}'">
+                                                        <img src="{{ $src }}" class="quote-request-thumb__img" alt="{{ $imgtitle }}">
                                                     @else
-                                                        <img src="{{ asset('assets/images/product-default.jpg') }}" class="quote-request-thumb__img" alt="{{ $quoteitem->productname }}"
-                                                             onerror="this.src='{{ asset('frontend/img/no-image-placeholder.svg') }}'">
+                                                        <img src="{{ asset('assets/images/product-default.jpg') }}" class="quote-request-thumb__img" alt="{{ $quoteitem->productname }}">
                                                     @endif
                                                 </a>
                                             </td>

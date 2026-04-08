@@ -110,7 +110,7 @@ class ProductAdviceController extends Controller
         $data = $request->only(['name', 'phone_number','company_name','business_name', 'message', 'email', 'product_url', 'status']);
 
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('product_advice', 'public');
+            $data['image'] = $request->file('image')->store('product_advice', config('filesystems.default', 'public'));
         }
 
         $advice = ProductAdvice::create($data);
@@ -138,9 +138,9 @@ class ProductAdviceController extends Controller
 
         if ($request->hasFile('image')) {
             if ($productadvice->image) {
-                Storage::disk('public')->delete($productadvice->image);
+                Storage::disk()->delete($productadvice->image);
             }
-            $data['image'] = $request->file('image')->store('product_advice', 'public');
+            $data['image'] = $request->file('image')->store('product_advice', config('filesystems.default', 'public'));
         }
 
         $productadvice->update($data);
@@ -155,7 +155,7 @@ class ProductAdviceController extends Controller
     public function destroy(ProductAdvice $productadvice)
     {
         if ($productadvice->image) {
-            Storage::disk('public')->delete($productadvice->image);
+            Storage::disk()->delete($productadvice->image);
         }
         $productadvice->delete();
 

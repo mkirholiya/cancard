@@ -21,7 +21,7 @@
                 <div class="col-md-12 col-sm-12">
                     <div class="static-banner-block">
                         <div class="static-banner-img">
-                            <?php  $exists = Storage::disk('public')->exists('/uploads/categorybanner/'.$categorydetail->banner);
+                            <?php  $exists = Storage::disk()->exists('/uploads/categorybanner/'.$categorydetail->banner);
                             if($categorydetail->banneralttext!='')
                             $imgtitle=$categorydetail->banneralttext;
                             else if($categorydetail->metatitle!='')
@@ -30,9 +30,9 @@
                             $imgtitle=$categorydetail->name;
                             ?>
                             @if($exists && $categorydetail->banner!=NULL)
-                                <img class="" src="{{ asset('storage/uploads/categorybanner/'.$categorydetail->banner) }}" alt="{{$imgtitle}}"/>
+                                <img class="" src="{{ Storage::disk()->url('uploads/categorybanner/'.$categorydetail->banner) }}" alt="{{$imgtitle}}"/>
                             @else
-                                <img class="" src="{{ asset('storage/uploads/categorybanner/'.$categorydetail->banner) }}" alt="{{$imgtitle}}"/>
+                                <img class="" src="{{ Storage::disk()->url('uploads/categorybanner/'.$categorydetail->banner) }}" alt="{{$imgtitle}}"/>
                             @endif
                         </div>
                         <div class="ps-banner static-banner-content">
@@ -117,7 +117,7 @@
                         <div class="ps-blog--latset">
                             <div class="ps-blog__thumbnail">
                                 <a href="{{route('categorydetail',$subcategory->slug)}}">
-                                     <?php  $exists = Storage::disk('public')->exists('/uploads/category/'.$subcategory->categoryimage);
+                                     <?php  $exists = Storage::disk()->exists('/uploads/category/'.$subcategory->categoryimage);
                                         if($subcategory->categoryimagealttext!='')
                                         $imgtitle=$subcategory->categoryimagealttext;
                                         else if($subcategory->metatitle!='')
@@ -126,9 +126,9 @@
                                         $imgtitle=$subcategory->name;
                                         ?>
                                     @if($exists && $subcategory->categoryimage!=NULL)
-                                        <img class="" src="{{ asset('storage/uploads/category/'.$subcategory->categoryimage) }}" alt="{{$imgtitle}}"/>
+                                        <img class="" src="{{ Storage::disk()->url('uploads/category/'.$subcategory->categoryimage) }}" alt="{{$imgtitle}}"/>
                                     @else
-                                     <img class="" src="{{ asset('storage/uploads/category/'.$subcategory->categoryimage) }}" alt="{{$imgtitle}}"/>
+                                     <img class="" src="{{ Storage::disk()->url('uploads/category/'.$subcategory->categoryimage) }}" alt="{{$imgtitle}}"/>
                                     @endif
 
                                 </a>

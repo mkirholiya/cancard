@@ -103,9 +103,9 @@
                             <div class="ps-section__item">
                         <div class="ps-category__thumbnail"> 
                             <a class="ps-category__image" href="{{route('categorydetail',$appcategory->slug)}}">
-                                 <?php  $exists = Storage::disk('public')->exists('/uploads/category/'.$appcategory->categoryimage);?>
+                                 <?php  $exists = Storage::disk()->exists('/uploads/category/'.$appcategory->categoryimage);?>
                                     @if($exists && $appcategory->categoryimage!=NULL)
-                                        <img class="" src="{{ asset('storage/uploads/category/'.$appcategory->categoryimage) }}"/>
+                                        <img class="" src="{{ Storage::disk()->url('uploads/category/'.$appcategory->categoryimage) }}"/>
                                     @else
                                     <img src='' alt="{{$appcategory->name}}">
                                     @endif

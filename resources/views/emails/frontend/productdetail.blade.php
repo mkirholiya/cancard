@@ -25,7 +25,7 @@
 @else
 <meta property="og:title" content="{{ $productdetails->productname }}"/>
 @endif
-<?php  $exists = Storage::disk('public')->exists('/uploads/product-thumbnail/'.$productdetails->productimage);?>
+<?php  $exists = Storage::disk()->exists('/uploads/product-thumbnail/'.$productdetails->productimage);?>
 @if($exists && $productdetails->productimage!=NULL)
     <meta property="og:image" content="{{ asset('storage/uploads/product-thumbnail/'.$productdetails->productimage) }}"/>
 @else
@@ -57,23 +57,23 @@
                                                     $imgtitle=$productdetails->productname;
                                                     ?>
                                                 @if($productgallery->isEmpty())
-                                                    <?php  $exists = Storage::disk('public')->exists('/uploads/product/'.$productdetails->productimage); ?>
+                                                    <?php  $exists = Storage::disk()->exists('/uploads/product/'.$productdetails->productimage); ?>
 
                                                     @if($exists && $productdetails->productimage!=NULL)
                                                        <div class="slide">
-                                                          <img class="img-fluid z-depth-1" src="{{ asset('storage/uploads/product/'.$productdetails->productimage) }}" alt="{{$imgtitle}}"/>
+                                                          <img class="img-fluid z-depth-1" src="{{ Storage::disk()->url('uploads/product/'.$productdetails->productimage) }}" alt="{{$imgtitle}}"/>
                                                         </div>
 
                                                     @else
-                                                        <img src="{{ asset('assets/images/product-default.jpg') }}" alt="{{ $imgtitle }}"
+                                                        <img src="{{ Storage::disk()->url('assets/images/product-default.jpg') }}" alt="{{ $imgtitle }}"
                                                     @endif
                                                 @endif
                                                 @foreach($productgallery as $productimg)
-                                                        <?php  $exists = Storage::disk('public')->exists('/uploads/product/'.$productimg->imagename);?>
+                                                        <?php  $exists = Storage::disk()->exists('/uploads/product/'.$productimg->imagename);?>
                                                         @if($exists && $productimg->imagename!=NULL)
                                                         <div class="slide">
                                                         <div class="ps-gallery__item">
-                                                            <img class="img-fluid z-depth-1" src="{{ asset('storage/uploads/product/'.$productimg->imagename) }}"/>
+                                                            <img class="img-fluid z-depth-1" src="{{ Storage::disk()->url('uploads/product/'.$productimg->imagename) }}"/>
                                                          </div>
                                                         </div>
                                                         @endif
@@ -81,22 +81,22 @@
                                             </div>
                                             <div class="ps-gallery--image">
                                                 @if($productgallery->isEmpty())
-                                                    <?php  $exists = Storage::disk('public')->exists('/uploads/product/'.$productdetails->productimage);?>
+                                                    <?php  $exists = Storage::disk()->exists('/uploads/product/'.$productdetails->productimage);?>
                                                     @if($exists && $productdetails->productimage!=NULL)
                                                        <div class="slide">
-                                                          <img class="img-fluid z-depth-1" src="{{ asset('storage/uploads/product/'.$productdetails->productimage) }}" alt="{{$imgtitle}}"/>
+                                                          <img class="img-fluid z-depth-1" src="{{ Storage::disk()->url('uploads/product/'.$productdetails->productimage) }}" alt="{{$imgtitle}}"/>
                                                         </div>
 
                                                     @else
-                                                        <img src="{{ asset('assets/images/product-default.jpg') }}" alt="{{ $imgtitle }}" />
+                                                        <img src="{{ Storage::disk()->url('assets/images/product-default.jpg') }}" alt="{{ $imgtitle }}" />
                                                     @endif
                                                 @endif
                                                     @foreach($productgallery as $productimg)
-                                                        <?php  $exists = Storage::disk('public')->exists('/uploads/product/'.$productimg->imagename);?>
+                                                        <?php  $exists = Storage::disk()->exists('/uploads/product/'.$productimg->imagename);?>
                                                         @if($exists && $productimg->imagename!=NULL)
                                                         <div class="slide">
                                                         <div class="ps-gallery__item">
-                                                            <img class="img-fluid z-depth-1" src="{{ asset('storage/uploads/product/'.$productimg->imagename) }}"/>
+                                                            <img class="img-fluid z-depth-1" src="{{ Storage::disk()->url('uploads/product/'.$productimg->imagename) }}"/>
                                                          </div>
                                                         </div>
                                                         @endif
@@ -185,11 +185,11 @@
                                                 </div>
                                                     @if($productdetails->englishbrochure!='' || $productdetails->frenchbrochure!='')
                                                     <div class="download-btn-block">
-                                                        <?php  $exists = Storage::disk('public')->exists('/uploads/product/brochure/en/'.$productdetails->englishbrochure);?>
+                                                        <?php  $exists = Storage::disk()->exists('/uploads/product/brochure/en/'.$productdetails->englishbrochure);?>
                                                         @if($exists && $productdetails->englishbrochure!=NULL)
                                                         <a href="{{ asset('storage/uploads/product/brochure/en/'.$productdetails->englishbrochure) }}" target="_blank" class="btn btn-primary"/>English Brochure</a>
                                                         @endif
-                                                        <?php  $exists = Storage::disk('public')->exists('/uploads/product/brochure/fr/'.$productdetails->frenchbrochure);?>
+                                                        <?php  $exists = Storage::disk()->exists('/uploads/product/brochure/fr/'.$productdetails->frenchbrochure);?>
                                                         @if($exists && $productdetails->frenchbrochure!=NULL)
                                                             <a href="{{ asset('storage/uploads/product/brochure/fr/'.$productdetails->frenchbrochure) }}" target="_blank" class="btn btn-primary">French Brochure</a>
                                                         @endif
@@ -305,7 +305,7 @@
                                         <div class="ps-blog--latset">
                                                 <div class="ps-blog__thumbnail">
                                                         <a href="{{ route('productdetail',$relatedproduct->slug) }}">
-                                                         <?php  $exists = Storage::disk('public')->exists('/uploads/product-thumbnail/'.$relatedproduct->productimage);?>
+                                                         <?php  $exists = Storage::disk()->exists('/uploads/product-thumbnail/'.$relatedproduct->productimage);?>
                                                             <?php
                                                             if($relatedproduct->productimagealttext!='')
                                                                 $imgtitle=$relatedproduct->productimagealttext;
@@ -315,9 +315,9 @@
                                                                 $imgtitle=$relatedproduct->productname;
                                                                 ?>
                                                         @if($exists && $relatedproduct->productimage!=NULL)
-                                                            <img class="" src="{{ asset('storage/uploads/product-thumbnail/'.$relatedproduct->productimage) }}" alt="{{$imgtitle}}"/>
+                                                            <img class="" src="{{ Storage::disk()->url('uploads/product-thumbnail/'.$relatedproduct->productimage) }}" alt="{{$imgtitle}}"/>
                                                         @else
-                                                             <img class="" src="{{ asset('storage/uploads/product/'.$relatedproduct->productimage) }}" alt="{{$imgtitle}}"/>
+                                                             <img class="" src="{{ Storage::disk()->url('uploads/product/'.$relatedproduct->productimage) }}" alt="{{$imgtitle}}"/>
                                                         @endif
                                                         </a>
                                                 </div>

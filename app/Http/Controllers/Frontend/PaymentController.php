@@ -238,7 +238,7 @@ class PaymentController extends Controller
 
             if ($request->hasFile('purchasedoc')) {
                 $filename = 'ci' . uniqid() . '.' . $request->purchasedoc->getClientOriginalExtension();
-                $request->purchasedoc->storeAs('uploads/orders', $filename, 'public');
+                $request->purchasedoc->storeAs('uploads/orders', $filename, config('filesystems.default', 'public'));
                 $updateData['purchasedoc'] = $filename;
             }
 

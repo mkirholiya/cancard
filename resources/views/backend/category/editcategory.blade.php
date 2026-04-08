@@ -163,9 +163,9 @@
                                                             <input class="form-control" type="file" id="categoryimage" name="categoryimage">
                                                         </div>
                                                         <div class="mb-3">
-                                                            <?php  $exists = Storage::disk('public')->exists('/uploads/category/'.$category->categoryimage);?>
+                                                            <?php  $exists = Storage::disk()->exists('/uploads/category/'.$category->categoryimage);?>
                                                             @if($exists && $category->categoryimage!=NULL)
-                                                                <img src="{{ asset('storage/uploads/category/'.$category->categoryimage) }}" width="" height="150"/>
+                                                                <img src="{{ Storage::disk()->url('uploads/category/'.$category->categoryimage) }}" width="" height="150"/>
                                                             @else
 
                                                             @endif
@@ -186,9 +186,9 @@
                                                             <input class="form-control" type="file" id="banner" name="banner">
                                                         </div>
                                                         <div class="mb-3">
-                                                            <?php  $exists = Storage::disk('public')->exists('/uploads/categorybanner/'.$category->banner);?>
+                                                            <?php  $exists = Storage::disk()->exists('/uploads/categorybanner/'.$category->banner);?>
                                                             @if($exists && $category->banner!=NULL)
-                                                                <img src="{{ asset('storage/uploads/categorybanner/'.$category->banner) }}" width="100%" height="150"/>
+                                                                <img src="{{ Storage::disk()->url('uploads/categorybanner/'.$category->banner) }}" width="100%" height="150"/>
                                                             @else
 
                                                             @endif

@@ -319,7 +319,7 @@ class IndexController extends Controller
                     }
                 }
             }
-            
+
             $productlist = Product::with('favorite')
             ->whereNotIn('catids', $catIds)
             ->whereIn('products.catids', $categorylist)
@@ -474,7 +474,7 @@ class IndexController extends Controller
 
         $productImagePath = null;
         if ($request->hasFile('product_image')) {
-            $productImagePath = $request->file('product_image')->store('uploads/servicesupport', 'public');
+            $productImagePath = $request->file('product_image')->store('uploads/servicesupport', config('filesystems.default', 'public'));
         }
 
         $details = [

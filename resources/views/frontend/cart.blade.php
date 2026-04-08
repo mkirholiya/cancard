@@ -63,15 +63,15 @@
                                 $lineLow = !$lineOOS && $cartitem->product->isStockTracked() && (int) $cartitem->product->stock_quantity <= 5;
                                 $thumbnailPath = 'uploads/product-thumbnail/'.$cartitem->product->productimage;
                                 $productPath = 'uploads/product/'.$cartitem->product->productimage;
-                                $thumbnailExists = Storage::disk('public')->exists($thumbnailPath);
-                                $productExists = Storage::disk('public')->exists($productPath);
+                                $thumbnailExists = Storage::disk()->exists($thumbnailPath);
+                                $productExists = Storage::disk()->exists($productPath);
                                 $imgtitle = $cartitem->product->productimagealttext ?: $cartitem->product->productname;
                                 if ($thumbnailExists) {
-                                    $imagePath = 'storage/'.$thumbnailPath;
+                                    $imagePath = Storage::disk()->url($thumbnailPath);
                                 } elseif ($productExists) {
-                                    $imagePath = 'storage/'.$productPath;
+                                    $imagePath = Storage::disk()->url($productPath);
                                 } else {
-                                    $imagePath = 'frontend/img/no-image-placeholder.svg';
+                                    $imagePath = asset('frontend/img/no-image-placeholder.svg');
                                 }
                             @endphp
                             <div class="cart-item-card cart-line-row" data-cart-id="{{$cartitem->id}}"
@@ -87,8 +87,7 @@
                                 data-size-unit="{{$cartitem->product->size_unit}}">
                                 <div class="cart-line-row__inner d-flex">
                                     <a href="{{ route('productdetail', $cartitem->product->slug) }}" class="cart-line-thumb flex-shrink-0">
-                                        <img src="{{ asset($imagePath) }}" alt="{{ $imgtitle }}" class="cart-line-thumb__img"
-                                             onerror="this.src='{{ asset('frontend/img/no-image-placeholder.svg') }}'">
+                                        <img src="{{ $imagePath }}" alt="{{ $imgtitle }}" class="cart-line-thumb__img">
                                     </a>
                                     <div class="cart-line-body flex-grow-1 min-w-0">
                                         <div class="cart-line-header d-flex justify-content-between align-items-start">
@@ -307,11 +306,11 @@
                         <div class="row pt-3">
                             @foreach($savedItems as $savedItem)
                             @php
-                                $exists = Storage::disk('public')->exists('uploads/product-thumbnail/' . $savedItem->productimage);
+                                $exists = Storage::disk()->exists('uploads/product-thumbnail/' . $savedItem->productimage);
                                 $imgtitle = $savedItem->productimagealttext ?: $savedItem->productname;
                                 $imgSrc = ($exists && $savedItem->productimage)
-                                    ? asset('storage/uploads/product-thumbnail/' . $savedItem->productimage)
-                                    : asset('storage/uploads/product/' . $savedItem->productimage);
+                                    ? Storage::disk()->url('uploads/product-thumbnail/' . $savedItem->productimage)
+                                    : Storage::disk()->url('uploads/product/' . $savedItem->productimage);
                                 $sq = $savedItem->stock_quantity;
                                 $stockTracked = !is_null($sq);
                                 $isOOS = $stockTracked && (int) $sq === 0;
@@ -328,8 +327,7 @@
                                         @if($isOOS)
                                             <span class="pc__oos-badge">Out of stock</span>
                                         @endif
-                                        <img src="{{ $imgSrc }}" alt="{{ $imgtitle }}" class="pc__img"
-                                             onerror="this.src='{{ asset('frontend/img/no-image-placeholder.svg') }}'">
+                                        <img src="{{ $imgSrc }}" alt="{{ $imgtitle }}" class="pc__img">
                                         @if($isLow)
                                             <span class="pc__low-chip">{{ (int) $sq }} left in stock</span>
                                         @endif
@@ -404,11 +402,11 @@
                                 $meta = $buyProduct->buy_again_meta;
                                 $isOOS = $buyProduct->isOutOfStock();
                                 $isLow = !$isOOS && $buyProduct->isStockTracked() && (int) $buyProduct->stock_quantity <= 5;
-                                $exists = Storage::disk('public')->exists('uploads/product-thumbnail/' . $buyProduct->productimage);
+                                $exists = Storage::disk()->exists('uploads/product-thumbnail/' . $buyProduct->productimage);
                                 $imgtitle = $buyProduct->productimagealttext ?: $buyProduct->productname;
                                 $imgSrc = ($exists && $buyProduct->productimage)
-                                    ? asset('storage/uploads/product-thumbnail/' . $buyProduct->productimage)
-                                    : asset('storage/uploads/product/' . $buyProduct->productimage);
+                                    ? Storage::disk()->url('uploads/product-thumbnail/' . $buyProduct->productimage)
+                                    : Storage::disk()->url('uploads/product/' . $buyProduct->productimage);
                                 $hidePrice = !empty($buyProduct->hideprice);
                                 $ordDate = $meta->order_date ? \Carbon\Carbon::parse($meta->order_date)->format('M j, Y') : '';
                             @endphp
@@ -422,8 +420,7 @@
                                         @if($isOOS)
                                             <span class="pc__oos-badge">Out of stock</span>
                                         @endif
-                                        <img src="{{ $imgSrc }}" alt="{{ $imgtitle }}" class="pc__img"
-                                             onerror="this.src='{{ asset('frontend/img/no-image-placeholder.svg') }}'">
+                                        <img src="{{ $imgSrc }}" alt="{{ $imgtitle }}" class="pc__img">
                                         @if($isLow)
                                             <span class="pc__low-chip">{{ (int) $buyProduct->stock_quantity }} left in stock</span>
                                         @endif

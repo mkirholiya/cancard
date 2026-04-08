@@ -32,7 +32,7 @@
                                                 <div class="card h-100 product-card border-0 shadow-sm hover-lift" style="border-radius: 8px;">
                                                     <div class="product-image-container">
                                                         @if(!empty($product->productimage))
-                                                            <img src="{{ asset('storage/uploads/product-thumbnail/'.$product->productimage) }}"
+                                                            <img src="{{ Storage::disk()->url('uploads/product-thumbnail/'.$product->productimage) }}"
                                                                  alt="{{ $product->productimagealttext ?? $product->productname }}"
                                                                  class="card-img-top product-image">
                                                         @else

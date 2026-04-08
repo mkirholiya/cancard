@@ -228,9 +228,9 @@
                                     </div>
                                     <div class="col-md-3">
                                         <label class="form-label d-block">Current</label>
-                                        @php $mainImg = Storage::disk('public')->exists('/uploads/product/'.$product->productimage); @endphp
+                                        @php $mainImg = Storage::disk()->exists('uploads/product/'.$product->productimage); @endphp
                                         @if($mainImg && $product->productimage)
-                                            <img src="{{ asset('storage/uploads/product/'.$product->productimage) }}" alt="" class="img-thumbnail" style="max-width: 120px; max-height: 120px; object-fit: cover;">
+                                            <img src="{{ Storage::disk()->url('uploads/product/'.$product->productimage) }}" alt="" class="img-thumbnail" style="max-width: 120px; max-height: 120px; object-fit: cover;">
                                         @else
                                             <span class="text-muted small">No image</span>
                                         @endif
@@ -319,7 +319,7 @@
                                     <div class="col-lg-7">
                                         <label class="form-label">Existing images</label>
                                         @if(!$productgallery->isEmpty())
-                                            <div class="table-responsive border rounded">
+                                            <div class="table-responsive border">
                                                 <table class="table table-sm table-hover align-middle mb-0">
                                                     <thead class="table-light">
                                                         <tr>
@@ -329,11 +329,11 @@
                                                     </thead>
                                                     <tbody>
                                                         @foreach($productgallery as $productgalleryimage)
-                                                            @php $gExists = Storage::disk('public')->exists('/uploads/product/'.$productgalleryimage->imagename); @endphp
+                                                            @php $gExists = Storage::disk()->exists('/uploads/product/'.$productgalleryimage->imagename); @endphp
                                                             <tr>
                                                                 <td>
                                                                     @if($gExists && $productgalleryimage->imagename)
-                                                                        <img src="{{ asset('storage/uploads/product/'.$productgalleryimage->imagename) }}" alt="" class="rounded" width="72" height="72" style="object-fit: cover;">
+                                                                        <img src="{{ Storage::disk()->url('uploads/product/'.$productgalleryimage->imagename) }}" alt="" width="72" height="72" style="object-fit: cover;">
                                                                     @else
                                                                         <span class="text-muted small">Missing file</span>
                                                                     @endif
@@ -522,7 +522,11 @@
                                     <div class="col-md-6">
                                         <label for="englishbrochure" class="form-label">English PDF</label>
                                         <input class="form-control" type="file" id="englishbrochure" name="englishbrochure" accept=".pdf,application/pdf">
-                                        @php $enBro = $product->englishbrochure && Storage::disk('public')->exists('/uploads/product/brochure/en/'.$product->englishbrochure); @endphp
+                                        @php
+                                            $brochureDisk = config('filesystems.default', 'public');
+                                            $enBroPath = 'uploads/product/brochure/en/'.$product->englishbrochure;
+                                            $enBro = $product->englishbrochure && Storage::disk()->exists($enBroPath);
+                                        @endphp
                                         <div class="form-check mt-2" id="brochure-replace-wrap-englishbrochure">
                                             <input class="form-check-input" type="checkbox" name="replace_englishbrochure" id="replace_englishbrochure" value="1" {{ old('replace_englishbrochure') ? 'checked' : '' }}>
                                             <label class="form-check-label small" for="replace_englishbrochure">
@@ -531,7 +535,7 @@
                                         </div>
                                         <div class="mt-2">
                                             @if($enBro && $product->englishbrochure)
-                                                <a href="{{ asset('storage/uploads/product/brochure/en/'.$product->englishbrochure) }}" class="d-inline-block me-2 small" id="englishbrochurelink" target="_blank" rel="noopener">Download current</a>
+                                                <a href="{{ Storage::disk()->url($enBroPath) }}" class="d-inline-block me-2 small" id="englishbrochurelink" target="_blank" rel="noopener">Download current</a>
                                                 <div class="small text-muted mt-1 font-monospace">{{ $product->englishbrochure }}</div>
                                             @else
                                                 <span class="text-muted small">No file uploaded.</span>
@@ -541,7 +545,10 @@
                                     <div class="col-md-6">
                                         <label for="frenchbrochure" class="form-label">French PDF</label>
                                         <input class="form-control" type="file" id="frenchbrochure" name="frenchbrochure" accept=".pdf,application/pdf">
-                                        @php $frBro = $product->frenchbrochure && Storage::disk('public')->exists('/uploads/product/brochure/fr/'.$product->frenchbrochure); @endphp
+                                        @php
+                                            $frBroPath = 'uploads/product/brochure/fr/'.$product->frenchbrochure;
+                                            $frBro = $product->frenchbrochure && Storage::disk()->exists($frBroPath);
+                                        @endphp
                                         <div class="form-check mt-2" id="brochure-replace-wrap-frenchbrochure">
                                             <input class="form-check-input" type="checkbox" name="replace_frenchbrochure" id="replace_frenchbrochure" value="1" {{ old('replace_frenchbrochure') ? 'checked' : '' }}>
                                             <label class="form-check-label small" for="replace_frenchbrochure">
@@ -550,7 +557,7 @@
                                         </div>
                                         <div class="mt-2">
                                             @if($frBro && $product->frenchbrochure)
-                                                <a href="{{ asset('storage/uploads/product/brochure/fr/'.$product->frenchbrochure) }}" class="d-inline-block me-2 small" id="frenchbrochurelink" target="_blank" rel="noopener">Download current</a>
+                                                <a href="{{ Storage::disk()->url($frBroPath) }}" class="d-inline-block me-2 small" id="frenchbrochurelink" target="_blank" rel="noopener">Download current</a>
                                                 <div class="small text-muted mt-1 font-monospace">{{ $product->frenchbrochure }}</div>
                                             @else
                                                 <span class="text-muted small">No file uploaded.</span>

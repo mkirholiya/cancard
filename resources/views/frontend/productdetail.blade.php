@@ -17,12 +17,19 @@
     @else
         <meta property="og:title" content="{{ $productdetails->productname }}" />
     @endif
-    <?php $exists = Storage::disk('public')->exists('/uploads/product-thumbnail/' . $productdetails->productimage); ?>
-    @if ($exists && $productdetails->productimage != null)
-        <meta property="og:image" content="{{ asset('storage/uploads/product-thumbnail/' . $productdetails->productimage) }}" />
-    @else
-        <meta property="og:image" content="{{ asset('storage/uploads/product/' . $productdetails->productimage) }}" />
-    @endif
+    @php
+        $defaultProductImage = asset('assets/images/product-default.jpg');
+        $thumbPath = 'uploads/product-thumbnail/' . $productdetails->productimage;
+        $productPath = 'uploads/product/' . $productdetails->productimage;
+        if ($productdetails->productimage && Storage::disk()->exists($thumbPath)) {
+            $ogImage = Storage::disk()->url($thumbPath);
+        } elseif ($productdetails->productimage && Storage::disk()->exists($productPath)) {
+            $ogImage = Storage::disk()->url($productPath);
+        } else {
+            $ogImage = $defaultProductImage;
+        }
+    @endphp
+    <meta property="og:image" content="{{ $ogImage }}" />
     <meta property="og:url" content="{{ route('productdetail', $productdetails->slug) }}" />
     <meta property="og:description" content="{{ $productdetails->metadescription }}" />
 
@@ -34,7 +41,7 @@
             "@context": "https://schema.org",
             "@type": "Product",
             "name": {!! json_encode($productdetails->productname) !!},
-            "image": {!! json_encode(asset('storage/uploads/product/'.$productdetails->productimage)) !!},
+            "image": {!! json_encode($ogImage) !!},
             "description": {!! json_encode(strip_tags(html_entity_decode($productdetails->shortdescription))) !!},
             "brand": {
                 "@type": "Organization",
@@ -47,12 +54,13 @@
 
 @section('content')
     @php
+        $defaultProductImage = asset('assets/images/product-default.jpg');
         $gallerySlideCount = 0;
         if ($productgallery->isEmpty()) {
             $gallerySlideCount = 1;
         } else {
             foreach ($productgallery as $productimg) {
-                if (Storage::disk('public')->exists('/uploads/product/' . $productimg->imagename) && $productimg->imagename != null) {
+                if (Storage::disk()->exists('/uploads/product/' . $productimg->imagename) && $productimg->imagename != null) {
                     $gallerySlideCount++;
                 }
             }
@@ -95,13 +103,13 @@
                                                 <!-- Main Slider with Magnify Feature -->
                                                 <div class="product-slider magnify-container">
                                                     @if ($productgallery->isEmpty())
-                                                        <?php $exists = Storage::disk('public')->exists('/uploads/product/' . $productdetails->productimage); ?>
+                                                        <?php $exists = Storage::disk()->exists('/uploads/product/' . $productdetails->productimage); ?>
                                                         @if ($exists && $productdetails->productimage != null)
                                                             <div class="slide">
                                                                 <div class="magnify-wrapper">
                                                                     <img class="img-fluid magnify-image"
-                                                                        src="{{ asset('storage/uploads/product/' . $productdetails->productimage) }}"
-                                                                        data-magnify-src="{{ asset('storage/uploads/product/' . $productdetails->productimage) }}"
+                                                                        src="{{ Storage::disk()->url('uploads/product/' . $productdetails->productimage) }}"
+                                                                        data-magnify-src="{{ Storage::disk()->url('uploads/product/' . $productdetails->productimage) }}"
                                                                         alt="{{ $imgtitle }}" />
                                                                     <div class="magnify-lens"></div>
                                                                 </div>
@@ -118,20 +126,33 @@
                                                             </div>
                                                         @endif
                                                     @else
+                                                        @php $hasGalleryImage = false; @endphp
                                                         @foreach ($productgallery as $productimg)
-                                                            <?php $exists = Storage::disk('public')->exists('/uploads/product/' . $productimg->imagename); ?>
+                                                            <?php $exists = Storage::disk()->exists('/uploads/product/' . $productimg->imagename); ?>
                                                             @if ($exists && $productimg->imagename != null)
+                                                                @php $hasGalleryImage = true; @endphp
                                                                 <div class="slide">
                                                                     <div class="magnify-wrapper">
                                                                         <img class="img-fluid magnify-image"
-                                                                            src="{{ asset('storage/uploads/product/' . $productimg->imagename) }}"
-                                                                            data-magnify-src="{{ asset('storage/uploads/product/' . $productimg->imagename) }}"
+                                                                            src="{{ Storage::disk()->url('uploads/product/' . $productimg->imagename) }}"
+                                                                            data-magnify-src="{{ Storage::disk()->url('uploads/product/' . $productimg->imagename) }}"
                                                                             alt="{{ $imgtitle }}" />
                                                                         <div class="magnify-lens"></div>
                                                                     </div>
                                                                 </div>
                                                             @endif
                                                         @endforeach
+                                                        @if (!$hasGalleryImage)
+                                                            <div class="slide">
+                                                                <div class="magnify-wrapper">
+                                                                    <img class="img-fluid magnify-image"
+                                                                        src="{{ $defaultProductImage }}"
+                                                                        data-magnify-src="{{ $defaultProductImage }}"
+                                                                        alt="{{ $imgtitle }}">
+                                                                    <div class="magnify-lens"></div>
+                                                                </div>
+                                                            </div>
+                                                        @endif
                                                     @endif
                                                 </div>
 
@@ -142,11 +163,11 @@
                                                 <!-- Thumbnail Slider -->
                                                 <div id="product-gallery-thumbnails" class="d-flex justify-content-center flex-wrap p-3 product-gallery-thumbnails">
                                                     @if ($productgallery->isEmpty())
-                                                        <?php $exists = Storage::disk('public')->exists('/uploads/product/' . $productdetails->productimage); ?>
+                                                        <?php $exists = Storage::disk()->exists('/uploads/product/' . $productdetails->productimage); ?>
                                                         @if ($exists && $productdetails->productimage != null)
                                                             <div class="p-2 cursor-pointer thumbnail-item">
-                                                                <img class="img-fluid"
-                                                                    src="{{ asset('storage/uploads/product/' . $productdetails->productimage) }}"
+                                                                    <img class="img-fluid"
+                                                                    src="{{ Storage::disk()->url('uploads/product/' . $productdetails->productimage) }}"
                                                                     alt="{{ $imgtitle }}" />
                                                             </div>
                                                         @else
@@ -157,16 +178,23 @@
                                                             </div>
                                                         @endif
                                                     @else
+                                                        @php $hasGalleryThumb = false; @endphp
                                                         @foreach ($productgallery as $productimg)
-                                                            <?php $exists = Storage::disk('public')->exists('/uploads/product/' . $productimg->imagename); ?>
+                                                            <?php $exists = Storage::disk()->exists('/uploads/product/' . $productimg->imagename); ?>
                                                             @if ($exists && $productimg->imagename != null)
+                                                                @php $hasGalleryThumb = true; @endphp
                                                                 <div class="p-2 cursor-pointer thumbnail-item">
                                                                     <img class="img-fluid"
-                                                                        src="{{ asset('storage/uploads/product/' . $productimg->imagename) }}"
+                                                                        src="{{ Storage::disk()->url('uploads/product/' . $productimg->imagename) }}"
                                                                         alt="{{ $imgtitle }}" />
                                                                 </div>
                                                             @endif
                                                         @endforeach
+                                                        @if (!$hasGalleryThumb)
+                                                            <div class="p-2 cursor-pointer thumbnail-item">
+                                                                <img class="img-fluid" src="{{ $defaultProductImage }}" alt="{{ $imgtitle }}">
+                                                            </div>
+                                                        @endif
                                                     @endif
                                                 </div>
                                                 @endif
@@ -345,16 +373,16 @@
 
                                                         @if ($productdetails->englishbrochure != '' || $productdetails->frenchbrochure != '')
                                                             <div class="download-btn-block mt-4 d-flex gap-2">
-                                                                <?php $exists = Storage::disk('public')->exists('/uploads/product/brochure/en/' . $productdetails->englishbrochure); ?>
+                                                                <?php $exists = Storage::disk()->exists('/uploads/product/brochure/en/' . $productdetails->englishbrochure); ?>
                                                                 @if ($exists && $productdetails->englishbrochure != null)
-                                                                    <a href="{{ asset('storage/uploads/product/brochure/en/' . $productdetails->englishbrochure) }}"
+                                                                    <a href="{{ Storage::disk()->url('uploads/product/brochure/en/' . $productdetails->englishbrochure) }}"
                                                                         target="_blank" class="btn btn-outline-primary">
                                                                         <i class="fas fa-file-pdf me-2"></i> English Brochure
                                                                     </a>
                                                                 @endif
-                                                                <?php $exists = Storage::disk('public')->exists('/uploads/product/brochure/fr/' . $productdetails->frenchbrochure); ?>
+                                                                <?php $exists = Storage::disk()->exists('/uploads/product/brochure/fr/' . $productdetails->frenchbrochure); ?>
                                                                 @if ($exists && $productdetails->frenchbrochure != null)
-                                                                    <a href="{{ asset('storage/uploads/product/brochure/fr/' . $productdetails->frenchbrochure) }}"
+                                                                    <a href="{{ Storage::disk()->url('uploads/product/brochure/fr/' . $productdetails->frenchbrochure) }}"
                                                                         target="_blank" class="btn btn-outline-primary btn-sm">
                                                                         <i class="fas fa-file-pdf me-1"></i> French Brochure
                                                                     </a>
@@ -528,7 +556,7 @@
                                         <div class="card h-100 shadow-sm">
                                             <div class="ps-blog__thumbnail">
                                                 <a href="{{ route('productdetail', $relatedproduct->slug) }}">
-                                                    <?php $exists = Storage::disk('public')->exists('/uploads/product-thumbnail/' . $relatedproduct->productimage); ?>
+                                                    <?php $exists = Storage::disk()->exists('/uploads/product-thumbnail/' . $relatedproduct->productimage); ?>
                                                     <?php
                                                     if ($relatedproduct->productimagealttext != '') {
                                                         $imgtitle = $relatedproduct->productimagealttext;
@@ -540,11 +568,11 @@
                                                     ?>
                                                     @if ($exists && $relatedproduct->productimage != null)
                                                         <img class="img-fluid"
-                                                            src="{{ asset('storage/uploads/product-thumbnail/' . $relatedproduct->productimage) }}"
+                                                            src="{{ Storage::disk()->url('uploads/product-thumbnail/' . $relatedproduct->productimage) }}"
                                                             alt="{{ $imgtitle }}" />
                                                     @else
                                                         <img class="img-fluid"
-                                                            src="{{ asset('storage/uploads/product/' . $relatedproduct->productimage) }}"
+                                                            src="{{ Storage::disk()->url('uploads/product/' . $relatedproduct->productimage) }}"
                                                             alt="{{ $imgtitle }}" />
                                                     @endif
                                                 </a>

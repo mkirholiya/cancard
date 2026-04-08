@@ -64,7 +64,7 @@
                 <div class="">
                     @forelse ($news as $newsdetail)
                         <div class="ne-list-item-block p-3 p-md-4 mb-3 mb-md-4">
-                            <?php $exists = Storage::disk('public')->exists('/uploads/news/' . $newsdetail->bannerimage); ?>
+                            <?php $exists = Storage::disk()->exists('/uploads/news/' . $newsdetail->bannerimage); ?>
                             <?php
                             if ($newsdetail->bannerimagealttext != '') {
                                 $imgtitle = $newsdetail->bannerimagealttext;
@@ -75,7 +75,7 @@
                             @if ($exists && $newsdetail->bannerimage != null)
                                 <div class="ne-item-img-block">
                                     <a href="{{ route('blogdetail', $newsdetail->slug) }}" class="newsinner-title">
-                                        <img src="{{ asset('storage/uploads/news/' . $newsdetail->bannerimage) }}"
+                                        <img src="{{ Storage::disk()->url('uploads/news/' . $newsdetail->bannerimage) }}"
                                             alt="{{ $imgtitle }}" />
                                     </a>
                                 </div>

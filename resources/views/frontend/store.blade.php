@@ -158,11 +158,19 @@
                                 @php
                                     $isOOS  = $product->isOutOfStock();
                                     $isLow  = !$isOOS && $product->isStockTracked() && $product->stock_quantity <= 5;
-                                    $exists = Storage::disk('public')->exists('uploads/product-thumbnail/' . $product->productimage);
+                                    $thumbnailPath = 'uploads/product-thumbnail/' . $product->productimage;
+                                    $productPath = 'uploads/product/' . $product->productimage;
+                                    $hasProductImage = !empty($product->productimage);
+                                    $thumbExists = $hasProductImage && Storage::disk()->exists($thumbnailPath);
+                                    $productExists = $hasProductImage && Storage::disk()->exists($productPath);
                                     $imgtitle = $product->productimagealttext ?: ($product->metatitle ?: $product->productname);
-                                    $imgSrc   = ($exists && $product->productimage)
-                                        ? asset('storage/uploads/product-thumbnail/' . $product->productimage)
-                                        : asset('storage/uploads/product/' . $product->productimage);
+                                    if ($thumbExists) {
+                                        $imgSrc = Storage::disk()->url($thumbnailPath);
+                                    } elseif ($productExists) {
+                                        $imgSrc = Storage::disk()->url($productPath);
+                                    } else {
+                                        $imgSrc = asset('assets/images/product-default.jpg');
+                                    }
                                 @endphp
                                 <div class="col-6 col-md-4 col-lg-4 mb-4">
                                     <div class="pc {{ $isOOS ? 'pc--oos' : '' }}">
@@ -178,8 +186,7 @@
                                             @if($isOOS)
                                                 <span class="pc__oos-badge">Out of stock</span>
                                             @endif
-                                            <img src="{{ $imgSrc }}" alt="{{ $imgtitle }}" class="pc__img"
-                                                 onerror="this.src='{{ asset('frontend/img/no-image-placeholder.svg') }}'">
+                                            <img src="{{ $imgSrc }}" alt="{{ $imgtitle }}" class="pc__img">
 
                                             {{-- Low-stock amber chip --}}
                                             @if($isLow)

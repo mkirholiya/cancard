@@ -735,7 +735,7 @@ class CheckoutController extends Controller
                 $purchasedoc = null;
                 if ($request->hasFile('purchasedoc')) {
                     $purchasedoc = 'ci' . uniqid() . '.' . $request->purchasedoc->getClientOriginalExtension();
-                    $request->purchasedoc->storeAs('uploads/orders', $purchasedoc, 'public');
+                    $request->purchasedoc->storeAs('uploads/orders', $purchasedoc, config('filesystems.default', 'public'));
                 }
 
                 /* ------------------------------

@@ -47,7 +47,7 @@
                                          <td>
                                              <div class="">
                                                  <a class="ps-product__image" href="{{route('productdetail',$quoteitem->slug)}}">
-                                                     <figure><img src="{{ asset('storage/uploads/product/'.$quoteitem->productimage) }}" width='200' height="200"></figure>
+                                                     <figure><img src="{{ Storage::disk()->url('uploads/product/'.$quoteitem->productimage) }}" width='200' height="200"></figure>
                                                  </a>
                                              </div>
                                          </td>

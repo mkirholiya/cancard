@@ -19,6 +19,7 @@
         "laravel/jetstream": "^2.1",
         "laravel/sanctum": "^2.6",
         "laravel/tinker": "^2.5",
+        "league/flysystem-aws-s3-v3": "^1.0",
         "livewire/livewire": "^2.0",
         "plivo/plivo-php": "^4.68",
         "proengsoft/laravel-jsvalidation": "^4.7",
