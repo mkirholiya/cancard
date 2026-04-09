@@ -12,6 +12,7 @@ use App\Models\Customerpricing;
 use App\Models\Application;
 use App\Models\Product;
 use App\Models\HomepageReview;
+use App\Models\HomepageSlider;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Pagination\Paginator;
@@ -53,9 +54,10 @@ class IndexController extends Controller
             }
         $news=News::where('status', '1')->latest()->get();
         $reviews=HomepageReview::active()->ordered()->limit(5)->get();
+        $sliders = HomepageSlider::active()->ordered()->get();
         // Debug: Check if reviews exist
         //return view('frontend.index',compact('categories','subcategories','latestproducts'));
-        return view('frontend.index',compact('topproducts','news','reviews'));
+        return view('frontend.index',compact('topproducts','news','reviews','sliders'));
     }
 
     public function new(){

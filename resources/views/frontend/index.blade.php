@@ -9,31 +9,55 @@
 <main role="main">
 <!-- Hero Section -->
 <section class="hero-section position-relative" role="banner">
-  <picture>
-    <source media="(min-width: 768px)" srcset="/assets/images/slider/1.webp">
-    <source media="(max-width: 767px)" srcset="/assets/images/slider/1-sm.webp">
-    <img src="/assets/images/slider/1.webp"
-       alt="Cancard Hero Background"
-       class="hero-background-img position-absolute top-0 start-0 w-100 h-100"
-       style="object-fit: cover; z-index: -1;"
-       fetchpriority="high"
-       decoding="async"
-       width="1920"
-       height="1080">
-  </picture>
-  <div class="container">
-    <div class="row">
-      <div class="col-md-8 offset-md-2 text-center hero-margin px-3">
-        <h1 class="hero-title mb-0">Built Around Your Evolving Needs</h1>
-        <p class="hero-subtitle px-md-4">Cancard has grown into a trusted technology partner, empowering organizations with secure identification, access management, and healthcare innovation solutions.
-        </p>
-        <div class="hero-buttons pt-3">
-          <a href="{{ route('contactus') }}" class="hero-btn btn pr-5 mx-2 mb-3 shadow-sm border-white hero-btn--white text-white">Contact for Sale</a>
-          <a href="{{ route('allproductscategory') }}" class="hero-btn btn pr-5 mx-2 mb-3 shadow-sm btn-outline-light hero-btn--blue bg-white text-blue-600">View all Products</a>
-        </div>
+  @if(isset($sliders) && $sliders->count() > 0)
+    <div class="swiper home-hero-swiper">
+      <div class="swiper-wrapper">
+        @foreach($sliders as $sliderIndex => $slider)
+          <div class="swiper-slide home-hero-slide">
+            <div class="home-hero-slide__media" aria-hidden="true">
+              <picture>
+                <source media="(min-width: 768px)" srcset="{{ Storage::disk()->url($slider->desktop_image) }}">
+                @if(!empty($slider->mobile_image))
+                  <source media="(max-width: 767px)" srcset="{{ Storage::disk()->url($slider->mobile_image) }}">
+                @endif
+                <img src="{{ Storage::disk()->url($slider->desktop_image) }}"
+                  alt="{{ $slider->image_alt_text ?: $slider->title }}"
+                  class="home-hero-slide__img"
+                  fetchpriority="{{ $sliderIndex === 0 ? 'high' : 'auto' }}"
+                  decoding="async"
+                  width="1920"
+                  height="1080">
+              </picture>
+            </div>
+            <div class="container home-hero-slide__content">
+              <div class="row">
+                <div class="col-md-8 offset-md-2 text-center hero-margin px-3">
+                  <h1 class="hero-title mb-0">{{ $slider->title }}</h1>
+                  @if(!empty($slider->subtitle))
+                    <p class="hero-subtitle px-md-4">{{ $slider->subtitle }}</p>
+                  @endif
+                  @if(!empty($slider->button_text) || !empty($slider->secondary_button_text))
+                    <div class="hero-buttons pt-3">
+                      @if(!empty($slider->button_text) && !empty($slider->button_link))
+                        <a href="{{ $slider->button_link }}" class="hero-btn btn pr-5 mx-2 mb-3 shadow-sm border-white hero-btn--white text-white">{{ $slider->button_text }}</a>
+                      @endif
+                      @if(!empty($slider->secondary_button_text) && !empty($slider->secondary_button_link))
+                        <a href="{{ $slider->secondary_button_link }}" class="hero-btn btn pr-5 mx-2 mb-3 shadow-sm btn-outline-light hero-btn--blue bg-white text-blue-600">{{ $slider->secondary_button_text }}</a>
+                      @endif
+                    </div>
+                  @endif
+                </div>
+              </div>
+            </div>
+          </div>
+        @endforeach
       </div>
+
+      @if($sliders->count() > 1)
+        <div class="home-hero-pagination position-absolute px-5" style="z-index: 10;"></div>
+      @endif
     </div>
-  </div>
+  @endif
 </section>
 
 <!-- About Section -->
@@ -1105,7 +1129,26 @@ document.addEventListener('DOMContentLoaded', function() {
       },
     },
   });
-});
+
+  const hasMultipleHeroSlides = document.querySelectorAll('.home-hero-swiper .swiper-slide').length > 1;
+  const heroSwiper = new Swiper('.home-hero-swiper', {
+    slidesPerView: 1,
+    loop: hasMultipleHeroSlides,
+    speed: 700,
+    autoplay: hasMultipleHeroSlides ? {
+      delay: 5500,
+      disableOnInteraction: false,
+      pauseOnMouseEnter: true,
+    } : false,
+    navigation: hasMultipleHeroSlides ? {
+      nextEl: '.home-hero-next',
+      prevEl: '.home-hero-prev',
+    } : false,
+    pagination: hasMultipleHeroSlides ? {
+      el: '.home-hero-pagination',
+      clickable: true,
+    } : false,
+  });
 
   // Initialize Clean Reviews Swiper
   const reviewsCleanSwiper = new Swiper('.reviews-clean-swiper', {
@@ -1140,6 +1183,7 @@ document.addEventListener('DOMContentLoaded', function() {
       },
     },
   });
+});
 </script>
 
 <style>

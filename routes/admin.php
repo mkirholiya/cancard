@@ -12,6 +12,7 @@ use App\Http\Controllers\Backend\{
     CustomerController,
     CustomertypeController,
     DashboardController,
+    HomepageSliderController,
     NewsController,
     OrderController,
     OrderStatusController,
@@ -131,6 +132,15 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->group(function (
         Route::any('update/{id}', [ApplicationController::class, 'updateapplication'])->name('updateapplication');
         Route::any('delete/{id}', [ApplicationController::class, 'deleteapplication'])->name('deleteapplication');
         Route::get('checkapplicationslug', [ApplicationController::class, 'checkapplicationslug'])->name('checkapplicationslug');
+    });
+
+    Route::prefix('homepage-slider')->group(function () {
+        Route::get('lists', [HomepageSliderController::class, 'sliderList'])->name('allhomepagesliders');
+        Route::post('reorder', [HomepageSliderController::class, 'reorder'])->name('reorderhomepageslider');
+        Route::post('add', [HomepageSliderController::class, 'addSlider'])->name('addhomepageslider');
+        Route::any('edit/{id}', [HomepageSliderController::class, 'editSlider'])->name('edithomepageslider');
+        Route::any('update/{id}', [HomepageSliderController::class, 'updateSlider'])->name('updatehomepageslider');
+        Route::any('delete/{id}', [HomepageSliderController::class, 'deleteSlider'])->name('deletehomepageslider');
     });
 
     Route::prefix('customertype')->group(function () {
