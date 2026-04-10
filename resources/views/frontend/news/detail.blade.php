@@ -27,7 +27,7 @@
 
                             @php
                                 $imageExists = $newsdetail->bannerimage
-                                    && Storage::disk('public')->exists("uploads/news/{$newsdetail->bannerimage}");
+                                    && Storage::disk()->exists("uploads/news/{$newsdetail->bannerimage}");
 
                                 $imgTitle = $newsdetail->bannerimagealttext ?: $newsdetail->title;
                             @endphp
@@ -35,7 +35,7 @@
                             {{-- Banner Image --}}
                             @if ($imageExists)
                                 <div class="ne-item-img-block">
-                                    <img src="{{ asset('storage/uploads/news/' . $newsdetail->bannerimage) }}"
+                                    <img src="{{ Storage::disk()->url('uploads/news/' . $newsdetail->bannerimage) }}"
                                         alt="{{ $imgTitle }}" />
                                 </div>
                             @endif

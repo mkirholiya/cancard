@@ -67,9 +67,9 @@ class ApplicationController extends Controller
 
         $bannerimageName=$oldbanner;
         if($request->hasFile('banner')) {
-             Storage::disk('public')->delete('/uploads/applicationbanner/' . $oldbanner);
+             Storage::disk()->delete('/uploads/applicationbanner/' . $oldbanner);
             $bannerimageName = 'App'.hexdec(uniqid()).'.'.request()->banner->getClientOriginalExtension();
-            $request->banner->storeAs('uploads/applicationbanner',$bannerimageName,'public');
+            $request->banner->storeAs('uploads/applicationbanner',$bannerimageName,config('filesystems.default', 'public'));
         }
 
         Application::findorfail($applicationid)->update([
@@ -96,7 +96,7 @@ class ApplicationController extends Controller
     public function deleteapplication($id){
 
         $application=Application::findorfail($id);
-        Storage::disk('public')->delete('/uploads/applicationbanner/' . $application->banner);
+        Storage::disk()->delete('/uploads/applicationbanner/' . $application->banner);
         Application::findorfail($id)->delete();
         $notification = array(
           'message'=> 'Application deleted sucessfully',

@@ -883,7 +883,7 @@ class UserController extends Controller
         $purchasedoc = null;
         if ($request->hasFile('po_file')) {
             $purchasedoc = 'ci' . hexdec(uniqid()) . '.' . request()->po_file->getClientOriginalExtension();
-            $request->po_file->storeAs('uploads/orders/', $purchasedoc, 'public');
+            $request->po_file->storeAs('uploads/orders/', $purchasedoc, config('filesystems.default', 'public'));
         }
 
         $PO = new POUpload();

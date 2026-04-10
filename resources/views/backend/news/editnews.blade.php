@@ -70,10 +70,10 @@
                                         <span class="text-danger">{{ $message }}</span>
                                     @enderror
                                     @if($news->bannerimage)
-                                        <?php $exists = Storage::disk('public')->exists('/uploads/news/' . $news->bannerimage); ?>
+                                        <?php $exists = Storage::disk()->exists('/uploads/news/' . $news->bannerimage); ?>
                                         @if($exists)
                                             <div class="mt-2">
-                                                <img src="{{ asset('storage/uploads/news/' . $news->bannerimage) }}"
+                                                <img src="{{ Storage::disk()->url('uploads/news/' . $news->bannerimage) }}"
                                                      alt="{{ $news->bannerimagealttext }}"
                                                      class="img-thumbnail"
                                                      style="max-height: 150px;">

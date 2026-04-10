@@ -43,12 +43,12 @@ class BlogCategoryController extends Controller
         $categoryimageName='';
          if($request->hasFile('categoryimage')) {
             $categoryimageName = 'ci'.hexdec(uniqid()).'.'.request()->categoryimage->getClientOriginalExtension();
-            $request->categoryimage->storeAs('uploads/category',$categoryimageName,'public');
+            $request->categoryimage->storeAs('uploads/category',$categoryimageName,config('filesystems.default', 'public'));
         }
         $bannerimageName='';
          if($request->hasFile('banner')) {
             $bannerimageName = 'ci'.hexdec(uniqid()).'.'.request()->banner->getClientOriginalExtension();
-            $request->banner->storeAs('uploads/categorybanner',$bannerimageName,'public');
+            $request->banner->storeAs('uploads/categorybanner',$bannerimageName,config('filesystems.default', 'public'));
         }
 
         BlogCategory::insert([
@@ -92,18 +92,18 @@ class BlogCategoryController extends Controller
 
         $categoryimageName=$oldimage;
         if($request->hasFile('categoryimage')) {
-            Storage::disk('public')->delete('/uploads/category/' . $oldimage);
+            Storage::disk()->delete('/uploads/category/' . $oldimage);
             $categoryimageName = 'ci'.hexdec(uniqid()).'.'.request()->categoryimage->getClientOriginalExtension();
-            $request->categoryimage->storeAs('uploads/category',$categoryimageName,'public');
+            $request->categoryimage->storeAs('uploads/category',$categoryimageName,config('filesystems.default', 'public'));
         } elseif($request->has('remove_categoryimage') && $request->remove_categoryimage) {
-            Storage::disk('public')->delete('/uploads/category/' . $oldimage);
+            Storage::disk()->delete('/uploads/category/' . $oldimage);
             $categoryimageName = '';
         }
         $bannerimageName=$oldbanner;
          if($request->hasFile('banner')) {
-             Storage::disk('public')->delete('/uploads/categorybanner/' . $oldbanner);
+             Storage::disk()->delete('/uploads/categorybanner/' . $oldbanner);
             $bannerimageName = 'ci'.hexdec(uniqid()).'.'.request()->banner->getClientOriginalExtension();
-            $request->banner->storeAs('uploads/categorybanner',$bannerimageName,'public');
+            $request->banner->storeAs('uploads/categorybanner',$bannerimageName,config('filesystems.default', 'public'));
         }
         BlogCategory::findorfail($categoryid)->update([
           'title'=>$request->title,
@@ -130,8 +130,8 @@ class BlogCategoryController extends Controller
     }
     public function deletecategory($id){
         $category= BlogCategory::findorfail($id);
-        Storage::disk('public')->delete('/uploads/category/' . $category->categoryimage);
-        Storage::disk('public')->delete('/uploads/categorybanner/' . $category->banner);
+        Storage::disk()->delete('/uploads/category/' . $category->categoryimage);
+        Storage::disk()->delete('/uploads/categorybanner/' . $category->banner);
         BlogCategory::findorfail($id)->delete();
 
         $notification = array(

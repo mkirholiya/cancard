@@ -42,11 +42,10 @@
                                 Reset
                             </a>
                         </div>
-                        <form method="post" action="{{ route('storesearch') }}" id="searchform">
-                            @csrf
+                        <form method="get" action="{{ route('store') }}" id="searchform">
                             <div class="input-group  pb-3">
-                                <input class="form-control rounded-pill-start border-right-0" type="text" placeholder="Search for products" name="search"
-                                    id="searchinput" value="{!! !empty($searchterm) ? $searchterm : '' !!}">
+                                <input class="form-control rounded-pill-start border-right-0" type="text" placeholder="Search by name, SKU, or tags (use spaces between words)" name="search"
+                                    id="searchinput" value="{{ $searchterm ?? '' }}" autocomplete="off">
                                 <div class="input-group-append">
                                     <button class="btn btn-outline-secondary rounded-pill-end border-left-0" type="submit">
                                         <i class="fa fa-search"></i>
@@ -158,12 +157,19 @@
                                 @php
                                     $isOOS  = $product->isOutOfStock();
                                     $isLow  = !$isOOS && $product->isStockTracked() && $product->stock_quantity <= 5;
-                                    $exists = Storage::disk('public')->exists('uploads/product-thumbnail/' . $product->productimage);
+                                    $thumbnailPath = 'uploads/product-thumbnail/' . $product->productimage;
+                                    $productPath = 'uploads/product/' . $product->productimage;
+                                    $hasProductImage = !empty($product->productimage);
+                                    $thumbExists = $hasProductImage && Storage::disk()->exists($thumbnailPath);
+                                    $productExists = $hasProductImage && Storage::disk()->exists($productPath);
                                     $imgtitle = $product->productimagealttext ?: ($product->metatitle ?: $product->productname);
-                                    $imgSrc   = ($exists && $product->productimage)
-                                        ? asset('storage/uploads/product-thumbnail/' . $product->productimage)
-                                        : asset('storage/uploads/product/' . $product->productimage);
-                                    $unitPackLabel = $product->unitPackagingLabel();
+                                    if ($thumbExists) {
+                                        $imgSrc = Storage::disk()->url($thumbnailPath);
+                                    } elseif ($productExists) {
+                                        $imgSrc = Storage::disk()->url($productPath);
+                                    } else {
+                                        $imgSrc = asset('assets/images/product-default.jpg');
+                                    }
                                 @endphp
                                 <div class="col-6 col-md-4 col-lg-4 mb-4">
                                     <div class="pc {{ $isOOS ? 'pc--oos' : '' }}">
@@ -178,11 +184,8 @@
                                         <a href="{{ route('productdetail', $product->slug) }}" class="pc__media">
                                             @if($isOOS)
                                                 <span class="pc__oos-badge">Out of stock</span>
-                                            @elseif($product->isStockTracked() && (int) $product->stock_quantity === 0 && $product->allowsBackorders())
-                                                <span class="pc__oos-badge pc__oos-badge--backorder">Backorder</span>
                                             @endif
-                                            <img src="{{ $imgSrc }}" alt="{{ $imgtitle }}" class="pc__img"
-                                                 onerror="this.src='{{ asset('frontend/img/no-image-placeholder.svg') }}'">
+                                            <img src="{{ $imgSrc }}" alt="{{ $imgtitle }}" class="pc__img">
 
                                             {{-- Low-stock amber chip --}}
                                             @if($isLow)
@@ -195,9 +198,6 @@
                                             <a href="{{ route('productdetail', $product->slug) }}" class="pc__name">
                                                 {{ $product->productname }}
                                             </a>
-                                            @if ($unitPackLabel)
-                                                <div class="pc__unit-label small text-muted mt-1 mb-0">{{ $unitPackLabel }}</div>
-                                            @endif
 
                                             {{-- Price --}}
                                             @if (!$product->hideprice)
@@ -385,11 +385,6 @@ $(document).on('click', '.toggle-favorite', function () {
     line-height: 1.25;
     pointer-events: none;
     box-shadow: 0 1px 2px rgba(0,0,0,.06);
-}
-.pc__oos-badge--backorder {
-    color: #0c4a6e;
-    background: #e0f2fe;
-    border-color: #7dd3fc;
 }
 
 /* ── Low stock: subtle caption (not a loud chip) ── */

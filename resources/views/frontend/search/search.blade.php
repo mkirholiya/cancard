@@ -75,7 +75,7 @@
                                         <a href="{{route('productdetail',$product->slug)}}"
                                             class="text-decoration-none rounded-lg overflow-hidden px-2">
                                             <?php
-                                            $exists = Storage::disk('public')->exists('/uploads/product-thumbnail/'.$product->productimage);
+                                            $exists = Storage::disk()->exists('/uploads/product-thumbnail/'.$product->productimage);
                                             if($product->productimagealttext!='')
                                                 $imgtitle=$product->productimagealttext;
                                             else if($product->metatitle!='')
@@ -84,11 +84,11 @@
                                                 $imgtitle=$product->productname;
                                             ?>
                                             @if($exists && $product->productimage!=NULL)
-                                                <img src="{{ asset('storage/uploads/product-thumbnail/'.$product->productimage) }}"
+                                                <img src="{{ Storage::disk()->url('uploads/product-thumbnail/'.$product->productimage) }}"
                                                     class="card-img-top" alt="{{$imgtitle}}"
                                                     style="height: 200px; object-fit: cover;" />
                                             @else
-                                                <img src="{{ asset('storage/uploads/product/'.$product->productimage) }}"
+                                                <img src="{{ Storage::disk()->url('uploads/product/'.$product->productimage) }}"
                                                     class="card-img-top" alt="{{$imgtitle}}"
                                                     style="height: 200px; object-fit: cover;" />
                                             @endif

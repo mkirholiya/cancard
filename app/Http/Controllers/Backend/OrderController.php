@@ -168,7 +168,7 @@ class OrderController extends Controller
                         </a>';
                     } else {
                         // storage/app/public/quotea/$quote->quot_file
-                           $fileUrl = \Illuminate\Support\Facades\Storage::disk('public')->url('' . $quote->quote_file);
+                           $fileUrl = \Illuminate\Support\Facades\Storage::disk()->url('' . $quote->quote_file);
 
                             $actionButtons .= '<a href="' . $fileUrl . '"
                                 class="btn btn-sm btn-secondary" download>
@@ -337,9 +337,9 @@ class OrderController extends Controller
 
         $invoice_fileName = '';
         if ($request->hasFile('invoice_file')) {
-            // Storage::disk('public')->delete('/uploads/invoice_file/' . $oldbanner);
+            // Storage::disk()->delete('/uploads/invoice_file/' . $oldbanner);
             $invoice_fileName = 'Invoice_' . $id . '.' . request()->invoice_file->getClientOriginalExtension();
-            $request->invoice_file->storeAs('uploads/invoice_file', $invoice_fileName, 'public');
+            $request->invoice_file->storeAs('uploads/invoice_file', $invoice_fileName, config('filesystems.default', 'public'));
         }
 
         $orderdetail = Order::find($id);
@@ -479,7 +479,7 @@ class OrderController extends Controller
                         </a>';
                     } else {
                         // storage/app/public/quotea/$quote->quot_file
-                           $fileUrl = \Illuminate\Support\Facades\Storage::disk('public')->url('' . $quote->quote_file);
+                           $fileUrl = \Illuminate\Support\Facades\Storage::disk()->url('' . $quote->quote_file);
 
                             $actionButtons .= '<a href="' . $fileUrl . '"
                                 class="btn btn-sm btn-secondary" download>

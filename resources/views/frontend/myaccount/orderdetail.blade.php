@@ -21,7 +21,7 @@ $hasSystemInvoice = $order->invoice_type == 2;
 $hasTracking     = !empty($order->trackingurl);
 $isPO            = $order->payment_type === 'Purchase Order';
 $isOnlinePaid    = $order->payment_type === 'Online Paid';
-$hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk('public')->exists('/uploads/orders/' . $order->purchasedoc);
+$hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exists('/uploads/orders/' . $order->purchasedoc);
 @endphp
 
 
@@ -63,7 +63,7 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk('public
                                     </a>
                                 @endif
                                 @if($hasInvoice)
-                                    <a href="{{ asset('storage/uploads/invoice_file/' . $order->invoice_uploaded_file) }}"
+                                    <a href="{{ Storage::disk()->url('uploads/invoice_file/' . $order->invoice_uploaded_file) }}"
                                        target="_blank"
                                        class="od-action-btn btn btn-outline-success btn-sm">
                                         <i class="fas fa-file-invoice"></i> Invoice
@@ -139,7 +139,7 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk('public
                                                 <td>
                                                     @if($hasProduct)
                                                         <a href="{{ route('productdetail', $item->product->slug) }}">
-                                                            <img src="{{ asset('storage/uploads/product/' . $item->product->productimage) }}"
+                                                            <img src="{{ Storage::disk()->url('uploads/product/' . $item->product->productimage) }}"
                                                                  alt="{{ $item->product->productname }}"
                                                                  class="od-product-img">
                                                         </a>
@@ -327,7 +327,7 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk('public
                                     @if($hasPODoc)
                                     <div class="od-info-row">
                                         <span class="od-info-label">Document</span>
-                                        <a href="{{ asset('storage/uploads/orders/' . $order->purchasedoc) }}"
+                                        <a href="{{ Storage::disk()->url('uploads/orders/' . $order->purchasedoc) }}"
                                            target="_blank"
                                            class="btn btn-outline-primary btn-sm od-action-btn"
                                            style="font-size:12px; padding:4px 12px;">

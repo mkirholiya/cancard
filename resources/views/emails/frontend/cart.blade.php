@@ -69,7 +69,7 @@
                                         <td>
                                             <div class="ps-product__thumbnail">
                                                 <a class="ps-product__image" href="{{route('productdetail',$cartitem->slug)}}">
-                                                    <?php  $exists = Storage::disk('public')->exists('/uploads/product-thumbnail/'.$cartitem->productimage);
+                                                    <?php  $exists = Storage::disk()->exists('/uploads/product-thumbnail/'.$cartitem->productimage);
                                                     if($cartitem->productimagealttext!='')
                                                     $imgtitle=$cartitem->productimagealttext;
                                                     // else if($cartitem->metatitle!='')
@@ -78,9 +78,9 @@
                                                     $imgtitle=$cartitem->productname;
                                                     ?>
                                                     @if($exists && $cartitem->productimage!=NULL)
-                                                        <figure><img src="{{ asset('storage/uploads/product-thumbnail/'.$cartitem->productimage) }}" alt="{{$imgtitle}}"></figure>
+                                                        <figure><img src="{{ Storage::disk()->url('uploads/product-thumbnail/'.$cartitem->productimage) }}" alt="{{$imgtitle}}"></figure>
                                                     @else
-                                                         <figure><img src="{{ asset('storage/uploads/product/'.$cartitem->productimage) }}" alt="{{$imgtitle}}"></figure>
+                                                         <figure><img src="{{ Storage::disk()->url('uploads/product/'.$cartitem->productimage) }}" alt="{{$imgtitle}}"></figure>
                                                     @endif
                                                 </a>
                                             </div>

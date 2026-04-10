@@ -131,6 +131,26 @@ PLIVO_AUTH_TOKEN=your-plivo-auth-token
 OPENAI_API_KEY=your-openai-api-key
 ```
 
+### S3 Bucket Storage
+Use S3 for uploads by setting these values in `.env`:
+
+```env
+FILESYSTEM_DRIVER=s3
+AWS_ACCESS_KEY_ID=your-access-key
+AWS_SECRET_ACCESS_KEY=your-secret-key
+AWS_DEFAULT_REGION=us-east-1
+AWS_BUCKET=your-bucket-name
+AWS_URL=
+AWS_ENDPOINT=
+AWS_USE_PATH_STYLE_ENDPOINT=false
+```
+
+- Keep `AWS_ENDPOINT` empty for AWS S3.
+- For S3-compatible providers (e.g. MinIO, DigitalOcean Spaces), set `AWS_ENDPOINT` and change `AWS_USE_PATH_STYLE_ENDPOINT` if needed.
+- After updating env values, run:
+  - `php artisan config:clear`
+  - `php artisan config:cache`
+
 ## Project Structure
 
 ```

@@ -49,7 +49,7 @@
                                                                     <a class="ps-product__image"
                                                                         href="{{ route('productdetail', $quoteitem->slug) }}">
                                                                         <figure><img
-                                                                                src="{{ asset('storage/uploads/product/' . $quoteitem->productimage) }}"
+                                                                                src="{{ Storage::disk()->url('uploads/product/' . $quoteitem->productimage) }}"
                                                                                 alt class="img-fluid rounded"
                                                                                 style="max-width: 80px; height: auto;">
                                                                         </figure>

@@ -386,9 +386,9 @@ class CustomerController extends Controller
 
        $file = $request->file('customercsv');
         $filename = 'cif'.hexdec(uniqid()).'.'.request()->customercsv->getClientOriginalExtension();
-         $request->customercsv->storeAs('uploads/files',$filename,'public');
-         $exists = Storage::disk('public')->exists('/uploads/files/'.$filename);
-                $currentfile = Storage::disk('public')->path('/uploads/files/'.$filename);
+         $request->customercsv->storeAs('uploads/files',$filename,config('filesystems.default', 'public'));
+         $exists = Storage::disk()->exists('/uploads/files/'.$filename);
+                $currentfile = Storage::disk()->path('/uploads/files/'.$filename);
 
          if (!$exists)
              return redirect()->back()->withErrors(['msg' => 'Something went wrong please try again']);
@@ -482,9 +482,9 @@ class CustomerController extends Controller
         $customerid=$request->customerid;
         $file = $request->file('productpricingcsv');
         $filename = 'cif'.hexdec(uniqid()).'.'.request()->productpricingcsv->getClientOriginalExtension();
-         $request->productpricingcsv->storeAs('uploads/files',$filename,'public');
-         $exists = Storage::disk('public')->exists('/uploads/files/'.$filename);
-                $currentfile = Storage::disk('public')->path('/uploads/files/'.$filename);
+         $request->productpricingcsv->storeAs('uploads/files',$filename,config('filesystems.default', 'public'));
+         $exists = Storage::disk()->exists('/uploads/files/'.$filename);
+                $currentfile = Storage::disk()->path('/uploads/files/'.$filename);
 
          if (!$exists)
              return redirect()->back()->withErrors(['msg' => 'Something went wrong please try again']);

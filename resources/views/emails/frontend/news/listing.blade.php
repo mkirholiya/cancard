@@ -20,7 +20,7 @@ Latest News & Events
             <div class="ne-list-block">
                 @foreach($news as $newsdetail)
                     <div class="ne-list-item-block">
-                        <?php  $exists = Storage::disk('public')->exists('/uploads/news/'.$newsdetail->bannerimage);?>
+                        <?php  $exists = Storage::disk()->exists('/uploads/news/'.$newsdetail->bannerimage);?>
                         <?php
                             if($newsdetail->bannerimagealttext!='')
                              $imgtitle=$newsdetail->bannerimagealttext;
@@ -29,7 +29,7 @@ Latest News & Events
                         ?>
                         @if($exists && $newsdetail->bannerimage!=NULL)
                             <div class="ne-item-img-block">
-                                <img src="{{ asset('storage/uploads/news/'.$newsdetail->bannerimage) }}" alt="{{$imgtitle}}"/>
+                                <img src="{{ Storage::disk()->url('uploads/news/'.$newsdetail->bannerimage) }}" alt="{{$imgtitle}}"/>
                             </div>
                         @endif
                         <div class="ne-item-content-block">

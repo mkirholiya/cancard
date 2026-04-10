@@ -27,6 +27,7 @@
 
     $productCategoryRoutes = ['allcategory', 'addcategory', 'editcategory', 'insertcategory', 'updatecategory', 'deletecategory', 'checkcategoryslug', 'getsubcategories', 'categories.search'];
     $applicationRoutes = ['allapplications', 'addapplication', 'editapplication', 'updateapplication', 'deleteapplication', 'checkapplicationslug'];
+    $homepageSliderRoutes = ['allhomepagesliders', 'addhomepageslider', 'edithomepageslider', 'updatehomepageslider', 'deletehomepageslider'];
     $blogCategoryRoutes = ['allblogcategory', 'addblogcategory', 'insertblogcategory', 'editblogcategory', 'updateblogcategory', 'deleteblogcategory', 'checkblogcategoryslug'];
     $customerTypeRoutes = ['allcustomertypes', 'addcustomertype', 'editcustomertype', 'updatecustomertype', 'deletecustomertype'];
 @endphp
@@ -330,6 +331,14 @@
                             <a href="{{ route('admin.productadvice.index') }}" class="waves-effect">
                                 <i class="mdi mdi-lightbulb-on-outline sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Product requests</span>
+                            </a>
+                        </li>
+                    @endcan
+                    @can('admin.application.index')
+                        <li class="{{ in_array($route, $homepageSliderRoutes, true) ? 'mm-active' : '' }}">
+                            <a href="{{ route('allhomepagesliders') }}" class="waves-effect">
+                                <i class="mdi mdi-image-multiple-outline sidebar-menu-icon" aria-hidden="true"></i>
+                                <span>Homepage sliders</span>
                             </a>
                         </li>
                     @endcan

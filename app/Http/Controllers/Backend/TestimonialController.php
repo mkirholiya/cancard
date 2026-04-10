@@ -127,7 +127,7 @@ class TestimonialController extends Controller
         $data['order']  = $data['order'] ?? 0;
 
         if ($request->hasFile('customer_image')) {
-            $data['customer_image'] = $request->file('customer_image')->store('testimonials', 'public');
+            $data['customer_image'] = $request->file('customer_image')->store('testimonials', config('filesystems.default', 'public'));
         }
 
         HomepageReview::create($data);
@@ -154,9 +154,9 @@ class TestimonialController extends Controller
 
         if ($request->hasFile('customer_image')) {
             if ($testimonial->customer_image) {
-                Storage::disk('public')->delete($testimonial->customer_image);
+                Storage::disk()->delete($testimonial->customer_image);
             }
-            $data['customer_image'] = $request->file('customer_image')->store('testimonials', 'public');
+            $data['customer_image'] = $request->file('customer_image')->store('testimonials', config('filesystems.default', 'public'));
         }
 
         $testimonial->update($data);
@@ -170,7 +170,7 @@ class TestimonialController extends Controller
     public function destroy(HomepageReview $testimonial)
     {
         if ($testimonial->customer_image) {
-            Storage::disk('public')->delete($testimonial->customer_image);
+            Storage::disk()->delete($testimonial->customer_image);
         }
 
         $testimonial->delete();

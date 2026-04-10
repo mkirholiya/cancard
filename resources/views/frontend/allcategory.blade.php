@@ -79,9 +79,9 @@
                                     <div class="card h-100 p-3 rounded-lg">
                                         <a href="{{ route('categorydetail', $appcategory->slug) }}"
                                             class="text-decoration-none rounded-lg overflow-hidden px-2">
-                                            <?php $exists = Storage::disk('public')->exists('/uploads/category/' . $appcategory->categoryimage); ?>
+                                            <?php $exists = Storage::disk()->exists('/uploads/category/' . $appcategory->categoryimage); ?>
                                             @if ($exists && $appcategory->categoryimage != null)
-                                                <img src="{{ asset('storage/uploads/category/' . $appcategory->categoryimage) }}"
+                                                <img src="{{ Storage::disk()->url('uploads/category/' . $appcategory->categoryimage) }}"
                                                     class="card-img-top" alt="{{ $appcategory->name }}"
                                                     style="height: 200px; object-fit: cover;" />
                                             @else

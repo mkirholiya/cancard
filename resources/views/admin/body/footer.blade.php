@@ -26,11 +26,6 @@
                 $('.select2-multiple').select2();
                 $('.select2-single').select2();
             });
-
-            function removebrochure(lang){
-                 $('input[name="old'+lang+'"]').val('')
-                 $('#'+lang+'link').attr('style',"display:none")
-            }
         </script>
 
         <!-- apexcharts -->

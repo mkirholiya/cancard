@@ -13,7 +13,7 @@
 @endif
 @stop
 @section('content')
-<?php  $exists = Storage::disk('public')->exists('/uploads/applicationbanner/'.$applicationdetail->banner);
+<?php  $exists = Storage::disk()->exists('/uploads/applicationbanner/'.$applicationdetail->banner);
 $backgroundurl='';
         if($exists && $applicationdetail->banner!=NULL){
             $backgroundurl= 'background-image:url(\''.asset('storage/uploads/applicationbanner/'.$applicationdetail->banner).'\')';
@@ -28,7 +28,7 @@ $backgroundurl='';
                             $categorylistinghtml.='<div class="ps-section__item">
                         <div class="ps-category__thumbnail">
                             <a class="ps-category__image" href="'.route('categorydetail',$appcategory->slug).'">';
-                                 $exists = Storage::disk('public')->exists('/uploads/category/'.$appcategory->categoryimage);
+                                 $exists = Storage::disk()->exists('/uploads/category/'.$appcategory->categoryimage);
                                  if($appcategory->categoryimagealttext!='')
                                 $imgtitle=$appcategory->categoryimagealttext;
                                 else

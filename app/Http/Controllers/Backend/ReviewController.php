@@ -130,9 +130,9 @@ class ReviewController extends Controller
 
         if ($request->hasFile('image')) {
             if ($review->image) {
-                Storage::disk('public')->delete($review->image);
+                Storage::disk()->delete($review->image);
             }
-            $data['image'] = $request->file('image')->store('review', 'public');
+            $data['image'] = $request->file('image')->store('review', config('filesystems.default', 'public'));
         }
 
         $review->update($data);
@@ -148,7 +148,7 @@ class ReviewController extends Controller
     public function destroy(Review $review)
     {
         if ($review->image) {
-            Storage::disk('public')->delete($review->image);
+            Storage::disk()->delete($review->image);
         }
         $review->delete();
 

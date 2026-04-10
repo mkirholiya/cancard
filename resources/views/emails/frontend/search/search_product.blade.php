@@ -12,7 +12,7 @@
                     <div class="ps-product ps-product--horizontal">
                         <div class="ps-product__thumbnail">
                             <a class="ps-product__image" href="{{route('productdetail',$item->slug)}}">
-                                <?php  $exists = Storage::disk('public')->exists('/uploads/product-thumbnail/'.$item->productimage);
+                                <?php  $exists = Storage::disk()->exists('/uploads/product-thumbnail/'.$item->productimage);
                                 if($item->productimagealttext!='')
                                     $imgtitle=$item->productimagealttext;
                                     else if($item->metatitle!='')
@@ -21,9 +21,9 @@
                                     $imgtitle=$item->productname;
                                 ?>
                                     @if($exists && $item->productimage!=NULL)
-                                        <img class="" src="{{ asset('storage/uploads/product-thumbnail/'.$item->productimage) }}" alt="{{$imgtitle}}"/>
+                                        <img class="" src="{{ Storage::disk()->url('uploads/product-thumbnail/'.$item->productimage) }}" alt="{{$imgtitle}}"/>
                                     @else
-                                         <img class="" src="{{ asset('storage/uploads/product/'.$item->productimage) }}" alt="{{$imgtitle}}"/>
+                                         <img class="" src="{{ Storage::disk()->url('uploads/product/'.$item->productimage) }}" alt="{{$imgtitle}}"/>
                                     @endif
                             </a>
                         </div>

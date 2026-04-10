@@ -6,7 +6,7 @@
 @section('description', $applicationdetail->metadescription ?? '')
 @section('content')
 <?php
-$exists = Storage::disk('public')->exists('/uploads/applicationbanner/'.$applicationdetail->banner);
+$exists = Storage::disk()->exists('/uploads/applicationbanner/'.$applicationdetail->banner);
 $backgroundurl='';
     if($exists && $applicationdetail->banner!=NULL){
         $backgroundurl= 'background-image:url(\''.asset('storage/uploads/applicationbanner/'.$applicationdetail->banner).'\')';
@@ -22,7 +22,7 @@ if(!$appcategories->isEmpty()){
                                 $categorylistinghtml.='<div class="col-12 col-md-6 col-lg-4 mb-4">
                             <div class="card h-100">
                                 <a class="text-decoration-none" href="'.route('categorydetail',$appcategory->slug).'">';
-                                     $exists = Storage::disk('public')->exists('/uploads/category/'.$appcategory->categoryimage);
+                                     $exists = Storage::disk()->exists('/uploads/category/'.$appcategory->categoryimage);
                                      if($appcategory->categoryimagealttext!='')
                                     $imgtitle=$appcategory->categoryimagealttext;
                                     else

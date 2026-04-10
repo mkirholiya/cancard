@@ -32,16 +32,15 @@ class NewsController extends Controller
         if ($request->hasFile('bannerimage')) {
             $bannerimageName = 'news_'.time().'.'.$request->bannerimage->extension();
 
-            // Store original image
-            $request->bannerimage->storeAs('public/uploads/news', $bannerimageName);
+            // Paths are relative to the default disk root (e.g. storage/app/public when disk is "public")
+            $request->bannerimage->storeAs('uploads/news', $bannerimageName);
 
-            // Create and store thumbnail
             $thumbnail = Image::make($request->file('bannerimage'))->resize(500, 400, function ($constraint) {
                 $constraint->aspectRatio();
                 $constraint->upsize();
             })->encode('jpg', 90);
 
-            Storage::put('public/uploads/news/thumbnails/'.$bannerimageName, $thumbnail);
+            Storage::disk()->put('uploads/news/thumbnails/'.$bannerimageName, $thumbnail);
         }
         $news = News::create([
             'title' => $request->title,
@@ -68,26 +67,24 @@ class NewsController extends Controller
         $bannerimageName = $news->bannerimage;
 
         if ($request->hasFile('bannerimage')) {
-            // Delete old images if they exist
+
             if ($news->bannerimage) {
-                Storage::delete([
-                    'public/uploads/news/'.$news->bannerimage,
-                    'public/uploads/news/thumbnails/'.$news->bannerimage
+                Storage::disk()->delete([
+                    'uploads/news/'.$news->bannerimage,
+                    'uploads/news/thumbnails/'.$news->bannerimage,
                 ]);
             }
 
             $bannerimageName = 'news_'.time().'.'.$request->bannerimage->extension();
 
-            // Store original image
-            $request->bannerimage->storeAs('public/uploads/news', $bannerimageName);
+            $request->bannerimage->storeAs('uploads/news', $bannerimageName);
 
-            // Create and store thumbnail
             $thumbnail = Image::make($request->file('bannerimage'))->resize(500, 400, function ($constraint) {
                 $constraint->aspectRatio();
                 $constraint->upsize();
             })->encode('jpg', 90);
 
-            Storage::put('public/uploads/news/thumbnails/'.$bannerimageName, $thumbnail);
+            Storage::disk()->put('uploads/news/thumbnails/'.$bannerimageName, $thumbnail);
         }
         $news->update([
             'title' => $request->title,
@@ -111,11 +108,10 @@ class NewsController extends Controller
     public function deletenews($id) {
         $news = News::findOrFail($id);
 
-        // Delete associated images
         if ($news->bannerimage) {
-            Storage::delete([
-                'public/uploads/news/'.$news->bannerimage,
-                'public/uploads/news/thumbnails/'.$news->bannerimage
+            Storage::disk()->delete([
+                'uploads/news/'.$news->bannerimage,
+                'uploads/news/thumbnails/'.$news->bannerimage,
             ]);
         }
 

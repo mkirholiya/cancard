@@ -88,9 +88,9 @@
                                                             @enderror
                                                         </div>
                                                         <div class="mb-3">
-                                                            <?php  $exists = Storage::disk('public')->exists('/uploads/applicationbanner/'.$application->banner);?>
+                                                            <?php  $exists = Storage::disk()->exists('/uploads/applicationbanner/'.$application->banner);?>
                                                             @if($exists && $application->banner!=NULL)
-                                                                <img src="{{ asset('storage/uploads/applicationbanner/'.$application->banner) }}" width="" height="150"/>
+                                                                <img src="{{ Storage::disk()->url('uploads/applicationbanner/'.$application->banner) }}" width="" height="150"/>
                                                             @else
                                                                 
                                                             @endif

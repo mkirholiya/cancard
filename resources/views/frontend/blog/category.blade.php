@@ -54,7 +54,7 @@
                     <div class="blog-hero-images h-100">
                         <div class="blog-hero-img h-100">
                             @php
-                                $bannerImage = $blogcategory->categoryimage ? asset('storage/uploads/category/' . $blogcategory->categoryimage) : asset('frontend/img/slide3.jpg');
+                                $bannerImage = $blogcategory->categoryimage ? Storage::disk()->url('uploads/category/' . $blogcategory->categoryimage) : asset('frontend/img/slide3.jpg');
                                 $bannerAlt = $blogcategory->categoryimagealttext ?: ($blogcategory->metatitle ?: $blogcategory->title);
                             @endphp
                             <img src="{{ $bannerImage }}" alt="{{ $bannerAlt }}" style="object-fit: cover;width: 100%;height: 250px;min-height: 200px;" class="d-md-none">
@@ -91,7 +91,7 @@
                 <div class="">
                     @forelse ($news as $newsdetail)
                         <div class="ne-list-item-block p-3 p-md-4 mb-3 mb-md-4">
-                            <?php $exists = Storage::disk('public')->exists('/uploads/news/' . $newsdetail->bannerimage); ?>
+                            <?php $exists = Storage::disk()->exists('/uploads/news/' . $newsdetail->bannerimage); ?>
                             <?php
                             if ($newsdetail->bannerimagealttext != '') {
                                 $imgtitle = $newsdetail->bannerimagealttext;
@@ -102,7 +102,7 @@
                             @if ($exists && $newsdetail->bannerimage != null)
                                 <div class="ne-item-img-block">
                                     <a href="{{ route('blogdetail', $newsdetail->slug) }}" class="newsinner-title">
-                                        <img src="{{ asset('storage/uploads/news/' . $newsdetail->bannerimage) }}"
+                                        <img src="{{ Storage::disk()->url('uploads/news/' . $newsdetail->bannerimage) }}"
                                             alt="{{ $imgtitle }}" />
                                     </a>
                                 </div>

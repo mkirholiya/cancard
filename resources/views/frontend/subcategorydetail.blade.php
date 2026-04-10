@@ -54,7 +54,11 @@
 @section('content')
 
 @php
-    $bannerImage = asset('storage/uploads/categorybanner/' . $categorydetail->banner);
+    $storageDisk = config('filesystems.default', 'public');
+    $defaultProductImage = asset('assets/images/product-default.jpg');
+    $bannerImage = $categorydetail->banner && Storage::disk()->exists('uploads/categorybanner/' . $categorydetail->banner)
+        ? Storage::disk()->url('uploads/categorybanner/' . $categorydetail->banner)
+        : asset('frontend/img/slide3.jpg');
     $bannerAlt = $categorydetail->banneralttext
         ?: ($categorydetail->metatitle ?: $categorydetail->name);
 @endphp
@@ -102,24 +106,27 @@
                     $productImgAlt = $product->productimagealttext
                         ?: ($product->metatitle ?: $product->productname);
 
-                    $thumbnailPath = 'storage/uploads/product-thumbnail/' . $product->productimage;
-                    $fallbackPath  = 'storage/uploads/product/' . $product->productimage;
-                    $unitPackLabel = $product->unitPackagingLabel();
+                    $thumbnailPath = 'uploads/product-thumbnail/' . $product->productimage;
+                    $fallbackPath  = 'uploads/product/' . $product->productimage;
+                    if ($product->productimage && Storage::disk()->exists($thumbnailPath)) {
+                        $productImage = Storage::disk()->url($thumbnailPath);
+                    } elseif ($product->productimage && Storage::disk()->exists($fallbackPath)) {
+                        $productImage = Storage::disk()->url($fallbackPath);
+                    } else {
+                        $productImage = $defaultProductImage;
+                    }
                 @endphp
 
                 <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
                     <div class="card h-100 border-0 shadow-sm product-card">
                         <a href="{{ route('productdetail', ['slug' => $product->slug]) }}">
-                            <img src="{{ asset($thumbnailPath) }}" class="card-img-top img-fluid" alt="{{ $productImgAlt }}">
+                            <img src="{{ $productImage }}" class="card-img-top img-fluid" alt="{{ $productImgAlt }}">
                         </a>
 
                         <div class="card-body text-center">
                             <h6 class="card-title mb-0">
                                 {{ $product->productname }}
                             </h6>
-                            @if ($unitPackLabel)
-                                <p class="small text-muted mb-0 mt-1">{{ $unitPackLabel }}</p>
-                            @endif
                         </div>
                         <div class="bg-transparent border-0 text-center pb-4">
                             <a href="{{ route('productdetail', ['slug' => $product->slug]) }}" class="btn btn-primary rounded-pill px-4">

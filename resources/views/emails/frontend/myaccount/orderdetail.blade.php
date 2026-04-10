@@ -28,7 +28,7 @@
                                          <td>
                                              <div class="">
                                                  <a class="ps-product__image" href="{{route('productdetail',$orderitem->slug)}}">
-                                                     <figure><img src="{{ asset('storage/uploads/product/'.$orderitem->productimage) }}" alt></figure>
+                                                     <figure><img src="{{ Storage::disk()->url('uploads/product/'.$orderitem->productimage) }}" alt></figure>
                                                  </a>
                                              </div>
                                          </td>
@@ -86,7 +86,7 @@
                                         <h4>Purchase Order No : {{ $order->purchaseno }}</h4>
                                     @endif
                                     @if($order->purchasedoc!='')
-                                        <?php  $exists = Storage::disk('public')->exists('/uploads/orders/'.$order->purchasedoc);?>
+                                        <?php  $exists = Storage::disk()->exists('/uploads/orders/'.$order->purchasedoc);?>
                                         @if($exists && $order->purchasedoc!=NULL)
                                             <h4>Purchase Order :
                                                  <a href="{{ asset('storage/uploads/orders/'.$order->purchasedoc) }}" target="_blank" class=""/>Click Here</a>

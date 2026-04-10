@@ -21,12 +21,12 @@
     @else
         <meta property="og:title" content="{{ $productdetails->productname }}" />
     @endif
-    <?php $exists = Storage::disk('public')->exists('/uploads/product-thumbnail/' . $productdetails->productimage); ?>
+    <?php $exists = Storage::disk()->exists('/uploads/product-thumbnail/' . $productdetails->productimage); ?>
     @if ($exists && $productdetails->productimage != null)
         <meta property="og:image"
-            content="{{ asset('storage/uploads/product-thumbnail/' . $productdetails->productimage) }}" />
+            content="{{ Storage::disk()->url('uploads/product-thumbnail/' . $productdetails->productimage) }}" />
     @else
-        <meta property="og:image" content="{{ asset('storage/uploads/product/' . $productdetails->productimage) }}" />
+        <meta property="og:image" content="{{ Storage::disk()->url('uploads/product/' . $productdetails->productimage) }}" />
     @endif
     <meta property="og:url" content="{{ route('productdetail', $productdetails->slug) }}" />
     <meta property="og:description" content="{{ $productdetails->metadescription }}" />
@@ -39,7 +39,7 @@
             "@context": "https://schema.org",
             "@type": "Product",
             "name": {!! json_encode($productdetails->productname) !!},
-            "image": {!! json_encode(asset('storage/uploads/product/'.$productdetails->productimage)) !!},
+            "image": {!! json_encode(Storage::disk()->url('uploads/product/'.$productdetails->productimage)) !!},
             "description": {!! json_encode(strip_tags(html_entity_decode($productdetails->shortdescription))) !!},
             "brand": {
                 "@type": "Organization",
@@ -54,28 +54,13 @@
     @php
         $productgallery = $productgallery ?? collect();
         $productoptions = $productoptions ?? collect();
-        $accessoryGroups = $accessoryGroups ?? collect();
-        $accessoryGalleryPriority = $accessoryGalleryPriority ?? [];
-        $productGalleryAccessoryMeta = $productGalleryAccessoryMeta ?? [];
         $relatedproducts = $relatedproducts ?? collect();
         $user_reviews = $user_reviews ?? [];
         $product_rating = $product_rating ?? '';
         $applications = $applications ?? collect();
         $isOOS = $productdetails->isOutOfStock();
-        $isLowStock = $productdetails->isStockTracked()
-            && ! $isOOS
-            && (int) $productdetails->stock_quantity > 0
-            && (int) $productdetails->stock_quantity <= 5;
-        $backorderStockNote = $productdetails->isStockTracked()
-            && (int) $productdetails->stock_quantity === 0
-            && $productdetails->allowsBackorders();
-        $backorderStockMessage = $backorderStockNote
-            ? \App\Services\ShopFulfillmentMessages::backorderDeliveryOrNull()
-            : null;
-        $maxQty = null;
-        if ($productdetails->isStockTracked() && !$productdetails->allowsBackorders()) {
-            $maxQty = max(0, (int) $productdetails->stock_quantity);
-        }
+        $isLowStock = $productdetails->isStockTracked() && !$isOOS && $productdetails->stock_quantity <= 5;
+        $maxQty = $productdetails->isStockTracked() ? $productdetails->stock_quantity : null;
         if ($productdetails->productimagealttext != '') {
             $imgtitle = $productdetails->productimagealttext;
         } elseif ($productdetails->metatitle != '') {
@@ -86,29 +71,28 @@
 
         $galleryImageUrls = [];
         if ($productgallery->isEmpty()) {
-            $pexists = Storage::disk('public')->exists('/uploads/product/' . $productdetails->productimage);
+            $pexists = Storage::disk()->exists('/uploads/product/' . $productdetails->productimage);
             if ($pexists && $productdetails->productimage != null) {
-                $u = asset('storage/uploads/product/' . $productdetails->productimage);
-                $galleryImageUrls[] = ['src' => $u, 'src_full' => $u, 'gallery_id' => null];
+                $u = Storage::disk()->url('uploads/product/' . $productdetails->productimage);
+                $galleryImageUrls[] = ['src' => $u, 'src_full' => $u];
             } else {
                 $u = asset('assets/images/product-default.jpg');
-                $galleryImageUrls[] = ['src' => $u, 'src_full' => $u, 'gallery_id' => null];
+                $galleryImageUrls[] = ['src' => $u, 'src_full' => $u];
             }
         } else {
             foreach ($productgallery as $productimg) {
-                $gexists = Storage::disk('public')->exists('/uploads/product/' . $productimg->imagename);
+                $gexists = Storage::disk()->exists('/uploads/product/' . $productimg->imagename);
                 if ($gexists && $productimg->imagename != null) {
-                    $u = asset('storage/uploads/product/' . $productimg->imagename);
-                    $galleryImageUrls[] = ['src' => $u, 'src_full' => $u, 'gallery_id' => (int) $productimg->id];
+                    $u = Storage::disk()->url('uploads/product/' . $productimg->imagename);
+                    $galleryImageUrls[] = ['src' => $u, 'src_full' => $u];
                 }
             }
             if (count($galleryImageUrls) === 0) {
                 $u = asset('assets/images/product-default.jpg');
-                $galleryImageUrls[] = ['src' => $u, 'src_full' => $u, 'gallery_id' => null];
+                $galleryImageUrls[] = ['src' => $u, 'src_full' => $u];
             }
         }
         $useGallerySlider = count($galleryImageUrls) > 1;
-        $productHasAccessoryGroups = $accessoryGroups->count() > 0;
 
         $longDescPlain = trim(preg_replace('/\s+/u', ' ', strip_tags(html_entity_decode($productdetails->longdescription ?? '', ENT_QUOTES, 'UTF-8'))));
         $hasLongDescription = $longDescPlain !== '';
@@ -166,12 +150,11 @@
                             <div class="card-body">
                                 <div class="row">
                                     <div class="col-md-6">
-                                        <div class="ps-product--gallery {{ $productHasAccessoryGroups && $useGallerySlider ? 'product-feature-gallery--accessory-locked' : '' }}">
+                                        <div class="ps-product--gallery">
                                             @if ($useGallerySlider)
-
-                                                <div class="product-slider magnify-container metal-tag-slider--multi {{ $productHasAccessoryGroups ? 'product-slider--accessory-locked' : '' }}">
+                                                <div class="product-slider magnify-container metal-tag-slider--multi">
                                                     @foreach ($galleryImageUrls as $g)
-                                                        <div class="slide" data-product-gallery-id="{{ $g['gallery_id'] ?? '' }}">
+                                                        <div class="slide">
                                                             <div class="magnify-wrapper d-flex align-items-center justify-content-center">
                                                                 <img class="magnify-image metal-tag-slide-img img-fluid"
                                                                     src="{{ $g['src'] }}"
@@ -183,7 +166,6 @@
                                                     @endforeach
                                                 </div>
                                                 <div class="magnify-result"></div>
-                                                @if (!$productHasAccessoryGroups)
                                                 <div class="metal-tag-gallery-thumbs d-flex justify-content-center flex-wrap p-3">
                                                     @foreach ($galleryImageUrls as $g)
                                                         <div class="p-2 cursor-pointer thumbnail-item">
@@ -191,7 +173,6 @@
                                                         </div>
                                                     @endforeach
                                                 </div>
-                                                @endif
                                             @else
                                                 @php $g0 = $galleryImageUrls[0]; @endphp
                                                 <div class="magnify-result"></div>
@@ -216,11 +197,11 @@
                                                 @if (!empty($product_rating))
                                                     @for ($i = 1; $i <= 5; $i++)
                                                         @if (round($product_rating - 0.25) >= $i)
-                                                            <i class="mdi mdi-star text-warning" aria-hidden="true"></i>
+                                                            <i class="fa fa-star text-warning"></i>
                                                         @elseif(round($product_rating + 0.25) >= $i)
-                                                            <i class="mdi mdi-star-half-full text-warning" aria-hidden="true"></i>
+                                                            <i class="fa fa-star-half text-warning"></i>
                                                         @else
-                                                            <i class="mdi mdi-star-outline text-secondary" aria-hidden="true"></i>
+                                                            <i class="far fa-star text-secondary"></i>
                                                         @endif
                                                     @endfor
                                                 @endif
@@ -234,31 +215,19 @@
 
                                             <div class="text-muted mb-3">{!! $productdetails->shortdescription !!}</div>
 
-                                            @php $unitPackLabelMt = $productdetails->unitPackagingLabel(); @endphp
-                                            @if ($unitPackLabelMt)
-                                                <p class="small text-muted mb-3 product-unit-pack-label" role="note">{{ $unitPackLabelMt }}</p>
-                                            @endif
-
                                             @if ($isOOS)
                                                 <p class="small text-muted mb-3 product-stock-note" role="status">
-                                                    <i class="mdi mdi-package-variant-closed mr-1 text-secondary" aria-hidden="true"></i>
+                                                    <i class="fas fa-box-open mr-1 text-secondary" aria-hidden="true"></i>
                                                     Currently unavailable — check back soon or contact us for alternatives.
                                                 </p>
                                             @elseif ($isLowStock)
                                                 <p class="small text-muted mb-3 product-stock-note" role="status">
-                                                    <i class="mdi mdi-information-outline mr-1 text-secondary" aria-hidden="true"></i>
+                                                    <i class="fas fa-info-circle mr-1 text-secondary" aria-hidden="true"></i>
                                                     Low inventory: only {{ (int) $productdetails->stock_quantity }} left in stock.
                                                 </p>
-                                            @elseif ($backorderStockNote)
-                                                @if ($backorderStockMessage !== null)
-                                                    <p class="small text-muted mb-3 product-stock-note" role="status">
-                                                        <i class="mdi mdi-information-outline mr-1 text-info" aria-hidden="true"></i>
-                                                        {{ $backorderStockMessage }}
-                                                    </p>
-                                                @endif
                                             @elseif ($productdetails->isStockTracked())
                                                 <p class="small text-muted mb-3 product-stock-note" role="status">
-                                                    <i class="mdi mdi-check-circle-outline mr-1 text-secondary" aria-hidden="true"></i>
+                                                    <i class="fas fa-check-circle mr-1 text-secondary" aria-hidden="true"></i>
                                                     In stock
                                                 </p>
                                             @endif
@@ -285,22 +254,14 @@
                                                 </div>
                                             </div>
 
-                                            @php
-                                                $cfgBaseSaleMt = ($productdetails->discountprice != '' && $productdetails->discountprice !== null)
-                                                    ? (float) $productdetails->discountprice
-                                                    : (float) $productdetails->price;
-                                                $cfgBaseOrigMt = (float) $productdetails->price;
-                                            @endphp
-                                            <form method="post" id="productaddtocart" class="needs-validation" novalidate style="display:inline;"
-                                                data-config-base-sale="{{ $cfgBaseSaleMt }}"
-                                                data-config-base-original="{{ $cfgBaseOrigMt }}">
+                                            <form method="post" id="productaddtocart" class="needs-validation" novalidate style="display:inline;">
                                                 @csrf
                                                 <input type="hidden" name="pid" id="pid" value="{{ $productdetails->id }}">
 
                                                 @if (!$productoptions->isEmpty())
                                                     <div class="form-group">
                                                         <label class="font-weight-bold small" for="productoptionid">Option</label>
-                                                        <select required name="optionid" id="productoptionid" class="form-control" onchange="productoptionprice(); if (typeof window.refreshProductConfigurationEstimate === 'function') { window.refreshProductConfigurationEstimate(); }">
+                                                        <select required name="optionid" id="productoptionid" class="form-control" onchange="productoptionprice()">
                                                             @foreach ($productoptions as $productoption)
                                                                 <option value="{{ $productoption->id }}"
                                                                     data-price="{{ $productoption->price }}"
@@ -313,33 +274,12 @@
                                                     </div>
                                                 @endif
 
-                                                @if ($accessoryGroups->count() > 0)
-                                                    <div class="product-accessory-panel card border-0 shadow-sm mb-3 overflow-hidden">
-                                                        <div class="product-accessory-panel__header position-relative">
-                                                            <div class="card-body py-2 px-3">
-                                                                <p class="mb-0 text-muted small">One option per step.</p>
-                                                            </div>
-                                                        </div>
-                                                        <div class="card-body px-3 py-2">
-                                                            @include('frontend.partials.product-accessory-pills', [
-                                                                'accessoryGroups' => $accessoryGroups,
-                                                                'productdetails' => $productdetails,
-                                                            ])
-                                                        </div>
-                                                    </div>
-                                                @endif
-
-                                                @include('frontend.partials.product-configuration-estimate', [
-                                                    'accessoryGroups' => $accessoryGroups,
-                                                    'productdetails' => $productdetails,
-                                                ])
-
                                                 <div class="form-group row align-items-center mb-3">
                                                     <label class="col-md-2 col-form-label font-weight-bold">Qty</label>
                                                     <div class="col-md-4">
                                                         <input class="form-control" type="number" name="qty" id="qty" value="1"
                                                             min="1"
-                                                            @if ($maxQty !== null && ! $isOOS) max="{{ $maxQty }}" @endif
+                                                            @if ($maxQty !== null) max="{{ $maxQty }}" @endif
                                                             @if ($isOOS) disabled @endif
                                                             required>
                                                         <div class="invalid-feedback">Please enter a valid quantity.</div>
@@ -389,7 +329,7 @@
                                                         @else
                                                             <button type="button" class="btn rounded-sm btn-primary mr-2 mb-2 add-cart" data-id="{{ $productdetails->id }}"
                                                                 onclick="addToCart({{ $productdetails->id }}, ($('#qty').val() || 1))">
-                                                                <i class="mdi mdi-cart-outline" aria-hidden="true"></i> Add to cart
+                                                                <i class="fas fa-shopping-cart"></i> Add to cart
                                                             </button>
                                                         @endif
                                                         <button type="button" class="btn rounded-sm btn-primary mr-2 mb-2" onclick="addToQuote()">Get A Quote</button>
@@ -403,22 +343,22 @@
                                                         data-product="{{ $productdetails->id }}"
                                                         title="{{ auth()->check() ? ($productdetails->favorite ? 'Remove from favorites' : 'Add to favorites') : 'Add to favorites' }}"
                                                         aria-label="{{ auth()->check() ? ($productdetails->favorite ? 'Remove from favorites' : 'Add to favorites') : 'Add to favorites' }}">
-                                                        <i class="favorite-icon mdi {{ auth()->check() && $productdetails->favorite ? 'mdi-heart text-danger' : 'mdi-heart-outline' }}" aria-hidden="true"></i>
+                                                        <i class="{{ auth()->check() && $productdetails->favorite ? 'fas text-danger' : 'far' }} fa-heart favorite-icon"></i>
                                                     </button>
                                                 </div>
 
                                                 @if ($productdetails->englishbrochure != '' || $productdetails->frenchbrochure != '')
                                                     <div class="download-btn-block mb-3 d-flex flex-wrap">
-                                                        <?php $bren = Storage::disk('public')->exists('/uploads/product/brochure/en/' . $productdetails->englishbrochure); ?>
+                                                        <?php $bren = Storage::disk()->exists('/uploads/product/brochure/en/' . $productdetails->englishbrochure); ?>
                                                         @if ($bren && $productdetails->englishbrochure != null)
-                                                            <a href="{{ asset('storage/uploads/product/brochure/en/' . $productdetails->englishbrochure) }}" target="_blank" class="btn btn-outline-primary btn-sm rounded-sm mr-2 mb-2">
-                                                                <i class="mdi mdi-file-pdf-box mr-1" aria-hidden="true"></i> English brochure
+                                                            <a href="{{ Storage::disk()->url('uploads/product/brochure/en/' . $productdetails->englishbrochure) }}" target="_blank" class="btn btn-outline-primary btn-sm rounded-sm mr-2 mb-2">
+                                                                <i class="fas fa-file-pdf mr-1"></i> English brochure
                                                             </a>
                                                         @endif
-                                                        <?php $bfr = Storage::disk('public')->exists('/uploads/product/brochure/fr/' . $productdetails->frenchbrochure); ?>
+                                                        <?php $bfr = Storage::disk()->exists('/uploads/product/brochure/fr/' . $productdetails->frenchbrochure); ?>
                                                         @if ($bfr && $productdetails->frenchbrochure != null)
-                                                            <a href="{{ asset('storage/uploads/product/brochure/fr/' . $productdetails->frenchbrochure) }}" target="_blank" class="btn btn-outline-primary btn-sm rounded-sm mb-2">
-                                                                <i class="mdi mdi-file-pdf-box mr-1" aria-hidden="true"></i> French brochure
+                                                            <a href="{{ Storage::disk()->url('uploads/product/brochure/fr/' . $productdetails->frenchbrochure) }}" target="_blank" class="btn btn-outline-primary btn-sm rounded-sm mb-2">
+                                                                <i class="fas fa-file-pdf mr-1"></i> French brochure
                                                             </a>
                                                         @endif
                                                     </div>
@@ -444,25 +384,25 @@
                                                     $sharemetadescription = urlencode($productdetails->metadescription);
                                                 @endphp
                                                 <h6 class="mb-2 font-weight-bold">Share this product</h6>
-                                                <ul class="list-unstyled d-flex align-items-center flex-wrap mb-0" style="gap: 0.5rem;">
-                                                    <li>
-                                                        <a class="product-detail-share-link facebook" href="http://www.facebook.com/sharer.php?u={{ $site_url }}" target="_blank" rel="noopener" title="Facebook" aria-label="Share on Facebook">
-                                                            <i class="mdi mdi-facebook" aria-hidden="true"></i>
+                                                <ul class="list-unstyled d-flex flex-wrap mb-0">
+                                                    <li class="mr-2 mb-2">
+                                                        <a class="text-primary" href="http://www.facebook.com/sharer.php?u={{ $site_url }}" target="_blank" rel="noopener" title="Facebook">
+                                                            <span class="fa-stack"><i class="fas fa-circle fa-stack-2x"></i><i class="fab fa-facebook-f fa-stack-1x fa-inverse"></i></span>
                                                         </a>
                                                     </li>
-                                                    <li>
-                                                        <a class="product-detail-share-link linkedin" href="http://www.linkedin.com/shareArticle?mini=true&amp;url={{ $site_url }}" target="_blank" rel="noopener" title="LinkedIn" aria-label="Share on LinkedIn">
-                                                            <i class="mdi mdi-linkedin" aria-hidden="true"></i>
+                                                    <li class="mr-2 mb-2">
+                                                        <a class="text-primary" href="http://www.linkedin.com/shareArticle?mini=true&amp;url={{ $site_url }}" target="_blank" rel="noopener" title="LinkedIn">
+                                                            <span class="fa-stack"><i class="fas fa-circle fa-stack-2x"></i><i class="fab fa-linkedin-in fa-stack-1x fa-inverse"></i></span>
                                                         </a>
                                                     </li>
-                                                    <li>
-                                                        <a class="product-detail-share-link twitter" href="https://twitter.com/share?url={{ $site_url }}&amp;text={{ $sharemetadescription }}&amp;hashtags=Cancard" title="Twitter" aria-label="Share on X" rel="noopener">
-                                                            <i class="mdi mdi-twitter" aria-hidden="true"></i>
+                                                    <li class="mr-2 mb-2">
+                                                        <a class="text-primary" href="https://twitter.com/share?url={{ $site_url }}&amp;text={{ $sharemetadescription }}&amp;hashtags=Cancard" title="Twitter">
+                                                            <span class="fa-stack"><i class="fas fa-circle fa-stack-2x"></i><i class="fab fa-x-twitter fa-stack-1x fa-inverse"></i></span>
                                                         </a>
                                                     </li>
-                                                    <li>
-                                                        <a class="product-detail-share-link envelope" href="mailto:?Subject={{ $site_title }}&amp;Body=I saw this and thought of you! {{ $site_url }}" title="Email" aria-label="Share by email">
-                                                            <i class="mdi mdi-email-outline" aria-hidden="true"></i>
+                                                    <li class="mb-2">
+                                                        <a class="text-primary" href="mailto:?Subject={{ $site_title }}&amp;Body=I saw this and thought of you! {{ $site_url }}" title="Email">
+                                                            <span class="fa-stack"><i class="fas fa-circle fa-stack-2x"></i><i class="fa fa-envelope fa-stack-1x fa-inverse"></i></span>
                                                         </a>
                                                     </li>
                                                 </ul>
@@ -489,7 +429,7 @@
                                                             {!! $productdetails->longdescription !!}
                                                         </div>
                                                     @else
-                                                        <p class="text-muted small mb-0"><i class="mdi mdi-information-outline mr-1" aria-hidden="true"></i>This product has no description yet.</p>
+                                                        <p class="text-muted small mb-0"><i class="fa fa-info-circle mr-1" aria-hidden="true"></i>This product has no description yet.</p>
                                                     @endif
                                                 </div>
                                             </div>
@@ -504,9 +444,9 @@
                                                                 <div><strong>{{ ucwords(trim(($rev->name ?? '') . ' ' . ($rev->lname ?? ''))) }}</strong></div>
                                                                 @for ($i = 1; $i <= 5; $i++)
                                                                     @if (($rev->star_rating ?? 0) >= $i)
-                                                                        <i class="mdi mdi-star text-warning" style="font-size:18px;" aria-hidden="true"></i>
+                                                                        <i class="fa fa-star text-warning" style="font-size:18px;"></i>
                                                                     @else
-                                                                        <i class="mdi mdi-star-outline text-secondary" style="font-size:18px;" aria-hidden="true"></i>
+                                                                        <i class="far fa-star text-secondary" style="font-size:18px;"></i>
                                                                     @endif
                                                                 @endfor
                                                                 <div class="text-muted mt-1">{{ $rev->comments ?? '' }}</div>
@@ -514,7 +454,7 @@
                                                             </div>
                                                         @endforeach
                                                     @else
-                                                        <p class="text-muted small mb-0"><i class="mdi mdi-information-outline mr-1" aria-hidden="true"></i>This product has no reviews yet.</p>
+                                                        <p class="text-muted small mb-0"><i class="fa fa-info-circle mr-1" aria-hidden="true"></i>This product has no reviews yet.</p>
                                                     @endif
                                                 </div>
                                             </div>
@@ -535,11 +475,11 @@
                                         <div class="px-2">
                                             <div class="card h-100 shadow-sm">
                                                 <a href="{{ route('productdetail', $relatedproduct->slug) }}">
-                                                    <?php $re = Storage::disk('public')->exists('/uploads/product-thumbnail/' . $relatedproduct->productimage); ?>
+                                                    <?php $re = Storage::disk()->exists('/uploads/product-thumbnail/' . $relatedproduct->productimage); ?>
                                                     @if ($re && $relatedproduct->productimage != null)
-                                                        <img class="img-fluid" src="{{ asset('storage/uploads/product-thumbnail/' . $relatedproduct->productimage) }}" alt="{{ $relatedproduct->productname }}" />
+                                                        <img class="img-fluid" src="{{ Storage::disk()->url('uploads/product-thumbnail/' . $relatedproduct->productimage) }}" alt="{{ $relatedproduct->productname }}" />
                                                     @else
-                                                        <img class="img-fluid" src="{{ asset('storage/uploads/product/' . $relatedproduct->productimage) }}" alt="{{ $relatedproduct->productname }}" />
+                                                        <img class="img-fluid" src="{{ Storage::disk()->url('uploads/product/' . $relatedproduct->productimage) }}" alt="{{ $relatedproduct->productname }}" />
                                                     @endif
                                                 </a>
                                                 <div class="card-body text-center py-2">
@@ -559,7 +499,6 @@
 @endsection
 
 @push('styles')
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick-theme.min.css" />
     <style>
@@ -664,15 +603,13 @@
         }
         .metal-tag-detail-page .magnify-lens {
             position: absolute;
-            border: 2px solid rgba(255, 255, 255, 0.95);
-            border-radius: 3px;
+            border: 2px solid #fff;
+            border-radius: 50%;
             width: 100px;
             height: 100px;
             display: none;
             pointer-events: none;
-            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 2px 10px rgba(0, 0, 0, 0.2);
-            background: rgba(255, 255, 255, 0.12);
-            box-sizing: border-box;
+            box-shadow: 0 0 0 1px #333, 0 0 3px rgba(0,0,0,0.3);
         }
         .metal-tag-detail-page .magnify-result {
             position: absolute;
@@ -783,97 +720,6 @@
 
 @push('scripts')
     <script src="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.js"></script>
-    @php
-        $metalTagGalleryIdToSlideIndex = [];
-        $__mts = 0;
-        if (isset($productgallery) && $productgallery->isNotEmpty()) {
-            foreach ($productgallery as $__pimg) {
-                if (\Illuminate\Support\Facades\Storage::disk('public')->exists('/uploads/product/' . $__pimg->imagename) && $__pimg->imagename != null) {
-                    $metalTagGalleryIdToSlideIndex[(string) $__pimg->id] = $__mts;
-                    $__mts++;
-                }
-            }
-        }
-    @endphp
-    <script>window.metalTagGalleryIdToSlideIndex = @json($metalTagGalleryIdToSlideIndex);</script>
-    <script>
-        window.accessoryGalleryPriority = @json($accessoryGalleryPriority ?? []);
-        window.productGalleryAccessoryMeta = @json($productGalleryAccessoryMeta ?? []);
-        function accessoryGalleryNormKey(s) {
-            return String(s || '').trim().toLowerCase();
-        }
-        function accessoryGalleryNormMap(obj) {
-            var out = {};
-            if (!obj || typeof obj !== 'object') {
-                return out;
-            }
-            Object.keys(obj).forEach(function (k) {
-                var nk = accessoryGalleryNormKey(k);
-                if (nk) {
-                    out[nk] = accessoryGalleryNormKey(obj[k]);
-                }
-            });
-            return out;
-        }
-        function accessoryGallerySelectionMap($form) {
-            var map = {};
-            if (!$form || !$form.length) {
-                return map;
-            }
-            $form.find('.product-accessory-pill-rail').each(function () {
-                var g = $(this).attr('data-group-name');
-                var $pill = $(this).find('.product-accessory-pill--active');
-                var item = $pill.attr('data-item-name');
-                if (g && item) {
-                    map[g] = item;
-                }
-            });
-            return map;
-        }
-        function accessoryGalleryMetaHasTags(meta) {
-            if (!meta || !meta.length) {
-                return false;
-            }
-            for (var i = 0; i < meta.length; i++) {
-                var t = meta[i].tags;
-                if (t && typeof t === 'object' && Object.keys(t).length > 0) {
-                    return true;
-                }
-            }
-            return false;
-        }
-        function accessoryGalleryResolveTagsPriority($form) {
-            var meta = window.productGalleryAccessoryMeta || [];
-            if (!meta.length || !accessoryGalleryMetaHasTags(meta)) {
-                return null;
-            }
-            var selected = accessoryGalleryNormMap(accessoryGallerySelectionMap($form));
-            var selectedKeys = Object.keys(selected);
-            if (selectedKeys.length === 0) {
-                return null;
-            }
-            for (var i = 0; i < meta.length; i++) {
-                var entry = meta[i];
-                var tags = accessoryGalleryNormMap(entry.tags || {});
-                var allMatch = true;
-                for (var j = 0; j < selectedKeys.length; j++) {
-                    var k = selectedKeys[j];
-                    if (!tags[k] || tags[k] !== selected[k]) {
-                        allMatch = false;
-                        break;
-                    }
-                }
-                if (allMatch) {
-                    return {
-                        gallery_id: entry.id,
-                        img_src: entry.img_src || '',
-                        img_zoom: entry.img_zoom || entry.img_src || ''
-                    };
-                }
-            }
-            return null;
-        }
-    </script>
     <script>
         $(function () {
             var $page = $('.metal-tag-detail-page');
@@ -890,8 +736,8 @@
                     slidesToScroll: 1,
                     autoplay: true,
                     autoplaySpeed: 3000,
-                    prevArrow: '<button type="button" class="arrow-prev"><i class="mdi mdi-chevron-left" aria-hidden="true"></i></button>',
-                    nextArrow: '<button type="button" class="arrow-next"><i class="mdi mdi-chevron-right" aria-hidden="true"></i></button>',
+                    prevArrow: '<button type="button" class="arrow-prev"><i class="fas fa-chevron-left"></i></button>',
+                    nextArrow: '<button type="button" class="arrow-next"><i class="fas fa-chevron-right"></i></button>',
                     responsive: [
                         { breakpoint: 1200, settings: { slidesToShow: 3, slidesToScroll: 1 } },
                         { breakpoint: 992, settings: { slidesToShow: 2, slidesToScroll: 1 } },
@@ -927,48 +773,24 @@
                         result.hide();
                     });
                     wrapper.on('mousemove.metalMag', function (e) {
-                        if (!img[0] || !wrapper[0]) return;
-                        var imgEl = img[0];
-                        var wrapEl = wrapper[0];
-                        if (!imgEl.naturalWidth || !imgEl.naturalHeight) return;
-
-                        var imgRect = imgEl.getBoundingClientRect();
-                        var wrapRect = wrapEl.getBoundingClientRect();
-                        var x = e.clientX - imgRect.left;
-                        var y = e.clientY - imgRect.top;
-
-                        var dispW = imgEl.offsetWidth;
-                        var dispH = imgEl.offsetHeight;
-                        if (!dispW || !dispH) return;
-
-                        var lensW = Math.min(lens.outerWidth(), dispW);
-                        var lensH = Math.min(lens.outerHeight(), dispH);
-
-                        var lensX = x - lensW / 2;
-                        var lensY = y - lensH / 2;
-                        lensX = Math.max(0, Math.min(lensX, dispW - lensW));
-                        lensY = Math.max(0, Math.min(lensY, dispH - lensH));
-
-                        var lensPosLeft = (imgRect.left - wrapRect.left) + lensX;
-                        var lensPosTop = (imgRect.top - wrapRect.top) + lensY;
-
-                        lens.css({ left: lensPosLeft + 'px', top: lensPosTop + 'px' });
-
-                        var resEl = result[0];
-                        var resW = resEl ? resEl.clientWidth : result.width();
-                        var resH = resEl ? resEl.clientHeight : result.height();
-                        if (!resW || !resH) return;
-
-                        var imgRW = (resW / lensW) * dispW;
-                        var imgRH = (resH / lensH) * dispH;
-                        var left = -(lensX / dispW) * imgRW;
-                        var top = -(lensY / dispH) * imgRH;
-
-                        result.find('img').css({
-                            width: imgRW + 'px',
-                            height: imgRH + 'px',
-                            left: left + 'px',
-                            top: top + 'px'
+                        if (!img[0]) return;
+                        var rect = img[0].getBoundingClientRect();
+                        var x = e.pageX - rect.left - window.pageXOffset;
+                        var y = e.pageY - rect.top - window.pageYOffset;
+                        var lensW = lens.width();
+                        var lensH = lens.height();
+                        var imgW = img.width();
+                        var imgH = img.height();
+                        var lensX = Math.min(Math.max(x - lensW / 2, 0), imgW - lensW);
+                        var lensY = Math.min(Math.max(y - lensH / 2, 0), imgH - lensH);
+                        lens.css({ left: lensX + 'px', top: lensY + 'px' });
+                        var zoomLevel = 2.5;
+                        var resultImg = result.find('img');
+                        resultImg.css({
+                            width: (imgW * zoomLevel) + 'px',
+                            height: (imgH * zoomLevel) + 'px',
+                            left: -(lensX * zoomLevel) + 'px',
+                            top: -(lensY * zoomLevel) + 'px'
                         });
                     });
                 });
@@ -976,47 +798,27 @@
 
             var $main = $page.find('.product-slider.metal-tag-slider--multi');
             if ($main.length) {
-                var accNavOnly = $page.find('.product-accessory-pill').length > 0;
-                var slickOpts = {
+                $main.slick({
                     slidesToShow: 1,
                     slidesToScroll: 1,
-                    arrows: !accNavOnly,
+                    arrows: true,
                     fade: true,
-                    prevArrow: '<button type="button" class="arrow-prev"><i class="mdi mdi-chevron-left" aria-hidden="true"></i></button>',
-                    nextArrow: '<button type="button" class="arrow-next"><i class="mdi mdi-chevron-right" aria-hidden="true"></i></button>',
-                    responsive: [{ breakpoint: 768, settings: { arrows: !accNavOnly } }]
-                };
-                if (accNavOnly) {
-                    slickOpts.swipe = false;
-                    slickOpts.draggable = false;
-                    slickOpts.touchMove = false;
-                    slickOpts.swipeToSlide = false;
-                    slickOpts.accessibility = false;
-                    slickOpts.keyboard = false;
-                    slickOpts.responsive = [{
-                        breakpoint: 768,
-                        settings: {
-                            arrows: false,
-                            swipe: false,
-                            draggable: false,
-                            touchMove: false
-                        }
-                    }];
-                }
-                $main.slick(slickOpts);
+                    prevArrow: '<button type="button" class="arrow-prev"><i class="fas fa-chevron-left"></i></button>',
+                    nextArrow: '<button type="button" class="arrow-next"><i class="fas fa-chevron-right"></i></button>',
+                    responsive: [{ breakpoint: 768, settings: { arrows: true } }]
+                });
 
-                if (!accNavOnly) {
-                    $page.find('.metal-tag-gallery-thumbs').addClass('static-thumbnails');
-                    $page.find('.thumbnail-item').on('click', function () {
-                        var idx = $(this).index();
-                        $main.slick('slickGoTo', idx);
-                    });
-                    $page.find('.thumbnail-item').eq(0).addClass('active-thumb');
-                    $main.on('beforeChange', function (event, slick, currentSlide, nextSlide) {
-                        $page.find('.thumbnail-item').removeClass('active-thumb');
-                        $page.find('.thumbnail-item').eq(nextSlide).addClass('active-thumb');
-                    });
-                }
+                $page.find('.metal-tag-gallery-thumbs').addClass('static-thumbnails');
+
+                $page.find('.thumbnail-item').on('click', function () {
+                    var idx = $(this).index();
+                    $main.slick('slickGoTo', idx);
+                });
+                $page.find('.thumbnail-item').eq(0).addClass('active-thumb');
+                $main.on('beforeChange', function (event, slick, currentSlide, nextSlide) {
+                    $page.find('.thumbnail-item').removeClass('active-thumb');
+                    $page.find('.thumbnail-item').eq(nextSlide).addClass('active-thumb');
+                });
 
                 $main.on('afterChange', function () {
                     initMetalMagnify();
@@ -1024,162 +826,6 @@
             }
 
             initMetalMagnify();
-
-            window.refreshMetalTagMagnify = initMetalMagnify;
-        });
-
-        function metalTagAccessoryGalleryFromPill($pill) {
-            if (!$pill || !$pill.length || !$pill.closest('.metal-tag-detail-page').length) {
-                return;
-            }
-            var meta = window.productGalleryAccessoryMeta || [];
-            var tagMode = accessoryGalleryMetaHasTags(meta);
-            var map = window.metalTagGalleryIdToSlideIndex || {};
-            var $form = $('#accessories_json').closest('form');
-            var pgId = '';
-            var imgSrc = '';
-            var imgZoom = '';
-            var tagHit = accessoryGalleryResolveTagsPriority($form);
-            if (tagMode) {
-                if (tagHit && tagHit.gallery_id) {
-                    pgId = String(tagHit.gallery_id);
-                    imgSrc = tagHit.img_src || '';
-                    imgZoom = tagHit.img_zoom || imgSrc;
-                }
-            } else {
-                if (tagHit && tagHit.gallery_id) {
-                    pgId = String(tagHit.gallery_id);
-                    imgSrc = tagHit.img_src || '';
-                    imgZoom = tagHit.img_zoom || imgSrc;
-                }
-                if (!pgId && !imgSrc && $pill && $pill.length) {
-                    pgId = $pill.attr('data-product-gallery-id') || '';
-                    imgSrc = $pill.attr('data-accessory-img-src') || '';
-                    imgZoom = $pill.attr('data-accessory-img-zoom') || imgSrc;
-                }
-            }
-            var $page = $('.metal-tag-detail-page');
-            var $main = $page.find('.product-slider.metal-tag-slider--multi');
-            var $featImg = $page.find('.metal-tag-feature-image__img');
-
-            if (pgId && Object.prototype.hasOwnProperty.call(map, String(pgId)) && $main.length && $main.hasClass('slick-initialized')) {
-                $main.slick('slickGoTo', map[String(pgId)]);
-                return;
-            }
-            if (tagMode) {
-                return;
-            }
-            if (imgSrc) {
-                var $img = $main.length && $main.hasClass('slick-initialized')
-                    ? $main.find('.slick-slide.slick-active .magnify-image').first()
-                    : $();
-                if (!$img.length && $main.length) {
-                    $img = $main.find('.magnify-image').first();
-                }
-                if ($img.length) {
-                    $img.attr('src', imgSrc).attr('data-magnify-src', imgZoom || imgSrc);
-                    if (typeof window.refreshMetalTagMagnify === 'function') {
-                        window.refreshMetalTagMagnify();
-                    }
-                } else if ($featImg.length) {
-                    $featImg.attr('src', imgSrc).attr('data-magnify-src', imgZoom || imgSrc);
-                    if (typeof window.refreshMetalTagMagnify === 'function') {
-                        window.refreshMetalTagMagnify();
-                    }
-                }
-            }
-        }
-
-        function ensureDefaultMetalTagAccessoryPills() {
-            var $form = $('#accessories_json').closest('form');
-            if (!$form.length) {
-                return;
-            }
-            $form.find('.product-accessory-pill-rail').each(function () {
-                var $rail = $(this);
-                var $checked = $rail.find('.product-accessory-radio:checked');
-                if (!$checked.length) {
-                    var $firstRadio = $rail.find('.product-accessory-radio').first();
-                    if ($firstRadio.length) {
-                        $firstRadio.prop('checked', true);
-                        $checked = $firstRadio;
-                    }
-                }
-                $rail.find('.product-accessory-pill').removeClass('product-accessory-pill--active');
-                $checked.closest('.product-accessory-pill').addClass('product-accessory-pill--active');
-            });
-        }
-        function syncProductAccessoriesJson() {
-            if (!$('#accessories_json').length) {
-                return;
-            }
-            var sel = [];
-            var $form = $('#accessories_json').closest('form');
-            $form.find('.product-accessory-pill-rail').each(function () {
-                var gid = $(this).data('group-id');
-                var $pill = $(this).find('.product-accessory-pill--active');
-                var iid = $pill.data('item-id');
-                if (gid && iid) {
-                    sel.push({ group_id: parseInt(gid, 10), item_id: parseInt(iid, 10) });
-                }
-            });
-            $('#accessories_json').val(JSON.stringify(sel));
-        }
-        $(document).on('change', '#productaddtocart .product-accessory-radio', function () {
-            var $radio = $(this);
-            var $pill = $radio.closest('.product-accessory-pill');
-            var $rail = $pill.closest('.product-accessory-pill-rail');
-            $rail.find('.product-accessory-pill').removeClass('product-accessory-pill--active');
-            $pill.addClass('product-accessory-pill--active');
-            syncProductAccessoriesJson();
-            metalTagAccessoryGalleryFromPill($pill);
-            if (typeof window.refreshProductConfigurationEstimate === 'function') {
-                window.refreshProductConfigurationEstimate();
-            }
-        });
-        function initProductAccessoryPillSliders() {
-            if (typeof $.fn.slick !== 'function') {
-                return;
-            }
-            $('.js-product-accessory-slider').each(function () {
-                var $el = $(this);
-                if ($el.hasClass('slick-initialized')) {
-                    return;
-                }
-                var n = $el.children('.product-accessory-pill-slide').length;
-                if (n < 2) {
-                    $el.addClass('product-accessory-pill-slider--single');
-                    return;
-                }
-                $el.slick({
-                    slidesToShow: 1,
-                    slidesToScroll: 1,
-                    variableWidth: true,
-                    infinite: false,
-                    arrows: true,
-                    prevArrow: '<button type="button" class="product-accessory-slider-btn product-accessory-slider-btn--prev" aria-label="Previous accessories"><i class="mdi mdi-chevron-left" aria-hidden="true"></i></button>',
-                    nextArrow: '<button type="button" class="product-accessory-slider-btn product-accessory-slider-btn--next" aria-label="Next accessories"><i class="mdi mdi-chevron-right" aria-hidden="true"></i></button>',
-                    dots: false,
-                });
-            });
-        }
-
-        $(function () {
-            ensureDefaultMetalTagAccessoryPills();
-            initProductAccessoryPillSliders();
-            syncProductAccessoriesJson();
-            var $fa = $('#accessories_json').closest('form').find('.product-accessory-pill--active').first();
-            if ($fa.length) {
-                metalTagAccessoryGalleryFromPill($fa);
-            }
-            if (typeof window.refreshProductConfigurationEstimate === 'function') {
-                window.refreshProductConfigurationEstimate();
-            }
-            $('#qty').on('change input', function () {
-                if (typeof window.refreshProductConfigurationEstimate === 'function') {
-                    window.refreshProductConfigurationEstimate();
-                }
-            });
         });
     </script>
     <script>
@@ -1191,7 +837,7 @@
             const $button = $(this);
             const $icon = $button.find('.favorite-icon');
             const productId = $button.data('product');
-            const isAdding = $icon.hasClass('mdi-heart-outline');
+            const isAdding = !$icon.hasClass('fas');
 
             const url = (
                 isAdding
@@ -1207,11 +853,7 @@
                         }
                         return;
                     }
-                    if (isAdding) {
-                        $icon.removeClass('mdi-heart-outline').addClass('mdi-heart text-danger');
-                    } else {
-                        $icon.removeClass('mdi-heart text-danger').addClass('mdi-heart-outline');
-                    }
+                    $icon.toggleClass('fas far text-danger');
                     $button.attr('title', isAdding ? 'Remove from favorites' : 'Add to favorites');
                     toastr.success(isAdding ? 'Product added to favorites' : 'Product removed from favorites');
                 })

@@ -26,7 +26,7 @@ class ProductAdviceController extends Controller
         $data = $request->only(['name', 'phone_number', 'company_name', 'business_name', 'message', 'email', 'status']);
 
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('product_advice', 'public');
+            $data['image'] = $request->file('image')->store('product_advice', config('filesystems.default', 'public'));
         }
 
         if (!auth('web')->check()) {

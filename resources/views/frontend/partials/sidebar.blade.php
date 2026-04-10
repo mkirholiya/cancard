@@ -65,7 +65,7 @@
                             @foreach ($latestblogs as $latestblog)
                                 <li class="list-group-item border-0 pt-0 pb-3">
                                     <a href="{{ route('blogdetail', $latestblog->slug) }}">
-                                        <img class="img-fluid" src="{{ asset('storage/uploads/news/' . $latestblog->bannerimage) }}" alt="{{ $latestblog->title }}">
+                                        <img class="img-fluid" src="{{ Storage::disk()->url('uploads/news/' . $latestblog->bannerimage) }}" alt="{{ $latestblog->title }}">
                                         <p>{{ $latestblog->title }}</p>
                                     </a>
                                 </li>
