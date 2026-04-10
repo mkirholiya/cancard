@@ -326,6 +326,8 @@
                         </div>
                     </div>
 
+                    @include('backend.product.partials.accessory-groups', ['accessoryGroups' => $accessoryGroups])
+
                     {{-- Gallery --}}
                     <div class="accordion-item border mb-2 overflow-hidden">
                         <h2 class="accordion-header" id="heading-product-gallery">
@@ -346,13 +348,13 @@
                                                 <table class="table table-sm table-hover align-middle mb-0">
                                                     <thead class="table-light">
                                                         <tr>
-                                                            <th>Preview</th>
+                                                            <th colspan="2">Preview</th>
                                                             <th class="text-end">Remove</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
                                                         @foreach($productgallery as $productgalleryimage)
-                                                            @php $gExists = Storage::disk()->exists('/uploads/product/'.$productgalleryimage->imagename); @endphp
+                                                            @php $gExists = Storage::disk()->exists('uploads/product/'.$productgalleryimage->imagename); @endphp
                                                             <tr>
                                                                 <td>
                                                                     @if($gExists && $productgalleryimage->imagename)
@@ -360,6 +362,12 @@
                                                                     @else
                                                                         <span class="text-muted small">Missing file</span>
                                                                     @endif
+                                                                </td>
+                                                                <td>
+                                                                    @include('backend.product.partials.gallery-accessory-tag-picks', [
+                                                                        'image' => $productgalleryimage,
+                                                                        'accessoryGroups' => $accessoryGroups,
+                                                                    ])
                                                                 </td>
                                                                 <td class="text-end">
                                                                     <div class="form-check d-inline-flex justify-content-end">

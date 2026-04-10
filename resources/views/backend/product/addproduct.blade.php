@@ -273,6 +273,8 @@
                         </div>
                     </div>
 
+                    @include('backend.product.partials.accessory-groups', ['accessoryGroups' => $accessoryGroups])
+
                     {{-- Gallery --}}
                     <div class="accordion-item border mb-2 overflow-hidden">
                         <h2 class="accordion-header" id="heading-product-gallery">
