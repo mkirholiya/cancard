@@ -31,6 +31,7 @@ class ProductRequest extends FormRequest
             'height' => 'nullable|numeric|min:0',
             'replace_englishbrochure' => 'nullable|boolean',
             'replace_frenchbrochure' => 'nullable|boolean',
+            'producttags' => 'nullable|string|max:255',
         ];
     }
 

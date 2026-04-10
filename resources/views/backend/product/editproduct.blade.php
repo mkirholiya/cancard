@@ -247,6 +247,29 @@
                         </div>
                     </div>
 
+                    {{-- Product tags (e-store search) --}}
+                    <div class="accordion-item border mb-2 overflow-hidden">
+                        <h2 class="accordion-header" id="heading-product-tags">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-tags" aria-expanded="false" aria-controls="collapse-product-tags">
+                                <span class="d-flex align-items-center gap-2">
+                                    <i class="mdi mdi-tag-multiple-outline text-primary"></i>
+                                    <span>Product tags</span>
+                                </span>
+                            </button>
+                        </h2>
+                        <div id="collapse-product-tags" class="accordion-collapse collapse" aria-labelledby="heading-product-tags">
+                            <div class="accordion-body p-4">
+                                <p class="text-muted small mb-3">Tags improve search results and product discoverability</p>
+                                <label for="producttags-select" class="form-label">Tags</label>
+                                <input type="hidden" name="producttags" id="producttags" value="{{ old('producttags', $product->producttags) }}">
+                                <select class="form-select product-tags-select w-100" id="producttags-select" multiple="multiple" data-placeholder="Type a phrase, press Enter — comma also adds a tag"></select>
+                                @error('producttags')
+                                    <span class="text-danger small d-block mt-1">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+
                     {{-- Options --}}
                     <div class="accordion-item border mb-2 overflow-hidden">
                         <h2 class="accordion-header" id="heading-product-options">
@@ -609,6 +632,9 @@
         background: rgba(108, 117, 125, 0.2);
         color: #212529;
     }
+    .product-tags-select + .select2-container {
+        width: 100% !important;
+    }
 </style>
 @endpush
 
@@ -617,10 +643,46 @@
 {!! JsValidator::formRequest('App\Http\Requests\Backend\ProductRequest', '#product-form') !!}
 <script>
 const AdminProductForm = {
+    syncProductTags() {
+        const $sel = $('#producttags-select');
+        const $hidden = $('#producttags');
+        if (!$sel.length || !$hidden.length) {
+            return;
+        }
+        const vals = $sel.val();
+        if (vals === null || vals === undefined) {
+            return;
+        }
+        const parts = Array.isArray(vals) ? vals : [vals];
+        $hidden.val(parts.map((s) => String(s).trim()).filter(Boolean).join(', '));
+    },
+
+    initProductTags() {
+        const $hidden = $('#producttags');
+        const $sel = $('#producttags-select');
+        if (!$sel.length) {
+            return;
+        }
+        const raw = ($hidden.val() || '').trim();
+        const tags = raw ? raw.split(',').map((s) => s.trim()).filter(Boolean) : [];
+        tags.forEach((t) => {
+            $sel.append(new Option(t, t, true, true));
+        });
+        $sel.select2({
+            tags: true,
+            tokenSeparators: [','],
+            placeholder: $sel.data('placeholder') || 'Add tags…',
+            width: '100%',
+        });
+    },
+
     init() {
+        this.initProductTags();
+
         $('#product-form').on('submit', function (e) {
             e.preventDefault();
             const $form = $(this);
+            AdminProductForm.syncProductTags();
             if (!$form.valid()) {
                 return;
             }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Frontend\ContactFormRequest;
+use App\Http\Requests\Frontend\StoreProductSearchRequest;
 use App\Http\Requests\ServiceSupportRequest;
 use App\Models\Admin;
 use App\Models\News;
@@ -13,6 +14,7 @@ use App\Models\Application;
 use App\Models\Product;
 use App\Models\HomepageReview;
 use App\Models\HomepageSlider;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Pagination\Paginator;
@@ -149,44 +151,55 @@ class IndexController extends Controller
          // exit;
         return view('frontend.applicationdetail',['applicationdetail' => $mainappresults,'appcategories'=>$relatedcategories]);
     }
-    public function StoreProductSearch(Request $request){
+    public function StoreProductSearch(StoreProductSearchRequest $request)
+    {
+        $searchterm = $request->input('search');
+        if ($searchterm === null || $searchterm === '') {
+            return redirect()->route('store');
+        }
 
-		$request->validate(["search" => "required"]);
+        return redirect()->route('store', ['search' => $searchterm]);
+    }
 
-		$item = $request->search;
-		$searchterm = $request->search;
-		// echo "$item";
-                $categories = Category::where('status', '1')->orderBy('name','ASC')->get();
-                $catids=array();
-                $categoriessearch = Category::where('name','LIKE',"%$item%")->orderBy('name','ASC')->select('id','parentid')->get();
-                //print_r($categoriessearch);exit;
-                if($categoriessearch->count()>0){
-                    foreach($categoriessearch as $catgory){
-                        if($catgory->parentid==null){
-                            $subcatid=Category::where('parentid',$catgory->id)->pluck('id')->toArray();
-                            array_push($catids, $catgory->id);
-                            if(count($subcatid)>0)
-                            array_push($catids, $subcatid);
-                        }
-                        else{
-                            array_push($catids, $catgory->id);
-                        }
-                    }
-                }
-                //print_r($catids);exit;
-                if(count($catids)>0)
-		$products = Product::where('productname','LIKE',"%$item%")->orWhereIn('catids', $catids)->orWhere('shortdescription', 'LIKE', '%' . $item . '%')->orWhere('longdescription', 'LIKE', '%' . $item . '%')->paginate(12);
-                else
-		$products = Product::where('productname','LIKE',"%$item%")->orWhere('shortdescription', 'LIKE', '%' . $item . '%')->orWhere('longdescription', 'LIKE', '%' . $item . '%')->paginate(12);
+    /**
+     * Paginated e-store listing filtered by name, tags, SKU, and matching category names.
+     */
+    private function renderEstoreSearchResults(StoreProductSearchRequest $request, string $searchterm)
+    {
+        $categoryIds = $this->estoreCategoryIdsMatchingName($searchterm);
 
-                $products->appends($request->only('search'))->links();
-                $activemaincategoryid=0;
-                $activesubcategoryid=0;
-                $activeindustryid=0;
-        return view('frontend.store',['productlist' => $products,'searchterm'=>$searchterm,'activemaincategoryid' => $activemaincategoryid,'activesubcategoryid' => $activesubcategoryid,'activeindustryid' => $activeindustryid]);
-	//	return view('frontend.store',compact('products','categories','searchterm'));
+        // Full catalog search (active only); default /store listing still excludes catids 96–99.
+        $query = Product::with('favorite')
+            ->where('status', 1);
 
-	} // end method
+        $query->where(function (Builder $outer) use ($searchterm, $categoryIds) {
+            $outer->where(function (Builder $textQuery) use ($searchterm) {
+                $this->applyEstoreTextSearchTokens($textQuery, $searchterm);
+            });
+            if (count($categoryIds) > 0) {
+                $outer->orWhereIn('catids', $categoryIds);
+            }
+        });
+
+        $products = $query->latest()->paginate(12);
+        $products->appends(['search' => $searchterm]);
+
+        foreach ($products as $product) {
+            $this->customerpricing($product);
+        }
+
+        $activemaincategoryid = 0;
+        $activesubcategoryid = 0;
+        $activeindustryid = 0;
+
+        return view('frontend.store', [
+            'productlist' => $products,
+            'searchterm' => $searchterm,
+            'activemaincategoryid' => $activemaincategoryid,
+            'activesubcategoryid' => $activesubcategoryid,
+            'activeindustryid' => $activeindustryid,
+        ]);
+    }
     public function ProductSearch(Request $request){
 
 		$request->validate(["search" => "required"]);
@@ -248,13 +261,25 @@ class IndexController extends Controller
     	Auth::logout();
     	return Redirect()->route('login');
     }
-    public function store(){
-        $activemaincategoryid=0;
-        $activesubcategoryid=0;
-        $activeindustryid=0;
+    public function store(StoreProductSearchRequest $request)
+    {
+        $searchterm = $request->input('search');
+        if ($searchterm !== null && $searchterm !== '') {
+            return $this->renderEstoreSearchResults($request, $searchterm);
+        }
+
+        $activemaincategoryid = 0;
+        $activesubcategoryid = 0;
+        $activeindustryid = 0;
         $catIds = [96, 97, 98, 99];
-        $productlist=Product::with('favorite')->latest()->where('status','1')->whereNotIn('catids', $catIds)->paginate(12);
-        return view('frontend.store',['productlist' => $productlist,'activemaincategoryid' => $activemaincategoryid,'activesubcategoryid' => $activesubcategoryid,'activeindustryid' => $activeindustryid]);
+        $productlist = Product::with('favorite')->latest()->where('status', '1')->whereNotIn('catids', $catIds)->paginate(12);
+
+        return view('frontend.store', [
+            'productlist' => $productlist,
+            'activemaincategoryid' => $activemaincategoryid,
+            'activesubcategoryid' => $activesubcategoryid,
+            'activeindustryid' => $activeindustryid,
+        ]);
     }
     public function demostore(){
         $activemaincategoryid=0;
@@ -596,6 +621,64 @@ private function verifyRecaptcha($recaptchaResponse, $recaptchaSecret)
          // exit;
         return view('frontend.pages.healthcare',['applicationdetail' => $mainappresults,'appcategories'=>$relatedcategories]);
         return view('frontend.pages.industry');
+    }
+
+    /**
+     * E-store search: each whitespace-separated term must match product name, tags, or SKU (not descriptions).
+     * Comma-separated tags in DB still match per-word searches.
+     */
+    private function applyEstoreTextSearchTokens(Builder $query, string $search): void
+    {
+        // Treat commas like spaces so "tag1,tag2" matches DB values such as "tag1, tag2".
+        $normalized = trim(preg_replace('/[\s,]+/u', ' ', trim($search)));
+        $tokens = preg_split('/\s+/u', $normalized, -1, PREG_SPLIT_NO_EMPTY);
+        if (count($tokens) === 0) {
+            $query->whereRaw('0 = 1');
+
+            return;
+        }
+
+        foreach ($tokens as $token) {
+            $like = '%' . addcslashes($token, '%_\\') . '%';
+            $query->where(function (Builder $q) use ($like) {
+                $q->where('productname', 'LIKE', $like)
+                    ->orWhere('producttags', 'LIKE', $like)
+                    ->orWhere('productsku', 'LIKE', $like);
+            });
+        }
+    }
+
+    /**
+     * Category names matching the search phrase (includes subcategories when a parent matches).
+     *
+     * @return int[]
+     */
+    private function estoreCategoryIdsMatchingName(string $phrase): array
+    {
+        if ($phrase === '') {
+            return [];
+        }
+
+        $catids = [];
+        $categoriessearch = Category::where('status', 1)
+            ->where('name', 'LIKE', '%' . addcslashes($phrase, '%_\\') . '%')
+            ->orderBy('name', 'ASC')
+            ->select('id', 'parentid')
+            ->get();
+
+        foreach ($categoriessearch as $category) {
+            if ($category->parentid === null) {
+                $catids[] = (int) $category->id;
+                $subcatIds = Category::where('parentid', $category->id)->pluck('id')->all();
+                foreach ($subcatIds as $sid) {
+                    $catids[] = (int) $sid;
+                }
+            } else {
+                $catids[] = (int) $category->id;
+            }
+        }
+
+        return array_values(array_unique($catids));
     }
 
 }
