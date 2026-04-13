@@ -18,5 +18,22 @@
       <li class="breadcrumb-item"><a href="{{ route('allproductscategory') }}">Product</a></li>
       <li class="breadcrumb-item active" aria-current="page">{{ $productdetails->productname }}</li>
     @endif
+
+    @php $breadcrumbStorePath = request()->path(); @endphp
+    @if($breadcrumbStorePath === 'store' || \Illuminate\Support\Str::startsWith($breadcrumbStorePath, 'store/'))
+      @if($breadcrumbStorePath === 'store')
+        <li class="breadcrumb-item active" aria-current="page">E-Store</li>
+      @else
+        <li class="breadcrumb-item"><a href="{{ route('store') }}">E-Store</a></li>
+        @if(isset($application))
+          <li class="breadcrumb-item active" aria-current="page">{{ $application->applicationname }}</li>
+        @else
+          @php
+            $breadcrumbStoreSub = collect($headersubcategories ?? [])->firstWhere('id', $activesubcategoryid ?? 0);
+          @endphp
+          <li class="breadcrumb-item active" aria-current="page">{{ $breadcrumbStoreSub->name ?? 'Products' }}</li>
+        @endif
+      @endif
+    @endif
   </ol>
 </nav>

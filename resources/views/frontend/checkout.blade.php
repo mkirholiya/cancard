@@ -185,9 +185,23 @@
 
                                 {{-- Items --}}
                                 @foreach($cartitems as $item)
+                                    @php
+                                        $qtyPct = (float) ($item->qty_discount_percent_applied ?? 0);
+                                    @endphp
                                     <div class="d-flex justify-content-between border-bottom py-2 small">
-                                        <div>{{ $item->product->productname }} × {{ $item->qty }}</div>
-                                        <div>{{ formatAmount(($item->product->getCustomerDiscountPrice() ?? $item->product->getCustomerPrice()) * $item->qty) }}</div>
+                                        <div class="min-w-0 pr-2">
+                                            <div>{{ $item->product->productname }} × {{ $item->qty }}</div>
+                                            @if($item->optionname)
+                                                <div class="text-muted small">Option: {{ $item->optionname }}</div>
+                                            @endif
+                                            @if(!empty($item->accessories_label))
+                                                <div class="text-muted small">Accessories: {{ $item->accessories_label }}</div>
+                                            @endif
+                                            @if($qtyPct > 0)
+                                                <div class="small text-success">Volume {{ rtrim(rtrim(number_format($qtyPct, 2, '.', ''), '0'), '.') }}% off</div>
+                                            @endif
+                                        </div>
+                                        <div class="text-right text-nowrap">{{ formatAmount($item->line_subtotal_usd ?? 0) }}</div>
                                     </div>
                                 @endforeach
 

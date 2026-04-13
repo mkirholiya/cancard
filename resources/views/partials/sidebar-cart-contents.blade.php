@@ -4,32 +4,13 @@
         ->where('sessionid', Session::getId())
         ->get();
 
-    $subtotal = 0;
+    \App\Services\ProductLinePricingService::hydrateAndAttachLinePricing($cartItems, auth()->guest());
+
+    $subtotal = 0.0;
     foreach ($cartItems as $item) {
-        // Get the specific option for this cart item
-        $optionPrice = 0;
-        if ($item->optionid) {
-            $productOption = \App\Models\Productoptions::find($item->optionid);
-            if ($productOption) {
-                $optionPrice = $productOption->price;
-            }
-        }
-
-        if (!auth()->check()) {
-            $basePrice = !empty($item->product->price) ? $item->product->price : $item->product->discountprice;
-            $displayPrice = $basePrice + $optionPrice;
-        } else {
-            $displayPrice = $item->product->getCustomerDiscountPrice() ?: $item->product->getCustomerPrice();
-            // Add option price to customer price
-            if ($optionPrice > 0) {
-                $displayPrice = $displayPrice + $optionPrice;
-            }
-        }
-        $subtotal += $displayPrice * $item->qty;
+        $subtotal += (float) ($item->line_subtotal_usd ?? 0);
     }
-    $subtotal = $subtotal ?? 0;
 
-    // Check for coupon
     $totalamount = $subtotal;
     $discount_amount = 0;
     $coupon_name = '';
@@ -46,28 +27,7 @@
     <div class="flex-grow-1 mt-3" style="max-height: 200px; overflow-y: auto;">
         @foreach ($cartItems as $item)
             @php
-                // Get the specific option for this cart item
-                $optionPrice = 0;
-                $optionDiscountPrice = 0;
-                if ($item->optionid) {
-                    $productOption = \App\Models\Productoptions::find($item->optionid);
-                    if ($productOption) {
-                        $optionPrice = $productOption->price;
-                        $optionDiscountPrice = $productOption->discountprice ?: $productOption->price;
-                    }
-                }
-
-                if (!auth()->check()) {
-                    $basePrice = !empty($item->product->price) ? $item->product->price : $item->product->discountprice;
-                    $displayPrice = $basePrice + $optionPrice;
-                } else {
-                    $displayPrice = $item->product->getCustomerDiscountPrice() ?: $item->product->getCustomerPrice();
-                    // Add option price to customer price
-                    if ($optionPrice > 0) {
-                        $displayPrice = $displayPrice + $optionPrice;
-                    }
-                }
-                $lineTotal = $displayPrice * $item->qty;
+                $qtyPct = (float) ($item->qty_discount_percent_applied ?? 0);
             @endphp
 
             <div class="media{{ $loop->last ? '': ' border-bottom mb-3' }}" data-cartproduct="{{ $item->product->id }}">
@@ -79,8 +39,8 @@
                     <div class="d-flex justify-content-between">
                         <a href="{{ url('product/' . $item->product->slug) }}" class="mb-1 small pr-4 cart-item-text">
                             {{ $item->product->productname }}
-                            @if ($item->optionid && isset($productOption))
-                                <br><small class="text-muted">{{ $productOption->optionname }}</small>
+                            @if ($item->optionname)
+                                <br><small class="text-muted">{{ $item->optionname }}</small>
                             @endif
                         </a>
                         <div class="d-flex align-items-center flex-shrink-0">
@@ -96,9 +56,13 @@
                     </div>
                     <div class="d-flex align-items-center justify-content-between pb-2">
                         <div class="small text-success">
-                            {{ formatAmount($displayPrice) }}
+                            {{ formatAmount($item->unit_price_effective ?? 0) }}
                             <i class="fa fa-times"></i> {{ $item->qty }}
+                            @if($qtyPct > 0)
+                                <div class="text-muted" style="font-size:0.75rem;">Volume {{ rtrim(rtrim(number_format($qtyPct, 2, '.', ''), '0'), '.') }}% off</div>
+                            @endif
                         </div>
+                        <strong class="small">{{ formatAmount($item->line_subtotal_usd ?? 0) }}</strong>
                     </div>
                 </div>
             </div>

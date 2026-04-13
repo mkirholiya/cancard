@@ -2,54 +2,69 @@
     Expects $productdetails (Product model).
     Rows backed by settings are omitted when admin text is empty (icon + copy hidden).
 --}}
-@php
-    use App\Services\ShopFulfillmentMessages;
-    $deliveryLine = ShopFulfillmentMessages::deliveryLineForProductOrNull($productdetails);
-    $secureLine = ShopFulfillmentMessages::securePaymentsOrNull();
-    $warrantyLine = ShopFulfillmentMessages::warrantyOrNull();
-@endphp
-<div class="card h-100 rounded-md product-delivery-options-card mb-3">
-    <div class="card-body small text-muted">
-        <h6 class="text-dark font-weight-bold mb-3">Delivery options</h6>
-        <ul class="list-unstyled mb-0 product-delivery-options-card__list">
+@isset($productdetails)
+    @php
+        $deliveryLine = \App\Services\ShopFulfillmentMessages::deliveryLineForProductOrNull($productdetails);
+        $secureLine = \App\Services\ShopFulfillmentMessages::securePaymentsOrNull();
+        $warrantyLine = \App\Services\ShopFulfillmentMessages::warrantyOrNull();
+    @endphp
+    <div class="product-delivery-options-card card border-0 shadow-sm mb-3" role="region"
+        aria-labelledby="product-delivery-options-heading">
+        <div class="product-delivery-options-card__head card-body py-2 px-3 border-bottom">
+            <h2 class="h6 mb-0 font-weight-bold text-dark d-flex align-items-center" id="product-delivery-options-heading">
+                <span
+                    class="product-delivery-options-card__title-icon rounded-circle d-inline-flex align-items-center justify-content-center mr-2 text-white bg-primary"
+                    aria-hidden="true">
+                    <i class="mdi mdi-truck-outline"></i>
+                </span>
+                Delivery options
+            </h2>
+            <p class="small text-muted mb-0 mt-2">Shipping, secure checkout, and availability for this product.</p>
+        </div>
+        <ul class="list-group list-group-flush product-delivery-options-card__list mb-0" role="list">
             @if ($deliveryLine !== null)
-                <li class="d-flex mb-3 product-delivery-options-card__row">
-                    <span class="text-secondary mt-0 mr-2 product-delivery-options-card__icon" aria-hidden="true">
-                        <i class="mdi mdi-truck-delivery-outline" aria-hidden="true"></i>
+                <li class="list-group-item d-flex align-items-start py-2 px-3">
+                    <span class="product-delivery-options-card__row-icon text-secondary mr-3 flex-shrink-0"
+                        aria-hidden="true">
+                        <i class="mdi mdi-truck-delivery-outline"></i>
                     </span>
-                    <span>{{ $deliveryLine }}</span>
+                    <span class="small text-muted">{{ $deliveryLine }}</span>
                 </li>
             @endif
             @if ($secureLine !== null)
-                <li class="d-flex mb-3 product-delivery-options-card__row">
-                    <span class="text-secondary mt-0 mr-2 product-delivery-options-card__icon" aria-hidden="true">
-                        <i class="mdi mdi-lock-outline" aria-hidden="true"></i>
+                <li class="list-group-item d-flex align-items-start py-2 px-3">
+                    <span class="product-delivery-options-card__row-icon text-secondary mr-3 flex-shrink-0"
+                        aria-hidden="true">
+                        <i class="mdi mdi-lock-outline"></i>
                     </span>
-                    <span>{{ $secureLine }}</span>
+                    <span class="small text-muted">{{ $secureLine }}</span>
                 </li>
             @endif
-            <li class="d-flex mb-3 product-delivery-options-card__row product-delivery-options-card__row--stock">
-                <span class="text-secondary mt-0 mr-2 product-delivery-options-card__icon" aria-hidden="true">
-                    <i class="fas fa-box"></i>
+            <li
+                class="list-group-item d-flex align-items-start py-2 px-3 product-delivery-options-card__row product-delivery-options-card__row--stock">
+                <span class="product-delivery-options-card__row-icon text-secondary mr-3 flex-shrink-0"
+                    aria-hidden="true">
+                    <i class="mdi mdi-package-variant"></i>
                 </span>
-                <span>
+                <span class="small text-muted">
                     @if ($productdetails->isOutOfStock())
-                        <span class="text-danger">Out of stock</span>
+                        <span class="text-danger font-weight-bold">Out of stock</span>
                     @elseif ($productdetails->isStockTracked() && (int) $productdetails->stock_quantity === 0 && $productdetails->allowsBackorders())
-                        <span class="text-info">Out of stock (temporarily)</span>
+                        <span class="text-info font-weight-bold">Out of stock (temporarily)</span>
                     @else
-                        <span class="text-success">In stock</span>
+                        <span class="text-success font-weight-bold">In stock</span>
                     @endif
                 </span>
             </li>
             @if ($warrantyLine !== null)
-                <li class="d-flex mb-3 product-delivery-options-card__row">
-                    <span class="text-secondary mt-0 mr-2 product-delivery-options-card__icon" aria-hidden="true">
-                        <i class="mdi mdi-shield-check-outline" aria-hidden="true"></i>
+                <li class="list-group-item d-flex align-items-start py-2 px-3">
+                    <span class="product-delivery-options-card__row-icon text-secondary mr-3 flex-shrink-0"
+                        aria-hidden="true">
+                        <i class="mdi mdi-shield-check-outline"></i>
                     </span>
-                    <span>{{ $warrantyLine }}</span>
+                    <span class="small text-muted">{{ $warrantyLine }}</span>
                 </li>
             @endif
         </ul>
     </div>
-</div>
+@endisset

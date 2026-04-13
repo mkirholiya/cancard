@@ -24,7 +24,9 @@ class ProductRequest extends FormRequest
             'productname' => 'required|string|max:255',
             'status' => 'required',
             'slug' => ['required', 'string', 'max:255', $slugRule],
-            'price' => 'required|integer|min:0',
+            'price' => 'required|numeric|min:0',
+            'discountprice' => 'nullable|numeric|min:0',
+            'hideprice' => 'nullable|in:0,1',
             'weight' => 'nullable|numeric|min:0',
             'length' => 'nullable|numeric|min:0',
             'width' => 'nullable|numeric|min:0',
@@ -60,7 +62,8 @@ class ProductRequest extends FormRequest
             'slug.required' => 'Please enter product slug.',
             'slug.unique' => 'This slug is already taken.',
             'price.required' => 'Please enter price.',
-            'price.integer' => 'Price must be a whole number.',
+            'price.numeric' => 'Price must be a valid number.',
+            'discountprice.numeric' => 'Discount price must be a valid number.',
         ];
     }
 }

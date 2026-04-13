@@ -1307,12 +1307,6 @@ button[data-lang].locale.active::after {
   border-bottom: 1px solid #eef2f7;
 }
 
-.product-accessory-group__num {
-  color: #045fac;
-  font-weight: 700;
-  margin-right: 0.25rem;
-}
-
 .product-accessory-group__title {
   letter-spacing: -0.01em;
   line-height: 1.35;
@@ -1340,8 +1334,8 @@ button[data-lang].locale.active::after {
 }
 
 .product-accessory-pill-slider.slick-initialized {
-  padding: 0 1.75rem;
-  margin: 0 -0.15rem;
+  padding: 0;
+  margin: 0;
 }
 
 .product-accessory-pill-slider .slick-list {
@@ -1361,7 +1355,14 @@ button[data-lang].locale.active::after {
 }
 
 .product-accessory-pill-slider .slick-slide > div {
+  display: flex;
+  align-items: stretch;
   height: 100%;
+}
+
+.product-accessory-pill-slider .slick-slide > div > .product-accessory-pill--radio {
+  flex: 1 1 auto;
+  align-self: stretch;
 }
 
 .product-accessory-slider-btn {
@@ -1446,12 +1447,15 @@ button[data-lang].locale.active::after {
 }
 
 .product-accessory-pill--radio {
-  display: block;
-  max-width: 15rem;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  max-width: 16rem;
+  min-height: 3.35rem;
   cursor: pointer;
   border: 2px solid #e2e8f0;
   border-radius: 0.5rem;
-  padding: 0.45rem 0.55rem;
+  padding: 0.4rem 0.5rem;
   background: #fff;
   transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, transform 0.12s ease;
   box-sizing: border-box;
@@ -1472,6 +1476,11 @@ button[data-lang].locale.active::after {
 
 .product-accessory-pill__inner {
   gap: 0;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  min-height: 2.75rem;
 }
 
 .product-accessory-pill__thumb-wrap {
@@ -1480,16 +1489,12 @@ button[data-lang].locale.active::after {
   justify-content: center;
   width: 2.75rem;
   height: 2.75rem;
+  flex: 0 0 2.75rem;
   border: 1px solid #e5e7eb;
-  border-radius: 0.4rem;
+  border-radius: 0.35rem;
   background: #fff;
   padding: 2px;
-}
-
-.product-accessory-pill__thumb-wrap--placeholder {
-  background: #f8fafc;
-  color: #94a3b8;
-  font-size: 1.1rem;
+  box-sizing: border-box;
 }
 
 .product-accessory-pill__img {
@@ -1499,6 +1504,7 @@ button[data-lang].locale.active::after {
   width: auto;
   height: auto;
   object-fit: contain;
+  cursor: zoom-in;
 }
 
 .product-accessory-pill__name {
@@ -1565,19 +1571,43 @@ button[data-lang].locale.active::after {
   user-select: none;
 }
 
-/* Product detail — delivery options card (Bootstrap + rounded-md) */
-.rounded-md {
-  border-radius: 0.375rem !important;
-}
-
-.product-delivery-options-card__icon {
+/* Product detail — delivery options card (matches volume Offers card) */
+.product-delivery-options-card__title-icon {
+  width: 2rem;
+  height: 2rem;
+  font-size: 1rem;
   flex-shrink: 0;
-  width: 1.25rem;
-  text-align: center;
 }
 
-.product-delivery-options-card__list > li:last-child {
-  margin-bottom: 0 !important;
+.product-delivery-options-card__row-icon {
+  flex-shrink: 0;
+  width: 1.375rem;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.product-delivery-options-card__row-icon .mdi {
+  font-size: 1.125rem;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.ps-page--product1 .product-delivery-options-card,
+.metal-tag-detail-page .product-delivery-options-card {
+  border-radius: 12px !important;
+  border: 1px solid #e5e7eb !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  overflow:hidden;
+}
+
+.ps-page--product1 .product-delivery-options-card__head,
+.metal-tag-detail-page .product-delivery-options-card__head {
+  border-color: #eef2f7 !important;
+}
+
+.ps-page--product1 .product-delivery-options-card .list-group-item,
+.metal-tag-detail-page .product-delivery-options-card .list-group-item {
+  border-color: #f1f5f9;
 }
 
 /* Metal tag product detail — circular share buttons (MDI, matches PDP) */
@@ -1620,8 +1650,3 @@ button[data-lang].locale.active::after {
   line-height: 1;
 }
 
-.ps-page--product1 .product-delivery-options-card__icon .mdi,
-.metal-tag-detail-page .product-delivery-options-card__icon .mdi {
-  font-size: 1.125rem;
-  line-height: 1;
-}

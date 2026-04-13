@@ -15,14 +15,11 @@
                     {{ $item->product->productname }}
                 </a>
                 <p class="ps-product__meta">
-                    <span class="ps-product__price">
-                        @if ($item->product->getCustomerDiscountPrice())
-                            {{ formatAmount($item->product->getCustomerDiscountPrice()) }}
-                        @else
-                            {{ formatAmount($item->product->getCustomerPrice()) }}
-                        @endif
-                    </span>
+                    <span class="ps-product__price">{{ formatAmount($item->unit_price_effective ?? 0) }}</span>
                     <span> <i class="fa fa-times"></i> {{ $item->qty }}</span>
+                    @if((float)($item->qty_discount_percent_applied ?? 0) > 0)
+                        <span class="d-block small text-success" style="font-size:0.75rem;">Volume off · {{ formatAmount($item->line_subtotal_usd ?? 0) }}</span>
+                    @endif
                 </p>
             </div>
             <div class="d-flex flex-column align-items-end ml-1">
@@ -44,9 +41,8 @@
 @if(count($cartItems) > 0)
 <div class="ps-cart__footer">
     <div class="ps-cart__total">
-        <p>Total:<span>{{ formatAmount($cartItems->sum(function($item) {
-            $price = $item->product->getCustomerDiscountPrice() ?: $item->product->getCustomerPrice();
-            return $price * $item->qty;
+        <p>Total:<span>{{ formatAmount($cartItems->sum(function ($item) {
+            return (float) ($item->line_subtotal_usd ?? 0);
         })) }}</span></p>
     </div>
     <div class="ps-cart__action">

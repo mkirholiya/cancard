@@ -17,6 +17,7 @@ use App\Models\Address;
 use App\Models\Country;
 use Auth;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
@@ -24,7 +25,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Exceptions\InsufficientStockException;
 use App\Jobs\SendOrderEmailJob;
-use App\Services\CartLineHydrationService;
 use App\Services\GooglePlaceService;
 use App\Services\InventoryService;
 use App\Services\ProductAccessoryService;
@@ -249,16 +249,15 @@ class CheckoutController extends Controller
     /**
      * Get cart subtotal without instantiating CartController
      */
-    private function getCartSubTotal()
+    /**
+     * @param Collection|null $hydratedCartItems Lines from getCartItems() (with line_subtotal_usd). Omit to load cart.
+     */
+    private function getCartSubTotal(?Collection $hydratedCartItems = null): float
     {
-        $sessionid = Session::getId();
-        $cartitems = Cart::with('product')->where('sessionid', $sessionid)->get();
-
-        $subtotalamount = 0;
-        foreach ($cartitems as $item) {
-            CartLineHydrationService::hydrateSaleLine($item);
-            $pf = ProductLinePricingService::computeForHydratedLine($item, false);
-            $subtotalamount += $pf['line_subtotal_usd'];
+        $items = $hydratedCartItems ?? $this->getCartItems();
+        $subtotalamount = 0.0;
+        foreach ($items as $item) {
+            $subtotalamount += (float) ($item->line_subtotal_usd ?? 0);
         }
 
         return $subtotalamount;
@@ -471,9 +470,7 @@ class CheckoutController extends Controller
         $sessionid = Session::getId();
         $cartitems = Cart::with('product')->where('sessionid', $sessionid)->get();
 
-        foreach ($cartitems as $item) {
-            CartLineHydrationService::hydrateSaleLine($item);
-        }
+        ProductLinePricingService::hydrateAndAttachLinePricing($cartitems, Auth::guest());
 
         return $cartitems;
     }
@@ -491,7 +488,7 @@ class CheckoutController extends Controller
         }
 
         $customerdata = Auth::user();
-        $cartSubTotal = $this->getCartSubTotal();
+        $cartSubTotal = $this->getCartSubTotal($cartitems);
 
         // Build cart totals with coupon handling
         if (Session::has('coupon')) {
@@ -615,7 +612,7 @@ class CheckoutController extends Controller
                     ]);
                 }
 
-                $subtotal = $this->getCartSubTotal();
+                $subtotal = $this->getCartSubTotal($cartItems);
                 if ($subtotal <= 0) {
                     return response()->json([
                         'success' => false,
@@ -848,18 +845,17 @@ class CheckoutController extends Controller
                 | Order items
                 ------------------------------*/
                 $orderItemsData = [];
-                foreach ($this->getCartItems() as $item) {
-                    CartLineHydrationService::hydrateSaleLine($item);
-                    $pf = ProductLinePricingService::computeForHydratedLine($item, false);
+                foreach ($cartItems as $item) {
+                    $pct = (float) ($item->qty_discount_percent_applied ?? 0);
                     OrderItem::create([
                         'order_id'    => $orderId,
                         'product_id'  => $item->productid,
                         'productname' => $item->product->productname,
                         'optionname'  => $item->optionname,
                         'qty'         => $item->qty,
-                        'price'       => $pf['unit_price_effective'],
-                        'qty_discount_percent' => $pf['qty_discount_percent'] > 0 ? $pf['qty_discount_percent'] : null,
-                        'unit_price_before_qty_discount' => $pf['qty_discount_percent'] > 0 ? $pf['unit_price_before_qty_discount'] : null,
+                        'price'       => $item->unit_price_effective,
+                        'qty_discount_percent' => $pct > 0 ? $pct : null,
+                        'unit_price_before_qty_discount' => $pct > 0 ? $item->unit_price_before_qty_discount : null,
                         'accessories_json' => ProductAccessoryService::buildOrderSnapshot(
                             (int) $item->productid,
                             $item->accessories_json

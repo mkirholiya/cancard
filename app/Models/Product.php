@@ -106,6 +106,22 @@ class Product extends Model
     }
 
     /**
+     * Admin number input display — decimal cast otherwise shows "1000.0000".
+     */
+    public static function formatUnitMultiplierInput($value): string
+    {
+        if ($value === null || $value === '') {
+            return '1';
+        }
+        $m = (float) $value;
+        if (abs($m - round($m)) < 0.0000001) {
+            return (string) (int) round($m);
+        }
+
+        return rtrim(rtrim(number_format($m, 4, '.', ''), '0'), '.');
+    }
+
+    /**
      * Static label for listing / product detail only (not cart-dependent), e.g. "5,000 pcs / unit".
      */
     public function unitPackagingLabel(): ?string

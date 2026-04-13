@@ -190,7 +190,9 @@ class ProductController extends Controller
           'productqty'     => $request->productqty,
           'stock_quantity' => is_numeric($request->stock_quantity) ? (int) $request->stock_quantity : null,
           'unit_multiplier' => $unitMultiplier,
-          'qty_discount_tiers' => $this->normalizeQtyDiscountTiersForStorage($request),
+          'qty_discount_tiers' => ($qtyTiers = $this->normalizeQtyDiscountTiersForStorage($request)) !== null
+              ? json_encode($qtyTiers)
+              : null,
           'allow_backorders' => $request->boolean('allow_backorders', true),
           'discountprice'  => $request->discountprice,
           'hideprice'      => $request->input('hideprice', 0),
@@ -349,7 +351,7 @@ class ProductController extends Controller
         $unitMultiplier = ($unitMultRaw === null || $unitMultRaw === '') ? 1.0 : (float) $unitMultRaw;
         $unitMultiplier = max(0.0001, min(999999.0, $unitMultiplier));
 
-        Product::findorfail($productid)->update([
+        $updatePayload = [
           'productname'    => $request->productname,
           'slug'           => $request->slug,
           'price'          => $request->price,
@@ -357,9 +359,7 @@ class ProductController extends Controller
           'productsku'     => $request->productsku,
           'productqty'     => $request->productqty,
           'stock_quantity' => is_numeric($request->stock_quantity) ? (int) $request->stock_quantity : null,
-          'unit_multiplier' => $unitMultiplier,
-          'qty_discount_tiers' => $this->normalizeQtyDiscountTiersForStorage($request),
-          'allow_backorders' => $request->boolean('allow_backorders', true),
+          'allow_backorders' => $request->boolean('allow_backorders'),
           'discountprice'  => $request->discountprice,
           'rplist'         => $relatedproductlist,
           'applications'   => $applications,
@@ -385,8 +385,12 @@ class ProductController extends Controller
           'length'=>$request->length,
           'width'=>$request->width,
           'height'=>$request->height,
-          'size_unit'=>$request->size_unit
-        ]);
+          'size_unit'=>$request->size_unit,
+          'unit_multiplier' => $unitMultiplier,
+          'qty_discount_tiers' => $this->normalizeQtyDiscountTiersForStorage($request),
+        ];
+
+        Product::findorfail($productid)->update($updatePayload);
 
 
       if(isset($request['removeimages'])){
@@ -904,9 +908,12 @@ class ProductController extends Controller
     }
 
     /**
-     * @return string|null JSON string for DB json column
+     * Parsed tiers for the JSON column. Return an array (not JSON string): Product casts
+     * qty_discount_tiers as array — passing a pre-encoded string into update() double-encodes and breaks saves.
+     *
+     * @return array<int, array{min_qty: int, percent: float}>|null
      */
-    protected function normalizeQtyDiscountTiersForStorage(ProductRequest $request): ?string
+    protected function normalizeQtyDiscountTiersForStorage(ProductRequest $request): ?array
     {
         $tiers = $request->input('qty_discount_tiers', []);
         if (!is_array($tiers)) {
@@ -928,7 +935,7 @@ class ProductController extends Controller
             return $a['min_qty'] <=> $b['min_qty'];
         });
 
-        return empty($out) ? null : json_encode($out);
+        return empty($out) ? null : $out;
     }
 
     public function deleteproductoption($id){

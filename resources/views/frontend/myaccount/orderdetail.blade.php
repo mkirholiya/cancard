@@ -194,7 +194,17 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                                                     <span class="od-qty-badge">{{ $item->qty }}</span>
                                                 </td>
                                                 <td class="text-right" style="color:#74788d;">
-                                                    {{ formatAmount($item->price) }}
+                                                    @php
+                                                        $oiPct = (float) ($item->qty_discount_percent ?? 0);
+                                                        $oiBefore = isset($item->unit_price_before_qty_discount) ? (float) $item->unit_price_before_qty_discount : 0.0;
+                                                    @endphp
+                                                    @if($oiPct > 0 && $oiBefore > 0)
+                                                        <div class="small text-muted text-decoration-line-through">{{ formatAmount($oiBefore) }}</div>
+                                                        <div>{{ formatAmount($item->price) }}</div>
+                                                        <div class="small text-success">Volume {{ rtrim(rtrim(number_format($oiPct, 2, '.', ''), '0'), '.') }}% off</div>
+                                                    @else
+                                                        {{ formatAmount($item->price) }}
+                                                    @endif
                                                 </td>
                                                 <td class="text-right" style="font-weight:700; color:#1a2332;">
                                                     {{ formatAmount($item->price * $item->qty) }}

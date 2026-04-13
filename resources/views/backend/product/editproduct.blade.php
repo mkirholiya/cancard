@@ -81,14 +81,14 @@
 
                                 <div class="row g-3 mt-1">
                                     <div class="col-6 col-lg-2">
-                                        <label for="price" class="form-label">Price <span class="text-muted">(USD)</span></label>
+                                        <label for="price" class="form-label">Price</label>
                                         <input name="price" type="text" class="form-control" id="price" value="{{ $product->price }}">
                                         @error('price')
                                             <span class="text-danger small d-block mt-1">{{ $message }}</span>
                                         @enderror
                                     </div>
                                     <div class="col-6 col-lg-2">
-                                        <label for="discountprice" class="form-label">Discount</label>
+                                        <label for="discountprice" class="form-label">Discount Price</label>
                                         <input name="discountprice" type="text" class="form-control" id="discountprice" value="{{ $product->discountprice }}">
                                         @error('discountprice')
                                             <span class="text-danger small d-block mt-1">{{ $message }}</span>
@@ -113,9 +113,29 @@
                                     </div>
                                     <div class="col-12 col-lg-3">
                                         <label for="stock_quantity" class="form-label">Stock <span class="text-muted small fw-normal">(blank = unlimited)</span></label>
-                                        <input name="stock_quantity" type="number" min="0" class="form-control" id="stock_quantity"
-                                            value="{{ old('stock_quantity', $product->stock_quantity) }}" placeholder="e.g. 100">
-                                        <div class="mt-1">
+                                        <div class="input-group">
+                                            <span class="input-group-text" title="Quantity on hand"><i class="mdi mdi-package-variant" aria-hidden="true"></i></span>
+                                            <input name="stock_quantity" type="number" min="0" class="form-control" id="stock_quantity"
+                                                value="{{ old('stock_quantity', $product->stock_quantity) }}" placeholder="e.g. 100"
+                                                aria-describedby="stock_quantity_help">
+                                        </div>
+                                        @php
+                                            $allowBackordersOld = old('allow_backorders');
+                                            if ($allowBackordersOld === null) {
+                                                $allowBackordersChecked = $product->allow_backorders !== false;
+                                            } else {
+                                                $allowBackordersChecked = (string) $allowBackordersOld === '1' || $allowBackordersOld === true || $allowBackordersOld === 1;
+                                            }
+                                        @endphp
+                                        <input type="hidden" name="allow_backorders" value="0">
+                                        <div class="form-check mt-2">
+                                            <input type="checkbox" name="allow_backorders" id="allow_backorders" value="1" class="form-check-input" {{ $allowBackordersChecked ? 'checked' : '' }}>
+                                            <label class="form-check-label small" for="allow_backorders">Allow backorders </label>
+                                        </div>
+                                        @error('allow_backorders')
+                                            <span class="text-danger small d-block mt-1">{{ $message }}</span>
+                                        @enderror
+                                        <div class="mt-1" id="stock_quantity_help">
                                             @if(!is_null($product->stock_quantity))
                                                 @if($product->stock_quantity === 0)
                                                     <span class="badge bg-danger">Out of stock</span>
@@ -125,7 +145,6 @@
                                                     <span class="badge bg-success">In stock ({{ $product->stock_quantity }})</span>
                                                 @endif
                                             @else
-                                                <span class="badge bg-secondary">Tracking off</span>
                                             @endif
                                         </div>
                                     </div>
@@ -138,6 +157,14 @@
                                             @endforeach
                                         </select>
                                         @error('vendorid')
+                                            <span class="text-danger small d-block mt-1">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                    <div class="col-6 col-lg-4">
+                                        <label for="unit_multiplier" class="form-label">Items per unit</label>
+                                        <input type="number" name="unit_multiplier" id="unit_multiplier" step="1" min="1" max="999999" class="form-control"
+                                            value="{{ \App\Models\Product::formatUnitMultiplierInput(old('unit_multiplier', $product->unit_multiplier)) }}">
+                                        @error('unit_multiplier')
                                             <span class="text-danger small d-block mt-1">{{ $message }}</span>
                                         @enderror
                                     </div>
@@ -223,7 +250,7 @@
 
                                 <div class="row g-3 mt-3 align-items-start">
                                     <div class="col-md-5">
-                                        <label for="productimage" class="form-label">Replace main image</label>
+                                        <label for="productimage" class="form-label">Featured image</label>
                                         <input class="form-control" type="file" id="productimage" name="productimage" accept="image/*">
                                     </div>
                                     <div class="col-md-3">
@@ -243,6 +270,22 @@
                                         @enderror
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item border mb-2 overflow-hidden">
+                        <h2 class="accordion-header" id="heading-product-level-discount">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-level-discount" aria-expanded="false" aria-controls="collapse-product-level-discount">
+                                <span class="d-flex align-items-center gap-2">
+                                    <i class="mdi mdi-percent-outline text-primary"></i>
+                                    <span>Product level discount</span>
+                                </span>
+                            </button>
+                        </h2>
+                        <div id="collapse-product-level-discount" class="accordion-collapse collapse" aria-labelledby="heading-product-level-discount">
+                            <div class="accordion-body p-4">
+                                @include('backend.product.partials.product-level-discount', ['product' => $product])
                             </div>
                         </div>
                     </div>
@@ -684,8 +727,34 @@ const AdminProductForm = {
         });
     },
 
+    initQtyDiscountTiers() {
+        const $tb = $('#qty-discount-tiers-tbody');
+        if (!$tb.length) {
+            return;
+        }
+        let nextIdx = $tb.find('tr').length;
+        $('#js-add-qty-tier').on('click', function () {
+            const row = '<tr class="qty-discount-tier-row">' +
+                '<td><input type="number" name="qty_discount_tiers[' + nextIdx + '][min_qty]" class="form-control form-control-sm tier-min-qty" min="1" step="1" value="" placeholder="e.g. 10"></td>' +
+                '<td><input type="number" name="qty_discount_tiers[' + nextIdx + '][percent]" class="form-control form-control-sm tier-percent" min="0" max="100" step="0.01" value="" placeholder="e.g. 5"></td>' +
+                '<td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger js-remove-qty-tier" title="Remove tier">&times;</button></td>' +
+                '</tr>';
+            nextIdx += 1;
+            $tb.append(row);
+        });
+        $(document).on('click', '.js-remove-qty-tier', function () {
+            const $rows = $tb.find('tr');
+            if ($rows.length <= 1) {
+                $(this).closest('tr').find('input').val('');
+                return;
+            }
+            $(this).closest('tr').remove();
+        });
+    },
+
     init() {
         this.initProductTags();
+        this.initQtyDiscountTiers();
 
         $('#product-form').on('submit', function (e) {
             e.preventDefault();

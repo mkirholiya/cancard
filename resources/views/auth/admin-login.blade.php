@@ -97,7 +97,6 @@
         }
         .admin-login-footer {
             text-align: center;
-            padding: 0 1.75rem 1.5rem;
             border-top: 1px solid #f1f3f5;
             margin: 0 -1.75rem;
             padding-top: 1rem;

@@ -56,6 +56,10 @@ Route::middleware(['auth:sanctum,web', 'verified'])->get('/dashboard', function 
     return view('dashboard');
 })->name('dashboard');
 
+Route::get('/news', function () {
+    return redirect('/blog', 301);
+})->name('news');
+
 Route::get('/new', [IndexController::class, 'new'])->name('new');
 Route::get('/about-us', [IndexController::class, 'about'])->name('aboutus');
 Route::view('/about', 'frontend.pages.about')->name('about');

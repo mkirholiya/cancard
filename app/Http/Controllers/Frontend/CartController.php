@@ -54,6 +54,8 @@ class CartController extends Controller
             ->where('sessionid', $sessionid)
             ->get();
 
+        ProductLinePricingService::hydrateAndAttachLinePricing($cartItems, Auth::guest());
+
         $cartCount = $cartItems->sum('qty');
         $html = view('frontend.partials.mini_cart', compact('cartItems'))->render();
 

@@ -12,6 +12,23 @@ use App\Models\Product;
 class ProductLinePricingService
 {
     /**
+     * Hydrate each cart line (options, customer pricing, accessories) and attach tier-aware USD fields.
+     *
+     * @param iterable<int, Cart> $items
+     */
+    public static function hydrateAndAttachLinePricing(iterable $items, bool $isGuest): void
+    {
+        foreach ($items as $item) {
+            CartLineHydrationService::hydrateSaleLine($item);
+            $pf = self::computeForHydratedLine($item, $isGuest);
+            $item->line_subtotal_usd = $pf['line_subtotal_usd'];
+            $item->unit_price_effective = $pf['unit_price_effective'];
+            $item->qty_discount_percent_applied = $pf['qty_discount_percent'];
+            $item->unit_price_before_qty_discount = $pf['unit_price_before_qty_discount'];
+        }
+    }
+
+    /**
      * @return array{
      *   unit_price_before_qty_discount: float,
      *   qty_discount_percent: float,

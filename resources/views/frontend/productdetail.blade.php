@@ -80,13 +80,16 @@
             ? \App\Services\ShopFulfillmentMessages::backorderDeliveryOrNull()
             : null;
     @endphp
-    <div class="container pt-4 pb-5">
+    <div class="container pt-3 pb-5">
         <div class="myprocancard mainheader">
             <div class="ps-page--product ps-page--product1">
                 <div class="container">
                     <div class="ps-page__content">
                         <div class="row">
                             <div class="col-12 col-md-12">
+                                <div class="product-detail-breadcrumb mb-3">
+                                    @include('frontend.body.breadcrumbs')
+                                </div>
                                 <div class="ps-product--detail bg-white rounded product-detail-has-sticky-gallery {{ $productHasAccessoryGroups ? 'product-detail--has-accessories' : '' }}">
                                     <div class="row product-detail-main-row">
                                         <div class="col-12 col-xl-4 product-detail-gallery-col">
@@ -187,7 +190,6 @@
                                             <div class="row align-items-start">
                                                 <div class="col-12 col-lg-12 pr-lg-3">
                                                     <div class="ps-product__info">
-                                                @include('frontend.body.breadcrumbs')
                                                 <h1 class="h2 font-weight-bold p-0 text-primary mb-2">{{ $productdetails->productname }}</h1>
 
                                                 <div class="show_rating mb-3" role="button" style="font-size: 24px !important;">
@@ -346,18 +348,11 @@
                                                         @endif
 
                                                         @php
-                                                            $tiersPdp = $productdetails->qty_discount_tiers ?? [];
                                                             $unitPackLabel = $productdetails->unitPackagingLabel();
                                                         @endphp
-                                                        @if (is_array($tiersPdp) && count($tiersPdp) > 0)
-                                                            <ul class="small text-muted mb-2 pl-3 product-qty-tier-list" role="list">
-                                                                @foreach ($tiersPdp as $t)
-                                                                    @if (is_array($t) && !empty($t['min_qty']) && isset($t['percent']))
-                                                                        <li>Buy {{ (int) $t['min_qty'] }}+ — {{ rtrim(rtrim(number_format((float) $t['percent'], 2, '.', ''), '0'), '.') }}% off this line&rsquo;s unit price</li>
-                                                                    @endif
-                                                                @endforeach
-                                                            </ul>
-                                                        @endif
+                                                        @include('frontend.partials.product-volume-offers', [
+                                                            'productdetails' => $productdetails,
+                                                        ])
                                                         @if ($unitPackLabel)
                                                             <p class="small text-muted mb-2 product-unit-pack-label" role="note">{{ $unitPackLabel }}</p>
                                                         @endif
@@ -626,6 +621,7 @@
 @endsection
 @push('scripts')
     <script src="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/magnific-popup.js/1.1.0/jquery.magnific-popup.min.js"></script>
     @php
         $productDetailGalleryIdToSlideIndex = [];
         $__pdSlide = 0;
@@ -730,13 +726,92 @@
                 this.initQtyStockCap();
                 this.initAccessoriesJson();
                 this.initAccessoryPillSliders();
+                this.initAccessoryPillImageLightbox();
                 if (typeof window.refreshProductConfigurationEstimate === 'function') {
                     window.refreshProductConfigurationEstimate();
                 }
             },
+            mfpReady() {
+                return typeof window.jQuery !== 'undefined'
+                    && $.magnificPopup
+                    && typeof $.magnificPopup.open === 'function';
+            },
+            initAccessoryPillImageLightbox() {
+                if (!this.mfpReady()) {
+                    return;
+                }
+                $(document).off('click.accAccessoryMfp', '.product-accessory-pill__img').on('click.accAccessoryMfp', '.product-accessory-pill__img', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (typeof e.stopImmediatePropagation === 'function') {
+                        e.stopImmediatePropagation();
+                    }
+                    const $img = $(this);
+                    const $rail = $img.closest('.product-accessory-pill-rail');
+                    const items = [];
+                    let $accImgs = $rail.find('.slick-slide:not(.slick-cloned) .product-accessory-pill__img');
+                    if (!$accImgs.length) {
+                        $accImgs = $rail.find('.product-accessory-pill__img');
+                    }
+                    $accImgs.each(function () {
+                        const $i = $(this);
+                        const src = $i.attr('src');
+                        if (src) {
+                            items.push({ src: src, title: $i.attr('alt') || '' });
+                        }
+                    });
+                    if (!items.length) {
+                        return;
+                    }
+                    const clickSrc = $img.attr('src');
+                    let index = 0;
+                    for (let i = 0; i < items.length; i++) {
+                        if (items[i].src === clickSrc) {
+                            index = i;
+                            break;
+                        }
+                    }
+                    $.magnificPopup.open({
+                        items: items,
+                        type: 'image',
+                        gallery: { enabled: items.length > 1 },
+                        index: index,
+                        mainClass: 'mfp-img-mobile',
+                        image: {
+                            tError: '<a href="%url%">The image</a> could not be loaded.',
+                        },
+                    });
+                });
+            },
             initAccessoryPillSliders() {
                 if (typeof $.fn.slick !== 'function') {
                     return;
+                }
+                const adjustAccessoryPillArrows = ($slider) => {
+                    if (!$slider || !$slider.length || !$slider.hasClass('slick-initialized')) {
+                        return;
+                    }
+                    const $list = $slider.find('.slick-list');
+                    const $track = $slider.find('.slick-track');
+                    if (!$list.length || !$track.length) {
+                        return;
+                    }
+                    const listW = $list.innerWidth();
+                    const trackW = $track.outerWidth(true);
+                    const needsArrows = trackW > listW + 8;
+                    $slider.find('.slick-prev, .slick-next').css('display', needsArrows ? '' : 'none');
+                };
+                if (!window.__cancardAccPillNavResizeBound) {
+                    window.__cancardAccPillNavResizeBound = true;
+                    let pillResizeTimer;
+                    $(window).on('resize orientationchange', function () {
+                        clearTimeout(pillResizeTimer);
+                        pillResizeTimer = setTimeout(function () {
+                            $('.js-product-accessory-slider.slick-initialized').each(function () {
+                                adjustAccessoryPillArrows($(this));
+                            });
+                        }, 150);
+                    });
                 }
                 $('.js-product-accessory-slider').each(function () {
                     const $el = $(this);
@@ -744,10 +819,13 @@
                         return;
                     }
                     const n = $el.children('.product-accessory-pill-slide').length;
-                    if (n < 2) {
+                    if (n <= 2) {
                         $el.addClass('product-accessory-pill-slider--single');
                         return;
                     }
+                    $el.on('init reInit breakpoint setPosition', function () {
+                        adjustAccessoryPillArrows($el);
+                    });
                     $el.slick({
                         slidesToShow: 1,
                         slidesToScroll: 1,
@@ -758,6 +836,9 @@
                         nextArrow: '<button type="button" class="product-accessory-slider-btn product-accessory-slider-btn--next" aria-label="Next accessories"><i class="mdi mdi-chevron-right" aria-hidden="true"></i></button>',
                         dots: false,
                     });
+                    setTimeout(function () {
+                        adjustAccessoryPillArrows($el);
+                    }, 0);
                 });
             },
             initAccessoriesJson() {
@@ -1201,6 +1282,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick-theme.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/magnific-popup.js/1.1.0/magnific-popup.min.css" />
     <style>
         /* Sticky gallery needs a tall left column (row align-items: stretch) */
         .product-detail-main-row {
@@ -1391,6 +1473,10 @@
         }
 
         /* Magnify Glass Styles - Custom (No Bootstrap Equivalent) */
+        .product-feature-gallery .magnify-image {
+            cursor: crosshair;
+        }
+
         .magnify-wrapper {
             position: relative;
             display: inline-block;

@@ -28,6 +28,11 @@
     </section>
 
     <div class="container my-5">
+        <div class="row mb-3">
+            <div class="col-12">
+                @include('frontend.body.breadcrumbs')
+            </div>
+        </div>
         <section class="ps-section--blog container-fluid product-catogory-block prd-bg-white estorelisting">
             <div class="container py-2">
                 <div class="row">

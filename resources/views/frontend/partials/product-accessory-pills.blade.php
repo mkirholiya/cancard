@@ -5,7 +5,7 @@
         <div class="form-group product-accessory-group mb-0 {{ $loop->last ? '' : 'product-accessory-group--bordered' }}">
             <div class="product-accessory-group__head mb-2">
                 <h3 class="h6 mb-0 font-weight-bold text-dark product-accessory-group__title" id="acc-group-label-{{ $accGroup->id }}">
-                    <span class="product-accessory-group__num">{{ $loop->iteration }}.</span> {{ $accGroup->name }}
+                    {{ $accGroup->name }}
                 </h3>
             </div>
             <div class="product-accessory-pill-rail position-relative"
@@ -42,10 +42,10 @@
                                 <span class="product-accessory-pill__inner d-flex align-items-center">
                                     @if ($hasThumb)
                                         <span class="product-accessory-pill__thumb-wrap flex-shrink-0">
-                                            <img src="{{ e($itemImgSrc) }}" alt="" class="product-accessory-pill__img" loading="lazy">
+                                            <img src="{{ e($itemImgSrc) }}" alt="{{ e(Str::limit($accItem->item_name, 120)) }}" class="product-accessory-pill__img" loading="lazy" title="Click to enlarge">
                                         </span>
                                     @endif
-                                    <span class="product-accessory-pill__text-col min-width-0 pl-2">
+                                    <span class="product-accessory-pill__text-col min-width-0 flex-grow-1 {{ $hasThumb ? 'pl-2' : '' }}">
                                         <span class="product-accessory-pill__name d-block">{{ Str::limit($accItem->item_name, 64) }}</span>
                                         @if (!$productdetails->hideprice)
                                             <span class="product-accessory-pill__price d-block">
