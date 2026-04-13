@@ -428,14 +428,23 @@ class WebproductController extends Controller
      */
     protected function buildProductGalleryAccessoryMeta($productgallery): array
     {
-        $disk = Storage::disk('public');
+        $diskName = config('filesystems.default', 'public');
+        $disk = Storage::disk($diskName);
+        $publicDisk = Storage::disk('public');
         $out = [];
         foreach ($productgallery as $row) {
-            if (!$row->imagename || !$disk->exists('uploads/product/' . $row->imagename)) {
+            if (!$row->imagename) {
+                continue;
+            }
+            $relative = ltrim((string) $row->imagename, '/');
+            $path = 'uploads/product/' . $relative;
+            $onDefault = $disk->exists($path);
+            $onPublic = $publicDisk->exists($path);
+            if (!$onDefault && !$onPublic) {
                 continue;
             }
             $tags = is_array($row->accessory_tags) ? $row->accessory_tags : [];
-            $url = asset('storage/uploads/product/' . $row->imagename);
+            $url = $onPublic ? $publicDisk->url($path) : $disk->url($path);
             $out[] = [
                 'id' => (int) $row->id,
                 'tags' => $tags,

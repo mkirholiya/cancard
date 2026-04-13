@@ -694,6 +694,8 @@
 {!! JsValidator::formRequest('App\Http\Requests\Backend\ProductRequest', '#product-form') !!}
 <script>
 const AdminProductForm = {
+    submitting: false,
+
     syncProductTags() {
         const $sel = $('#producttags-select');
         const $hidden = $('#producttags');
@@ -714,6 +716,10 @@ const AdminProductForm = {
         if (!$sel.length) {
             return;
         }
+        if ($sel.data('select2')) {
+            $sel.select2('destroy');
+        }
+        $sel.find('option').remove();
         const raw = ($hidden.val() || '').trim();
         const tags = raw ? raw.split(',').map((s) => s.trim()).filter(Boolean) : [];
         tags.forEach((t) => {
@@ -733,7 +739,7 @@ const AdminProductForm = {
             return;
         }
         let nextIdx = $tb.find('tr').length;
-        $('#js-add-qty-tier').on('click', function () {
+        $('#js-add-qty-tier').off('click.adminProduct').on('click.adminProduct', function () {
             const row = '<tr class="qty-discount-tier-row">' +
                 '<td><input type="number" name="qty_discount_tiers[' + nextIdx + '][min_qty]" class="form-control form-control-sm tier-min-qty" min="1" step="1" value="" placeholder="e.g. 10"></td>' +
                 '<td><input type="number" name="qty_discount_tiers[' + nextIdx + '][percent]" class="form-control form-control-sm tier-percent" min="0" max="100" step="0.01" value="" placeholder="e.g. 5"></td>' +
@@ -742,7 +748,7 @@ const AdminProductForm = {
             nextIdx += 1;
             $tb.append(row);
         });
-        $(document).on('click', '.js-remove-qty-tier', function () {
+        $(document).off('click.adminProduct', '.js-remove-qty-tier').on('click.adminProduct', '.js-remove-qty-tier', function () {
             const $rows = $tb.find('tr');
             if ($rows.length <= 1) {
                 $(this).closest('tr').find('input').val('');
@@ -756,21 +762,26 @@ const AdminProductForm = {
         this.initProductTags();
         this.initQtyDiscountTiers();
 
-        $('#product-form').on('submit', function (e) {
+        const $form = $('#product-form');
+        $form.off('submit.adminProduct').on('submit.adminProduct', function (e) {
             e.preventDefault();
-            const $form = $(this);
+            const $f = $(this);
+            if (AdminProductForm.submitting) {
+                return;
+            }
             AdminProductForm.syncProductTags();
-            if (!$form.valid()) {
+            if (!$f.valid()) {
                 return;
             }
             if (typeof tinymce !== 'undefined') {
                 tinymce.triggerSave();
             }
             const formData = new FormData(this);
-            const $btn = $form.find('button[type="submit"]');
+            const $btn = $f.find('button[type="submit"]');
+            AdminProductForm.submitting = true;
             $btn.prop('disabled', true);
             $.ajax({
-                url: $form.attr('action'),
+                url: $f.attr('action'),
                 type: 'POST',
                 data: formData,
                 processData: false,
@@ -796,6 +807,7 @@ const AdminProductForm = {
                     }
                 },
                 complete() {
+                    AdminProductForm.submitting = false;
                     $btn.prop('disabled', false);
                 }
             });
@@ -804,7 +816,7 @@ const AdminProductForm = {
 };
 $(() => AdminProductForm.init());
 
-$(document).on('click', '.delete-option', function (){
+$(document).off('click.adminProductDeleteOpt', '.delete-option').on('click.adminProductDeleteOpt', '.delete-option', function (){
     var optionId = $(this).data('id');
     var button = $(this);
 

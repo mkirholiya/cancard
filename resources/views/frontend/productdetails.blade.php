@@ -1401,30 +1401,36 @@
                 return null;
             }
             var selected = accessoryGalleryNormMap(accessoryGallerySelectionMap($form));
-            var selectedKeys = Object.keys(selected);
-            if (selectedKeys.length === 0) {
+            if (Object.keys(selected).length === 0) {
                 return null;
             }
+            var best = null;
+            var bestScore = -1;
             for (var i = 0; i < meta.length; i++) {
                 var entry = meta[i];
                 var tags = accessoryGalleryNormMap(entry.tags || {});
+                var tagKeys = Object.keys(tags);
+                if (tagKeys.length === 0) {
+                    continue;
+                }
                 var allMatch = true;
-                for (var j = 0; j < selectedKeys.length; j++) {
-                    var k = selectedKeys[j];
-                    if (!tags[k] || tags[k] !== selected[k]) {
+                for (var j = 0; j < tagKeys.length; j++) {
+                    var k = tagKeys[j];
+                    if (!selected[k] || selected[k] !== tags[k]) {
                         allMatch = false;
                         break;
                     }
                 }
-                if (allMatch) {
-                    return {
+                if (allMatch && tagKeys.length > bestScore) {
+                    bestScore = tagKeys.length;
+                    best = {
                         gallery_id: entry.id,
                         img_src: entry.img_src || '',
                         img_zoom: entry.img_zoom || entry.img_src || ''
                     };
                 }
             }
-            return null;
+            return best;
         }
     </script>
     <script>

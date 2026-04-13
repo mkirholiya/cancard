@@ -689,35 +689,39 @@
                 return null;
             }
             const selected = accessoryGalleryNormMap(accessoryGallerySelectionMap($form));
-            const selectedKeys = Object.keys(selected);
-            if (selectedKeys.length === 0) {
+            if (Object.keys(selected).length === 0) {
                 return null;
             }
 
-            // Strict match: ALL selected tags must match a gallery image's tags
+            // Match when every tag *defined on the slide* equals the shopper's pick for that group.
+            // (Admin "Any" omits a group from JSON — do not require Monitor when the slide only tags Battery.)
+            let best = null;
+            let bestScore = -1;
             for (let i = 0; i < meta.length; i++) {
                 const entry = meta[i];
                 const tags = accessoryGalleryNormMap(entry.tags || {});
-
-                // Check if ALL selected tags match this gallery image's tags
+                const tagKeys = Object.keys(tags);
+                if (tagKeys.length === 0) {
+                    continue;
+                }
                 let allMatch = true;
-                for (let j = 0; j < selectedKeys.length; j++) {
-                    const k = selectedKeys[j];
-                    if (!tags[k] || tags[k] !== selected[k]) {
+                for (let j = 0; j < tagKeys.length; j++) {
+                    const k = tagKeys[j];
+                    if (!selected[k] || selected[k] !== tags[k]) {
                         allMatch = false;
                         break;
                     }
                 }
-
-                if (allMatch) {
-                    return {
+                if (allMatch && tagKeys.length > bestScore) {
+                    bestScore = tagKeys.length;
+                    best = {
                         gallery_id: entry.id,
                         img_src: entry.img_src || '',
                         img_zoom: entry.img_zoom || entry.img_src || ''
                     };
                 }
             }
-            return null; // No complete match found
+            return best;
         }
 
         const ProductDetailPage = {
