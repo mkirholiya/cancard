@@ -506,7 +506,9 @@
                         <a class="nav-link {{ Request::routeIs('store') ? 'menuactive' : '' }}" href="{{ route('store') }}">E-Store</a>
                     </li>
 
-
+                    <li class="nav-item">
+                        <a class="nav-link {{ Request::routeIs('categorydetail') && Request::segment(2) == 'metal-tags' ? 'menuactive' : '' }}" href="{{ url('/category/metal-tags') }}">Metal Tags</a>
+                    </li>
 
                     <li class="nav-item">
                         <a class="nav-link position-relative {{ Request::routeIs('requestquotelist') ? 'menuactive' : '' }}" href="{{ route('requestquotelist') }}">
