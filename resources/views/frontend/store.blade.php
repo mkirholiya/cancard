@@ -28,11 +28,6 @@
     </section>
 
     <div class="container my-5">
-        <div class="row mb-3">
-            <div class="col-12">
-                @include('frontend.body.breadcrumbs')
-            </div>
-        </div>
         <section class="ps-section--blog container-fluid product-catogory-block prd-bg-white estorelisting">
             <div class="container py-2">
                 <div class="row">
@@ -49,8 +44,9 @@
                         </div>
                         <form method="get" action="{{ route('store') }}" id="searchform">
                             <div class="input-group  pb-3">
-                                <input class="form-control rounded-pill-start border-right-0" type="text" placeholder="Search by name, SKU, or tags (use spaces between words)" name="search"
-                                    id="searchinput" value="{{ $searchterm ?? '' }}" autocomplete="off">
+                                <input class="form-control rounded-pill-start border-right-0" type="text" placeholder="Search for products" name="search"
+                                id="searchinput" value="{!! !empty($searchterm) ? $searchterm : '' !!}">
+
                                 <div class="input-group-append">
                                     <button class="btn btn-outline-secondary rounded-pill-end border-left-0" type="submit">
                                         <i class="fa fa-search"></i>
