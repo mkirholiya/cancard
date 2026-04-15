@@ -49,6 +49,10 @@ return [
     'taxjar' => [
         'api_key' => env('TAXJAR_API_KEY'),
         'api_url' => env('TAXJAR_API_URL', 'https://api.taxjar.com'),
+        // bearer (default) or token — TaxJar accepts both: Bearer <token> and Token token="<token>"
+        'auth_style' => env('TAXJAR_AUTH_STYLE', 'bearer'),
+        // Windows/XAMPP: cURL error 6 "Could not resolve host" — try TAXJAR_FORCE_IPV4=true (broken IPv6 DNS)
+        'force_ipv4' => env('TAXJAR_FORCE_IPV4', false),
     ],
 
     'shipengine' => [

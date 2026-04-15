@@ -239,6 +239,33 @@ Route::post('/openai/image-recognition', [OpenAIController::class, 'imageRecogni
 Route::post('/tax/calculate', [TaxController::class, 'calculateTax'])->name('tax.calculate');
 Route::post('/tax/rate', [TaxController::class, 'getTaxRate'])->name('tax.rate');
 
+/** Dummy TaxJar POST /v2/taxes — only request + response JSON; APP_DEBUG=true only */
+Route::get('/debug/taxjar', function () {
+    if (!config('app.debug')) {
+        abort(404);
+    }
+
+    /** @var \App\Services\TaxService $tax */
+    $tax = app(\App\Services\TaxService::class);
+
+    $input = [
+        'amount' => 100.0,
+        'shipping' => 5.0,
+        'to_country' => 'CA',
+        'to_zip' => 'L3R4L9',
+        'to_state' => 'ON',
+        'to_city' => 'Markham',
+        'to_street' => '90 Nolan Court',
+    ];
+
+    $exchange = $tax->debugTaxesRequestResponse($input);
+
+    return response()->json([
+        'request' => $exchange['request'],
+        'response' => $exchange['response'],
+    ], 200, [], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+})->name('debug.taxjar');
+
 Route::post('/checkout/shipping-rates', [CheckoutController::class, 'getShippingRates'])->name('checkout.shipping-rates');
 
 Route::get('/retry-jobs', function () {

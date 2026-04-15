@@ -1,43 +1,4 @@
-<style>
-    .blog-hero-title {
-        font-size: 38px;
-        font-weight: 700;
-        line-height: 1.2;
-        color: #0958a3;
-    }
-    .blog-serach {
-        background: #f0f0f0 !important;
-        border: unset !important;
-        font-size: 18px !important;
-        border-radius: 12px !important;
-        overflow: hidden;
-    }
-    .blog-serach::placeholder {
-        font-size: 18px !important;
-    }
-    #button-addon2 {
-        border:unset !important;
-    }
-    .blog-sidebar-item .card {
-        background: #fff;
-        border: 1px solid #f0f0f0;
-        border-radius: 12px;
-    }
-    .blog-sidebar-item .list-group-item {
-        border: none;
-    }
 
-    .blog-sidebar.sticky-top {
-        position: -webkit-sticky;
-        position: sticky;
-        top: 150px;
-        z-index: 1;
-    }
-
-    .blog-category.active {
-        text-decoration: underline;
-    }
-</style>
 <div class="blog-sidebar px-4 sticky-topx">
     <div class="pb-2 pb-md-3 mb-2 mb-md-3 pt-2 pt-md-3 ">
         <div class="blog-sidebar-item mb-2 mb-md-4">
@@ -86,8 +47,10 @@
                     <ul class="list-group">
                         @foreach ($blogcategories as $blogcategory)
                             <li class="list-group-item border-0 pt-0 pb-3">
-                                <i class="fa fa-angle-right fa-fw"></i>
-                                <a class="blog-category {{ $blogcategory->slug == request()->slug ? 'active' : '' }}" href="{{ route('blogcategory', $blogcategory->slug) }}">{{ $blogcategory->title }}</a>
+                                <a class="blog-category d-flex w-100 align-items-center {{ $blogcategory->slug == request()->slug ? 'active' : '' }}" href="{{ route('blogcategory', $blogcategory->slug) }}">
+                                    <span class="mr-2">{{ $blogcategory->title }}</span>
+                                    <i class="fa fa-arrow-right blog-topic-arrow mr-2" aria-hidden="true"></i>
+                                </a>
                             </li>
                         @endforeach
                     </ul>

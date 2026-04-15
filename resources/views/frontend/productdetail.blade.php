@@ -70,6 +70,11 @@
         if ($productdetails->isStockTracked() && ! $productdetails->allowsBackorders()) {
             $maxQty = max(0, (int) $productdetails->stock_quantity);
         }
+        $cartQtyCap = 999;
+        $qtyInputMax = $cartQtyCap;
+        if (! $isOOS && $maxQty !== null && $maxQty >= 1) {
+            $qtyInputMax = min($cartQtyCap, $maxQty);
+        }
         $accessoryGalleryPriority = $accessoryGalleryPriority ?? [];
         $productGalleryAccessoryMeta = $productGalleryAccessoryMeta ?? [];
         $productHasAccessoryGroups = ($accessoryGroups ?? collect())->count() > 0;
@@ -272,6 +277,7 @@
                                                     <form method="post" id="productaddtocart" class="needs-validation"
                                                         novalidate
                                                         data-stock-tracked="{{ $productdetails->isStockTracked() ? '1' : '0' }}"
+                                                        data-qty-cap="{{ $cartQtyCap }}"
                                                         data-max-qty="{{ $maxQty !== null ? $maxQty : '' }}"
                                                         data-config-base-sale="{{ $cfgBaseSale }}"
                                                         data-config-base-original="{{ $cfgBaseOrig }}">
@@ -327,7 +333,9 @@
                                                                 <input class="form-control form-control" type="number"
                                                                     name="qty" id="qty" value="1"
                                                                     min="1"
-                                                                    @if ($maxQty !== null && !$isOOS) max="{{ $maxQty }}" @endif
+                                                                    max="{{ $qtyInputMax }}"
+                                                                    step="1"
+                                                                    inputmode="numeric"
                                                                     required>
                                                                 <div class="invalid-feedback">
                                                                     Please enter a valid quantity.
@@ -395,7 +403,7 @@
                                                                 data-product="{{ $productdetails->id }}"
                                                                 title="{{ auth()->check() ? ($productdetails->favorite ? 'Remove from favorites' : 'Add to favorites') : 'Add to favorites' }}"
                                                                 aria-label="{{ auth()->check() ? ($productdetails->favorite ? 'Remove from favorites' : 'Add to favorites') : 'Add to favorites' }}">
-                                                                <i class="favorite-icon mdi {{ auth()->check() && $productdetails->favorite ? 'mdi-heart text-danger' : 'mdi-heart-outline' }}" aria-hidden="true"></i>
+                                                                <i class="favorite-icon mdi small {{ auth()->check() && $productdetails->favorite ? 'mdi-heart text-danger' : 'mdi-heart-outline' }}" aria-hidden="true"></i>
                                                             </button>
                                                         </div>
 
@@ -1055,6 +1063,7 @@
                 }
                 const tracked = String($form.data('stockTracked')) === '1';
                 const maxQty = parseInt($form.data('maxQty'), 10);
+                const cap = parseInt($form.data('qtyCap'), 10) || 999;
                 const $qty = $('#qty');
                 if (!$qty.length) {
                     return;
@@ -1063,16 +1072,19 @@
                     if (typeof window.refreshProductConfigurationEstimate === 'function') {
                         window.refreshProductConfigurationEstimate();
                     }
-                    if (!tracked || !Number.isFinite(maxQty) || maxQty < 1) {
-                        return;
-                    }
                     const v = parseInt($(this).val(), 10);
                     if (!Number.isFinite(v)) {
                         return;
                     }
-                    if (v > maxQty) {
-                        toastr.error('Maximum available quantity is ' + maxQty + '.');
-                        $(this).val(maxQty);
+                    let limit = cap;
+                    if (tracked && Number.isFinite(maxQty) && maxQty >= 1) {
+                        limit = Math.min(maxQty, cap);
+                    }
+                    if (v > limit) {
+                        toastr.error(limit === cap && (!tracked || !Number.isFinite(maxQty) || maxQty < 1)
+                            ? ('Maximum quantity per line is ' + cap + '.')
+                            : ('Maximum available quantity is ' + limit + '.'));
+                        $(this).val(limit);
                         if (typeof window.refreshProductConfigurationEstimate === 'function') {
                             window.refreshProductConfigurationEstimate();
                         }

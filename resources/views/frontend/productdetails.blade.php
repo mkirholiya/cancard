@@ -78,6 +78,11 @@
         if ($productdetails->isStockTracked() && !$productdetails->allowsBackorders()) {
             $maxQty = max(0, (int) $productdetails->stock_quantity);
         }
+        $cartQtyCap = 999;
+        $qtyInputMax = $cartQtyCap;
+        if (! $isOOS && $maxQty !== null && $maxQty >= 1) {
+            $qtyInputMax = min($cartQtyCap, $maxQty);
+        }
         if ($productdetails->productimagealttext != '') {
             $imgtitle = $productdetails->productimagealttext;
         } elseif ($productdetails->metatitle != '') {
@@ -340,6 +345,9 @@
                                     @endphp
                                     <form method="post" id="productaddtocart"
                                         class="needs-validation metal-tag-pdp-form" novalidate
+                                        data-stock-tracked="{{ $productdetails->isStockTracked() ? '1' : '0' }}"
+                                        data-qty-cap="{{ $cartQtyCap }}"
+                                        data-max-qty="{{ $maxQty !== null ? $maxQty : '' }}"
                                         data-config-base-sale="{{ $cfgBaseSaleMt }}"
                                         data-config-base-original="{{ $cfgBaseOrigMt }}">
                                         @csrf
@@ -392,8 +400,7 @@
                                             <div class="col-12 col-sm-5 col-md-4">
                                                 <input class="form-control metal-tag-form-control" type="number"
                                                     name="qty" id="qty"
-                                                    value="1" min="1"
-                                                    @if ($maxQty !== null && !$isOOS) max="{{ $maxQty }}" @endif
+                                                    value="1" min="1" max="{{ $qtyInputMax }}" step="1" inputmode="numeric"
                                                     @if ($isOOS) disabled @endif required>
                                                 <div class="invalid-feedback">Please enter a valid quantity.</div>
                                             </div>
@@ -495,7 +502,7 @@
                                                 data-product="{{ $productdetails->id }}"
                                                 title="{{ auth()->check() ? ($productdetails->favorite ? 'Remove from favorites' : 'Add to favorites') : 'Add to favorites' }}"
                                                 aria-label="{{ auth()->check() ? ($productdetails->favorite ? 'Remove from favorites' : 'Add to favorites') : 'Add to favorites' }}">
-                                                <i class="favorite-icon mdi {{ auth()->check() && $productdetails->favorite ? 'mdi-heart text-danger' : 'mdi-heart-outline' }}"
+                                                <i class="favorite-icon mdi small {{ auth()->check() && $productdetails->favorite ? 'mdi-heart text-danger' : 'mdi-heart-outline' }}"
                                                     aria-hidden="true"></i>
                                             </button>
                                         </div>
@@ -1873,6 +1880,23 @@
                 window.refreshProductConfigurationEstimate();
             }
             $('#qty').on('change input', function() {
+                var $form = $('#productaddtocart');
+                var tracked = String($form.data('stock-tracked')) === '1';
+                var maxStock = parseInt($form.data('max-qty'), 10);
+                var cap = parseInt($form.data('qty-cap'), 10) || 999;
+                var v = parseInt($(this).val(), 10);
+                if (Number.isFinite(v)) {
+                    var limit = cap;
+                    if (tracked && Number.isFinite(maxStock) && maxStock >= 1) {
+                        limit = Math.min(maxStock, cap);
+                    }
+                    if (v > limit) {
+                        toastr.error(limit === cap && (!tracked || !Number.isFinite(maxStock) || maxStock < 1)
+                            ? ('Maximum quantity per line is ' + cap + '.')
+                            : ('Maximum available quantity is ' + limit + '.'));
+                        $(this).val(limit);
+                    }
+                }
                 if (typeof window.refreshProductConfigurationEstimate === 'function') {
                     window.refreshProductConfigurationEstimate();
                 }

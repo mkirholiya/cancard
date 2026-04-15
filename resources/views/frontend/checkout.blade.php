@@ -333,6 +333,16 @@
     /* ================================================================
        ADDRESS READINESS GUARDS
     ================================================================ */
+    /** Province iso_code is like CA-ON — TaxJar expects ON, BC, etc. */
+    function stateCodeFromProvinceIso(iso) {
+        if (!iso) {
+            return '';
+        }
+        const s = String(iso);
+        const dash = s.indexOf('-');
+        return dash === -1 ? s : s.substr(dash + 1);
+    }
+
     function getBillingAddressPayload() {
         // Saved address selected?
         const bid = $('input[name="billing_address_id"]:checked').val();
@@ -346,11 +356,14 @@
 
         if (!country || !postcode || !city || !street1) return { ready: false };
 
+        const countryIso = ($('[name="bcountry_id"] option:selected').data('iso') || '').toString().trim();
+        const provinceIso = ($('[name="bprovince_id"] option:selected').data('iso') || '').toString().trim();
+
         return {
             ready: true,
-            to_country:   $('[name="bcountry_id"] option:selected').data('iso') || country,
+            to_country:   countryIso,
             to_zip:       postcode,
-            to_state:     $('[name="bprovince_id"] option:selected').data('iso') || '',
+            to_state:     stateCodeFromProvinceIso(provinceIso),
             to_city:      city,
             to_street:    street1 + ($('[name="bstreetaddress2"]').val() ? ' ' + $('[name="bstreetaddress2"]').val() : ''),
             countryId:    country,
@@ -420,6 +433,9 @@
             payload.to_state   = billing.to_state   || '';
             payload.to_city    = billing.to_city    || '';
             payload.to_street  = billing.to_street  || '';
+            if (billing.provinceId) {
+                payload.province_id = billing.provinceId;
+            }
         }
 
         // Guard: need at least country + zip for non-saved addresses
@@ -435,18 +451,28 @@
             method: 'POST',
             data:   payload,
             success: function (res) {
-                const apiTax = parseFloat(res.tax_amount) || 0;
-                if (apiTax > 0) {
+                const apiTax = Number(res.tax_amount) || 0;
+                const source = res.source || '';
+                const serverUnavailable = source === 'unavailable';
+
+                if (!serverUnavailable) {
                     currentTax = apiTax;
                     $('#tax-amount').text(fmt(apiTax));
-                    $('#tax-info').hide();
+                    if (source === 'fallback' && apiTax > 0) {
+                        const pct = res.tax_rate ? Math.round(parseFloat(String(res.tax_rate), 10) * 100) : null;
+                        const pctLabel = pct != null ? pct + '%' : 'regional';
+                        $('#tax-info-text').html('<i class="fa fa-info-circle mr-1"></i>Estimated tax (' + pctLabel + ') — no TaxJar nexus match for this address.');
+                        $('#tax-info').show();
+                    } else {
+                        $('#tax-info').hide();
+                    }
                 } else {
-                    // TaxJar unavailable or 0 — apply configured fallback rate
                     currentTax = AFTER_DISCOUNT > 0 ? AFTER_DISCOUNT * FALLBACK_TAX_RATE : 0;
                     $('#tax-amount').text(currentTax > 0 ? fmt(currentTax) : '$0.00');
                     if (AFTER_DISCOUNT > 0 && currentTax > 0) {
                         const pct = Math.round(FALLBACK_TAX_RATE * 100);
-                        $('#tax-info-text').html('<i class="fa fa-info-circle mr-1"></i>Standard tax rate (' + pct + '%) applied.');
+                        var hint = (res.message ? (' ' + res.message) : '');
+                        $('#tax-info-text').html('<i class="fa fa-info-circle mr-1"></i>Standard tax rate (' + pct + '%) applied.' + hint);
                         $('#tax-info').show();
                     } else {
                         $('#tax-info').hide();

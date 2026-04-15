@@ -89,9 +89,9 @@
                                                     <h6 class="mb-0">
                                                         <div class="d-flex justify-content-between align-items-center">
 
-                                                            {{-- Category heading link --}}
+                                                            {{-- Category heading link (highlight when this parent category is selected, not a sub) --}}
                                                             <a href="{{ route('storecategory', $category->slug) }}"
-                                                            class="text-dark text-decoration-none font-weight-normal">
+                                                            class="text-decoration-none font-weight-normal d-inline-block flex-grow-1 category-parent-link {{ (int) $category->id === (int) $activemaincategoryid && (int) ($activesubcategoryid ?? 0) === 0 ? 'active' : 'text-dark' }}">
                                                                 {{ ucwords(strtolower($category->name)) }}
                                                             </a>
 

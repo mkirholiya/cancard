@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Frontend\CalculateTaxRequest;
 use App\Http\Requests\Frontend\CheckoutRequest;
 use App\Models\Product;
 use Illuminate\Http\Request;
@@ -406,7 +407,7 @@ class CheckoutController extends Controller
                 $request->merge(['address_id' => $billing->id]);
             }
 
-            $response = $taxController->calculateTax($request);
+            $response = $taxController->calculateTax(CalculateTaxRequest::fromHttpRequest($request));
             $responseData = json_decode($response->getContent(), true);
             $taxAmount = $responseData['tax_amount'] ?? 0;
 

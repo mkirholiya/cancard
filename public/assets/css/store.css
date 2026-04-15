@@ -15,6 +15,14 @@
     color: #0066cc;
 }
 
+.category-parent-link.active {
+    background: linear-gradient(135deg, #e9f4ff 0%, #E6F3FF 100%);
+    color: #0066cc !important;
+    border-radius: 8px;
+    padding: 4px 10px;
+    margin: -4px -4px 0 0;
+}
+
 .results-count {
     background: linear-gradient(135deg, #e9f4ff 0%, #E6F3FF 100%);
     color: #0066cc;

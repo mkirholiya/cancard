@@ -14,20 +14,40 @@ class TaxService
 
     public function __construct()
     {
-        $this->apiKey = config('services.taxjar.api_key');
+        $this->apiKey = $this->normalizeApiKey(config('services.taxjar.api_key'));
         $this->apiUrl = config('services.taxjar.api_url');
 
         // Remove trailing slash to prevent double slashes
         $this->apiUrl = rtrim($this->apiUrl, '/');
+        // .env mistakes: full path or /v2 — base must be host only; client POSTs to /v2/taxes
+        if (preg_match('#/v2/taxes$#i', $this->apiUrl)) {
+            $this->apiUrl = preg_replace('#/v2/taxes$#i', '', $this->apiUrl);
+            $this->apiUrl = rtrim($this->apiUrl, '/');
+            Log::warning('TaxJar: TAXJAR_API_URL should be the API host only (not .../v2/taxes). Normalized automatically.');
+        }
+        if (preg_match('#/v2$#i', $this->apiUrl)) {
+            $this->apiUrl = preg_replace('#/v2$#i', '', $this->apiUrl);
+            Log::warning('TaxJar: TAXJAR_API_URL should be the API host only (e.g. https://api.taxjar.com), not .../v2. Normalized automatically.');
+        }
 
-        $this->client = new Client([
+        $clientConfig = [
             'base_uri' => $this->apiUrl,
             'headers' => [
-                'Authorization' => 'Bearer ' . $this->apiKey,
+                'Authorization' => $this->authorizationHeader($this->apiKey),
                 'Content-Type' => 'application/json',
             ],
-            'timeout' => 10,
-        ]);
+            'timeout' => 15,
+            'connect_timeout' => 10,
+            'http_errors' => true,
+        ];
+
+        if (config('services.taxjar.force_ipv4') && defined('CURL_IPRESOLVE_V4')) {
+            $clientConfig['curl'] = [
+                CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
+            ];
+        }
+
+        $this->client = new Client($clientConfig);
     }
 
     /**
@@ -38,6 +58,77 @@ class TaxService
     public function isConfigured()
     {
         return !empty($this->apiKey);
+    }
+
+    /**
+     * Base URL used for TaxJar requests (after normalizing trailing /v2).
+     */
+    public function getResolvedApiBaseUrl(): string
+    {
+        return $this->apiUrl;
+    }
+
+    /**
+     * Raw POST /v2/taxes exchange for debug route only (no nexus fallback, no tax_source mutation).
+     *
+     * @return array{request: mixed, response: mixed}
+     */
+    public function debugTaxesRequestResponse(array $input): array
+    {
+        if (empty($this->apiKey)) {
+            return [
+                'request' => $input,
+                'response' => ['error' => 'TAXJAR_API_KEY is not set'],
+            ];
+        }
+
+        $payload = null;
+
+        try {
+            $payload = $this->buildTaxPayload($input);
+
+            if (!$payload) {
+                return [
+                    'request' => $input,
+                    'response' => ['error' => 'buildTaxPayload returned null (unsupported country or incomplete address)'],
+                ];
+            }
+
+            $response = $this->client->post('/v2/taxes', [
+                'json' => $payload,
+            ]);
+
+            $responseBody = $response->getBody()->getContents();
+            $decoded = json_decode($responseBody, true);
+
+            return [
+                'request' => $payload,
+                'response' => $decoded !== null ? $decoded : $responseBody,
+            ];
+        } catch (RequestException $e) {
+            $out = [
+                'error' => $e->getMessage(),
+            ];
+            if ($e->hasResponse()) {
+                $out['http_status'] = $e->getResponse()->getStatusCode();
+                $raw = $e->getResponse()->getBody()->getContents();
+                $decoded = json_decode($raw, true);
+                $out['body'] = $decoded !== null ? $decoded : $raw;
+            }
+
+            return [
+                'request' => $payload ?? $input,
+                'response' => $out,
+            ];
+        } catch (\Exception $e) {
+            return [
+                'request' => $payload ?? $input,
+                'response' => [
+                    'error' => $e->getMessage(),
+                    'type' => get_class($e),
+                ],
+            ];
+        }
     }
 
     /**
@@ -84,8 +175,11 @@ class TaxService
 
             $taxData = $result['tax'] ?? null;
 
+            // Preserve TaxJar fields: tax_source (origin|destination|…), rate, taxable_amount, amount_to_collect.
+            // Do not overwrite tax_source — used for display and API fidelity.
+
             // Fallback tax calculation when no nexus is found
-            if ($taxData && !$taxData['has_nexus']) {
+            if ($taxData && empty($taxData['has_nexus'])) {
                 Log::info('TaxJar: no nexus found – applying fallback tax rates.', [
                     'to_country' => $payload['to_country'] ?? null,
                     'to_state'   => $payload['to_state'] ?? null,
@@ -102,12 +196,15 @@ class TaxService
                 'error'   => $e->getMessage(),
             ];
 
+            $httpStatus = null;
             if ($e->hasResponse()) {
-                $errorContext['response_status'] = $e->getResponse()->getStatusCode();
+                $httpStatus = $e->getResponse()->getStatusCode();
+                $errorContext['response_status'] = $httpStatus;
                 $errorContext['response_body']   = $e->getResponse()->getBody()->getContents();
             }
 
             Log::error('TaxJar API RequestException', $errorContext);
+            $this->logTaxJarFailureHint($e, $httpStatus);
             return null;
         } catch (\Exception $e) {
             Log::error('TaxJar API Exception', [
@@ -116,6 +213,7 @@ class TaxService
                 'error'   => $e->getMessage(),
                 'trace'   => $e->getTraceAsString(),
             ]);
+            $this->logTaxJarFailureHint($e, null);
             return null;
         }
     }
@@ -374,5 +472,64 @@ class TaxService
             'tax_source' => 'fallback',
             'taxable_amount' => $amount,
         ];
+    }
+
+    /**
+     * Actionable hints for common TaxJar failures (DNS, 403 key/host mismatch).
+     */
+    private function logTaxJarFailureHint(\Throwable $e, ?int $httpStatus): void
+    {
+        $msg = $e->getMessage();
+
+        if ($httpStatus === 403) {
+            $sandbox = stripos($this->apiUrl, 'sandbox') !== false;
+            Log::warning('TaxJar hint: 403 Not authorized for resource — token and host must match: (1) Production token from app.taxjar.com API Access → TAXJAR_API_URL=https://api.taxjar.com only. (2) Sandbox-only token → https://api.sandbox.taxjar.com only. Production token + sandbox host (or reverse) returns 403. Confirm account has Sales Tax API / SmartCalcs access.', [
+                'taxjar_host' => $this->apiUrl,
+                'using_sandbox_url' => $sandbox,
+            ]);
+
+            return;
+        }
+
+        if (stripos($msg, 'Could not resolve host') !== false || stripos($msg, 'curl error 6') !== false) {
+            Log::warning('TaxJar hint: DNS failed — check network/DNS, firewall, or try the other API host (sandbox vs production) if your key only works on one.');
+
+            return;
+        }
+
+        if ($httpStatus === 401) {
+            Log::warning('TaxJar hint: 401 — copy the API token from TaxJar dashboard (Account → API Access), no extra spaces/quotes. Match host: production token + api.taxjar.com, sandbox token + api.sandbox.taxjar.com. Active subscription may be required for /v2/taxes. If Bearer fails, set TAXJAR_AUTH_STYLE=token in .env.');
+        }
+    }
+
+    /**
+     * Trim and strip accidental wrapping quotes from .env.
+     */
+    private function normalizeApiKey($key): string
+    {
+        if ($key === null || $key === '') {
+            return '';
+        }
+
+        $key = trim((string) $key);
+        if (strlen($key) >= 2 && $key[0] === '"' && substr($key, -1) === '"') {
+            $key = substr($key, 1, -1);
+        }
+
+        return trim($key);
+    }
+
+    /**
+     * TaxJar accepts Authorization: Bearer {token} or Token token="{token}" (see developers.taxjar.com).
+     */
+    private function authorizationHeader(string $apiKey): string
+    {
+        $style = strtolower((string) config('services.taxjar.auth_style', 'bearer'));
+
+        if ($style === 'token') {
+            return 'Token token="' . str_replace('"', '\\"', $apiKey) . '"';
+        }
+
+        return 'Bearer ' . $apiKey;
     }
 }

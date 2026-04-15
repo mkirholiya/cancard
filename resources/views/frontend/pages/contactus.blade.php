@@ -25,7 +25,7 @@
                             Innovative, dependable, and adaptable technology solutions that empower organizations to operate with confidence and efficiency.
                         </p>
                         <p>
-                            Please contact us directly at the phone numbers below if you prefer to speak with the team directly or need immediate help.
+                            Please <a href="#contact-form-fields" class="text-primary font-weight-medium">contact us</a> directly at the phone numbers below if you prefer to speak with the team directly or need immediate help.
                         </p>
 
                         <h2>Call Us</h2>

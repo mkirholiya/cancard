@@ -90,7 +90,7 @@ class CartController extends Controller
     public function updateCartItem(Request $request, $id)
     {
         $request->validate([
-            'qty' => 'required|integer|min:1'
+            'qty' => 'required|integer|min:1|max:999',
         ]);
 
         $cartItem = Cart::findOrFail($id);
@@ -373,10 +373,8 @@ class CartController extends Controller
 
                 $taxResult = $this->taxService->calculateTax($taxData);
 
-                if ($taxResult['success']) {
-                    $taxamount = $taxResult['tax_amount'];
-                } else {
-                    // Tax calculation failed, continue with 0 tax
+                if ($taxResult && isset($taxResult['amount_to_collect'])) {
+                    $taxamount = (float) $taxResult['amount_to_collect'];
                 }
             } else {
                 // No address data provided for tax calculation
@@ -493,7 +491,7 @@ class CartController extends Controller
             $qty = max(1, (int) $value);
 
             $product = Product::find($checkcartitem->productid);
-            if ($product && $this->inventoryService->isTracked($product)) {
+            if ($product && $this->inventoryService->isTracked($product) && !$product->allowsBackorders()) {
                 $othersQty = (int) Cart::where('sessionid', $sessionid)
                     ->where('productid', $product->id)
                     ->where('id', '!=', $checkcartitem->id)

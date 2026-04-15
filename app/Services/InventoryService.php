@@ -136,6 +136,9 @@ class InventoryService
             if (!$this->isTracked($product)) {
                 continue;
             }
+            if ($product->allowsBackorders()) {
+                continue;
+            }
             $pid = (int) $line->productid;
             if (!isset($linesByProduct[$pid])) {
                 $linesByProduct[$pid] = ['pool' => (int) $product->stock_quantity, 'lines' => []];
@@ -219,14 +222,16 @@ class InventoryService
                 );
             }
 
-            $newQty = $product->stock_quantity - $qty;
+            $onHand = (int) $product->stock_quantity;
+            $deduct = $this->onHandUnitsToDeduct($product, $qty);
+            $newQty = $onHand - $deduct;
 
             Product::where('id', $productId)->update([
                 'stock_quantity' => $newQty,
             ]);
 
-            if ($newQty < 0) {
-                Log::info("InventoryService: product #{$productId} '{$product->productname}' backorder — stock now {$newQty}.");
+            if ($product->allowsBackorders() && $deduct < $qty) {
+                Log::info("InventoryService: product #{$productId} '{$product->productname}' — sold {$qty} unit(s), deducted {$deduct} from on-hand (backorder for " . ($qty - $deduct) . ').');
             } elseif ($newQty === 0) {
                 Log::info("InventoryService: product #{$productId} '{$product->productname}' is now out of stock (on hand).");
             }
@@ -271,19 +276,35 @@ class InventoryService
                     );
                 }
 
-                $newQty = $product->stock_quantity - $qty;
+                $onHand = (int) $product->stock_quantity;
+                $deduct = $this->onHandUnitsToDeduct($product, $qty);
+                $newQty = $onHand - $deduct;
 
                 Product::where('id', $productId)->update([
                     'stock_quantity' => $newQty,
                 ]);
 
-                if ($newQty < 0) {
-                    Log::info("InventoryService: product #{$productId} '{$product->productname}' backorder — stock now {$newQty}.");
+                if ($product->allowsBackorders() && $deduct < $qty) {
+                    Log::info("InventoryService: product #{$productId} '{$product->productname}' — order line qty {$qty}, deducted {$deduct} from on-hand (backorder for " . ($qty - $deduct) . ').');
                 } elseif ($newQty === 0) {
                     Log::info("InventoryService: product #{$productId} '{$product->productname}' is now out of stock (on hand).");
                 }
             }
         });
+    }
+
+    /**
+     * Units to remove from on-hand stock. For backorder-allowed products, never exceed on hand
+     * (DB column is unsigned — cannot store negative inventory).
+     */
+    private function onHandUnitsToDeduct(Product $product, int $qty): int
+    {
+        $onHand = (int) $product->stock_quantity;
+        if ($product->allowsBackorders()) {
+            return min($qty, max(0, $onHand));
+        }
+
+        return $qty;
     }
 
     /**

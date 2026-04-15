@@ -1147,7 +1147,18 @@
     <script type="text/javascript">
         function addToQuote() {
             var id = $('#pid').val();
-            var quantity = $('#qty').val();
+            var $qty = $('#qty');
+            var raw = $qty.length ? $qty.val() : '1';
+            var q = parseInt(raw, 10);
+            if (!Number.isFinite(q) || q < 1) {
+                q = 1;
+            }
+            if (q > 999) {
+                q = 999;
+            }
+            if ($qty.length) {
+                $qty.val(q);
+            }
             $.ajax({
                 type: "POST",
                 dataType: 'json',
@@ -1175,18 +1186,26 @@
             if (!Number.isFinite(safeQty) || safeQty < 1) {
                 safeQty = 1;
             }
-            if (safeQty > 99999) {
-                safeQty = 99999;
+            if (safeQty > 999) {
+                safeQty = 999;
             }
-            $.ajax({
-                type: "POST",
-                dataType: 'json',
-                data:{
+            var cartData = {
                     id,
                     _token: $('meta[name="csrf-token"]').attr('content'),
                     qty: safeQty,
                     optionid: optionId,
-                },
+                };
+            var $accJson = $('#accessories_json');
+            if ($accJson.length) {
+                if (typeof syncProductAccessoriesJson === 'function') {
+                    syncProductAccessoriesJson();
+                }
+                cartData.accessories_json = $accJson.val() || '[]';
+            }
+            $.ajax({
+                type: "POST",
+                dataType: 'json',
+                data: cartData,
                 url: "{{ url('/cart/data/store') }}/"+id,
                 success:function(data){
                     if (data.success) {

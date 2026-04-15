@@ -33,7 +33,12 @@ class WebNewsController extends Controller
 
         $news = $query->latest()->paginate($paginate_size)->appends($request->only('search'));
         $blogcategories = BlogCategory::whereStatus('Active')->latest()->get();
-        return view('frontend.blog.listing',compact('news','blogcategories'));
+
+        return view('frontend.blog.index', [
+            'news' => $news,
+            'blogcategories' => $blogcategories,
+            'blogcategory' => null,
+        ]);
     }
 
     public function blogcategory(Request $request){
@@ -45,10 +50,14 @@ class WebNewsController extends Controller
             abort(404);
         }
 
-        $news = News::where('status','1')->where('category_id', $blogcategory->id)->latest()->paginate($paginate_size);
+        $news = News::where('status', '1')
+            ->where('category_id', $blogcategory->id)
+            ->latest()
+            ->paginate($paginate_size)
+            ->appends($request->query());
         $blogcategories = BlogCategory::whereStatus('Active')->latest()->get();
 
-        return view('frontend.blog.category',compact('news','blogcategories','blogcategory'));
+        return view('frontend.blog.index', compact('news', 'blogcategories', 'blogcategory'));
     }
 
     public function newsdetail(Request $request){
@@ -67,7 +76,13 @@ class WebNewsController extends Controller
     public function blogdetail(Request $request){
         $blogcategories = BlogCategory::whereStatus('Active')->latest()->get();
         $newsdetail= DB::table('news')->where('status','1')->where('slug',$request->slug)->orderBy('id', 'desc')->first();
-        $latestblogs = News::where('status','1')->orderBy('id', 'desc')->limit(2)->get();
+        $latestblogs = News::where('status', '1')
+            ->when($newsdetail, function ($q) use ($newsdetail) {
+                $q->where('id', '!=', $newsdetail->id);
+            })
+            ->orderBy('id', 'desc')
+            ->limit(2)
+            ->get();
         if($newsdetail){
             return view('frontend.news.detail',compact('newsdetail','blogcategories','latestblogs'));
         }

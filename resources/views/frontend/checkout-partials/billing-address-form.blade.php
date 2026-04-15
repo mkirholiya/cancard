@@ -36,7 +36,7 @@
         <select class="form-control" id="b_country{{ $isGuest ? '_guest' : '' }}" name="bcountry_id">
             <option value="">Select Country</option>
             @foreach($countries as $country)
-                <option value="{{ $country->id }}">{{ $country->title }}</option>
+                <option value="{{ $country->id }}" data-iso="{{ strtoupper($country->iso_code ?? '') }}">{{ $country->title }}</option>
             @endforeach
         </select>
     </div>
@@ -99,7 +99,8 @@ $(document).ready(function() {
                     if (response && response.length > 0) {
                         $.each(response, function(key, province) {
                             var selected = (province.id == selectedProvinceId) ? ' selected' : '';
-                            provinceSelect.append('<option value="' + province.id + '"' + selected + '>' + province.title + '</option>');
+                            var iso = (province.iso_code || '').replace(/"/g, '&quot;');
+                            provinceSelect.append('<option value="' + province.id + '" data-iso="' + iso + '"' + selected + '>' + province.title + '</option>');
                         });
                     } else {
                         provinceSelect.append('<option value="">No provinces available</option>');

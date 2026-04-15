@@ -296,8 +296,13 @@ class IndexController extends Controller
         $catIds = [96, 97, 98, 99];
         if ($maincatresults) {
             $subcatresults = Category::whereNotIn('id', $catIds)->where('status','1')->where('parentid',$maincatresults->id)->orderBy(\DB::raw('-`sortorder`'), 'desc')->get();
-            $activemaincategoryid = $maincatresults->parentid;
-            $activesubcategoryid = $maincatresults->id;
+            if ($maincatresults->parentid === null || $maincatresults->parentid === '' || (int) $maincatresults->parentid === 0) {
+                $activemaincategoryid = (int) $maincatresults->id;
+                $activesubcategoryid = 0;
+            } else {
+                $activemaincategoryid = (int) $maincatresults->parentid;
+                $activesubcategoryid = (int) $maincatresults->id;
+            }
             $activeindustryid = 0;
             if (count($subcatresults) > 0) {
                 $subcatids = [];

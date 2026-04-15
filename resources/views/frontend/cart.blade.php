@@ -53,11 +53,16 @@
 
                             @foreach($cartitems as $cartitem)
                             @php
+                                $cartQtyCap = 999;
                                 $qtyMaxLine = null;
                                 if ($cartitem->product->isStockTracked() && ! $cartitem->product->allowsBackorders()) {
                                     $othersQty = $cartitems->where('productid', $cartitem->productid)->where('id', '!=', $cartitem->id)->sum('qty');
                                     $cap       = (int) $cartitem->product->stock_quantity - (int) $othersQty;
                                     $qtyMaxLine = $cap >= 1 ? $cap : 1;
+                                }
+                                $qtyMaxEffective = $cartQtyCap;
+                                if ($qtyMaxLine !== null) {
+                                    $qtyMaxEffective = min($cartQtyCap, $qtyMaxLine);
                                 }
                                 $lineOOS = $cartitem->product->isOutOfStock();
                                 $lineLow = !$lineOOS && $cartitem->product->isStockTracked() && (int) $cartitem->product->stock_quantity <= 5;
@@ -79,7 +84,7 @@
                                 data-price="{{$cartitem->product->price}}"
                                 data-discount-price="{{$cartitem->product->discountprice}}"
                                 data-qty-tiers='@json($cartitem->product->qty_discount_tiers ?? [])'
-                                @if($qtyMaxLine !== null) data-stock-max="{{ $qtyMaxLine }}" @endif
+                                data-stock-max="{{ $qtyMaxEffective }}"
                                 data-weight="{{$cartitem->product->weight}}"
                                 data-weight-unit="{{$cartitem->product->weight_unit}}"
                                 data-length="{{$cartitem->product->length}}"
@@ -104,7 +109,7 @@
                                                     @if($lineOOS)
                                                         <span class="cart-stock-badge cart-stock-badge--oos">Out of stock</span>
                                                     @elseif(!empty($cartitem->includes_backorder_qty))
-                                                        <span class="cart-stock-badge cart-stock-badge--backorder">Includes backordered qty</span>
+
                                                     @elseif($lineLow)
                                                         <span class="cart-stock-badge cart-stock-badge--low">{{ (int) $cartitem->product->stock_quantity }} left in stock</span>
                                                     @endif
@@ -150,8 +155,8 @@
                                                     <button type="button" class="cart-qty-stepper__btn qty-decrease" data-cart-id="{{ $cartitem->id }}" aria-label="Decrease quantity">−</button>
                                                     <input type="number" class="cart-qty-stepper__input qty-input"
                                                         data-cart-id="{{ $cartitem->id }}"
-                                                        value="{{ $cartitem->qty }}" min="1"
-                                                        @if($qtyMaxLine !== null) max="{{ $qtyMaxLine }}" @endif
+                                                        value="{{ min($cartitem->qty, $qtyMaxEffective) }}" min="1"
+                                                        max="{{ $qtyMaxEffective }}"
                                                         inputmode="numeric" aria-label="Quantity">
                                                     <button type="button" class="cart-qty-stepper__btn qty-increase" data-cart-id="{{ $cartitem->id }}" aria-label="Increase quantity">+</button>
                                                 </div>
