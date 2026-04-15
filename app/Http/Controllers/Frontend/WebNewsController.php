@@ -75,21 +75,9 @@ class WebNewsController extends Controller
 
     public function blogdetail(Request $request){
         $blogcategories = BlogCategory::whereStatus('Active')->latest()->get();
-        $newsdetail= DB::table('news')->where('status','1')->where('slug',$request->slug)->orderBy('id', 'desc')->first();
-        $latestblogs = News::where('status', '1')
-            ->when($newsdetail, function ($q) use ($newsdetail) {
-                $q->where('id', '!=', $newsdetail->id);
-            })
-            ->orderBy('id', 'desc')
-            ->limit(2)
-            ->get();
-        if($newsdetail){
-            return view('frontend.news.detail',compact('newsdetail','blogcategories','latestblogs'));
-        }
-        else{
-            abort(404);
-        }
-
+        $newsdetail= News::where('status','1')->where('slug',$request->slug)->firstOrFail();
+        $latestblogs = News::where('status', '1')->where('id', '!=', $newsdetail->id)->orderBy('id', 'desc')->limit(3)->get();
+        return view('frontend.news.detail',compact('newsdetail','blogcategories','latestblogs'));
     }
 
 }
