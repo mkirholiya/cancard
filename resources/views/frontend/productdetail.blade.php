@@ -409,17 +409,34 @@
 
                                                         @if ($productdetails->englishbrochure != '' || $productdetails->frenchbrochure != '')
                                                             <div class="download-btn-block mt-4 d-flex gap-2">
+                                                                @php
+                                                                    $leadCapture = getSetting('brochure_lead_capture', null, '1') == '1';
+                                                                @endphp
+                                                                
                                                                 <?php $exists = Storage::disk()->exists('/uploads/product/brochure/en/' . $productdetails->englishbrochure); ?>
                                                                 @if ($exists && $productdetails->englishbrochure != null)
-                                                                    <button type="button" class="btn btn-primary rounded-pill px-3 btn-request-brochure" data-product-id="{{ $productdetails->id }}" data-lang="en">
-                                                                        <i class="mdi mdi-file-pdf-box me-2" aria-hidden="true"></i> English Brochure
-                                                                    </button>
+                                                                    @if($leadCapture)
+                                                                        <button type="button" class="btn btn-primary rounded-pill px-3 btn-request-brochure" data-product-id="{{ $productdetails->id }}" data-lang="en">
+                                                                            <i class="mdi mdi-file-pdf-box me-2" aria-hidden="true"></i> English Brochure
+                                                                        </button>
+                                                                    @else
+                                                                        <a href="{{ Storage::disk()->url('uploads/product/brochure/en/' . $productdetails->englishbrochure) }}" target="_blank" class="btn btn-primary rounded-pill px-3">
+                                                                            <i class="mdi mdi-file-pdf-box me-2" aria-hidden="true"></i> English Brochure
+                                                                        </a>
+                                                                    @endif
                                                                 @endif
+
                                                                 <?php $exists = Storage::disk()->exists('/uploads/product/brochure/fr/' . $productdetails->frenchbrochure); ?>
                                                                 @if ($exists && $productdetails->frenchbrochure != null)
-                                                                    <button type="button" class="btn btn-primary rounded-pill px-3 btn-request-brochure" data-product-id="{{ $productdetails->id }}" data-lang="fr">
-                                                                        <i class="mdi mdi-file-pdf-box me-1" aria-hidden="true"></i> French Brochure
-                                                                    </button>
+                                                                    @if($leadCapture)
+                                                                        <button type="button" class="btn btn-primary rounded-pill px-3 btn-request-brochure" data-product-id="{{ $productdetails->id }}" data-lang="fr">
+                                                                            <i class="mdi mdi-file-pdf-box me-1" aria-hidden="true"></i> French Brochure
+                                                                        </button>
+                                                                    @else
+                                                                        <a href="{{ Storage::disk()->url('uploads/product/brochure/fr/' . $productdetails->frenchbrochure) }}" target="_blank" class="btn btn-primary rounded-pill px-3">
+                                                                            <i class="mdi mdi-file-pdf-box me-1" aria-hidden="true"></i> French Brochure
+                                                                        </a>
+                                                                    @endif
                                                                 @endif
                                                             </div>
                                                         @endif

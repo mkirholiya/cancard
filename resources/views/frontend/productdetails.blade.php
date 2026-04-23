@@ -509,17 +509,34 @@
 
                                         @if ($productdetails->englishbrochure != '' || $productdetails->frenchbrochure != '')
                                             <div class="download-btn-block mt-3 d-flex flex-wrap">
+                                                @php
+                                                    $leadCapture = getSetting('brochure_lead_capture', null, '1') == '1';
+                                                @endphp
+                                                
                                                 <?php $bren = Storage::disk()->exists('/uploads/product/brochure/en/' . $productdetails->englishbrochure); ?>
                                                 @if ($bren && $productdetails->englishbrochure != null)
-                                                    <button type="button" class="btn btn-primary rounded-pill px-3 btn-request-brochure mr-2 mb-2" data-product-id="{{ $productdetails->id }}" data-lang="en">
-                                                        <i class="mdi mdi-file-pdf-box mr-2" aria-hidden="true"></i>English Brochure
-                                                    </button>
+                                                    @if($leadCapture)
+                                                        <button type="button" class="btn btn-primary rounded-pill px-3 btn-request-brochure mr-2 mb-2" data-product-id="{{ $productdetails->id }}" data-lang="en">
+                                                            <i class="mdi mdi-file-pdf-box mr-2" aria-hidden="true"></i>English Brochure
+                                                        </button>
+                                                    @else
+                                                        <a href="{{ Storage::disk()->url('uploads/product/brochure/en/' . $productdetails->englishbrochure) }}" target="_blank" class="btn btn-primary rounded-pill px-3 mr-2 mb-2">
+                                                            <i class="mdi mdi-file-pdf-box mr-2" aria-hidden="true"></i>English Brochure
+                                                        </a>
+                                                    @endif
                                                 @endif
+
                                                 <?php $bfr = Storage::disk()->exists('/uploads/product/brochure/fr/' . $productdetails->frenchbrochure); ?>
                                                 @if ($bfr && $productdetails->frenchbrochure != null)
-                                                    <button type="button" class="btn btn-primary rounded-pill px-3 btn-request-brochure mr-2 mb-2" data-product-id="{{ $productdetails->id }}" data-lang="fr">
-                                                        <i class="mdi mdi-file-pdf-box mr-1" aria-hidden="true"></i>French Brochure
-                                                    </button>
+                                                    @if($leadCapture)
+                                                        <button type="button" class="btn btn-primary rounded-pill px-3 btn-request-brochure mr-2 mb-2" data-product-id="{{ $productdetails->id }}" data-lang="fr">
+                                                            <i class="mdi mdi-file-pdf-box mr-1" aria-hidden="true"></i>French Brochure
+                                                        </button>
+                                                    @else
+                                                        <a href="{{ Storage::disk()->url('uploads/product/brochure/fr/' . $productdetails->frenchbrochure) }}" target="_blank" class="btn btn-primary rounded-pill px-3 mr-2 mb-2">
+                                                            <i class="mdi mdi-file-pdf-box mr-1" aria-hidden="true"></i>French Brochure
+                                                        </a>
+                                                    @endif
                                                 @endif
                                             </div>
                                         @endif
