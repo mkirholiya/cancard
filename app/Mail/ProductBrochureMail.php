@@ -14,20 +14,30 @@ class ProductBrochureMail extends Mailable implements ShouldQueue
 
     public $product;
     public $name;
+    public $contact_no;
+    public $company_name;
     public $lang;
     public $filePath;
 
     /**
      * Create a new message instance.
      *
+     * @param  \App\Models\Product  $product
+     * @param  string  $name
+     * @param  string  $lang
+     * @param  string  $filePath
+     * @param  string|null  $contact_no
+     * @param  string|null  $company_name
      * @return void
      */
-    public function __construct($product, $name, $lang, $filePath)
+    public function __construct($product, $name, $lang, $filePath, $contact_no = null, $company_name = null)
     {
         $this->product = $product;
         $this->name = $name;
         $this->lang = $lang;
         $this->filePath = $filePath;
+        $this->contact_no = $contact_no;
+        $this->company_name = $company_name;
     }
 
     /**

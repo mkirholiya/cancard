@@ -219,8 +219,14 @@
                                                     </p>
                                                 @endif
 
-                                                <div class="ps-product__desc" id="product_description">
-                                                    {!! $productdetails->shortdescription !!}
+                                                <div class="ps-product__desc mb-3">
+                                                    <div id="product_description_container" class="read-more-container" style="max-height: 120px; overflow: hidden; position: relative; transition: max-height 0.3s ease-out;">
+                                                        <div id="product_description_content">
+                                                            {!! $productdetails->shortdescription !!}
+                                                        </div>
+                                                        <div class="read-more-gradient" style="position: absolute; bottom: 0; left: 0; width: 100%; height: 40px; background: linear-gradient(to bottom, transparent, white); pointer-events: none;"></div>
+                                                    </div>
+                                                    <a href="javascript:void(0);" id="btn-read-more" class="text-primary font-weight-bold small d-none" onclick="toggleReadMore()">Read More</a>
                                                 </div>
                                                 <div class="ps-product__meta my-4 p-2 rounded">
                                                     @if (!$productoptions->isEmpty())
@@ -663,6 +669,38 @@
         window.accessoryGalleryPriority = @json($accessoryGalleryPriority ?? []);
         window.productGalleryAccessoryMeta = @json($productGalleryAccessoryMeta ?? []);
         window.productDetailGalleryUsesSlick = false;
+
+        function toggleReadMore() {
+            const container = document.getElementById('product_description_container');
+            const btn = document.getElementById('btn-read-more');
+            const gradient = container.querySelector('.read-more-gradient');
+            
+            if (container.style.maxHeight === '120px') {
+                container.style.maxHeight = container.scrollHeight + 'px';
+                btn.innerText = 'Read Less';
+                gradient.style.display = 'none';
+            } else {
+                container.style.maxHeight = '120px';
+                btn.innerText = 'Read More';
+                gradient.style.display = 'block';
+            }
+        }
+
+        $(document).ready(function() {
+            const container = document.getElementById('product_description_container');
+            const content = document.getElementById('product_description_content');
+            if (!container || !content) return;
+            
+            const btn = document.getElementById('btn-read-more');
+            const gradient = container.querySelector('.read-more-gradient');
+
+            if (content.scrollHeight > 120) {
+                btn.classList.remove('d-none');
+            } else {
+                container.style.maxHeight = 'none';
+                if (gradient) gradient.style.display = 'none';
+            }
+        });
 
         function accessoryGalleryNormKey(s) {
             return String(s || '').trim().toLowerCase();

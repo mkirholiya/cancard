@@ -1,53 +1,108 @@
 <!-- Brochure Request Modal -->
 <div class="modal fade" id="brochureModal" tabindex="-1" aria-labelledby="brochureModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 1.5rem; overflow: hidden;">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 1rem; overflow: hidden;">
             <div class="modal-body p-0">
                 <div class="row no-gutters">
-                    <div class="col-12 p-5 text-center">
-                        <button type="button" class="close position-absolute" data-dismiss="modal" aria-label="Close" style="top: 1.5rem; right: 1.5rem; z-index: 10;">
-                            <span aria-hidden="true" style="font-size: 1.5rem;">&times;</span>
+                    <!-- Left Sidebar - Brand/Info -->
+                    <div class="col-md-5 d-none d-md-flex flex-column justify-content-center align-items-center text-white p-4" 
+                         style="background: linear-gradient(135deg, #045fac 0%, #103178 100%);">
+                        <div class="mb-3 text-center">
+                            <div class="bg-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                <i class="mdi mdi-file-pdf-box text-primary" style="font-size: 2.25rem;"></i>
+                            </div>
+                            <h5 class="font-weight-bold mb-1 text-white">Digital Brochure</h5>
+                            <p class="opacity-75 small mb-0" style="line-height: 1.4;">
+                                Download the complete product specifications and features.
+                            </p>
+                        </div>
+                        <div class="mt-3 pt-3 border-top border-white-50 w-100">
+                            <div class="d-flex align-items-center mb-2 small">
+                                <i class="mdi mdi-check-circle-outline mr-2 opacity-75"></i>
+                                <span>Technical Specifications</span>
+                            </div>
+                            <div class="d-flex align-items-center mb-2 small">
+                                <i class="mdi mdi-check-circle-outline mr-2 opacity-75"></i>
+                                <span>Feature Highlights</span>
+                            </div>
+                            <div class="d-flex align-items-center small">
+                                <i class="mdi mdi-check-circle-outline mr-2 opacity-75"></i>
+                                <span>Installation Guide</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Side - Form -->
+                    <div class="col-md-7 p-4 position-relative">
+                        <button type="button" class="close position-absolute" data-dismiss="modal" aria-label="Close" style="top: 1rem; right: 1rem; z-index: 10;">
+                            <span aria-hidden="true" style="font-size: 1.25rem;">&times;</span>
                         </button>
                         
-                        <div class="mb-4">
-                            <div class="d-inline-flex align-items-center justify-content-center bg-primary-light rounded-circle mb-3" style="width: 80px; height: 80px; background: rgba(4, 95, 172, 0.1);">
-                                <i class="mdi mdi-email-fast-outline text-primary" style="font-size: 2.5rem;"></i>
-                            </div>
-                            <h3 class="font-weight-bold mb-2">Get the Brochure</h3>
-                            <p class="text-muted">Enter your email to receive the <span id="modal_lang_text" class="font-weight-bold"></span> brochure for this product instantly.</p>
+                        <div class="mb-3">
+                            <h5 class="font-weight-bold mb-1 text-dark">Request Brochure</h5>
+                            <p class="text-muted small mb-0">The PDF brochure will be sent to your email instantly.</p>
                         </div>
 
-                        <form id="brochureRequestForm" class="text-left">
+                        <form id="brochureRequestForm">
                             @csrf
                             <input type="hidden" name="product_id" id="modal_product_id">
                             <input type="hidden" name="lang" id="modal_lang">
                             
-                            <div id="brochure-alert" class="alert d-none mb-4 py-2 small" style="border-radius: 0.75rem;"></div>
+                            <div id="brochure-alert" class="alert d-none mb-3 py-2 small shadow-sm" style="border-radius: 0.5rem;"></div>
 
-                            <div class="form-group mb-4">
-                                <label for="user_email" class="small font-weight-bold text-uppercase tracking-wider text-muted mb-2 d-block">Email Address</label>
-                                <div class="input-group">
-                                    <div class="input-group-prepend">
-                                        <span class="input-group-text bg-white border-right-0" style="border-radius: 0.75rem 0 0 0.75rem;">
-                                            <i class="mdi mdi-email-outline text-muted"></i>
-                                        </span>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="form-group mb-2">
+                                        <label for="user_name" class="small font-weight-bold text-dark mb-1">Full Name*</label>
+                                        <div class="input-group input-group-sm">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text bg-light border-right-0" style="border-radius: 0.4rem 0 0 0.4rem;"><i class="mdi mdi-account-outline"></i></span>
+                                            </div>
+                                            <input type="text" name="name" id="user_name" class="form-control border-left-0 pl-0" placeholder="John Doe" style="border-radius: 0 0.4rem 0.4rem 0; height: 38px;">
+                                        </div>
                                     </div>
-                                    <input type="email" name="email" id="user_email" class="form-control border-left-0 pl-0" 
-                                           required placeholder="you@example.com" 
-                                           style="border-radius: 0 0.75rem 0.75rem 0; height: 50px; font-size: 1rem;">
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group mb-2">
+                                        <label for="user_email" class="small font-weight-bold text-dark mb-1">Email*</label>
+                                        <div class="input-group input-group-sm">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text bg-light border-right-0" style="border-radius: 0.4rem 0 0 0.4rem;"><i class="mdi mdi-email-outline"></i></span>
+                                            </div>
+                                            <input type="email" name="email" id="user_email" class="form-control border-left-0 pl-0" placeholder="john@company.com" style="border-radius: 0 0.4rem 0.4rem 0; height: 38px;">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-2">
+                                        <label for="user_contact" class="small font-weight-bold text-dark mb-1">Phone</label>
+                                        <div class="input-group input-group-sm">
+                                            <input type="text" name="contact_no" id="user_contact" class="form-control" placeholder="+1..." style="border-radius: 0.4rem; height: 38px;">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label for="user_company" class="small font-weight-bold text-dark mb-1">Company</label>
+                                        <div class="input-group input-group-sm">
+                                            <input type="text" name="company_name" id="user_company" class="form-control" placeholder="Company Ltd" style="border-radius: 0.4rem; height: 38px;">
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
-                            <button type="submit" class="btn btn-primary btn-block font-weight-bold" id="btnSendBrochure" 
-                                    style="height: 55px; border-radius: 0.75rem; font-size: 1.1rem; transition: all 0.2s;">
-                                <span class="spinner-border spinner-border-sm d-none mr-2" role="status" aria-hidden="true"></span>
-                                Send to My Email
+                            <button type="submit" class="btn btn-primary btn-block font-weight-bold shadow-sm" id="btnSendBrochure" 
+                                    style="height: 42px; border-radius: 0.4rem; font-size: 0.95rem; transition: all 0.3s;">
+                                <span class="spinner-border spinner-border-sm d-none mr-1" role="status" aria-hidden="true"></span>
+                                Send Brochure
                             </button>
                         </form>
                         
-                        <p class="mt-4 small text-muted mb-0">
-                            <i class="mdi mdi-shield-check-outline mr-1"></i> Your privacy is important to us.
-                        </p>
+                        <div class="mt-3 text-center">
+                            <p class="text-muted mb-0" style="font-size: 0.65rem;">
+                                <i class="mdi mdi-lock-outline mr-1"></i> Data secure & private.
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -56,6 +111,9 @@
 </div>
 
 <style>
+    #brochureModal .modal-dialog {
+        max-width: 650px;
+    }
     #brochureModal .btn-primary {
         background-color: #045fac;
         border-color: #045fac;
@@ -69,15 +127,28 @@
     #brochureModal .form-control:focus {
         border-color: #045fac;
         box-shadow: none;
+        background-color: #fff;
     }
     #brochureModal .input-group-text {
         border-color: #ced4da;
+        color: #6b7280;
     }
     #brochureModal .form-control:focus + .input-group-prepend .input-group-text,
     #brochureModal .input-group:focus-within .input-group-text {
         border-color: #045fac;
+        background-color: #f8fafc !important;
+        color: #045fac;
+    }
+    #brochureModal .opacity-75 { opacity: 0.75; }
+    #brochureModal .help-block.error-help-block {
+        font-size: 0.7rem;
+        color: #dc3545;
+        margin-top: 2px;
+        font-weight: 500;
     }
 </style>
+
+{!! JsValidator::formRequest('App\Http\Requests\Frontend\BrochureRequest', '#brochureRequestForm') !!}
 
 <script>
     $(document).ready(function() {
@@ -89,18 +160,25 @@
 
             $('#modal_product_id').val(productId);
             $('#modal_lang').val(lang);
-            $('#modal_lang_text').text(langText);
+            
             $('#brochure-alert').addClass('d-none').removeClass('alert-success alert-danger');
             $('#brochureRequestForm')[0].reset();
             $('#brochureModal').modal('show');
         });
 
-        $('#brochureRequestForm').on('submit', function(e) {
-            e.preventDefault();
-            
+        // Use JsValidator's submitHandler for AJAX submission
+        var brochureValidator = $('#brochureRequestForm').data('validator');
+        if (brochureValidator) {
+            brochureValidator.settings.submitHandler = function (form) {
+                sendBrochureAjax(form);
+                return false;
+            };
+        }
+
+        function sendBrochureAjax(form) {
             var $btn = $('#btnSendBrochure');
             var $spinner = $btn.find('.spinner-border');
-            var $form = $(this);
+            var $form = $(form);
 
             $btn.prop('disabled', true);
             $spinner.removeClass('d-none');
@@ -132,6 +210,6 @@
                     $spinner.addClass('d-none');
                 }
             });
-        });
+        }
     });
 </script>

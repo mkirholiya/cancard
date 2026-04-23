@@ -407,6 +407,25 @@ class ProductController extends Controller
             }
          }
 
+        if ($request->hasFile('replace_gallery_image')) {
+            foreach ($request->file('replace_gallery_image') as $imgId => $file) {
+                $galleryItem = Productgallery::find($imgId);
+                if ($galleryItem && (int)$galleryItem->productid === (int)$productid) {
+                    // Delete old file
+                    if ($galleryItem->imagename) {
+                        Storage::disk()->delete('/uploads/product/' . $galleryItem->imagename);
+                    }
+                    
+                    // Store new file
+                    $newImageName = 'pi'.hexdec(uniqid()).'.'.$file->getClientOriginalExtension();
+                    $file->storeAs('uploads/product', $newImageName, config('filesystems.default', 'public'));
+                    
+                    // Update DB
+                    $galleryItem->update(['imagename' => $newImageName]);
+                }
+            }
+        }
+
         if($request->hasFile('productgallery')) {
             $files = $request->file('productgallery');
             $i = 0;

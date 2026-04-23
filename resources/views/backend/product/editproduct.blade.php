@@ -411,6 +411,10 @@
                                                                         'image' => $productgalleryimage,
                                                                         'accessoryGroups' => $accessoryGroups,
                                                                     ])
+                                                                    <div class="mt-2">
+                                                                        <label class="form-label small text-muted mb-1">Replace image</label>
+                                                                        <input type="file" class="form-control form-control-sm" name="replace_gallery_image[{{ $productgalleryimage->id }}]" accept="image/*">
+                                                                    </div>
                                                                 </td>
                                                                 <td class="text-end">
                                                                     <div class="form-check d-inline-flex justify-content-end">

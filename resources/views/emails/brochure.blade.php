@@ -1,16 +1,16 @@
 @component('mail::message')
-# Brochure for {{ $product->productname }}
+# Brochure Request for {{ $product->productname }}
 
-Dear Customer,
+Hello {{ $name }},
 
-Thank you for your interest in our products. As requested, we have attached the **{{ $lang == 'en' ? 'English' : 'French' }} brochure** for **{{ $product->productname }}** to this email.
+Thank you for your interest in **{{ $product->productname }}**. We have attached the requested **{{ $lang == 'en' ? 'English' : 'French' }} brochure** to this email.
 
-If you have any further questions or would like to request a quote, please feel free to contact us.
+If you have any questions or would like to request a quote, please feel free to reach out to us.
 
 @component('mail::button', ['url' => route('productdetail', $product->slug)])
-View Product Online
+View Product Details
 @endcomponent
 
-Thanks,<br>
+Best regards,<br>
 {{ config('app.name') }}
 @endcomponent

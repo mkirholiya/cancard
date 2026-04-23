@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Auth;
 use App\Models\Category;
+use App\Http\Requests\Frontend\BrochureRequest;
 use App\Models\Product;
 use App\Models\Customerpricing;
 use App\Models\Productoptions;
@@ -16,6 +17,7 @@ use App\Models\Application;
 use DB;
 use Mail;
 use App\Mail\ProductBrochureMail;
+use App\Mail\ProductBrochureAdminMail;
 
 class WebproductController extends Controller
 {
@@ -458,13 +460,8 @@ class WebproductController extends Controller
         return $out;
     }
 
-    public function sendBrochure(Request $request)
+    public function sendBrochure(BrochureRequest $request)
     {
-        $request->validate([
-            'email' => 'required|email|max:255',
-            'product_id' => 'required|exists:products,id',
-            'lang' => 'required|in:en,fr',
-        ]);
 
         $product = Product::findOrFail($request->product_id);
         $brochureFile = ($request->lang == 'en') ? $product->englishbrochure : $product->frenchbrochure;
@@ -480,7 +477,26 @@ class WebproductController extends Controller
 
         // Send email
         try {
-            Mail::to($request->email)->send(new ProductBrochureMail($product, $request->email, $request->lang, $path));
+            // Send email to User
+            Mail::to($request->email)->send(new ProductBrochureMail(
+                $product, 
+                $request->name, 
+                $request->lang, 
+                $path, 
+                $request->contact_no, 
+                $request->company_name
+            ));
+
+            // Send email to Admin
+            $adminEmail = config('mail.admin_email');
+            Mail::to($adminEmail)->send(new ProductBrochureAdminMail(
+                $product,
+                $request->name,
+                $request->email,
+                $request->contact_no,
+                $request->company_name,
+                $request->lang
+            ));
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Failed to send email: ' . $e->getMessage()], 500);
         }
