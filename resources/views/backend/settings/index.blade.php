@@ -170,9 +170,22 @@
                                placeholder="e.g. shipping_fallback_rate" autocomplete="off">
                         <small class="text-muted d-block mt-1">Lowercase, use underscores. Cannot be changed for built-in keys.</small>
                     </div>
-                    <div class="mb-0">
-                        <label for="setting-value" class="form-label">Value</label>
-                        <textarea class="form-control" id="setting-value" name="value" rows="4" placeholder="Leave empty for null"></textarea>
+                    <div id="setting-value-container">
+                        <div class="mb-0" id="value-textarea-wrap">
+                            <label for="setting-value" class="form-label">Value</label>
+                            <textarea class="form-control" id="setting-value" name="value" rows="4" placeholder="Leave empty for null"></textarea>
+                        </div>
+                        <div class="mb-0 d-none" id="value-radio-wrap">
+                            <label class="form-label d-block">Value</label>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="value_radio" id="value_yes" value="1">
+                                <label class="form-check-label" for="value_yes">Enabled (Show Modal)</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="value_radio" id="value_no" value="0">
+                                <label class="form-check-label" for="value_no">Disabled (Direct Download)</label>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -287,7 +300,27 @@ const SettingsAdmin = {
                     $group.val(payload.group_name || 'general').prop('disabled', false);
                     $groupWrap.find('small').text('Choose which section this key belongs to.');
                 }
-                $('#setting-value').val(payload.value != null ? payload.value : '');
+                const $valueTextarea = $('#setting-value');
+                const $textareaWrap = $('#value-textarea-wrap');
+                const $radioWrap = $('#value-radio-wrap');
+
+                if (payload.key === 'brochure_lead_capture') {
+                    $textareaWrap.addClass('d-none');
+                    $valueTextarea.prop('disabled', true);
+                    $radioWrap.removeClass('d-none');
+                    
+                    // Explicitly set the radio button based on the current value
+                    if (payload.value == '1') {
+                        $('#value_yes').prop('checked', true);
+                    } else {
+                        $('#value_no').prop('checked', true);
+                    }
+                } else {
+                    $textareaWrap.removeClass('d-none');
+                    $valueTextarea.prop('disabled', false);
+                    $radioWrap.addClass('d-none');
+                    $valueTextarea.val(payload.value != null ? payload.value : '');
+                }
             } else {
                 $('#settingModalLabel').text('Add setting');
                 $form.attr('action', @json($settingsStoreUrl));
@@ -297,6 +330,11 @@ const SettingsAdmin = {
                 $('#setting-group').prop('disabled', false);
                 $('#setting-group-wrap').find('small').text('Choose which section this key belongs to.');
                 $('#setting-group').val(this.activeSection);
+                
+                $('#value-textarea-wrap').removeClass('d-none');
+                $('#setting-value').prop('disabled', false);
+                $('#value-radio-wrap').addClass('d-none');
+                $('input[name="value_radio"]').prop('checked', false);
             }
         });
         modalEl.addEventListener('hidden.bs.modal', () => {
@@ -309,17 +347,35 @@ const SettingsAdmin = {
             e.preventDefault();
             const $form = $('#setting-form');
             const $group = $('#setting-group');
+            const $key = $('#setting-key');
+            const $valueTextarea = $('#setting-value');
+            
+            // Handle radio value for brochure_lead_capture
+            if ($key.val() === 'brochure_lead_capture') {
+                const radioVal = $('input[name="value_radio"]:checked').val();
+                // Ensure the hidden textarea is enabled and updated before FormData is created
+                $valueTextarea.prop('disabled', false).val(radioVal);
+            }
+
             const wasGroupDisabled = $group.prop('disabled');
             $group.prop('disabled', false);
             if (!$form.valid()) {
                 if (wasGroupDisabled) {
                     $group.prop('disabled', true);
                 }
+                // Re-disable if it's the brochure toggle
+                if ($key.val() === 'brochure_lead_capture') {
+                    $valueTextarea.prop('disabled', true);
+                }
                 return;
             }
             const formData = new FormData($form[0]);
             if (wasGroupDisabled) {
                 $group.prop('disabled', true);
+            }
+            // Re-disable if it's the brochure toggle
+            if ($key.val() === 'brochure_lead_capture') {
+                $valueTextarea.prop('disabled', true);
             }
             $.ajax({
                 url: $form.attr('action'),
@@ -337,7 +393,27 @@ const SettingsAdmin = {
                                 : '—';
                             const $row = $(`tr[data-setting-id="${res.data.id}"]`);
                             if ($row.length) {
+                                // 1. Update the visible text
                                 $row.find('.setting-value').text(display);
+                                
+                                // 2. Update the payload on the edit button so subsequent edits have the new value
+                                const $btn = $row.find('.setting-edit-btn');
+                                if ($btn.length) {
+                                    try {
+                                        const oldPayload = decodeSettingPayloadFromB64($btn.attr('data-setting-payload'));
+                                        if (oldPayload) {
+                                            oldPayload.value = res.data.value;
+                                            // Encode back to B64 (handling UTF-8)
+                                            const jsonStr = JSON.stringify(oldPayload);
+                                            const newPayloadB64 = btoa(encodeURIComponent(jsonStr).replace(/%([0-9A-F]{2})/g, (match, p1) => {
+                                                return String.fromCharCode('0x' + p1);
+                                            }));
+                                            $btn.attr('data-setting-payload', newPayloadB64);
+                                        }
+                                    } catch (e) {
+                                        console.error('Failed to update button payload', e);
+                                    }
+                                }
                             }
                         }
 
