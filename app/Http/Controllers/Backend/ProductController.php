@@ -672,9 +672,11 @@ class ProductController extends Controller
             if ($name === '') {
                 continue;
             }
+            $selectionType = isset($group['selection_type']) && $group['selection_type'] === 'multiple' ? 'multiple' : 'single';
             $g = ProductAccessoryGroup::create([
                 'product_id' => $productId,
                 'name' => $name,
+                'selection_type' => $selectionType,
                 'sort_order' => $sort,
             ]);
             $items = isset($group['items']) && is_array($group['items']) ? array_values($group['items']) : [];

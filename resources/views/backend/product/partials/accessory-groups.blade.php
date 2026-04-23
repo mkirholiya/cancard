@@ -25,6 +25,13 @@
                                 <label class="form-label small text-muted mb-1">Group name</label>
                                 <input type="text" class="form-control form-control-sm acc-group-name-input" name="acc_groups[{{ $gIdx }}][name]" value="{{ $group->name }}" placeholder="e.g. Battery capacity">
                             </div>
+                            <div class="flex-shrink-0" style="min-width:180px;">
+                                <label class="form-label small text-muted mb-1">Selection type</label>
+                                <select class="form-select form-select-sm" name="acc_groups[{{ $gIdx }}][selection_type]">
+                                    <option value="single" {{ ($group->selection_type ?? 'single') === 'single' ? 'selected' : '' }}>Single choice (Radio)</option>
+                                    <option value="multiple" {{ ($group->selection_type ?? 'single') === 'multiple' ? 'selected' : '' }}>Multiple choice (Checkbox)</option>
+                                </select>
+                            </div>
                             <button type="button" class="btn btn-outline-danger btn-sm acc-remove-group mt-3 mt-sm-4">
                                 <i class="mdi mdi-delete-outline"></i> Remove group
                             </button>
@@ -115,6 +122,13 @@ const AdminProductAccessories = {
             '<div class="flex-grow-1" style="min-width:200px;">' +
             '<label class="form-label small text-muted mb-1">Group name</label>' +
             '<input type="text" class="form-control form-control-sm acc-group-name-input" name="acc_groups[' + g + '][name]" value="" placeholder="e.g. Monitor size">' +
+            '</div>' +
+            '<div class="flex-shrink-0" style="min-width:180px;">' +
+            '<label class="form-label small text-muted mb-1">Selection type</label>' +
+            '<select class="form-select form-select-sm" name="acc_groups[' + g + '][selection_type]">' +
+            '<option value="single" selected>Single choice (Radio)</option>' +
+            '<option value="multiple">Multiple choice (Checkbox)</option>' +
+            '</select>' +
             '</div>' +
             '<button type="button" class="btn btn-outline-danger btn-sm acc-remove-group mt-3 mt-sm-4">' +
             '<i class="mdi mdi-delete-outline"></i> Remove group</button>' +

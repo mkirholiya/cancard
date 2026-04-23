@@ -55,7 +55,12 @@ class ProductAccessoryService
             $gid = isset($row['group_id']) ? (int) $row['group_id'] : 0;
             $iid = isset($row['item_id']) ? (int) $row['item_id'] : 0;
             if ($gid > 0 && $iid > 0) {
-                $map[$gid] = $iid;
+                if (!isset($map[$gid])) {
+                    $map[$gid] = [];
+                }
+                if (!in_array($iid, $map[$gid])) {
+                    $map[$gid][] = $iid;
+                }
             }
         }
 
@@ -63,13 +68,21 @@ class ProductAccessoryService
             if (!isset($map[$group->id])) {
                 return ['ok' => false, 'canonical' => null, 'message' => 'Please choose an option for: ' . $group->name];
             }
-            $item = $group->items->firstWhere('id', $map[$group->id]);
-            if (!$item) {
-                return ['ok' => false, 'canonical' => null, 'message' => 'Invalid accessory choice for: ' . $group->name];
+            $selectedIids = $map[$group->id];
+            $isMultiple = ($group->selection_type ?? 'single') === 'multiple';
+            if (!$isMultiple && count($selectedIids) > 1) {
+                return ['ok' => false, 'canonical' => null, 'message' => 'Only one option allowed for: ' . $group->name];
+            }
+
+            foreach ($selectedIids as $iid) {
+                $item = $group->items->firstWhere('id', $iid);
+                if (!$item) {
+                    return ['ok' => false, 'canonical' => null, 'message' => 'Invalid accessory choice for: ' . $group->name];
+                }
             }
         }
 
-        foreach ($map as $gid => $iid) {
+        foreach ($map as $gid => $iids) {
             if (!$groups->firstWhere('id', $gid)) {
                 return ['ok' => false, 'canonical' => null, 'message' => 'Invalid accessory group.'];
             }
@@ -77,8 +90,11 @@ class ProductAccessoryService
 
         ksort($map, SORT_NUMERIC);
         $canonicalArr = [];
-        foreach ($map as $gid => $iid) {
-            $canonicalArr[] = ['group_id' => (int) $gid, 'item_id' => (int) $iid];
+        foreach ($map as $gid => $iids) {
+            sort($iids, SORT_NUMERIC);
+            foreach ($iids as $iid) {
+                $canonicalArr[] = ['group_id' => (int) $gid, 'item_id' => (int) $iid];
+            }
         }
 
         return [

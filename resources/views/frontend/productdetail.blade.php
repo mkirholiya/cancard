@@ -220,13 +220,7 @@
                                                 @endif
 
                                                 <div class="ps-product__desc mb-3">
-                                                    <div id="product_description_container" class="read-more-container" style="max-height: 120px; overflow: hidden; position: relative; transition: max-height 0.3s ease-out;">
-                                                        <div id="product_description_content">
-                                                            {!! $productdetails->shortdescription !!}
-                                                        </div>
-                                                        <div class="read-more-gradient" style="position: absolute; bottom: 0; left: 0; width: 100%; height: 40px; background: linear-gradient(to bottom, transparent, white); pointer-events: none;"></div>
-                                                    </div>
-                                                    <a href="javascript:void(0);" id="btn-read-more" class="text-primary font-weight-bold small d-none" onclick="toggleReadMore()">Read More</a>
+                                                    {!! $productdetails->shortdescription !!}
                                                 </div>
                                                 <div class="ps-product__meta my-4 p-2 rounded">
                                                     @if (!$productoptions->isEmpty())
@@ -315,7 +309,7 @@
                                                             <div class="product-accessory-panel card border-0 shadow-sm mb-3 overflow-hidden">
                                                                 <div class="product-accessory-panel__header position-relative">
                                                                     <div class="card-body py-2 px-3">
-                                                                        <p class="mb-0 text-muted small">One option per step.</p>
+                                                                        <p class="mb-0 text-muted small">Choose your accessories below.</p>
                                                                     </div>
                                                                 </div>
                                                                 <div class="card-body px-3 py-2">
@@ -670,37 +664,7 @@
         window.productGalleryAccessoryMeta = @json($productGalleryAccessoryMeta ?? []);
         window.productDetailGalleryUsesSlick = false;
 
-        function toggleReadMore() {
-            const container = document.getElementById('product_description_container');
-            const btn = document.getElementById('btn-read-more');
-            const gradient = container.querySelector('.read-more-gradient');
-            
-            if (container.style.maxHeight === '120px') {
-                container.style.maxHeight = container.scrollHeight + 'px';
-                btn.innerText = 'Read Less';
-                gradient.style.display = 'none';
-            } else {
-                container.style.maxHeight = '120px';
-                btn.innerText = 'Read More';
-                gradient.style.display = 'block';
-            }
-        }
 
-        $(document).ready(function() {
-            const container = document.getElementById('product_description_container');
-            const content = document.getElementById('product_description_content');
-            if (!container || !content) return;
-            
-            const btn = document.getElementById('btn-read-more');
-            const gradient = container.querySelector('.read-more-gradient');
-
-            if (content.scrollHeight > 120) {
-                btn.classList.remove('d-none');
-            } else {
-                container.style.maxHeight = 'none';
-                if (gradient) gradient.style.display = 'none';
-            }
-        });
 
         function accessoryGalleryNormKey(s) {
             return String(s || '').trim().toLowerCase();
@@ -862,10 +826,19 @@
                     if (!$list.length || !$track.length) {
                         return;
                     }
-                    const listW = $list.innerWidth();
-                    const trackW = $track.outerWidth(true);
-                    const needsArrows = trackW > listW + 8;
-                    $slider.find('.slick-prev, .slick-next').css('display', needsArrows ? '' : 'none');
+                    
+                    const listW = Math.floor($list.width());
+                    const trackW = Math.floor($track.width());
+                    
+                    // Only show arrows if the track is wider than the container
+                    // Added a bit more buffer and an explicit check for item count
+                    const needsArrows = (trackW > listW + 8) && ($slider.find('.product-accessory-pill-slide').length > 2);
+                    
+                    if (needsArrows) {
+                        $slider.removeClass('product-accessory-pill-slider--no-arrows');
+                    } else {
+                        $slider.addClass('product-accessory-pill-slider--no-arrows');
+                    }
                 };
                 if (!window.__cancardAccPillNavResizeBound) {
                     window.__cancardAccPillNavResizeBound = true;
@@ -884,11 +857,22 @@
                     if ($el.hasClass('slick-initialized')) {
                         return;
                     }
-                    const n = $el.children('.product-accessory-pill-slide').length;
-                    if (n <= 2) {
-                        $el.addClass('product-accessory-pill-slider--single');
+                    const $slides = $el.children('.product-accessory-pill-slide');
+                    const n = $slides.length;
+                    if (n < 1) {
                         return;
                     }
+
+                    // For 2 or fewer items, check if they already fit. If so, don't initialize slick to keep it clean.
+                    if (n <= 2) {
+                        let totalWidth = 0;
+                        $slides.each(function() { totalWidth += $(this).outerWidth(true); });
+                        if (totalWidth > 0 && totalWidth <= $el.width() + 10) {
+                            $el.addClass('product-accessory-pill-slider--no-arrows');
+                            return;
+                        }
+                    }
+
                     $el.on('init reInit breakpoint setPosition', function () {
                         adjustAccessoryPillArrows($el);
                     });
@@ -898,8 +882,8 @@
                         variableWidth: true,
                         infinite: false,
                         arrows: true,
-                        prevArrow: '<button type="button" class="product-accessory-slider-btn product-accessory-slider-btn--prev" aria-label="Previous accessories"><i class="mdi mdi-chevron-left" aria-hidden="true"></i></button>',
-                        nextArrow: '<button type="button" class="product-accessory-slider-btn product-accessory-slider-btn--next" aria-label="Next accessories"><i class="mdi mdi-chevron-right" aria-hidden="true"></i></button>',
+                        prevArrow: '<button type="button" class="slick-prev product-accessory-slider-btn product-accessory-slider-btn--prev" aria-label="Previous accessories"><i class="mdi mdi-chevron-left" aria-hidden="true"></i></button>',
+                        nextArrow: '<button type="button" class="slick-next product-accessory-slider-btn product-accessory-slider-btn--next" aria-label="Next accessories"><i class="mdi mdi-chevron-right" aria-hidden="true"></i></button>',
                         dots: false,
                     });
                     setTimeout(function () {
@@ -909,21 +893,25 @@
             },
             initAccessoriesJson() {
                 const ensureDefaultAccessoryRadios = ($form) => {
+                    // We no longer force a default selection.
+                    // Instead, we just ensure the active class matches the checked state (if any).
                     if (!$form || !$form.length) {
                         return;
                     }
                     $form.find('.product-accessory-pill-rail').each(function () {
                         const $rail = $(this);
-                        let $checked = $rail.find('.product-accessory-radio:checked');
-                        if (!$checked.length) {
-                            const $firstRadio = $rail.find('.product-accessory-radio').first();
-                            if ($firstRadio.length) {
-                                $firstRadio.prop('checked', true);
-                                $checked = $firstRadio;
-                            }
-                        }
+                        const $checked = $rail.find('.product-accessory-radio:checked');
                         $rail.find('.product-accessory-pill').removeClass('product-accessory-pill--active');
-                        $checked.closest('.product-accessory-pill').addClass('product-accessory-pill--active');
+                        
+                        const $group = $rail.closest('.product-accessory-group');
+                        const $clearBtn = $group.find('.js-clear-accessory-group');
+                        
+                        if ($checked.length) {
+                            $checked.closest('.product-accessory-pill').addClass('product-accessory-pill--active');
+                            $clearBtn.show();
+                        } else {
+                            $clearBtn.hide();
+                        }
                     });
                 };
                 const sync = () => {
@@ -934,11 +922,12 @@
                     const $form = $('#accessories_json').closest('form');
                     $form.find('.product-accessory-pill-rail').each(function () {
                         const gid = $(this).data('group-id');
-                        const $pill = $(this).find('.product-accessory-pill--active');
-                        const iid = $pill.data('item-id');
-                        if (gid && iid) {
-                            sel.push({ group_id: parseInt(gid, 10), item_id: parseInt(iid, 10) });
-                        }
+                        $(this).find('.product-accessory-pill--active').each(function () {
+                            const iid = $(this).data('item-id');
+                            if (gid && iid) {
+                                sel.push({ group_id: parseInt(gid, 10), item_id: parseInt(iid, 10) });
+                            }
+                        });
                     });
                     $('#accessories_json').val(JSON.stringify(sel));
                 };
@@ -1008,14 +997,76 @@
                         }
                     }
                 };
+                const updateResetAllVisibility = () => {
+                    const hasSelection = $('#productaddtocart .product-accessory-radio:checked').length > 0;
+                    if (hasSelection) {
+                        $('.js-reset-all-accessories').show();
+                    } else {
+                        $('.js-reset-all-accessories').hide();
+                    }
+                };
                 $(document).on('change', '#productaddtocart .product-accessory-radio', function () {
                     const $radio = $(this);
                     const $pill = $radio.closest('.product-accessory-pill');
                     const $rail = $pill.closest('.product-accessory-pill-rail');
-                    $rail.find('.product-accessory-pill').removeClass('product-accessory-pill--active');
-                    $pill.addClass('product-accessory-pill--active');
+                    const $group = $pill.closest('.product-accessory-group');
+                    
+                    const selectionType = $rail.data('selection-type') || 'single';
+
+                    if (selectionType === 'single') {
+                        $rail.find('.product-accessory-pill').removeClass('product-accessory-pill--active');
+                        $pill.addClass('product-accessory-pill--active');
+                    } else {
+                        if ($radio.is(':checked')) {
+                            $pill.addClass('product-accessory-pill--active');
+                        } else {
+                            $pill.removeClass('product-accessory-pill--active');
+                        }
+                    }
+
+                    const hasInGroup = $rail.find('.product-accessory-radio:checked').length > 0;
+                    if (hasInGroup) {
+                        $group.find('.js-clear-accessory-group').show();
+                    } else {
+                        $group.find('.js-clear-accessory-group').hide();
+                    }
+                    
                     sync();
                     goGallery($pill);
+                    updateResetAllVisibility();
+                    if (typeof window.refreshProductConfigurationEstimate === 'function') {
+                        window.refreshProductConfigurationEstimate();
+                    }
+                });
+
+                $(document).on('click', '.js-clear-accessory-group', function(e) {
+                    e.preventDefault();
+                    const gid = $(this).data('group-id');
+                    const $group = $(this).closest('.product-accessory-group');
+                    const $rail = $group.find('.product-accessory-pill-rail');
+                    
+                    $rail.find('.product-accessory-radio').prop('checked', false);
+                    $rail.find('.product-accessory-pill').removeClass('product-accessory-pill--active');
+                    $(this).hide();
+                    
+                    sync();
+                    goGallery(null);
+                    updateResetAllVisibility();
+                    if (typeof window.refreshProductConfigurationEstimate === 'function') {
+                        window.refreshProductConfigurationEstimate();
+                    }
+                });
+
+                $(document).on('click', '.js-reset-all-accessories', function(e) {
+                    e.preventDefault();
+                    const $form = $('#productaddtocart');
+                    $form.find('.product-accessory-radio').prop('checked', false);
+                    $form.find('.product-accessory-pill').removeClass('product-accessory-pill--active');
+                    $form.find('.js-clear-accessory-group').hide();
+                    
+                    sync();
+                    goGallery(null);
+                    updateResetAllVisibility();
                     if (typeof window.refreshProductConfigurationEstimate === 'function') {
                         window.refreshProductConfigurationEstimate();
                     }
@@ -1023,6 +1074,7 @@
                 const $form = $('#accessories_json').closest('form');
                 ensureDefaultAccessoryRadios($form);
                 sync();
+                updateResetAllVisibility();
                 const $firstActive = $form.find('.product-accessory-pill--active').first();
                 if ($firstActive.length) {
                     goGallery($firstActive);

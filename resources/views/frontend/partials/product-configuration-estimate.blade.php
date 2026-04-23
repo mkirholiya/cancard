@@ -65,23 +65,26 @@
                     var accLines = [];
                     $form.find('.product-accessory-pill-rail').each(function () {
                         var $rail = $(this);
-                        var $pill = $rail.find('.product-accessory-pill--active').first();
-                        if (!$pill.length) {
+                        var $pills = $rail.find('.product-accessory-pill--active');
+                        if (!$pills.length) {
                             return;
                         }
-                        var p = parseFloat($pill.attr('data-item-price'), 10);
-                        if (!isFinite(p)) {
-                            p = 0;
-                        }
-                        acc += p;
-                        var gName = ($rail.attr('data-group-name') || '').toString().trim();
-                        var iName = ($pill.attr('data-item-name') || '').toString().trim();
-                        if (!iName) {
-                            iName = $.trim($pill.clone().children().remove().end().text());
-                        }
-                        if (gName || iName) {
-                            accLines.push({ g: gName, n: iName, p: p });
-                        }
+                        $pills.each(function () {
+                            var $pill = $(this);
+                            var p = parseFloat($pill.attr('data-item-price'), 10);
+                            if (!isFinite(p)) {
+                                p = 0;
+                            }
+                            acc += p;
+                            var gName = ($rail.attr('data-group-name') || '').toString().trim();
+                            var iName = ($pill.attr('data-item-name') || '').toString().trim();
+                            if (!iName) {
+                                iName = $.trim($pill.clone().children().remove().end().text());
+                            }
+                            if (gName || iName) {
+                                accLines.push({ g: gName, n: iName, p: p });
+                            }
+                        });
                     });
                     var addons = opt + acc;
                     var unitSale = baseSale + addons;
