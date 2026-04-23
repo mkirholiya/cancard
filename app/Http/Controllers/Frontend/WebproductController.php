@@ -14,6 +14,8 @@ use App\Models\Productgallery;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Application;
 use DB;
+use Mail;
+use App\Mail\ProductBrochureMail;
 
 class WebproductController extends Controller
 {
@@ -454,6 +456,36 @@ class WebproductController extends Controller
         }
 
         return $out;
+    }
+
+    public function sendBrochure(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email|max:255',
+            'product_id' => 'required|exists:products,id',
+            'lang' => 'required|in:en,fr',
+        ]);
+
+        $product = Product::findOrFail($request->product_id);
+        $brochureFile = ($request->lang == 'en') ? $product->englishbrochure : $product->frenchbrochure;
+
+        if (!$brochureFile) {
+            return response()->json(['success' => false, 'message' => 'Brochure not found.'], 404);
+        }
+
+        $path = 'uploads/product/brochure/' . $request->lang . '/' . $brochureFile;
+        if (!Storage::disk()->exists($path)) {
+            return response()->json(['success' => false, 'message' => 'File does not exist on server.'], 404);
+        }
+
+        // Send email
+        try {
+            Mail::to($request->email)->send(new ProductBrochureMail($product, $request->email, $request->lang, $path));
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Failed to send email: ' . $e->getMessage()], 500);
+        }
+
+        return response()->json(['success' => true, 'message' => 'Brochure has been sent to your email.']);
     }
 
     public function customerpricing($product){

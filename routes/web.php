@@ -71,6 +71,7 @@ Route::get('/user/logout', [IndexController::class, 'UserLogout'])->name('user.l
 Route::get('/category/{slug}', [WebproductController::class, 'categorydetail'])->name('categorydetail');
 
 Route::get('/product/{slug}', [WebproductController::class, 'productdetail'])->name('productdetail');
+Route::post('/product/send-brochure', [WebproductController::class, 'sendBrochure'])->name('product.send.brochure');
 Route::get('/application/{slug}', [IndexController::class, 'applicationdetail'])->name('applicationdetail');
 Route::get('/products', [IndexController::class, 'allproductscategory'])->name('allproductscategory');
 

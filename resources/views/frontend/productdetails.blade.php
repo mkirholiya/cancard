@@ -511,19 +511,15 @@
                                             <div class="download-btn-block mt-3 d-flex flex-wrap">
                                                 <?php $bren = Storage::disk()->exists('/uploads/product/brochure/en/' . $productdetails->englishbrochure); ?>
                                                 @if ($bren && $productdetails->englishbrochure != null)
-                                                    <a href="{{ Storage::disk()->url('uploads/product/brochure/en/' . $productdetails->englishbrochure) }}"
-                                                        target="_blank" rel="noopener"
-                                                        class="btn btn-outline-primary mr-2 mb-2">
+                                                    <button type="button" class="btn btn-primary rounded-pill px-3 btn-request-brochure mr-2 mb-2" data-product-id="{{ $productdetails->id }}" data-lang="en">
                                                         <i class="mdi mdi-file-pdf-box mr-2" aria-hidden="true"></i>English Brochure
-                                                    </a>
+                                                    </button>
                                                 @endif
                                                 <?php $bfr = Storage::disk()->exists('/uploads/product/brochure/fr/' . $productdetails->frenchbrochure); ?>
                                                 @if ($bfr && $productdetails->frenchbrochure != null)
-                                                    <a href="{{ Storage::disk()->url('uploads/product/brochure/fr/' . $productdetails->frenchbrochure) }}"
-                                                        target="_blank" rel="noopener"
-                                                        class="btn btn-outline-primary btn-sm mr-2 mb-2">
+                                                    <button type="button" class="btn btn-primary rounded-pill px-3 btn-request-brochure mr-2 mb-2" data-product-id="{{ $productdetails->id }}" data-lang="fr">
                                                         <i class="mdi mdi-file-pdf-box mr-1" aria-hidden="true"></i>French Brochure
-                                                    </a>
+                                                    </button>
                                                 @endif
                                             </div>
                                         @endif
@@ -701,6 +697,7 @@
         </div>
         </div>
     </div>
+    @include('frontend.partials.brochure_modal')
 @endsection
 
 @push('styles')

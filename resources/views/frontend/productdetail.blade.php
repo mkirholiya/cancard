@@ -411,17 +411,15 @@
                                                             <div class="download-btn-block mt-4 d-flex gap-2">
                                                                 <?php $exists = Storage::disk()->exists('/uploads/product/brochure/en/' . $productdetails->englishbrochure); ?>
                                                                 @if ($exists && $productdetails->englishbrochure != null)
-                                                                    <a href="{{ Storage::disk()->url('uploads/product/brochure/en/' . $productdetails->englishbrochure) }}"
-                                                                        target="_blank" class="btn btn-outline-primary">
+                                                                    <button type="button" class="btn btn-primary rounded-pill px-3 btn-request-brochure" data-product-id="{{ $productdetails->id }}" data-lang="en">
                                                                         <i class="mdi mdi-file-pdf-box me-2" aria-hidden="true"></i> English Brochure
-                                                                    </a>
+                                                                    </button>
                                                                 @endif
                                                                 <?php $exists = Storage::disk()->exists('/uploads/product/brochure/fr/' . $productdetails->frenchbrochure); ?>
                                                                 @if ($exists && $productdetails->frenchbrochure != null)
-                                                                    <a href="{{ Storage::disk()->url('uploads/product/brochure/fr/' . $productdetails->frenchbrochure) }}"
-                                                                        target="_blank" class="btn btn-outline-primary btn-sm">
+                                                                    <button type="button" class="btn btn-primary rounded-pill px-3 btn-request-brochure" data-product-id="{{ $productdetails->id }}" data-lang="fr">
                                                                         <i class="mdi mdi-file-pdf-box me-1" aria-hidden="true"></i> French Brochure
-                                                                    </a>
+                                                                    </button>
                                                                 @endif
                                                             </div>
                                                         @endif
@@ -626,6 +624,7 @@
             </div>
         </div>
     </div>
+    @include('frontend.partials.brochure_modal')
 @endsection
 @push('scripts')
     <script src="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.js"></script>

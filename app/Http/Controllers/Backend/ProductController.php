@@ -18,6 +18,8 @@ use App\Models\ProductAccessoryItem;
 use DB;
 use Validator;
 use Image;
+use App\Exports\ProductsExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ProductController extends Controller
 {
@@ -481,60 +483,7 @@ class ProductController extends Controller
     }
 
      public function exportproducts(){
-        $products=Product::get();
-        $categories = DB::table('categories')->get();
-        $categorylist=array();
-        foreach($categories as $category){
-                            $categorylist[$category->id]=$category->name;
-        }
-
-        $fileName = 'Products.csv';
-
-        $headers = array(
-            "Content-type"        => "text/csv",
-            "Content-Disposition" => "attachment; filename=$fileName",
-            "Pragma"              => "no-cache",
-            "Cache-Control"       => "must-revalidate, post-check=0, pre-check=0",
-            "Expires"             => "0"
-        );
-
-        $columns = array('id','productname', 'slug', 'productsku','category','price','discountprice','shortdescription','longdescription','istopproduct','sourcelink', 'status','metatitle', 'metakeywords','metadescription');
-
-        $callback = function() use($products,$categorylist, $columns) {
-            $file = fopen('php://output', 'w');
-            fputcsv($file, $columns);
-
-            foreach ($products as $product) {
-
-
-                 $row['id']  = $product->id;
-                 $row['productname']  = $product->productname;
-                $row['slug']    = url('/').'/'.$product->slug;
-                $row['productsku']    = $product->productsku;
-                if($product->catids!=''){
-                $row['category']    = $categorylist[$product->catids];
-                }else{
-                    $row['category']    = '';
-                }
-                $row['price']    = $product->price;
-                $row['discountprice']    = $product->discountprice;
-                $row['shortdescription']    = $product->shortdescription;
-                $row['longdescription']    = $product->longdescription;
-                $row['istopproduct']    = $product->istopproduct;
-                $row['sourcelink']    = $product->sourcelink;
-                $row['status']  = $product->status;
-                $row['metatitle']    = $product->metatitle;
-                $row['metakeywords']  = $product->metakeywords;
-                $row['metadescription']  = $product->metadescription;
-
-                fputcsv($file, array($row['id'],$row['productname'], $row['slug'], $row['productsku'], $row['category'], $row['price'],$row['discountprice'], $row['shortdescription'], $row['longdescription'], $row['istopproduct'], $row['sourcelink'],$row['status'], $row['metatitle'], $row['metakeywords'],$row['metadescription']));
-            }
-
-            fclose($file);
-        };
-
-        return response()->stream($callback, 200, $headers);
-        //return view('backend.product.productlist',compact('products'));
+        return Excel::download(new ProductsExport, 'Products.xlsx');
     }
 
     function csvToArray($filename = '', $delimiter = ',')
