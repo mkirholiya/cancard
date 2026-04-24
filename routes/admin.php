@@ -7,6 +7,7 @@ use App\Http\Controllers\Backend\{
     AdminProfileController,
     ApplicationController,
     BlogCategoryController,
+    BrochureRequestController,
     CategoryController,
     CouponController,
     CurrencyController,
@@ -194,6 +195,10 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->group(function (
     Route::get('myquotes', [OrderController::class, 'myquotes'])->name('adminmyquotes');
     Route::get('quotedetail/{id}', [OrderController::class, 'myquotedetail'])->name('adminmyquotedetail');
     Route::any('deletequote/{id}', [OrderController::class, 'deletequote'])->name('deletequote');
+    Route::get('brochure-requests', [BrochureRequestController::class, 'index'])->name('admin.brochure.requests');
+    Route::delete('brochure-requests/{id}', [BrochureRequestController::class, 'destroy'])->name('admin.brochure.requests.destroy');
+    Route::get('brochure-requests/export', [BrochureRequestController::class, 'export'])->name('admin.brochure.requests.export');
+
     Route::post('quotes/upload', [OrderController::class, 'uploadQuote'])->name('admin.quotes.upload');
 });
 

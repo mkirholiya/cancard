@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Auth;
 use App\Models\Category;
-use App\Http\Requests\Frontend\BrochureRequest;
+use App\Http\Requests\Frontend\BrochureRequest as BrochureFormRequest;
 use App\Models\Product;
 use App\Models\Customerpricing;
 use App\Models\Productoptions;
@@ -16,8 +16,11 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\Application;
 use DB;
 use Mail;
-use App\Mail\ProductBrochureMail;
-use App\Mail\ProductBrochureAdminMail;
+use App\Models\Admin;
+use App\Models\BrochureRequest;
+use App\Notifications\ProductBrochureUserNotification;
+use App\Notifications\ProductBrochureAdminNotification;
+use Illuminate\Support\Facades\Notification;
 
 class WebproductController extends Controller
 {
@@ -460,9 +463,8 @@ class WebproductController extends Controller
         return $out;
     }
 
-    public function sendBrochure(BrochureRequest $request)
+    public function sendBrochure(BrochureFormRequest $request)
     {
-
         $product = Product::findOrFail($request->product_id);
         $brochureFile = ($request->lang == 'en') ? $product->englishbrochure : $product->frenchbrochure;
 
@@ -475,30 +477,48 @@ class WebproductController extends Controller
             return response()->json(['success' => false, 'message' => 'File does not exist on server.'], 404);
         }
 
-        // Send email
+        // Save to database
         try {
-            // Send email to User
-            Mail::to($request->email)->send(new ProductBrochureMail(
-                $product, 
-                $request->name, 
-                $request->lang, 
-                $path, 
-                $request->contact_no, 
-                $request->company_name
-            ));
+            $brochureRequest = BrochureRequest::create([
+                'product_id' => $product->id,
+                'name' => $request->name,
+                'email' => $request->email,
+                'contact_no' => $request->contact_no,
+                'company_name' => $request->company_name,
+                'lang' => $request->lang,
+            ]);
 
-            // Send email to Admin
-            $adminEmail = config('mail.admin_email');
-            Mail::to($adminEmail)->send(new ProductBrochureAdminMail(
+            // Data for notifications
+            $notificationData = [
+                'product_id' => $product->id,
+                'product_name' => $product->productname,
+                'product_slug' => $product->slug,
+                'name' => $request->name,
+                'email' => $request->email,
+                'contact_no' => $request->contact_no,
+                'company_name' => $request->company_name,
+                'lang' => $request->lang,
+            ];
+
+            // Notify user via email
+            Notification::route('mail', $request->email)->notify(new ProductBrochureUserNotification(
                 $product,
                 $request->name,
-                $request->email,
-                $request->contact_no,
-                $request->company_name,
-                $request->lang
+                $request->lang,
+                $path
             ));
+
+            // Notify admins (database only for all admins)
+            $admins = Admin::all();
+            Notification::send($admins, new ProductBrochureAdminNotification($notificationData));
+
+            // Notify specific admin email (mail only)
+            $adminEmail = config('mail.admin_email');
+            Notification::route('mail', $adminEmail)->notify(new ProductBrochureAdminNotification($notificationData));
+
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => 'Failed to send email: ' . $e->getMessage()], 500);
+            \Log::error('Brochure Request Error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Failed to process request: ' . $e->getMessage()], 500);
         }
 
         return response()->json(['success' => true, 'message' => 'Brochure has been sent to your email.']);

@@ -302,6 +302,12 @@
                             </a>
                         </li>
                     @endcan
+                    <li class="{{ request()->routeIs('admin.brochure.requests') ? 'mm-active' : '' }}">
+                        <a href="{{ route('admin.brochure.requests') }}" class="waves-effect">
+                            <i class="mdi mdi-file-pdf-outline sidebar-menu-icon" aria-hidden="true"></i>
+                            <span>Brochure requests</span>
+                        </a>
+                    </li>
 
                     @canany(['admin.blog.index', 'admin.blogcategory.index', 'admin.productadvice.index', 'admin.reviews.index', 'admin.testimonials.index', 'admin.subscribers.index'])
                         <li class="menu-title">Content &amp; engagement</li>
