@@ -99,7 +99,7 @@
                                     <div class="row product-detail-main-row">
                                         <div class="col-12 col-xl-4 product-detail-gallery-col">
                                             <div class="product-detail-gallery-sticky px-xl-3">
-                                            <div class="ps-product--gallery product-feature-gallery {{ $productHasAccessoryGroups ? 'product-feature-gallery--accessory-locked' : '' }}">
+                                            <div class="ps-product--gallery product-feature-gallery {{ $productHasAccessoryGroups ? 'product-feature-gallery--accessory-locked' : '' }} position-relative">
                                                 <?php
                                                 if ($productdetails->productimagealttext != '') {
                                                     $imgtitle = $productdetails->productimagealttext;
@@ -153,6 +153,46 @@
                                                     @endif
                                                 </div>
 
+                                                <div class="ps-product__meta p-2 text-center d-none d-xl-block" style="position: absolute; bottom: 0; left: 0; right: 0; z-index: 5; background: rgba(255,255,255,0.7); pointer-events: none;">
+                                                    @auth
+                                                        @if (!$productdetails->hideprice)
+                                                            @if ($productdetails->discountprice != '')
+                                                                <span class="ps-product__price sale text-primary h4 font-weight-bold product-discount-price-dynamic" translate="no" data-price="{{ $productdetails->discountprice }}">
+                                                                    {{ formatAmount($productdetails->discountprice) }}
+                                                                </span>
+                                                                <span class="ps-product__del text-decoration-line-through text-secondary small ml-2 product-price-dynamic" translate="no" data-price="{{ $productdetails->price }}">
+                                                                    {{ formatAmount($productdetails->price) }}
+                                                                </span>
+                                                            @else
+                                                                <span class="ps-product__price sale text-primary h4 font-weight-bold product-price-dynamic" data-base-price="{{ $productdetails->price }}" translate="no" data-price="{{ $productdetails->price }}">
+                                                                    {{ formatAmount($productdetails->price) }}
+                                                                </span>
+                                                            @endif
+                                                        @else
+                                                            <div class="hidepricenotice">Please contact us for price</div>
+                                                        @endif
+                                                    @endauth
+
+                                                    @guest
+                                                        @if (!$productdetails->hideprice)
+                                                            @if ($productdetails->discountprice != '')
+                                                                <span class="ps-product__price sale text-primary h4 font-weight-bold product-discount-price-dynamic" translate="no" data-price="{{ $productdetails->discountprice }}">
+                                                                    {{ formatAmount($productdetails->discountprice) }}
+                                                                </span>
+                                                                <span class="ps-product__del text-decoration-line-through text-secondary small ml-2 product-price-dynamic" translate="no" data-price="{{ $productdetails->price }}">
+                                                                    {{ formatAmount($productdetails->price) }}
+                                                                </span>
+                                                            @else
+                                                                <span class="ps-product__price sale text-primary h4 font-weight-bold product-price-dynamic" data-base-price="{{ $productdetails->price }}" translate="no" data-price="{{ $productdetails->price }}">
+                                                                    {{ formatAmount($productdetails->price) }}
+                                                                </span>
+                                                            @endif
+                                                        @else
+                                                            <div class="hidepricenotice">Please contact us for price</div>
+                                                        @endif
+                                                    @endguest
+                                                </div>
+
                                                 <!-- Magnified Result Display -->
                                                 <div class="magnify-result"></div>
 
@@ -189,44 +229,7 @@
                                                 </div>
                                                 @endif
                                             </div>
-                                            <div class="ps-product__meta mb-4 p-2 rounded text-center text-xl-left d-none d-xl-block" style="position: absolute;bottom: -23px;left: 30%;">
-                                                @auth
-                                                    @if (!$productdetails->hideprice)
-                                                        @if ($productdetails->discountprice != '')
-                                                            <span class="ps-product__price sale text-primary h4 font-weight-bold product-discount-price-dynamic" translate="no" data-price="{{ $productdetails->discountprice }}">
-                                                                {{ formatAmount($productdetails->discountprice) }}
-                                                            </span>
-                                                            <span class="ps-product__del text-decoration-line-through text-secondary small ml-2 product-price-dynamic" translate="no" data-price="{{ $productdetails->price }}">
-                                                                {{ formatAmount($productdetails->price) }}
-                                                            </span>
-                                                        @else
-                                                            <span class="ps-product__price sale text-primary h4 font-weight-bold product-price-dynamic" data-base-price="{{ $productdetails->price }}" translate="no" data-price="{{ $productdetails->price }}">
-                                                                {{ formatAmount($productdetails->price) }}
-                                                            </span>
-                                                        @endif
-                                                    @else
-                                                        <div class="hidepricenotice">Please contact us for price</div>
-                                                    @endif
-                                                @endauth
-                                                @guest
-                                                    @if (!$productdetails->hideprice)
-                                                        @if (!empty($productdetails->price))
-                                                            @php
-                                                                $displayPrice = !empty($productdetails->price) ? $productdetails->price : $productdetails->discountprice;
-                                                            @endphp
-                                                            <span class="ps-product__price sale text-primary h4 font-weight-bold product-price-dynamic" translate="no" data-price="{{ $displayPrice }}">
-                                                                {{ formatAmount($displayPrice) }}
-                                                            </span>
-                                                        @else
-                                                            <span class="ps-product__price sale text-primary h4 font-weight-bold product-discount-price-dynamic" translate="no" data-price="{{ $productdetails->discountprice }}">
-                                                                {{ formatAmount($productdetails->discountprice) }}
-                                                            </span>
-                                                        @endif
-                                                    @else
-                                                        <div class="hidepricenotice">Please contact us for price</div>
-                                                    @endif
-                                                @endguest
-                                            </div>
+
                                             </div>
                                         </div>
                                         <div class="col-12 col-xl-8">

@@ -195,7 +195,7 @@
                                 <div class="col-md-6">
                                     <div class="product-feature-gallery-sticky sticky-top">
                                         <div
-                                            class="ps-product--gallery {{ $productHasAccessoryGroups && $useGallerySlider ? 'product-feature-gallery--accessory-locked' : '' }}">
+                                            class="ps-product--gallery position-relative {{ $productHasAccessoryGroups && $useGallerySlider ? 'product-feature-gallery--accessory-locked' : '' }}">
                                         @if ($useGallerySlider)
                                             <div
                                                 class="product-slider magnify-container metal-tag-slider--multi {{ $productHasAccessoryGroups ? 'product-slider--accessory-locked' : '' }}">
@@ -237,10 +237,7 @@
                                                 </div>
                                             </div>
                                         @endif
-                                        </div>
-                                    </div>
-                                    <div class="row align-items-center mt-3 mb-3 metal-tag-price-row metal-tag-price-row--below-gallery d-none d-md-flex">
-                                        <div class="col text-center text-md-left">
+                                        <div class="metal-tag-price-row metal-tag-price-row--below-gallery d-none d-md-block p-2 text-center" style="position: absolute; bottom: 0; left: 0; right: 0; z-index: 5; background: rgba(255,255,255,0.7); pointer-events: none;">
                                             @if (!$productdetails->hideprice)
                                                     <h4 class="mb-0 text-primary font-weight-bold metal-tag-price-display">
                                                         @if (!auth()->check())
@@ -262,7 +259,9 @@
                                                     </h4>
                                             @endif
                                         </div>
+                                        </div>
                                     </div>
+
                                 </div>
                             <div class="col-md-6">
                                 <div class="ps-product__info metal-tag-product-info">
