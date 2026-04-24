@@ -2,7 +2,6 @@
 @if ($accessoryGroups->count() > 0)
     <input type="hidden" name="accessories_json" id="accessories_json" value="[]">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h5 mb-0 font-weight-bold text-dark">Accessories</h2>
         <button type="button" class="btn btn-link btn-sm text-muted p-0 js-reset-all-accessories" style="font-size: 0.75rem; text-decoration: underline; display: none;">Reset All</button>
     </div>
 
