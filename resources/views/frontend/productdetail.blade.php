@@ -168,8 +168,6 @@
                                                                     {{ formatAmount($productdetails->price) }}
                                                                 </span>
                                                             @endif
-                                                        @else
-                                                            <div class="hidepricenotice">Please contact us for price</div>
                                                         @endif
                                                     @endauth
 
@@ -187,8 +185,6 @@
                                                                     {{ formatAmount($productdetails->price) }}
                                                                 </span>
                                                             @endif
-                                                        @else
-                                                            <div class="hidepricenotice">Please contact us for price</div>
                                                         @endif
                                                     @endguest
                                                 </div>
@@ -1549,15 +1545,16 @@
 
         /* Product Gallery Styles - Bootstrap Compatible */
         .product-slider {
-            margin-bottom: 1rem;
-            border: 1px solid #eee;
-            border-radius: 0.25rem;
+            margin-bottom: 0;
+            border: none;
+            border-radius: 0;
             overflow: hidden;
         }
 
         .product-slider .slick-slide img {
             width: 100%;
             margin: 0 auto;
+            display: block;
         }
 
         /* Static Thumbnail Styles - Bootstrap Compatible */
@@ -1598,7 +1595,7 @@
 
         /* Slick Carousel Styles - Bootstrap Compatible */
         .slick-list {
-            padding-bottom: 22px;
+            padding-bottom: 0;
         }
 
         .slick-arrow {
@@ -1672,7 +1669,7 @@
 
         .magnify-wrapper {
             position: relative;
-            display: inline-block;
+            display: block;
             cursor: crosshair;
             width:100%;
         }

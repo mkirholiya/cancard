@@ -1150,7 +1150,7 @@
         }
 
         .metal-tag-detail-page .slick-list {
-            padding-bottom: 22px;
+            padding-bottom: 0;
         }
 
         .metal-tag-detail-page .slick-arrow {
@@ -1187,8 +1187,14 @@
 
         .metal-tag-detail-page .magnify-wrapper {
             position: relative;
-            display: inline-block;
+            display: block;
             cursor: crosshair;
+            width: 100%;
+        }
+
+        .metal-tag-detail-page .magnify-image {
+            cursor: crosshair;
+            display: block;
             width: 100%;
         }
 
