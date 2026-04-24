@@ -1,9 +1,7 @@
 {{-- Expects: $accessoryGroups, $productdetails --}}
 @if ($accessoryGroups->count() > 0)
     <input type="hidden" name="accessories_json" id="accessories_json" value="[]">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <button type="button" class="btn btn-link btn-sm text-muted p-0 js-reset-all-accessories" style="font-size: 0.75rem; text-decoration: underline; display: none;">Reset All</button>
-    </div>
+
 
     @foreach ($accessoryGroups as $accGroup)
         <div class="form-group product-accessory-group mb-0 {{ $loop->last ? '' : 'product-accessory-group--bordered' }}">
@@ -49,7 +47,8 @@
                                     name="{{ $inputName }}"
                                     id="{{ $accRadioId }}"
                                     class="product-accessory-radio sr-only"
-                                    value="{{ $accItem->id }}">
+                                    value="{{ $accItem->id }}"
+                                    {{ $accItem->is_default ? 'checked data-is-default=1' : '' }}>
                                 <span class="product-accessory-pill__inner d-flex align-items-center">
                                     @if ($hasThumb)
                                         <span class="product-accessory-pill__thumb-wrap flex-shrink-0">

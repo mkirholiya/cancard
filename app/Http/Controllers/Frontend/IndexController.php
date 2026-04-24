@@ -226,9 +226,9 @@ class IndexController extends Controller
                 }
                 //print_r($catids);exit;
                 if(count($catids)>0)
-		$products = Product::where('productname','LIKE',"%$item%")->orWhereIn('catids', $catids)->orWhere('shortdescription', 'LIKE', '%' . $item . '%')->orWhere('longdescription', 'LIKE', '%' . $item . '%')->paginate(24);
+		$products = Product::where('productname','LIKE',"%$item%")->orWhereIn('catids', $catids)->orWhere('producttags', 'LIKE', '%' . $item . '%')->paginate(24);
                 else
-		$products = Product::where('productname','LIKE',"%$item%")->orWhere('shortdescription', 'LIKE', '%' . $item . '%')->orWhere('longdescription', 'LIKE', '%' . $item . '%')->paginate(24);
+		$products = Product::where('productname','LIKE',"%$item%")->orWhere('producttags', 'LIKE', '%' . $item . '%')->paginate(24);
 
                 $products->appends($request->only('search'))->links();
 		return view('frontend.search.search',compact('products','categories','searchterm'));
@@ -243,8 +243,7 @@ class IndexController extends Controller
 		$item = $request->search;
 		$products = Product::where(function ($query) use ($item) {
             $query->where('productname','LIKE',"%$item%")
-            ->orWhere('shortdescription', 'LIKE', '%' . $item . '%')
-            ->orWhere('longdescription', 'LIKE', '%' . $item . '%');
+            ->orWhere('producttags', 'LIKE', '%' . $item . '%');
         })
         ->where('status', '1')
         ->limit(4)

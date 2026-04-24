@@ -237,9 +237,33 @@
                                                 </div>
                                             </div>
                                         @endif
+                                        </div>
+                                    </div>
+                                    <div class="row align-items-center mt-3 mb-3 metal-tag-price-row metal-tag-price-row--below-gallery d-none d-md-flex">
+                                        <div class="col text-center text-md-left">
+                                            @if (!$productdetails->hideprice)
+                                                    <h4 class="mb-0 text-primary font-weight-bold metal-tag-price-display">
+                                                        @if (!auth()->check())
+                                                            @php
+                                                                $displayPrice = !empty($productdetails->price)
+                                                                    ? $productdetails->price
+                                                                    : $productdetails->discountprice;
+                                                            @endphp
+                                                            <span class="product-price-dynamic" translate="no">{{ formatAmount($displayPrice) }}</span>
+                                                        @else
+                                                            @if ($productdetails->discountprice != '')
+                                                                <span class="product-discount-price-dynamic text-danger" translate="no">{{ formatAmount($productdetails->discountprice) }}</span>
+                                                                <span class="product-price-dynamic text-muted ml-2 small"
+                                                                    style="text-decoration: line-through;" translate="no">{{ formatAmount($productdetails->price) }}</span>
+                                                            @else
+                                                                <span class="product-price-dynamic" translate="no">{{ formatAmount($productdetails->price) }}</span>
+                                                            @endif
+                                                        @endif
+                                                    </h4>
+                                            @endif
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
                             <div class="col-md-6">
                                 <div class="ps-product__info metal-tag-product-info">
                                     <h1 class="h4 mb-0 pt-0 text-primary font-weight-bold metal-tag-product-title">
@@ -311,7 +335,7 @@
                                         </p>
                                     @endif
 
-                                    <div class="row align-items-center mb-3 metal-tag-price-row">
+                                    <div class="row align-items-center mb-3 metal-tag-price-row d-flex d-md-none">
                                         <div class="col">
                                             @if (!$productdetails->hideprice)
                                                 <h5 class="mb-0 metal-tag-price-display">
@@ -322,16 +346,16 @@
                                                                 : $productdetails->discountprice;
                                                         @endphp
                                                         <span
-                                                            class="font-weight-bold">{{ formatAmount($displayPrice) }}</span>
+                                                            class="font-weight-bold product-price-dynamic">{{ formatAmount($displayPrice) }}</span>
                                                     @else
                                                         @if ($productdetails->discountprice != '')
                                                             <span
-                                                                class="text-danger font-weight-bold">{{ formatAmount($productdetails->discountprice) }}</span>
-                                                            <span class="text-muted ml-2 small"
+                                                                class="text-danger font-weight-bold product-discount-price-dynamic">{{ formatAmount($productdetails->discountprice) }}</span>
+                                                            <span class="text-muted ml-2 small product-price-dynamic"
                                                                 style="text-decoration: line-through;">{{ formatAmount($productdetails->price) }}</span>
                                                         @else
                                                             <span
-                                                                class="font-weight-bold">{{ formatAmount($productdetails->price) }}</span>
+                                                                class="font-weight-bold product-price-dynamic">{{ formatAmount($productdetails->price) }}</span>
                                                         @endif
                                                     @endif
                                                 </h5>
@@ -381,7 +405,10 @@
                                                 class="product-accessory-panel card border-0 shadow-sm mb-3 overflow-hidden">
                                                 <div class="product-accessory-panel__header position-relative">
                                                     <div class="card-body py-2 px-3">
-                                                        <p class="mb-0 text-muted small">Choose your accessories below.</p>
+                                                        <div class="d-flex justify-content-between align-items-center">
+                                                            <p class="mb-0 text-muted small">Use options below to configure your product</p>
+                                                            <button type="button" class="btn btn-link btn-sm text-primary p-0 js-reset-all-accessories" style="font-size: 0.75rem; text-decoration: underline;">Reset all</button>
+                                                        </div>
                                                     </div>
                                                 </div>
                                                 <div class="card-body px-3 py-2">
@@ -1775,20 +1802,33 @@
         }
 
         function ensureDefaultMetalTagAccessoryPills() {
-            var $form = $('#accessories_json').closest('form');
+            var $form = $('#productaddtocart');
             if (!$form.length) {
                 return;
             }
             $form.find('.product-accessory-pill-rail').each(function() {
                 var $rail = $(this);
-                var $checked = $rail.find('.product-accessory-radio:checked');
-                $rail.find('.product-accessory-pill').removeClass('product-accessory-pill--active');
-                
                 var $group = $rail.closest('.product-accessory-group');
                 var $clearBtn = $group.find('.js-clear-accessory-group');
                 
-                if ($checked.length) {
-                    $checked.closest('.product-accessory-pill').addClass('product-accessory-pill--active');
+                var isDifferent = false;
+                $rail.find('.product-accessory-radio').each(function() {
+                    var isChecked = $(this).prop('checked');
+                    var isDefault = $(this).attr('data-is-default') === '1';
+                    var $pill = $(this).closest('.product-accessory-pill');
+                    
+                    if (isChecked) {
+                        $pill.addClass('product-accessory-pill--active');
+                    } else {
+                        $pill.removeClass('product-accessory-pill--active');
+                    }
+                    
+                    if (isChecked !== isDefault) {
+                        isDifferent = true;
+                    }
+                });
+                
+                if (isDifferent) {
                     $clearBtn.show();
                 } else {
                     $clearBtn.hide();
@@ -1797,8 +1837,17 @@
         }
 
         function updateResetAllVisibility() {
-            var hasSelection = $('#productaddtocart .product-accessory-radio:checked').length > 0;
-            if (hasSelection) {
+            var $radios = $('#productaddtocart .product-accessory-radio');
+            var isDifferent = false;
+            $radios.each(function() {
+                var isChecked = $(this).prop('checked');
+                var isDefault = $(this).attr('data-is-default') === '1';
+                if (isChecked !== isDefault) {
+                    isDifferent = true;
+                    return false;
+                }
+            });
+            if (isDifferent) {
                 $('.js-reset-all-accessories').show();
             } else {
                 $('.js-reset-all-accessories').hide();
@@ -1842,8 +1891,15 @@
                 }
             }
             
-            var hasInGroup = $rail.find('.product-accessory-radio:checked').length > 0;
-            if (hasInGroup) {
+            var isDifferent = false;
+            $rail.find('.product-accessory-radio').each(function() {
+                if ($(this).prop('checked') !== ($(this).attr('data-is-default') === '1')) {
+                    isDifferent = true;
+                    return false;
+                }
+            });
+            
+            if (isDifferent) {
                 $group.find('.js-clear-accessory-group').show();
             } else {
                 $group.find('.js-clear-accessory-group').hide();
@@ -1862,12 +1918,21 @@
             var $group = $(this).closest('.product-accessory-group');
             var $rail = $group.find('.product-accessory-pill-rail');
             
-            $rail.find('.product-accessory-radio').prop('checked', false);
-            $rail.find('.product-accessory-pill').removeClass('product-accessory-pill--active');
+            $rail.find('.product-accessory-radio').each(function() {
+                var isDefault = $(this).attr('data-is-default') === '1';
+                $(this).prop('checked', isDefault);
+                var $pill = $(this).closest('.product-accessory-pill');
+                if (isDefault) {
+                    $pill.addClass('product-accessory-pill--active');
+                } else {
+                    $pill.removeClass('product-accessory-pill--active');
+                }
+            });
             $(this).hide();
             
             syncProductAccessoriesJson();
-            metalTagAccessoryGalleryFromPill(null);
+            var $firstActiveInGroup = $rail.find('.product-accessory-pill--active').first();
+            metalTagAccessoryGalleryFromPill($firstActiveInGroup.length ? $firstActiveInGroup : null);
             updateResetAllVisibility();
             if (typeof window.refreshProductConfigurationEstimate === 'function') {
                 window.refreshProductConfigurationEstimate();
@@ -1876,17 +1941,7 @@
 
         $(document).on('click', '.js-reset-all-accessories', function(e) {
             e.preventDefault();
-            var $form = $('#productaddtocart');
-            $form.find('.product-accessory-radio').prop('checked', false);
-            $form.find('.product-accessory-pill').removeClass('product-accessory-pill--active');
-            $form.find('.js-clear-accessory-group').hide();
-            
-            syncProductAccessoriesJson();
-            metalTagAccessoryGalleryFromPill(null);
-            updateResetAllVisibility();
-            if (typeof window.refreshProductConfigurationEstimate === 'function') {
-                window.refreshProductConfigurationEstimate();
-            }
+            window.location.reload();
         });
 
         function initProductAccessoryPillSliders() {

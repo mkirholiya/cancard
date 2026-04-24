@@ -13,6 +13,7 @@ class ProductAccessoryItem extends Model
 
     protected $casts = [
         'price' => 'decimal:2',
+        'is_default' => 'boolean',
     ];
 
     public function group()

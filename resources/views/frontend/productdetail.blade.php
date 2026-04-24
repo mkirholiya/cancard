@@ -189,6 +189,44 @@
                                                 </div>
                                                 @endif
                                             </div>
+                                            <div class="ps-product__meta mb-4 p-2 rounded text-center text-xl-left d-none d-xl-block" style="position: absolute;bottom: -23px;left: 30%;">
+                                                @auth
+                                                    @if (!$productdetails->hideprice)
+                                                        @if ($productdetails->discountprice != '')
+                                                            <span class="ps-product__price sale text-primary h4 font-weight-bold product-discount-price-dynamic" translate="no" data-price="{{ $productdetails->discountprice }}">
+                                                                {{ formatAmount($productdetails->discountprice) }}
+                                                            </span>
+                                                            <span class="ps-product__del text-decoration-line-through text-secondary small ml-2 product-price-dynamic" translate="no" data-price="{{ $productdetails->price }}">
+                                                                {{ formatAmount($productdetails->price) }}
+                                                            </span>
+                                                        @else
+                                                            <span class="ps-product__price sale text-primary h4 font-weight-bold product-price-dynamic" data-base-price="{{ $productdetails->price }}" translate="no" data-price="{{ $productdetails->price }}">
+                                                                {{ formatAmount($productdetails->price) }}
+                                                            </span>
+                                                        @endif
+                                                    @else
+                                                        <div class="hidepricenotice">Please contact us for price</div>
+                                                    @endif
+                                                @endauth
+                                                @guest
+                                                    @if (!$productdetails->hideprice)
+                                                        @if (!empty($productdetails->price))
+                                                            @php
+                                                                $displayPrice = !empty($productdetails->price) ? $productdetails->price : $productdetails->discountprice;
+                                                            @endphp
+                                                            <span class="ps-product__price sale text-primary h4 font-weight-bold product-price-dynamic" translate="no" data-price="{{ $displayPrice }}">
+                                                                {{ formatAmount($displayPrice) }}
+                                                            </span>
+                                                        @else
+                                                            <span class="ps-product__price sale text-primary h4 font-weight-bold product-discount-price-dynamic" translate="no" data-price="{{ $productdetails->discountprice }}">
+                                                                {{ formatAmount($productdetails->discountprice) }}
+                                                            </span>
+                                                        @endif
+                                                    @else
+                                                        <div class="hidepricenotice">Please contact us for price</div>
+                                                    @endif
+                                                @endguest
+                                            </div>
                                             </div>
                                         </div>
                                         <div class="col-12 col-xl-8">
@@ -222,7 +260,8 @@
                                                 <div class="ps-product__desc mb-3">
                                                     {!! $productdetails->shortdescription !!}
                                                 </div>
-                                                <div class="ps-product__meta my-4 p-2 rounded">
+
+                                                <div class="ps-product__meta my-4 p-2 rounded d-block d-xl-none">
                                                     @if (!$productoptions->isEmpty())
                                                         @php
                                                             $productdetails->price;
@@ -233,14 +272,14 @@
 
                                                         @if (!$productdetails->hideprice)
                                                             @if ($productdetails->discountprice != '')
-                                                                <span class="ps-product__price sale text-primary h3" id="productdiscountprice" translate="no" data-price="{{ $productdetails->discountprice }}">
+                                                                <span class="ps-product__price sale text-primary h3 product-discount-price-dynamic" translate="no" data-price="{{ $productdetails->discountprice }}">
                                                                     {{ formatAmount($productdetails->discountprice) }}
                                                                 </span>
-                                                                <span class="ps-product__del text-decoration-line-through h4 text-secondary" id="productprice" translate="no" data-price="{{ $productdetails->price }}">
+                                                                <span class="ps-product__del text-decoration-line-through h4 text-secondary product-price-dynamic" translate="no" data-price="{{ $productdetails->price }}">
                                                                     {{ formatAmount($productdetails->price) }}
                                                                 </span>
                                                             @else
-                                                                <span class="ps-product__price sale h4" id="productprice" data-base-price="{{ $productdetails->price }}" translate="no" data-price="{{ $productdetails->price }}">
+                                                                <span class="ps-product__price sale h4 product-price-dynamic" data-base-price="{{ $productdetails->price }}" translate="no" data-price="{{ $productdetails->price }}">
                                                                     {{ formatAmount($productdetails->price) }}
                                                                 </span>
                                                             @endif
@@ -254,11 +293,11 @@
                                                                 @php
                                                                     $displayPrice = !empty($productdetails->price) ? $productdetails->price : $productdetails->discountprice;
                                                                 @endphp
-                                                                <span class="ps-product__price sale text-primary h3" id="productprice" translate="no" data-price="{{ $displayPrice }}">
+                                                                <span class="ps-product__price sale text-primary h3 product-price-dynamic" translate="no" data-price="{{ $displayPrice }}">
                                                                     {{ formatAmount($displayPrice) }}
                                                                 </span>
                                                             @else
-                                                                <span class="ps-product__price sale text-primary h3" id="productdiscountprice" translate="no" data-price="{{ $productdetails->discountprice }}">
+                                                                <span class="ps-product__price sale text-primary h3 product-discount-price-dynamic" translate="no" data-price="{{ $productdetails->discountprice }}">
                                                                     {{ formatAmount($productdetails->discountprice) }}
                                                                 </span>
                                                             @endif
@@ -267,6 +306,7 @@
                                                         @endif
                                                     @endguest
                                                 </div>
+
                                                 <div class="ps-product__variations mt-4">
                                                     @php
                                                         $cfgBaseSale = ($productdetails->discountprice != '' && $productdetails->discountprice !== null)
@@ -309,7 +349,10 @@
                                                             <div class="product-accessory-panel card border-0 shadow-sm mb-3 overflow-hidden">
                                                                 <div class="product-accessory-panel__header position-relative">
                                                                     <div class="card-body py-2 px-3">
-                                                                        <p class="mb-0 text-muted small">Choose your accessories below.</p>
+                                                                        <div class="d-flex justify-content-between align-items-center">
+                                                                            <p class="mb-0 text-muted small">Use options below to configure your product</p>
+                                                                            <button type="button" class="btn btn-link btn-sm text-primary p-0 js-reset-all-accessories" style="font-size: 0.75rem; text-decoration: underline;">Reset all</button>
+                                                                        </div>
                                                                     </div>
                                                                 </div>
                                                                 <div class="card-body px-3 py-2">
@@ -893,21 +936,32 @@
             },
             initAccessoriesJson() {
                 const ensureDefaultAccessoryRadios = ($form) => {
-                    // We no longer force a default selection.
-                    // Instead, we just ensure the active class matches the checked state (if any).
                     if (!$form || !$form.length) {
                         return;
                     }
                     $form.find('.product-accessory-pill-rail').each(function () {
                         const $rail = $(this);
-                        const $checked = $rail.find('.product-accessory-radio:checked');
-                        $rail.find('.product-accessory-pill').removeClass('product-accessory-pill--active');
-                        
                         const $group = $rail.closest('.product-accessory-group');
                         const $clearBtn = $group.find('.js-clear-accessory-group');
                         
-                        if ($checked.length) {
-                            $checked.closest('.product-accessory-pill').addClass('product-accessory-pill--active');
+                        let isDifferent = false;
+                        $rail.find('.product-accessory-radio').each(function() {
+                            const isChecked = $(this).prop('checked');
+                            const isDefault = $(this).attr('data-is-default') === '1';
+                            const $pill = $(this).closest('.product-accessory-pill');
+                            
+                            if (isChecked) {
+                                $pill.addClass('product-accessory-pill--active');
+                            } else {
+                                $pill.removeClass('product-accessory-pill--active');
+                            }
+                            
+                            if (isChecked !== isDefault) {
+                                isDifferent = true;
+                            }
+                        });
+                        
+                        if (isDifferent) {
                             $clearBtn.show();
                         } else {
                             $clearBtn.hide();
@@ -998,8 +1052,17 @@
                     }
                 };
                 const updateResetAllVisibility = () => {
-                    const hasSelection = $('#productaddtocart .product-accessory-radio:checked').length > 0;
-                    if (hasSelection) {
+                    const $radios = $('#productaddtocart .product-accessory-radio');
+                    let isDifferent = false;
+                    $radios.each(function() {
+                        const isChecked = $(this).prop('checked');
+                        const isDefault = $(this).attr('data-is-default') === '1';
+                        if (isChecked !== isDefault) {
+                            isDifferent = true;
+                            return false;
+                        }
+                    });
+                    if (isDifferent) {
                         $('.js-reset-all-accessories').show();
                     } else {
                         $('.js-reset-all-accessories').hide();
@@ -1024,8 +1087,15 @@
                         }
                     }
 
-                    const hasInGroup = $rail.find('.product-accessory-radio:checked').length > 0;
-                    if (hasInGroup) {
+                    let isDifferent = false;
+                    $rail.find('.product-accessory-radio').each(function() {
+                        if ($(this).prop('checked') !== ($(this).attr('data-is-default') === '1')) {
+                            isDifferent = true;
+                            return false;
+                        }
+                    });
+                    
+                    if (isDifferent) {
                         $group.find('.js-clear-accessory-group').show();
                     } else {
                         $group.find('.js-clear-accessory-group').hide();
@@ -1041,16 +1111,24 @@
 
                 $(document).on('click', '.js-clear-accessory-group', function(e) {
                     e.preventDefault();
-                    const gid = $(this).data('group-id');
                     const $group = $(this).closest('.product-accessory-group');
                     const $rail = $group.find('.product-accessory-pill-rail');
                     
-                    $rail.find('.product-accessory-radio').prop('checked', false);
-                    $rail.find('.product-accessory-pill').removeClass('product-accessory-pill--active');
+                    $rail.find('.product-accessory-radio').each(function() {
+                        const isDefault = $(this).attr('data-is-default') === '1';
+                        $(this).prop('checked', isDefault);
+                        const $pill = $(this).closest('.product-accessory-pill');
+                        if (isDefault) {
+                            $pill.addClass('product-accessory-pill--active');
+                        } else {
+                            $pill.removeClass('product-accessory-pill--active');
+                        }
+                    });
                     $(this).hide();
                     
                     sync();
-                    goGallery(null);
+                    const $firstActiveInGroup = $rail.find('.product-accessory-pill--active').first();
+                    goGallery($firstActiveInGroup.length ? $firstActiveInGroup : null);
                     updateResetAllVisibility();
                     if (typeof window.refreshProductConfigurationEstimate === 'function') {
                         window.refreshProductConfigurationEstimate();
@@ -1059,17 +1137,7 @@
 
                 $(document).on('click', '.js-reset-all-accessories', function(e) {
                     e.preventDefault();
-                    const $form = $('#productaddtocart');
-                    $form.find('.product-accessory-radio').prop('checked', false);
-                    $form.find('.product-accessory-pill').removeClass('product-accessory-pill--active');
-                    $form.find('.js-clear-accessory-group').hide();
-                    
-                    sync();
-                    goGallery(null);
-                    updateResetAllVisibility();
-                    if (typeof window.refreshProductConfigurationEstimate === 'function') {
-                        window.refreshProductConfigurationEstimate();
-                    }
+                    window.location.reload();
                 });
                 const $form = $('#accessories_json').closest('form');
                 ensureDefaultAccessoryRadios($form);

@@ -89,15 +89,11 @@
                     var addons = opt + acc;
                     var unitSale = baseSale + addons;
                     var unitOrig = baseOrig + addons;
-                    if ($('#productdiscountprice').length) {
-                        $('#productdiscountprice').html(formatAmount(unitSale));
-                    }
-                    if ($('#productprice').length) {
-                        if ($('#productdiscountprice').length) {
-                            $('#productprice').html(formatAmount(unitOrig));
-                        } else {
-                            $('#productprice').html(formatAmount(unitSale));
-                        }
+                    $('.product-discount-price-dynamic').html(formatAmount(unitSale));
+                    if ($('.product-discount-price-dynamic').length) {
+                        $('.product-price-dynamic').html(formatAmount(unitOrig));
+                    } else {
+                        $('.product-price-dynamic').html(formatAmount(unitSale));
                     }
                     $('#cfg-unit-total').text(formatAmount(unitSale));
                     $('#cfg-base-options-meta').text(

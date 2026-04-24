@@ -55,9 +55,15 @@
                                             <label class="form-label small text-muted mb-0">Item name</label>
                                             <input type="text" class="form-control form-control-sm" name="acc_groups[{{ $gIdx }}][items][{{ $iIdx }}][name]" value="{{ $item->item_name }}" placeholder="e.g. 12 hr battery">
                                         </div>
-                                        <div class="col-md-2">
+                                        <div class="col-md-1">
                                             <label class="form-label small text-muted mb-0">Price (USD)</label>
                                             <input type="number" step="0.01" min="0" class="form-control form-control-sm" name="acc_groups[{{ $gIdx }}][items][{{ $iIdx }}][price]" value="{{ $item->price }}">
+                                        </div>
+                                        <div class="col-md-1">
+                                            <label class="form-label small text-muted mb-1 d-block text-center">Default</label>
+                                            <div class="form-check d-flex justify-content-center">
+                                                <input type="checkbox" class="form-check-input" name="acc_groups[{{ $gIdx }}][items][{{ $iIdx }}][is_default]" value="1" {{ $item->is_default ? 'checked' : '' }}>
+                                            </div>
                                         </div>
                                         <div class="col-md-2 text-md-end">
                                             <button type="button" class="btn btn-soft-secondary btn-sm acc-remove-item mt-3 mt-md-0">
@@ -104,9 +110,15 @@ const AdminProductAccessories = {
             '<label class="form-label small text-muted mb-0">Item name</label>' +
             '<input type="text" class="form-control form-control-sm" name="' + base + '[name]" value="" placeholder="Item name">' +
             '</div>' +
-            '<div class="col-md-2">' +
+            '<div class="col-md-1">' +
             '<label class="form-label small text-muted mb-0">Price (USD)</label>' +
             '<input type="number" step="0.01" min="0" class="form-control form-control-sm" name="' + base + '[price]" value="0">' +
+            '</div>' +
+            '<div class="col-md-1">' +
+            '<label class="form-label small text-muted mb-1 d-block text-center">Default</label>' +
+            '<div class="form-check d-flex justify-content-center">' +
+            '<input type="checkbox" class="form-check-input" name="' + base + '[is_default]" value="1">' +
+            '</div>' +
             '</div>' +
             '<div class="col-md-2 text-md-end">' +
             '<button type="button" class="btn btn-soft-secondary btn-sm acc-remove-item mt-3 mt-md-0"><i class="mdi mdi-close"></i> Remove item</button>' +

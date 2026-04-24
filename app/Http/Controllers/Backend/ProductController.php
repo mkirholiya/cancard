@@ -712,6 +712,7 @@ class ProductController extends Controller
                     'item_name' => $itemName,
                     'item_image' => $itemImage,
                     'price' => $price,
+                    'is_default' => !empty($item['is_default']),
                     'product_gallery_id' => null,
                     'sort_order' => $iSort,
                 ]);
