@@ -85,12 +85,10 @@
                                             ?>
                                             @if($exists && $product->productimage!=NULL)
                                                 <img src="{{ Storage::disk()->url('uploads/product-thumbnail/'.$product->productimage) }}"
-                                                    class="card-img-top" alt="{{$imgtitle}}"
-                                                    style="height: 200px; object-fit: cover;" />
+                                                    class="card-img-top" alt="{{$imgtitle}}" />
                                             @else
                                                 <img src="{{ Storage::disk()->url('uploads/product/'.$product->productimage) }}"
-                                                    class="card-img-top" alt="{{$imgtitle}}"
-                                                    style="height: 200px; object-fit: cover;" />
+                                                    class="card-img-top" alt="{{$imgtitle}}" />
                                             @endif
                                         </a>
                                         <div class="card-body py-2 px-2">
