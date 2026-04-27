@@ -82,12 +82,10 @@
                                             <?php $exists = Storage::disk()->exists('/uploads/category/' . $appcategory->categoryimage); ?>
                                             @if ($exists && $appcategory->categoryimage != null)
                                                 <img src="{{ Storage::disk()->url('uploads/category/' . $appcategory->categoryimage) }}"
-                                                    class="card-img-top" alt="{{ $appcategory->name }}"
-                                                    style="height: 200px; object-fit: cover;" />
+                                                    class="card-img-top" alt="{{ $appcategory->name }}" />
                                             @else
                                                 <img src="{{ asset('assets/images/product-default.jpg') }}" class="card-img-top"
-                                                    alt="{{ $appcategory->name }}"
-                                                    style="height: 200px; object-fit: cover;" />
+                                                    alt="{{ $appcategory->name }}" />
                                             @endif
                                         </a>
                                         <div class="card-body py-2 px-2">
