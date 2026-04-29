@@ -496,9 +496,9 @@
                           showConfirmButton: false,
                           timer: 3000
                         })
-                    if ($.isEmptyObject(data.error)) {
+                    if (data.success) {
                         Toast.fire({
-                            type: 'success',
+                            icon: 'success',
                             title: data.success
                         })
 
@@ -509,8 +509,8 @@
 
                     }else{
                         Toast.fire({
-                            type: 'error',
-                            title: data.error
+                            icon: 'error',
+                            title: data.error || 'Something went wrong.'
                         })
 
                     }
@@ -566,9 +566,9 @@
                           showConfirmButton: false,
                           timer: 3000
                         })
-                    if ($.isEmptyObject(data.error)) {
+                    if (data.success) {
                         Toast.fire({
-                            type: 'success',
+                            icon: 'success',
                             title: data.success
                         })
 
@@ -579,8 +579,8 @@
 
                     }else{
                         Toast.fire({
-                            type: 'error',
-                            title: data.error
+                            icon: 'error',
+                            title: data.error || 'Something went wrong.'
                         })
 
                     }

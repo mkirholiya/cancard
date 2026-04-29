@@ -61,6 +61,8 @@
                                             <span class="product-accessory-pill__price d-block">
                                                 @if ((float) $accItem->price > 0)
                                                     +{{ formatAmount($accItem->price) }}
+                                                @elseif ((float) $accItem->price < 0)
+                                                    -{{ formatAmount(abs($accItem->price)) }}
                                                 @endif
                                             </span>
                                         @endif

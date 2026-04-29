@@ -237,8 +237,10 @@
                                                 </div>
                                             </div>
                                         @endif
-                                        <div class="metal-tag-price-row metal-tag-price-row--below-gallery d-none d-md-block p-2 text-center" style="position: absolute; bottom: 0; left: 0; right: 0; z-index: 5; background: rgba(255,255,255,0.7); pointer-events: none;">
+                                        @if ($productHasAccessoryGroups)
+                                        <div class="metal-tag-price-row metal-tag-price-row--below-gallery d-none d-md-block p-2 text-center" style="position: absolute; bottom: 0; left: 0; right: 0; z-index: 10; background: rgba(255,255,255,0.85);">
                                             @if (!$productdetails->hideprice)
+                                                    <span class="metal-tag-price-label text-muted small d-block mb-1">Estimated price</span>
                                                     <h4 class="mb-0 text-primary font-weight-bold metal-tag-price-display">
                                                         @if (!auth()->check())
                                                             @php
@@ -259,6 +261,7 @@
                                                     </h4>
                                             @endif
                                         </div>
+                                        @endif
                                         </div>
                                     </div>
 
@@ -334,9 +337,10 @@
                                         </p>
                                     @endif
 
-                                    <div class="row align-items-center mb-3 metal-tag-price-row d-flex d-md-none">
+                                    <div class="row align-items-center mb-3 metal-tag-price-row d-flex {{ $productHasAccessoryGroups ? 'd-md-none' : '' }}">
                                         <div class="col">
                                             @if (!$productdetails->hideprice)
+                                                <span class="metal-tag-price-label text-muted small d-block mb-1">Estimated price</span>
                                                 <h5 class="mb-0 metal-tag-price-display">
                                                     @if (!auth()->check())
                                                         @php

@@ -268,6 +268,9 @@
                             }
                             if (xhr.status === 419) {
                                 toastr.error('Session expired. Please refresh the page and try again.');
+                                setTimeout(() => {
+                                    window.location.reload();
+                                }, 1000);
                                 return;
                             }
                             toastr.error('Something went wrong. Please try again.');

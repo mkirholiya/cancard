@@ -55,7 +55,7 @@
                                             <label class="form-label small text-muted mb-0">Item name</label>
                                             <input type="text" class="form-control form-control-sm" name="acc_groups[{{ $gIdx }}][items][{{ $iIdx }}][name]" value="{{ $item->item_name }}" placeholder="e.g. 12 hr battery">
                                         </div>
-                                        <div class="col-md-1">
+                                        <div class="col-md-2">
                                             <label class="form-label small text-muted mb-0">Price (USD)</label>
                                             <input type="number" step="0.01" min="0" class="form-control form-control-sm" name="acc_groups[{{ $gIdx }}][items][{{ $iIdx }}][price]" value="{{ $item->price }}">
                                         </div>

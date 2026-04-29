@@ -51,6 +51,7 @@ $productRedirects301 = [
     ['/product/ident-alert-color-coded-wraps-2', '/product/ident-alert-color-coded-wraps'],
     ['/product/alert-snaps-clasps-and-accessories-2', '/product/alert-snaps-clasps-and-accessories'],
     ['/category/bin-transfer', '/category/bin-cart'],
+    ['/category/lable-accessories', '/category/label-accessories'],
 ];
 
 foreach ($productRedirects301 as [$from, $to]) {

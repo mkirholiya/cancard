@@ -130,7 +130,7 @@ class CartController extends Controller
             if (!$accResult['ok']) {
                 return response()->json([
                     'success' => false,
-                    'message' => $accResult['message'],
+                    'error' => $accResult['message'],
                 ]);
             }
             $accCanon = $accResult['canonical'];

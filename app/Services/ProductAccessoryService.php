@@ -54,7 +54,10 @@ class ProductAccessoryService
             }
             $gid = isset($row['group_id']) ? (int) $row['group_id'] : 0;
             $iid = isset($row['item_id']) ? (int) $row['item_id'] : 0;
-            if ($gid > 0 && $iid > 0) {
+            
+            // Note: We used to check $gid > 0 && $iid > 0, but we'll be slightly more lenient
+            // just in case, while still ensuring they aren't zero/null.
+            if ($gid !== 0 && $iid !== 0) {
                 if (!isset($map[$gid])) {
                     $map[$gid] = [];
                 }
@@ -66,7 +69,8 @@ class ProductAccessoryService
 
         foreach ($groups as $group) {
             if (!isset($map[$group->id])) {
-                return ['ok' => false, 'canonical' => null, 'message' => 'Please choose an option for: ' . $group->name];
+                // If no selection is made for this group, we just skip it (it's optional)
+                continue;
             }
             $selectedIids = $map[$group->id];
             $isMultiple = ($group->selection_type ?? 'single') === 'multiple';
@@ -125,7 +129,9 @@ class ProductAccessoryService
             }
             $gid = isset($row['group_id']) ? (int) $row['group_id'] : 0;
             $iid = isset($row['item_id']) ? (int) $row['item_id'] : 0;
-            if ($gid < 1 || $iid < 1) {
+            // Support negative IDs if they ever occur, but normally IDs are positive.
+            // Ensure we don't skip items just because they might have unusual IDs.
+            if ($gid === 0 || $iid === 0) {
                 continue;
             }
             $item = ProductAccessoryItem::query()
@@ -214,6 +220,8 @@ class ProductAccessoryService
                     $p = isset($row['price']) ? (float) $row['price'] : 0.0;
                     if ($p > 0) {
                         $label .= ' (+'.formatAmount($p).')';
+                    } elseif ($p < 0) {
+                        $label .= ' (-'.formatAmount(abs($p)).')';
                     }
                     $parts[] = $label;
                 }

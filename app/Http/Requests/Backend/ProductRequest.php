@@ -35,7 +35,7 @@ class ProductRequest extends FormRequest
             'acc_groups.*.name' => 'nullable|string|max:255',
             'acc_groups.*.items' => 'nullable|array',
             'acc_groups.*.items.*.name' => 'nullable|string|max:255',
-            'acc_groups.*.items.*.price' => 'nullable|numeric|min:0',
+            'acc_groups.*.items.*.price' => 'nullable|numeric',
             'acc_groups.*.items.*.item_image' => 'nullable|image|mimes:jpeg,jpg,png,webp,gif|max:4096',
             'acc_groups.*.items.*.item_image_existing' => 'nullable|string|max:255',
             'accessory_gallery_priority' => 'nullable|array',
