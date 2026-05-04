@@ -34,7 +34,7 @@
     @if (!empty($productdetails->manual_json_ld) && !Request::is('product/*'))
         {!! $productdetails->manual_json_ld !!}
     @else
-        <script type="application/ld+json">
+        {{-- <script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "Product",
@@ -46,7 +46,7 @@
                 "name": "Cancard"
             }
         }
-        </script>
+        </script> --}}
     @endif
 @stop
 
@@ -546,7 +546,7 @@
                                                 @php
                                                     $leadCapture = getSetting('brochure_lead_capture', null, '1') == '1';
                                                 @endphp
-                                                
+
                                                 <?php $bren = Storage::disk()->exists('/uploads/product/brochure/en/' . $productdetails->englishbrochure); ?>
                                                 @if ($bren && $productdetails->englishbrochure != null)
                                                     @if($leadCapture)
@@ -1819,24 +1819,24 @@
                 var $rail = $(this);
                 var $group = $rail.closest('.product-accessory-group');
                 var $clearBtn = $group.find('.js-clear-accessory-group');
-                
+
                 var isDifferent = false;
                 $rail.find('.product-accessory-radio').each(function() {
                     var isChecked = $(this).prop('checked');
                     var isDefault = $(this).attr('data-is-default') === '1';
                     var $pill = $(this).closest('.product-accessory-pill');
-                    
+
                     if (isChecked) {
                         $pill.addClass('product-accessory-pill--active');
                     } else {
                         $pill.removeClass('product-accessory-pill--active');
                     }
-                    
+
                     if (isChecked !== isDefault) {
                         isDifferent = true;
                     }
                 });
-                
+
                 if (isDifferent) {
                     $clearBtn.show();
                 } else {
@@ -1888,7 +1888,7 @@
             var $rail = $pill.closest('.product-accessory-pill-rail');
             var $group = $pill.closest('.product-accessory-group');
             var selectionType = $rail.data('selection-type') || 'single';
-            
+
             if (selectionType === 'single') {
                 $rail.find('.product-accessory-pill').removeClass('product-accessory-pill--active');
                 $pill.addClass('product-accessory-pill--active');
@@ -1899,7 +1899,7 @@
                     $pill.removeClass('product-accessory-pill--active');
                 }
             }
-            
+
             var isDifferent = false;
             $rail.find('.product-accessory-radio').each(function() {
                 if ($(this).prop('checked') !== ($(this).attr('data-is-default') === '1')) {
@@ -1907,13 +1907,13 @@
                     return false;
                 }
             });
-            
+
             if (isDifferent) {
                 $group.find('.js-clear-accessory-group').show();
             } else {
                 $group.find('.js-clear-accessory-group').hide();
             }
-            
+
             syncProductAccessoriesJson();
             metalTagAccessoryGalleryFromPill($pill);
             updateResetAllVisibility();
@@ -1926,7 +1926,7 @@
             e.preventDefault();
             var $group = $(this).closest('.product-accessory-group');
             var $rail = $group.find('.product-accessory-pill-rail');
-            
+
             $rail.find('.product-accessory-radio').each(function() {
                 var isDefault = $(this).attr('data-is-default') === '1';
                 $(this).prop('checked', isDefault);
@@ -1938,7 +1938,7 @@
                 }
             });
             $(this).hide();
-            
+
             syncProductAccessoriesJson();
             var $firstActiveInGroup = $rail.find('.product-accessory-pill--active').first();
             metalTagAccessoryGalleryFromPill($firstActiveInGroup.length ? $firstActiveInGroup : null);
@@ -1967,14 +1967,14 @@
                 if (!$list.length || !$track.length) {
                     return;
                 }
-                
+
                 var listW = Math.floor($list.width());
                 var trackW = Math.floor($track.width());
-                
+
                 // Only show arrows if the track is wider than the container
                 // Added a bit more buffer and an explicit check for item count
                 var needsArrows = (trackW > listW + 8) && ($slider.find('.product-accessory-pill-slide').length > 2);
-                
+
                 if (needsArrows) {
                     $slider.removeClass('product-accessory-pill-slider--no-arrows');
                 } else {
