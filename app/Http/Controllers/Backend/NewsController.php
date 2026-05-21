@@ -128,7 +128,13 @@ class NewsController extends Controller
         return view('backend.news.editnews', compact('news', 'categories'));
     }
     public function checknewsslug(Request $request) {
-        $slug = SlugService::createSlug(News::class, 'slug', $request->title);
+        $title = $request->title;
+
+        if (empty($title) || !is_string($title)) {
+            return response()->json(['slug' => '']);
+        }
+
+        $slug = SlugService::createSlug(News::class, 'slug', $title);
         return response()->json(['slug' => $slug]);
     }
 }
