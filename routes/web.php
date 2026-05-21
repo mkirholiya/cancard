@@ -134,6 +134,7 @@ Route::middleware('throttle:10,1')->group(function () {
 Route::post('/product/request', [ProductAdviceController::class, 'store'])->name('product.request');
 Route::post('/contactrequest', [IndexController::class, 'contactrequest'])->name('contactrequest');
 Route::post('/ajaxcontactrequest', [IndexController::class, 'ajaxcontactrequest'])->name('ajaxcontactrequest');
+Route::post('/blog-contactrequest', [IndexController::class, 'blogContactRequest'])->name('blog.contactrequest');
 Route::view('/thank-you', 'frontend.pages.thankyou')->name('thankyou');
 
 Route::prefix('store')->group(function () {

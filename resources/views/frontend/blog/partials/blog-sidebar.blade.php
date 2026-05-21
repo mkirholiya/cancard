@@ -53,6 +53,82 @@
             </div>
         </section>
     </div>
+    <div class="blog-hub-panel mt-4">
+        <header class="blog-hub-panel__masthead bg-primary">
+            <span class="blog-hub-panel__masthead-label">Contact Us</span>
+        </header>
+
+        <section class="blog-hub-panel__section blog-hub-panel__section--contact">
+            <div class="contactform">
+                @if ($errors->any())
+                    <div class="alert alert-danger p-2 mb-3">
+                        <ul class="mb-0 pl-3 small">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+                <form method="post" action="{{ route('blog.contactrequest') }}" id="blog-contact-form" class="blog-hub-contact-form">
+                    @csrf
+                    <div class="form-group mb-3">
+                        <input class="form-control rounded-md" type="text" name="fullname" placeholder="Your name*" value="{{old('fullname')}}" required>
+                        @error('fullname')
+                        <span class="text-danger small">
+                            <strong>{{ $message }}</strong>
+                        </span>
+                        @enderror
+                    </div>
+                    <div class="form-group mb-3">
+                        <input type="email" class="form-control rounded-md @error('email') is-invalid @enderror"
+                               placeholder="Your email*" id="blog_email" name="email"
+                               value="{{ old('email') }}" required>
+                        @error('email')
+                        <span class="text-danger small">
+                            <strong>{{ $message }}</strong>
+                        </span>
+                        @enderror
+                    </div>
+                    <div class="form-group mb-3">
+                        <input class="form-control rounded-md @error('phoneno') is-invalid @enderror"
+                               type="tel" name="phoneno" placeholder="Your Phone*"
+                               value="{{ old('phoneno') }}" required>
+                        @error('phoneno')
+                        <span class="text-danger small">
+                            <strong>{{ $message }}</strong>
+                        </span>
+                        @enderror
+                    </div>
+                    <div class="form-group mb-3">
+                        <textarea class="form-control rounded-md textarea @error('message') is-invalid @enderror"
+                                  name="message" placeholder="Your message*"
+                                  style="height: 100px;" required>{{ old('message') }}</textarea>
+                        @error('message')
+                        <span class="text-danger small">
+                            <strong>{{ $message }}</strong>
+                        </span>
+                        @enderror
+                    </div>
+                    
+                    <div class="form-group mb-3 d-flex justify-content-center">
+                        <div class="g-recaptcha" data-sitekey="{{ env('RECAPTCHA_SITE_KEY') }}"></div>
+                    </div>
+                    @error('g-recaptcha-response')
+                    <div class="mb-3 text-center">
+                        <span class="text-danger small">
+                            <strong>{{ $message }}</strong>
+                        </span>
+                    </div>
+                    @enderror
+
+                    <div class="form-group mb-0">
+                        <button type="submit" class="btn btn-primary rounded-md btn-block btn-submit mb-2" id="blog-submit-btn">Submit</button>
+                        <p class="text-center small mb-0" style="font-size: 11px; line-height: 1.4;">By submitting this form, you agree to {{ config('app.name') }} <a href="{{ route('privacypolicy') }}" target="_blank">Privacy Policy</a></p>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
 </aside>
 
 @push('scripts')
@@ -98,4 +174,9 @@ $(function () {
     }
 });
 </script>
+@endpush
+
+@push('scripts')
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+{!! JsValidator::formRequest('App\Http\Requests\Frontend\BlogContactFormRequest', '#blog-contact-form') !!}
 @endpush

@@ -154,7 +154,7 @@ Read expert blogs on safety gear, healthcare equipment, PPE, and industrial solu
                 @endif
             </div>
 
-            <div class="col-lg-4 blog-hub-sidebar-col sticky-top">
+            <div class="col-lg-4 blog-hub-sidebar-col">
                 @include('frontend.blog.partials.blog-sidebar')
             </div>
         </div>

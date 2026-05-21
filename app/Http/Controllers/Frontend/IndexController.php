@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Frontend\ContactFormRequest;
+use App\Http\Requests\Frontend\BlogContactFormRequest;
 use App\Http\Requests\Frontend\StoreProductSearchRequest;
 use App\Http\Requests\ServiceSupportRequest;
 use App\Models\Admin;
@@ -487,6 +488,24 @@ class IndexController extends Controller
         } catch (\Exception $ex) {
             \Log::error('Contact form submission failed: ' . $ex->getMessage());
             return redirect()->route('contactus')->withErrors(['messages' => $ex->getMessage()]);
+        }
+    }
+
+    public function blogContactRequest(BlogContactFormRequest $request)
+    {
+        $details = [
+            'fullname' => $request->fullname,
+            'email'    => $request->email,
+            'phoneno'  => $request->phoneno,
+            'comment'  => $request->message,
+        ];
+
+        try {
+            Mail::to(env('ADMIN_EMAIL'))->queue(new \App\Mail\ContactMail($details));
+            return redirect()->route('thankyou');
+        } catch (\Exception $ex) {
+            \Log::error('Blog contact form submission failed: ' . $ex->getMessage());
+            return back()->withErrors(['messages' => $ex->getMessage()])->withInput();
         }
     }
 
