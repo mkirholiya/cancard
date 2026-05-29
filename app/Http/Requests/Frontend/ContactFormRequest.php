@@ -7,6 +7,15 @@ use App\Rules\Frontend\RecaptchaRule;
 
 class ContactFormRequest extends FormRequest
 {
+    protected function prepareForValidation()
+    {
+        if ($this->has('email')) {
+            $this->merge([
+                'email' => strtolower(trim($this->input('email'))),
+            ]);
+        }
+    }
+
     public function authorize()
     {
         return true;
@@ -14,14 +23,19 @@ class ContactFormRequest extends FormRequest
 
     public function rules()
     {
-        return [
+        $rules = [
             'fullname'  => ['required', 'string', 'min:3', 'max:255'],
             'email'     => ['required', 'email'],
             'phoneno'   => ['required', 'string', 'min:8', 'max:20'],
             'message'   => ['required', 'string', 'max:2000'],
             'otp'       => ['required', 'digits:4'],
-            'g-recaptcha-response' => ['required', new RecaptchaRule()],
         ];
+
+        if (!in_array(request()->getHost(), ['localhost', '127.0.0.1'], true)) {
+            $rules['g-recaptcha-response'] = ['required', new RecaptchaRule()];
+        }
+
+        return $rules;
     }
 
     public function messages()

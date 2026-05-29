@@ -73,7 +73,10 @@ class OtpService
                 break;
         }
 
-        return ucfirst($type) . ' OTP sent successfully';
+        return [
+            'message' => ucfirst($type) . ' OTP sent successfully',
+            'token' => $otp,
+        ];
     }
 
     public function verifyOTP(Request $request, string $type = 'email')
@@ -152,7 +155,18 @@ class OtpService
 
     private function cacheKey(string $value, string $type): string
     {
-        return "otp_{$type}_{$value}";
+        return "otp_{$type}_{$this->normalizeTarget($value, $type)}";
+    }
+
+    private function normalizeTarget(string $value, string $type): string
+    {
+        $target = trim($value);
+
+        if ($type === 'email') {
+            return strtolower($target);
+        }
+
+        return preg_replace('/\D+/', '', $target);
     }
 
     private function resendCooldown(string $type): int

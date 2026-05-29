@@ -23,8 +23,12 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 use Validator;
 use Illuminate\Mail\Mailable;
+use App\Notifications\ContactRequestNotification;
+use App\Services\OtpService;
+use Exception;
 use Auth;
 use DB;
 
@@ -409,18 +413,7 @@ class IndexController extends Controller
                     'phoneno' => $request->phoneno,
                     'comment' => $request->message,
                  ];
-            //Mail::to('rinjalpatel21@gmail.com')->send($this->markdown('emails.c')->with('maildata', $request));
-                Mail::to(env('ADMIN_EMAIL'))->send(new \App\Mail\ContactMail($details));
-                 /***Mail::send('emails.contactrequest',
-                 array(
-                    'fullname' => $request->fullname,
-                    'email' => $request->email,
-                    'comment' => $request->message,
-                 ), function($message) use ($request)
-                 {
-                     $message->from(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
-                     $message->to('rinjalpatel21@gmail.com')->subject('Request Quote From'.$request->fullname);
-                 });*/
+            Notification::route('mail', env('ADMIN_EMAIL'))->notify(new ContactRequestNotification($details));
              } catch (Exception $ex) {
                  // Debug via $ex->getMessage();
                  $messagetype="alerterror";
@@ -461,19 +454,17 @@ class IndexController extends Controller
     //     }
     //     return redirect()->route('thankyou');
     // }
-    public function contactrequest(ContactFormRequest $request)
+    public function contactrequest(ContactFormRequest $request, OtpService $otpService)
     {
-        // Verify OTP using email instead of token
-        $otpData = Cache::get('otp_email_' . $request->email);
-        if (empty($otpData)) {
-            return back()->withErrors(['otp' => 'Please enter valid OTP.'])->withInput();
-        }
-        if ($otpData['otp'] != $request->otp) {
-            return back()->withErrors(['otp' => 'Invalid OTP. Please try again.'])->withInput();
+        try {
+            $otpService->verify($request->email, $request->otp, 'email');
+        } catch (\Exception $ex) {
+            return back()->withErrors(['otp' => $ex->getMessage()])->withInput();
         }
 
         // Clear the OTP after successful verification
-        Cache::forget('otp_email_' . $request->email);
+        $cacheKey = 'otp_email_' . strtolower(trim($request->email));
+        Cache::forget($cacheKey);
 
         $details = [
             'fullname' => $request->fullname,
@@ -483,7 +474,8 @@ class IndexController extends Controller
         ];
 
         try {
-            Mail::to(env('ADMIN_EMAIL'))->send(new \App\Mail\ContactMail($details));
+            Notification::route('mail', env('ADMIN_EMAIL'))->notify(new ContactRequestNotification($details));
+            Notification::route('mail', env('OTHER_EMAIL'))->notify(new ContactRequestNotification($details));
             return redirect()->route('thankyou');
         } catch (\Exception $ex) {
             \Log::error('Contact form submission failed: ' . $ex->getMessage());
@@ -501,7 +493,7 @@ class IndexController extends Controller
         ];
 
         try {
-            Mail::to(env('ADMIN_EMAIL'))->queue(new \App\Mail\ContactMail($details));
+            Notification::route('mail', env('ADMIN_EMAIL'))->notify(new ContactRequestNotification($details));
             return redirect()->route('thankyou');
         } catch (\Exception $ex) {
             \Log::error('Blog contact form submission failed: ' . $ex->getMessage());

@@ -2,7 +2,9 @@
 @section('title', 'Contact Cancard for Sales, Service & Support')
 @section('description', 'Contact Cancard for sales, service, and support. Reach our team by phone, email, or contact form for product inquiries and assistance.')
 @push('styles')
+@if (!in_array(request()->getHost(), ['localhost', '127.0.0.1'], true))
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+@endif
 @endpush
 @section('content')
 
@@ -107,15 +109,15 @@
 
                                         <div class="form-group">
                                             <div class="input-group">
-                                                <input class="form-control @error('otp') is-invalid @enderror"
+                                                <input id="otp" class="form-control @error('otp') is-invalid @enderror"
                                                        type="text" name="otp" placeholder="Enter 4-digit OTP"
                                                        maxlength="4" pattern="\d{4}" required>
                                             </div>
-                                            @error('otp')
-                                            <span class="text-danger small">
-                                                <strong>{{ $message }}</strong>
+                                            <span id="otp-error" class="text-danger small">
+                                                @error('otp')
+                                                    <strong>{{ $message }}</strong>
+                                                @enderror
                                             </span>
-                                            @enderror
                                         </div>
                                     <div class="form-group">
                                         <input class="form-control @error('phoneno') is-invalid @enderror"
@@ -137,12 +139,14 @@
                                         </span>
                                         @enderror
                                     </div>
+                                    @if (!in_array(request()->getHost(), ['localhost', '127.0.0.1'], true))
                                     <div class="g-recaptcha mb-3" data-sitekey="{{ env('RECAPTCHA_SITE_KEY') }}"></div>
                                     @error('g-recaptcha-response')
                                     <span class="text-danger small">
                                         <strong>{{ $message }}</strong>
                                     </span>
                                     @enderror
+                                    @endif
 
                                     </div>
                                     <div class="form-group">
@@ -202,7 +206,9 @@ $(document).ready(function() {
             },
             success: function(response) {
                 if (response.success) {
-                    $('#otp').val(response.token);
+                    if (response.data && response.data.token) {
+                        $('#otp').val(response.data.token);
+                    }
                     otpSent = true;
                     startOTPTimer();
 
@@ -220,7 +226,7 @@ $(document).ready(function() {
                 }
             },
             error: function(xhr) {
-                const errorMsg = xhr.responseJSON?.message || 'Failed to send OTP. Please try again.';
+                const errorMsg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Failed to send OTP. Please try again.';
                 Swal.fire({
                     icon: 'error',
                     title: 'Error',
@@ -277,7 +283,7 @@ $(document).ready(function() {
                 }
             },
             error: function(xhr) {
-                const errorMsg = xhr.responseJSON?.message || 'Error verifying OTP. Please try again.';
+                const errorMsg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Error verifying OTP. Please try again.';
                 $('#otp-error').addClass('text-danger').text(errorMsg);
                 $('#submit-btn').prop('disabled', true);
 
