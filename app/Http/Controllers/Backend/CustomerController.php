@@ -26,9 +26,9 @@ class CustomerController extends Controller
     public function __construct()
     {
         $this->middleware('permission:admin.customers.index', ['only' => ['customerlist']]);
-        $this->middleware('permission:admin.customers.show', ['only' => ['editcustomer']]);
+        $this->middleware('permission:admin.customers.show', ['only' => ['editcustomer', 'customerProfileView']]);
         $this->middleware('permission:admin.customers.create', ['only' => ['addcustomer']]);
-        $this->middleware('permission:admin.customers.edit', ['only' => ['updatecustomer']]);
+        $this->middleware('permission:admin.customers.edit', ['only' => ['updatecustomer', 'toggleStatus']]);
         $this->middleware('permission:admin.customers.export', ['only' => ['exportcustomers']]);
         $this->middleware('permission:admin.products.import', ['only' => ['customerpricingimport','customerpricingimportprocess']]);
 
@@ -87,30 +87,27 @@ class CustomerController extends Controller
             foreach ($users as $user) {
                 $latest_order = $user->orders->sortByDesc('id')->first();
 
-                $actions = '<div class="d-flex gap-2">';
-                if (auth()->user()->can('admin.users.edit')) {
-                    $actions .= '<a href="'.route('editcustomer', $user->id).'" class="btn btn-success btn-sm">
-                                    <i class="mdi mdi-pencil"></i>
-                                </a>';
-                }
-                $actions .= '</div>';
-
                 $data[] = [
+                    'id'                => $user->id,
                     'name'              => $user->name,
                     'username'          => $user->username,
                     'email'             => $user->email,
                     'phone'             => $user->phoneno,
                     'customer_number'   => $user->customer_id,
+                    'customerno'        => $user->customerno,
                     'company_name'      => $user->company,
                     'country'           => $user->country,
                     'province'          => $user->province,
                     'user_type'         => $user->account_type,
                     'last_ordered_at'   => $latest_order ? formatDate($latest_order->created_at) : null,
                     'last_order_amount' => $latest_order ? formatAmount($latest_order->totalamount, '$', false) : null,
+                    'last_order_raw'    => $latest_order ? (float)$latest_order->totalamount : null,
                     'created_at'        => formatDate($user->created_at),
                     'status'            => $user->status,
-                    'id'                => $user->id,
-                    'actions'           => $actions,
+                    'toggle_status_url' => route('customer.toggle.status', $user->id),
+                    'view_profile_url'  => route('customer.profile.view', $user->id),
+                    'edit_url'          => route('editcustomer', $user->id),
+                    'can_edit'          => auth()->user()->can('admin.customers.edit'),
                 ];
             }
 
@@ -335,7 +332,7 @@ class CustomerController extends Controller
         return redirect()->route('allcustomers')->with($notification);
     }
     public function editcustomer($id){
-        $customerdetails= User::findorfail($id);
+        $customerdetails= User::with('orders','applications')->findorfail($id);
         $customertypes=Customertype::latest()->get();
         $applications=Application::where('status', '1')->latest()->get();
         $customerApplications = $customerdetails->applications->pluck('id')->toArray();
@@ -622,5 +619,49 @@ class CustomerController extends Controller
                 'more' => $customers->hasMorePages()
             ]
         ]);
+    }
+
+    /**
+     * Toggle customer status via AJAX
+     */
+    public function toggleStatus(Request $request, $id)
+    {
+        $request->validate([
+            'status' => 'required|in:0,1',
+        ]);
+
+        $user = User::findOrFail($id);
+        $user->status = (int) $request->status;
+        $user->save();
+
+        $label = $user->status === 1 ? 'Active' : 'Inactive';
+
+        return response()->json([
+            'success' => true,
+            'status'  => $user->status,
+            'message' => "Customer status updated to {$label} successfully.",
+        ]);
+    }
+
+    /**
+     * View Customer Profile page (read-only, with all tabs)
+     */
+    public function customerProfileView($id)
+    {
+        $customerdetails   = User::with('addresses', 'orders', 'applications')->findOrFail($id);
+        $billingAddress    = Address::where('user_id', $id)->where('address_type', 'billing')->first();
+        $shippingAddress   = Address::where('user_id', $id)->where('address_type', 'shipping')->first();
+        $totalOrders       = $customerdetails->orders->count();
+        $totalSpent        = $customerdetails->orders->sum('totalamount');
+        $latestOrder       = $customerdetails->orders->sortByDesc('id')->first();
+
+        return view('backend.customer.customerprofile', compact(
+            'customerdetails',
+            'billingAddress',
+            'shippingAddress',
+            'totalOrders',
+            'totalSpent',
+            'latestOrder'
+        ));
     }
 }

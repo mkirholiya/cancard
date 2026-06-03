@@ -1,291 +1,430 @@
 @extends('admin.adminmaster')
 
 @section('admincontent')
-    <div class="container-fluid">
-        <div class="row">
-            <div class="col-12">
-                <div class="page-title-box d-sm-flex align-items-center justify-content-between flex-wrap gap-2">
+<div class="container-fluid">
+
+    {{-- ─── Page Header ──────────────────────────────────────────────── --}}
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box d-sm-flex align-items-center justify-content-between flex-wrap gap-2">
+                <div>
+                    <h4 class="mb-1 font-size-18">Customers</h4>
+                    <p class="text-muted mb-0">Manage and monitor all customer accounts.</p>
+                </div>
+                <div class="page-title-right d-flex flex-wrap gap-2">
+                    @can('admin.customers.create')
+                        <a href="{{ route('addcustomer') }}" class="btn btn-primary">
+                            <i class="mdi mdi-account-plus-outline me-1"></i> Add Customer
+                        </a>
+                    @endcan
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- ─── Stats Chips ────────────────────────────────────────────────── --}}
+    <div class="row g-3 mb-3" id="customer-stats-row">
+        <div class="col-6 col-sm-3">
+            <div class="card shadow-sm border mb-0">
+                <div class="card-body py-3 px-3 d-flex align-items-center gap-3">
+                    <span class="rounded d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                          style="width:2.6rem;height:2.6rem;background:rgba(80,86,232,.12);color:#5056e8;">
+                        <i class="mdi mdi-account-group font-size-18"></i>
+                    </span>
                     <div>
-                        <h4 class="mb-1 font-size-18">Customers</h4>
-                        <p class="text-muted mb-0">Filter by status or registration date, then search the table.</p>
-                    </div>
-                    <div class="page-title-right">
-                        @can('admin.customers.create')
-                            <a href="{{ route('addcustomer') }}" class="btn btn-primary">
-                                <i class="mdi mdi-account-plus-outline me-1"></i> Add customer
-                            </a>
-                        @endcan
+                        <div class="fw-bold font-size-16" id="stat-total">—</div>
+                        <div class="text-muted font-size-12">Total</div>
                     </div>
                 </div>
             </div>
         </div>
-
-        <div class="row">
-            <div class="col-12">
-                <div class="card border shadow-sm">
-                    <div class="card-body p-3">
-                        <div class="rounded-3 border bg-light p-3 mb-3">
-                            <div class="row g-3 align-items-end">
-                                <div class="col-sm-6 col-lg-3">
-                                    <label class="form-label fw-semibold mb-1" for="status-filter">Account status</label>
-                                    <select class="form-select" id="status-filter">
-                                        <option value="all">All statuses</option>
-                                        <option value="2">Pending approval</option>
-                                        <option value="1">Active</option>
-                                        <option value="0">Inactive</option>
-                                    </select>
-                                </div>
-                                <div class="col-sm-6 col-lg-5">
-                                    <label class="form-label fw-semibold mb-1">Registered between</label>
-                                    <div class="input-group">
-                                        <span class="input-group-text bg-white text-muted"><i class="mdi mdi-calendar-range"></i></span>
-                                        <input type="text" class="form-control" id="start-date" placeholder="Start date" readonly>
-                                        <span class="input-group-text bg-white text-muted">–</span>
-                                        <input type="text" class="form-control" id="end-date" placeholder="End date" readonly>
-                                    </div>
-                                </div>
-                                <div class="col-lg-4 d-flex flex-wrap gap-2">
-                                    <button type="button" class="btn btn-primary" id="filter-btn">
-                                        <i class="mdi mdi-filter-variant me-1"></i> Apply filters
-                                    </button>
-                                    <button type="button" class="btn btn-outline-secondary" id="reset-filters">
-                                        <i class="mdi mdi-backspace-outline me-1"></i> Clear
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="table-responsive border rounded-3">
-                            <table id="user-datatable" class="table align-middle mb-0 dt-responsive nowrap w-100">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>Customer</th>
-                                        <th>Company</th>
-                                        <th style="width: 11rem;">Last order</th>
-                                        <th style="width: 9rem;">Member since</th>
-                                        <th style="width: 9rem;">Status</th>
-                                        <th class="text-end" style="width: 4.5rem;">Action</th>
-                                    </tr>
-                                </thead>
-                            </table>
-                        </div>
+        <div class="col-6 col-sm-3">
+            <div class="card shadow-sm border mb-0">
+                <div class="card-body py-3 px-3 d-flex align-items-center gap-3">
+                    <span class="rounded d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                          style="width:2.6rem;height:2.6rem;background:rgba(52,195,143,.15);color:#34c38f;">
+                        <i class="mdi mdi-account-check font-size-18"></i>
+                    </span>
+                    <div>
+                        <div class="fw-bold font-size-16" id="stat-active">—</div>
+                        <div class="text-muted font-size-12">Active</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-sm-3">
+            <div class="card shadow-sm border mb-0">
+                <div class="card-body py-3 px-3 d-flex align-items-center gap-3">
+                    <span class="rounded d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                          style="width:2.6rem;height:2.6rem;background:rgba(241,180,76,.15);color:#f1b44c;">
+                        <i class="mdi mdi-clock-outline font-size-18"></i>
+                    </span>
+                    <div>
+                        <div class="fw-bold font-size-16" id="stat-pending">—</div>
+                        <div class="text-muted font-size-12">Pending</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-sm-3">
+            <div class="card shadow-sm border mb-0">
+                <div class="card-body py-3 px-3 d-flex align-items-center gap-3">
+                    <span class="rounded d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                          style="width:2.6rem;height:2.6rem;background:rgba(244,106,106,.15);color:#f46a6a;">
+                        <i class="mdi mdi-account-off font-size-18"></i>
+                    </span>
+                    <div>
+                        <div class="fw-bold font-size-16" id="stat-inactive">—</div>
+                        <div class="text-muted font-size-12">Inactive</div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
+    {{-- ─── Filter + Table Card ──────────────────────────────────────────── --}}
+    <div class="row">
+        <div class="col-12">
+            <div class="card border shadow-sm">
+                <div class="card-body p-0">
+
+                    {{-- Filters --}}
+                    <div class="px-3 py-2 border-bottom bg-light">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <select class="form-select form-select-sm" id="status-filter" style="width:auto;min-width:130px;">
+                                <option value="all">All Statuses</option>
+                                <option value="2">Pending</option>
+                                <option value="1">Active</option>
+                                <option value="0">Inactive</option>
+                            </select>
+                            <div class="input-group input-group-sm" style="width:auto;">
+                                <span class="input-group-text bg-white text-muted"><i class="mdi mdi-calendar-range"></i></span>
+                                <input type="text" class="form-control" id="start-date" placeholder="Start date" style="width:100px;" readonly>
+                                <span class="input-group-text bg-white text-muted">&ndash;</span>
+                                <input type="text" class="form-control" id="end-date" placeholder="End date" style="width:100px;" readonly>
+                            </div>
+                            <div class="input-group input-group-sm" style="width:auto;">
+                                <span class="input-group-text bg-white text-muted"><i class="mdi mdi-magnify"></i></span>
+                                <input type="text" class="form-control" id="cust-search" placeholder="Search name, email, phone…" style="width:200px;">
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" id="filter-btn">
+                                <i class="mdi mdi-filter-variant me-1"></i> Filter
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="reset-filters">
+                                Reset
+                            </button>
+                        </div>
+                    </div>
+
+                    {{-- Table --}}
+                    <div class="table-responsive border rounded-3">
+                        <table id="user-datatable" class="table align-middle mb-0 dt-responsive nowrap w-100">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Customer Name</th>
+                                    <th>Customer Code</th>
+                                    <th>Phone</th>
+                                    <th>Email</th>
+                                    <th style="width:9rem;">Status</th>
+                                    <th style="width:9rem;">Last Order</th>
+                                    <th style="width:9rem;">Order Date</th>
+                                    <th class="text-end" style="width:8rem;">Actions</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
-    <script>
-        const UserTable = {
-            table: null,
+<script>
+const CustomerList = {
+    table: null,
+    stats: { total: 0, active: 0, pending: 0, inactive: 0 },
 
-            escapeHtml(s) {
-                if (s == null || s === '') {
-                    return '';
-                }
-                return String(s)
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;');
-            },
+    /* ── helpers ── */
+    esc(s) {
+        if (s == null || s === '') return '';
+        return String(s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    },
 
-            userTypeLabel(t) {
-                if (t == 2) {
-                    return 'Corporate';
-                }
-                if (t == 0) {
-                    return 'Individual';
-                }
-                return '';
-            },
+    initials(name) {
+        if (!name) return '?';
+        const parts = name.trim().split(/\s+/);
+        return parts.length >= 2
+            ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+            : name.substring(0, 2).toUpperCase();
+    },
 
-            statusBadge(status) {
-                const pending = status == 2;
-                if (pending) {
-                    return '<span class="badge badge-soft-warning">Pending</span>';
-                }
-                const active = status == 1;
-                return '<span class="badge badge-soft-' + (active ? 'success' : 'danger') + '">' +
-                    (active ? 'Active' : 'Inactive') + '</span>';
-            },
+    avatarColor(name) {
+        const palette = [
+            '#4f46e5','#0891b2','#059669','#d97706',
+            '#dc2626','#7c3aed','#db2777','#0284c7'
+        ];
+        let h = 0;
+        for (let i = 0; i < (name || '').length; i++) h = name.charCodeAt(i) + ((h << 5) - h);
+        return palette[Math.abs(h) % palette.length];
+    },
 
-            iconTile(mdiClass) {
-                return (
-                    '<span class="rounded-3 bg-light text-primary border d-inline-flex align-items-center justify-content-center flex-shrink-0"' +
-                    ' style="width:2.25rem;height:2.25rem;">' +
-                    '<i class="mdi ' + mdiClass + ' font-size-18"></i></span>'
-                );
-            },
-
-            init() {
-                this.initTable();
-                this.bindEvents();
-                this.setDatePicker();
-            },
-
-            initTable() {
-                const self = this;
-                this.table = $('#user-datatable').DataTable({
-                    processing: true,
-                    serverSide: true,
-                    ajax: {
-                        url: "{{ route('allcustomers') }}",
-                        data: d => {
-                            d.status = $('#status-filter').val();
-                            d.start_date = $('#start-date').val();
-                            d.end_date = $('#end-date').val();
-                        }
-                    },
-                    columns: [
-                        {
-                            data: null,
-                            name: 'name',
-                            render: (d, type, row) => {
-                                const title = row.name || row.username || '';
-                                const userLine = row.username && row.name && row.username !== row.name
-                                    ? '<div class="text-muted">' + self.escapeHtml(row.username) + '</div>'
-                                    : '';
-                                const emailLine = row.email
-                                    ? '<div class="d-flex align-items-center gap-1 mt-1"><i class="mdi mdi-email-outline text-muted"></i><span>' + self.escapeHtml(row.email) + '</span></div>'
-                                    : '';
-                                const custNo = row.customer_number
-                                    ? '<div class="mt-2"><span class="badge bg-light text-body border">' + self.escapeHtml(row.customer_number) + '</span></div>'
-                                    : '';
-                                return (
-                                    '<div class="d-flex align-items-start gap-2 py-1">' +
-                                    '<div style="min-width:0">' +
-                                    '<div class="fw-semibold">' + self.escapeHtml(title) + '</div>' +
-                                    userLine +
-                                    emailLine +
-                                    custNo +
-                                    '</div></div>'
-                                );
-                            }
-                        },
-                        {
-                            data: null,
-                            orderable: false,
-                            render: (d, type, row) => {
-                                const company = row.company_name
-                                    ? '<div class="fw-semibold">' + self.escapeHtml(row.company_name) + '</div>'
-                                    : '<span class="text-muted">—</span>';
-                                const loc = [row.province, row.country].filter(Boolean).join(', ');
-                                const locHtml = loc
-                                    ? '<div class="d-flex align-items-start gap-1 mt-1"><i class="mdi mdi-map-marker text-muted"></i><span class="text-muted">' + self.escapeHtml(loc) + '</span></div>'
-                                    : '';
-                                const phoneLine = row.phone
-                                    ? '<div class="d-flex align-items-center gap-1 mt-1"><i class="mdi mdi-phone-outline text-muted"></i><span>' + self.escapeHtml(row.phone) + '</span></div>'
-                                    : '';
-                                return (
-                                    '<div class="d-flex align-items-start gap-2 py-1">' +
-                                    '<div style="min-width:0">' + company + locHtml + phoneLine + '</div></div>'
-                                );
-                            }
-                        },
-                        {
-                            data: null,
-                            orderable: false,
-                            render: (d, type, row) => {
-                                if (!row.last_ordered_at && !row.last_order_amount) {
-                                    return '<div class="d-flex align-items-center gap-2 text-muted py-1"><i class="mdi mdi-cart-outline font-size-20"></i><span>No orders yet</span></div>';
-                                }
-                                const amt = row.last_order_amount || '';
-                                return (
-                                    '<div class="d-flex align-items-start gap-2 py-1">' +
-                                    self.iconTile('mdi-cart-outline') +
-                                    '<div>' +
-                                    '<div>' + self.escapeHtml(row.last_ordered_at || '') + '</div>' +
-                                    (amt ? '<div class="text-muted mt-1">' + self.escapeHtml(amt) + '</div>' : '') +
-                                    '</div></div>'
-                                );
-                            }
-                        },
-                        {
-                            data: null,
-                            name: 'created_at',
-                            render: (d, type, row) => (
-                                '<div class="d-flex align-items-start gap-2 py-1">' +
-                                self.iconTile('mdi-calendar-outline') +
-                                '<div>' + self.escapeHtml(row.created_at || '') + '</div></div>'
-                            )
-                        },
-                        {
-                            data: null,
-                            name: 'status',
-                            render: (d, type, row) => {
-                                const typeLbl = self.userTypeLabel(row.user_type);
-                                const typeHtml = typeLbl
-                                    ? '<div class="mt-2"><span class="badge badge-soft-secondary">' + self.escapeHtml(typeLbl) + '</span></div>'
-                                    : '';
-                                return '<div class="py-1">' + self.statusBadge(row.status) + typeHtml + '</div>';
-                            }
-                        },
-                        {
-                            data: 'actions',
-                            orderable: false,
-                            searchable: false,
-                            className: 'text-end',
-                            render: d => d
-                        }
-                    ],
-                    createdRow(row, data) {
-                        if (parseInt(data.status, 10) === 2) {
-                            $(row).addClass('bg-soft-success');
-                        }
-                    },
-                    order: [
-                        [3, 'desc']
-                    ],
-                    pageLength: {{ config('app.pagination_size') }},
-                    responsive: true,
-                    language: {
-                        paginate: {
-                            previous: "<i class='fa fa-chevron-left'>",
-                            next: "<i class='fa fa-chevron-right'>"
-                        }
-                    },
-                    drawCallback() {
-                        $(".dataTables_paginate > .pagination").addClass("pagination-rounded");
-                    },
-                    dom: "<'row align-items-center px-3 pt-3'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6'f>>" +
-                        "<'row'<'col-sm-12'tr>>" +
-                        "<'row align-items-center px-3 pb-2'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>"
-                });
-            },
-
-            bindEvents() {
-                $('#filter-btn').on('click', () => this.table.draw());
-
-                $('#reset-filters').on('click', () => {
-                    $('#status-filter').val('all');
-                    $('#start-date').val('');
-                    $('#end-date').val('');
-                    this.table.search('').draw();
-                });
-            },
-
-            setDatePicker() {
-                $('#start-date').datepicker({
-                    format: 'yyyy-mm-dd',
-                    autoclose: true,
-                    endDate: '0d'
-                });
-
-                $('#end-date').datepicker({
-                    format: 'yyyy-mm-dd',
-                    autoclose: true,
-                    endDate: '0d'
-                }).on('changeDate', function () {
-                    $('#start-date').datepicker('setEndDate', $(this).val());
-                });
-            }
+    statusBadge(status) {
+        const map = {
+            '2': ['badge-soft-warning', 'Pending'],
+            '1': ['badge-soft-success', 'Active'],
+            '0': ['badge-soft-danger',  'Inactive'],
         };
+        const [cls, lbl] = map[status] ?? ['badge-soft-secondary', 'Unknown'];
+        return `<span class="badge ${cls}">${lbl}</span>`;
+    },
 
-        $(() => {
-            UserTable.init();
+    /* ── init ── */
+    init() {
+        this.initTable();
+        this.bindEvents();
+        this.setDatePicker();
+        this.loadStats();
+    },
+
+    loadStats() {
+        $.getJSON("{{ route('allcustomers') }}", { draw: 1, start: 0, length: 0, status: 'all' }, data => {
+            $('#stat-total').text(data.recordsTotal ?? '—');
         });
-    </script>
+        $.getJSON("{{ route('allcustomers') }}", { draw: 1, start: 0, length: 0, status: '1' }, data => {
+            $('#stat-active').text(data.recordsFiltered ?? '—');
+        });
+        $.getJSON("{{ route('allcustomers') }}", { draw: 1, start: 0, length: 0, status: '2' }, data => {
+            $('#stat-pending').text(data.recordsFiltered ?? '—');
+        });
+        $.getJSON("{{ route('allcustomers') }}", { draw: 1, start: 0, length: 0, status: '0' }, data => {
+            $('#stat-inactive').text(data.recordsFiltered ?? '—');
+        });
+    },
+
+    initTable() {
+        const self = this;
+        this.table = $('#user-datatable').DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: {
+                url: "{{ route('allcustomers') }}",
+                data: d => {
+                    d.status     = $('#status-filter').val();
+                    d.start_date = $('#start-date').val();
+                    d.end_date   = $('#end-date').val();
+                    d.search     = { value: $('#cust-search').val() };
+                }
+            },
+            columns: [
+                /* 1 — Customer Name */
+                {
+                    data: null, name: 'name',
+                    render(d, type, row) {
+                        const name = row.name || row.username || '';
+                        return `<div class="fw-semibold py-1">${self.esc(name)}</div>`;
+                    }
+                },
+                /* 2 — Customer Code */
+                {
+                    data: null, orderable: false,
+                    render(d, type, row) {
+                        const code = row.customer_number || row.customerno || '';
+                        if (!code) return '<span class="text-muted">—</span>';
+                        return `<span class="badge bg-light text-dark border font-size-12 fw-semibold px-2 py-1"
+                            style="letter-spacing:.03em;">${self.esc(code)}</span>`;
+                    }
+                },
+                /* 3 — Phone */
+                {
+                    data: null, orderable: false,
+                    render(d, type, row) {
+                        if (!row.phone) return '<span class="text-muted">—</span>';
+                        return `<a href="tel:${self.esc(row.phone)}" class="d-flex align-items-center gap-1 text-body text-decoration-none">
+                            <i class="mdi mdi-phone-outline text-primary"></i>
+                            <span>${self.esc(row.phone)}</span>
+                        </a>`;
+                    }
+                },
+                /* 4 — Email */
+                {
+                    data: null, orderable: false,
+                    render(d, type, row) {
+                        if (!row.email) return '<span class="text-muted">—</span>';
+                        return `<a href="mailto:${self.esc(row.email)}" class="d-flex align-items-center gap-1 text-body text-decoration-none">
+                            <i class="mdi mdi-email-outline text-primary"></i>
+                            <span class="text-truncate d-inline-block" style="max-width:14rem;">${self.esc(row.email)}</span>
+                        </a>`;
+                    }
+                },
+                /* 5 — Status toggle */
+                {
+                    data: null, name: 'status',
+                    render(d, type, row) {
+                        const isActive  = parseInt(row.status) === 1;
+                        const isPending = parseInt(row.status) === 2;
+
+                        if (isPending) {
+                            return `<span class="badge badge-soft-warning">Pending</span>`;
+                        }
+
+                        const checked = isActive ? 'checked' : '';
+                        return `<div class="form-check form-switch mb-0">
+                            <input class="form-check-input status-toggle" type="checkbox" role="switch"
+                                id="toggle-${row.id}"
+                                data-id="${row.id}"
+                                data-url="${row.toggle_status_url}"
+                                data-current="${row.status}"
+                                ${checked}
+                                style="width:2.2em;height:1.15em;cursor:pointer;">
+                        </div>`;
+                    }
+                },
+                /* 6 — Last Order (amount) */
+                {
+                    data: null, orderable: false,
+                    render(d, type, row) {
+                        if (!row.last_order_amount && !row.last_ordered_at) {
+                            return `<span class="text-muted d-flex align-items-center gap-1"><i class="mdi mdi-cart-off"></i> No&nbsp;orders</span>`;
+                        }
+                        return `<div class="fw-semibold text-success">${self.esc(row.last_order_amount || '—')}</div>`;
+                    }
+                },
+                /* 7 — Order Date */
+                {
+                    data: null, orderable: false,
+                    render(d, type, row) {
+                        if (!row.last_ordered_at) return '<span class="text-muted">—</span>';
+                        return `<span class="text-nowrap"><i class="mdi mdi-calendar-clock text-muted font-size-14 me-1"></i>${self.esc(row.last_ordered_at)}</span>`;
+                    }
+                },
+                /* 8 — Actions */
+                {
+                    data: null, orderable: false, searchable: false, className: 'text-end',
+                    render(d, type, row) {
+                        let html = '<div class="d-flex gap-1 justify-content-end flex-nowrap">';
+                        html += `<a href="${row.view_profile_url}" class="btn btn-sm btn-primary" title="View Profile">View</a>`;
+                        if (row.can_edit) {
+                            html += `<a href="${row.edit_url}" class="btn btn-sm btn-outline-secondary" title="Edit">Edit</a>`;
+                        }
+                        html += '</div>';
+                        return html;
+                    }
+                },
+            ],
+            order: [[0, 'asc']],
+            pageLength: {{ config('app.pagination_size') }},
+            responsive: true,
+            language: {
+                paginate: {
+                    previous: "<i class='fa fa-chevron-left'>",
+                    next: "<i class='fa fa-chevron-right'>"
+                },
+                processing: '<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading…</span></div>',
+            },
+            drawCallback() {
+                $(".dataTables_paginate > .pagination").addClass("pagination-rounded");
+            },
+            dom: "<'row align-items-center px-3 pt-3'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6'f>>" +
+                 "<'row'<'col-sm-12'tr>>" +
+                 "<'row align-items-center px-3 pb-2'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>"
+        });
+    },
+
+    bindEvents() {
+        $('#filter-btn').on('click', () => this.table.draw());
+
+        $('#cust-search').on('keyup', () => this.table.draw());
+
+        $('#reset-filters').on('click', () => {
+            $('#status-filter').val('all');
+            $('#start-date').val('');
+            $('#end-date').val('');
+            $('#cust-search').val('');
+            this.table.draw();
+        });
+
+        /* ── Status toggle ── */
+        $(document).on('change', '.status-toggle', function () {
+            const $el      = $(this);
+            const id       = $el.data('id');
+            const url      = $el.data('url');
+            const newState = $el.is(':checked') ? 1 : 0;
+            const newLabel = newState === 1 ? 'Active' : 'Inactive';
+
+            // Revert immediately; we restore on success
+            $el.prop('checked', !$el.prop('checked'));
+
+            Swal.fire({
+                title: 'Change Status?',
+                html: `Set this customer to <strong>${newLabel}</strong>?`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: newState === 1 ? '#34c38f' : '#f46a6a',
+                cancelButtonColor:  '#74788d',
+                confirmButtonText:  `Yes, mark ${newLabel}`,
+                cancelButtonText:   'Cancel',
+                reverseButtons: true,
+            }).then(result => {
+                if (!result.isConfirmed) return;
+
+                $.ajax({
+                    url,
+                    type: 'POST',
+                    data: {
+                        _method: 'PATCH',
+                        _token: '{{ csrf_token() }}',
+                        status: newState,
+                    },
+                    success(res) {
+                        if (res.success) {
+                            // apply new state
+                            $el.prop('checked', newState === 1);
+                            $el.data('current', newState);
+
+                            const isActive  = newState === 1;
+                            const badgeCls  = isActive ? 'badge-soft-success' : 'badge-soft-danger';
+                            const badgeTxt  = isActive ? 'Active' : 'Inactive';
+                            $el.closest('.form-check').find('label')
+                                .html(`<span class="badge ${badgeCls}">${badgeTxt}</span>`);
+
+                            Swal.fire({
+                                toast: true, position: 'top-end', icon: 'success',
+                                title: res.message, showConfirmButton: false, timer: 3000,
+                                timerProgressBar: true,
+                            });
+
+                            CustomerList.loadStats();
+                        } else {
+                            Swal.fire({ toast: true, position: 'top-end', icon: 'error',
+                                title: res.message || 'Something went wrong', showConfirmButton: false, timer: 3500 });
+                        }
+                    },
+                    error() {
+                        Swal.fire({ toast: true, position: 'top-end', icon: 'error',
+                            title: 'Server error. Please try again.', showConfirmButton: false, timer: 3500 });
+                    }
+                });
+            });
+        });
+    },
+
+    setDatePicker() {
+        $('#start-date').datepicker({
+            format: 'yyyy-mm-dd', autoclose: true, endDate: '0d'
+        });
+        $('#end-date').datepicker({
+            format: 'yyyy-mm-dd', autoclose: true, endDate: '0d'
+        }).on('changeDate', function () {
+            $('#start-date').datepicker('setEndDate', $(this).val());
+        });
+    }
+};
+
+$(() => CustomerList.init());
+</script>
 @endpush
