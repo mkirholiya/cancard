@@ -53,6 +53,7 @@ $productRedirects301 = [
     ['/category/bin-transfer', '/category/bin-cart'],
     ['/category/lable-accessories', '/category/label-accessories'],
     ['/category/pharmacy-automation', '/category/pharmacy-counting-inventory'],
+    ['/telehealth', '/telemedicine-cart'],
 ];
 
 foreach ($productRedirects301 as [$from, $to]) {
