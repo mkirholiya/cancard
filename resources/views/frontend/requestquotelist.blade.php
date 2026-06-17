@@ -163,8 +163,8 @@
                                     <input id="rq-company-name" class="form-control" name="company_name" placeholder="Company name" value="{{ Auth::check() ? Auth::user()->company : old('company_name') }}" required>
                                 </div>
                                 <div class="form-group mb-4">
-                                    <label class="small quote-form-label text-secondary" for="rq-message">Message <span class="text-danger">*</span></label>
-                                    <textarea id="rq-message" class="form-control" name="message" rows="4" placeholder="Describe your request, timeline, or questions…" required>{{ old('message') }}</textarea>
+                                    <label class="small quote-form-label text-secondary" for="rq-message">Message</label>
+                                    <textarea id="rq-message" class="form-control" name="message" rows="4" placeholder="Describe your request, timeline, or questions…" >{{ old('message') }}</textarea>
                                 </div>
                                 <button type="submit" class="btn btn-primary btn-block btn-lg rounded-pill shadow-sm quote-submit-btn">
                                     <i class="fas fa-paper-plane mr-2"></i>Submit quote

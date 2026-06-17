@@ -29,7 +29,7 @@ class QuoteRequest extends FormRequest
             'email' => 'required|email',
             'phone' => 'required|string|max:20',
             'company_name' => 'required|string|min:2|max:255',
-            'message' => 'required|min:3|max:800',
+            'message' => 'nullable|max:800',
         ];
     }
 }
