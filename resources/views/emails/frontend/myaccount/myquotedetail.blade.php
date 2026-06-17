@@ -13,6 +13,9 @@
                             <div class="order-content-details">
                                 <h4>Quote ID : {{ $quote->quoteno }}</h4> 
                                 <h4>Name : {{ $quote->firstname }} {{ $quote->lastname }}</h4>
+                                <h4>Company Name : {{ $quote->company_name }}</h4>
+                                <h4>Email : {{ $quote->email }}</h4>
+                                <h4>Phone : {{ $quote->phone }}</h4>
                                 <h4>Date : {{ $quote->created_at->format('d M Y') }}</h4>
                             </div>
                         </div>

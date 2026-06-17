@@ -14,7 +14,7 @@ class AdminAuthenticationTest extends AdminFeatureTestCase
     {
         $this->assertHtmlPage(
             $this->get('/admin/login'),
-            ['Cancard Admin', 'account-pages']
+            ['Admin sign in — Cancard', 'admin-login-page']
         );
     }
 

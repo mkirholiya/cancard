@@ -1,6 +1,8 @@
 @component('mail::message')
 @php
 $email=$data['email'];
+$phone=$data['phone'];
+$company_name=$data['company_name'];
 $quoteno=$data['quoteno'];
 $fullname=$data['firstname'].' '.$data['lastname'];
 $comment= nl2br($data['comment']);
@@ -12,7 +14,9 @@ We Have recieved your quote request. We will get back to you soon
 Here are the details of your request:
 Quote No: {{$quoteno}}
 Name: {{$fullname}}
+Company: {{$company_name}}
 Email: {{$email}}
+Phone: {{$phone}}
 Message:
 {!! $comment !!}
 

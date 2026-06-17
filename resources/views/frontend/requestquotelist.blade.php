@@ -155,8 +155,12 @@
                                     <input id="rq-email" type="email" class="form-control" name="email" placeholder="Email" value="{{ Auth::check() ? Auth::user()->email : old('email') }}" {{ Auth::check() ? 'readonly' : '' }} required>
                                 </div>
                                 <div class="form-group">
-                                    <label class="small quote-form-label text-secondary" for="rq-phone">Phone</label>
-                                    <input id="rq-phone" type="tel" class="form-control" name="phone" placeholder="Phone number" value="{{ Auth::check() ? Auth::user()->phoneno : old('phone') }}">
+                                    <label class="small quote-form-label text-secondary" for="rq-phone">Phone <span class="text-danger">*</span></label>
+                                    <input id="rq-phone" type="tel" class="form-control" name="phone" placeholder="Phone number" value="{{ Auth::check() ? Auth::user()->phoneno : old('phone') }}" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="small quote-form-label text-secondary" for="rq-company-name">Company Name <span class="text-danger">*</span></label>
+                                    <input id="rq-company-name" class="form-control" name="company_name" placeholder="Company name" value="{{ Auth::check() ? Auth::user()->company : old('company_name') }}" required>
                                 </div>
                                 <div class="form-group mb-4">
                                     <label class="small quote-form-label text-secondary" for="rq-message">Message <span class="text-danger">*</span></label>

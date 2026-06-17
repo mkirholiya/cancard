@@ -15,8 +15,10 @@
                                     <div class="order-content-details card shadow-sm">
                                         <div class="card-body">
                                             <h4 class="h5 card-title mb-0">Quote ID : <small>{{ $quote->quoteno }}</small></h4>
-                                            <h4 class="h5 card-title mb-0">Name : <small>{{ $quote->firstname }} {{ $quote->lastname }}</small>
-                                            </h4>
+                                            <h4 class="h5 card-title mb-0">Name : <small>{{ $quote->firstname }} {{ $quote->lastname }}</small></h4>
+                                            <h4 class="h5 card-title mb-0">Company Name : <small>{{ $quote->company_name }}</small></h4>
+                                            <h4 class="h5 card-title mb-0">Email : <small>{{ $quote->email }}</small></h4>
+                                            <h4 class="h5 card-title mb-0">Phone : <small>{{ $quote->phone }}</small></h4>
                                             <h4 class="h5 card-title mb-0">Date : <small>{{ formatDate($quote->created_at) }}</small></h4>
                                         </div>
                                     </div>

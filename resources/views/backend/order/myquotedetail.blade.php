@@ -20,7 +20,9 @@
                             <div class="order-content-details">
                                 <div><strong>ID</strong> : <span>{{ $quote->quoteno }}</span></div><br>
                                 <div><strong>Name</strong> : <span>{{ $quote->firstname }} {{ $quote->lastname }}</span></div><br>
+                                <div><strong>Company Name</strong> : <span>{{ $quote->company_name }}</span></div><br>
                                 <div><strong>Email</strong> : <span>{{ $quote->email }}</span></div><br>
+                                <div><strong>Phone</strong> : <span>{{ $quote->phone }}</span></div><br>
                                 <div><strong>Date</strong> : <span>{{ formatDate($quote->created_at) }}</span></div><br>
                                 <div><strong>Message </strong> : <div>{{ $quote->message }}</div></div><br>
                             </div>
