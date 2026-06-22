@@ -267,6 +267,15 @@
                         </li>
                     @endcanany
 
+                    @canany(['admin.service-tickets.index'])
+                        <li class="{{ request()->routeIs('admin.service-tickets.*') ? 'mm-active' : '' }}">
+                            <a href="{{ route('admin.service-tickets.index') }}" class="waves-effect">
+                                <i class="mdi mdi-tools sidebar-menu-icon" aria-hidden="true"></i>
+                                <span>Service Tickets</span>
+                            </a>
+                        </li>
+                    @endcanany
+
                     @canany(['admin.orders.index', 'admin.quotes.index', 'admin.coupons.index'])
                         <li class="menu-title">Sales</li>
                     @endcanany
