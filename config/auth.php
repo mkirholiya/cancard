@@ -44,6 +44,10 @@ return [
             'driver' => 'session',
             'provider' => 'admins',
         ],
+        'service' => [
+            'driver' => 'session',
+            'provider' => 'service_users',
+        ],
 
         'api' => [
             'driver' => 'token',
@@ -77,6 +81,10 @@ return [
         'admins' => [
             'driver' => 'eloquent',
             'model' => App\Models\Admin::class,
+        ],
+        'service_users' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\ServiceUser::class,
         ],
 
         // 'users' => [

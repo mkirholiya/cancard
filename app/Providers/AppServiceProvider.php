@@ -107,6 +107,33 @@ class AppServiceProvider extends ServiceProvider
         Validator::replacer('phone', function($message, $attribute, $rule, $parameters) {
             return str_replace(':attribute',$attribute, ':attribute is invalid phone number');
         });
+
+        Validator::extend('not_disposable', function($attribute, $value, $parameters, $validator) {
+            $domain = substr(strrchr($value, "@"), 1);
+            $blockedDomains = [
+                'mailinator.com', 'yopmail.com', '10minutemail.com', 'tempmail.org',
+                'guerrillamail.com', 'maildrop.cc', 'throwaway.email', 'temp-mail.org',
+                'mailnesia.com', 'mailcatch.com', 'dispostable.com', 'mailnull.com',
+                'spamgourmet.com', 'trashmail.com', 'tempmailaddress.com', 'yopmail.fr',
+                'coolmail.com', 'mailinator.net', 'mailinator.org', 'mailinator.info',
+                'yopmail.net', 'yopmail.org', 'jetable.org', 'spambog.com'
+            ];
+            return !in_array(strtolower($domain), $blockedDomains);
+        });
+
+        Validator::replacer('not_disposable', function($message, $attribute, $rule, $parameters) {
+            return 'Disposable email addresses are not allowed.';
+        });
+
+        Validator::extend('service_email_unique', function($attribute, $value, $parameters, $validator) {
+            $rule = new \App\Rules\ServicePortal\ServiceEmailUnique();
+            return $rule->passes($attribute, $value);
+        });
+
+        Validator::replacer('service_email_unique', function($message, $attribute, $rule, $parameters) {
+            $rule = new \App\Rules\ServicePortal\ServiceEmailUnique();
+            return $rule->message();
+        });
     }
 
 }

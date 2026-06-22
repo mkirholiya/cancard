@@ -275,3 +275,33 @@ Route::get('/retry-jobs', function () {
 
     return 'Retrying failed jobs...';
 });
+
+/*
+|--------------------------------------------------------------------------
+| Service Portal Routes
+|--------------------------------------------------------------------------
+*/
+Route::prefix('service')->name('service.')->group(function () {
+    // Guest & Auth landing / login
+    Route::get('/', [App\Http\Controllers\ServicePortal\AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login/send-otp', [App\Http\Controllers\ServicePortal\AuthController::class, 'sendOtp'])->name('login.send-otp');
+    Route::post('/login/register-otp', [App\Http\Controllers\ServicePortal\AuthController::class, 'registerAndSendOtp'])->name('login.register-otp');
+    Route::post('/login/verify-otp', [App\Http\Controllers\ServicePortal\AuthController::class, 'verifyOtp'])->name('login.verify-otp');
+
+    // Authenticated customer area
+    Route::middleware(['auth:service'])->group(function () {
+        Route::get('/dashboard', [App\Http\Controllers\ServicePortal\DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/profile', [App\Http\Controllers\ServicePortal\DashboardController::class, 'profile'])->name('profile');
+        Route::post('/profile', [App\Http\Controllers\ServicePortal\DashboardController::class, 'updateProfile'])->name('profile.update');
+        Route::post('/logout', [App\Http\Controllers\ServicePortal\AuthController::class, 'logout'])->name('logout');
+        
+        // Authenticated Ticketing
+        Route::get('/products/search', [App\Http\Controllers\ServicePortal\TicketController::class, 'searchProducts'])->name('products.search');
+        Route::get('/tickets/create', [App\Http\Controllers\ServicePortal\TicketController::class, 'create'])->name('tickets.create');
+        Route::post('/tickets', [App\Http\Controllers\ServicePortal\TicketController::class, 'store'])->name('tickets.store');
+        Route::get('/tickets/{id}', [App\Http\Controllers\ServicePortal\TicketController::class, 'show'])->name('tickets.show');
+        Route::post('/tickets/{id}/reply', [App\Http\Controllers\ServicePortal\TicketController::class, 'reply'])->name('tickets.reply');
+        Route::post('/tickets/{id}/close', [App\Http\Controllers\ServicePortal\TicketController::class, 'close'])->name('tickets.close');
+    });
+});
+

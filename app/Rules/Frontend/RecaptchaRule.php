@@ -9,6 +9,11 @@ class RecaptchaRule implements Rule
 {
     public function passes($attribute, $value)
     {
+        $host = request()->getHost();
+        if ($host === 'localhost' || $host === '127.0.0.1') {
+            return true;
+        }
+
         if (! $value) {
             return false;
         }

@@ -26,6 +26,9 @@ class RedirectIfAuthenticated
                 if ($guard == 'admin') {
                     return redirect('/admin/dashboard');
                 }
+                if ($guard == 'service') {
+                    return redirect()->route('service.dashboard');
+                }
                 return redirect('/orders');
             }
         }

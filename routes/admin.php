@@ -202,6 +202,13 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->group(function (
     Route::get('brochure-requests/export', [BrochureRequestController::class, 'export'])->name('admin.brochure.requests.export');
 
     Route::post('quotes/upload', [OrderController::class, 'uploadQuote'])->name('admin.quotes.upload');
+
+    Route::prefix('service-tickets')->name('admin.service-tickets.')->group(function () {
+        Route::get('/', [App\Http\Controllers\Admin\ServiceTicketController::class, 'index'])->name('index');
+        Route::get('/{id}', [App\Http\Controllers\Admin\ServiceTicketController::class, 'show'])->name('show');
+        Route::post('/{id}/reply', [App\Http\Controllers\Admin\ServiceTicketController::class, 'reply'])->name('reply');
+        Route::post('/{id}/status', [App\Http\Controllers\Admin\ServiceTicketController::class, 'updateStatus'])->name('status');
+    });
 });
 
 Route::middleware(['auth:admin'])->prefix('laravel-filemanager-new')->group(function () {
