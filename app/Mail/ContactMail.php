@@ -29,7 +29,7 @@ class ContactMail extends Mailable implements ShouldQueue
     public function build()
     {
        // print_r($this->details);exit;
-        $subject='Contact Request From '.$this->details['fullname'];
+        $subject='Service Request From '.$this->details['fullname'];
         return $this->subject($subject)->markdown('emails.contactrequest')->with('data',$this->details);
     }
 }

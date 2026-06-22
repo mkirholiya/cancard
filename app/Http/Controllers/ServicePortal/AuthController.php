@@ -135,6 +135,6 @@ class AuthController extends Controller
     {
         $otp = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         Cache::put('service_otp_' . md5($email), $otp, now()->addMinutes(10));
-        Mail::to($email)->queue(new ServiceOTPVerificationMail($otp));
+        Mail::mailer('service')->to($email)->queue(new ServiceOTPVerificationMail($otp));
     }
 }

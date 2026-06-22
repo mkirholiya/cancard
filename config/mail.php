@@ -51,6 +51,17 @@ return [
             'auth_mode' => null,
         ],
 
+        'service' => [
+            'transport' => 'smtp',
+            'host' => env('SERVICE_MAIL_HOST', 'smtp.gmail.com'),
+            'port' => env('SERVICE_MAIL_PORT', 587),
+            'encryption' => env('SERVICE_MAIL_ENCRYPTION', 'tls'),
+            'username' => env('SERVICE_MAIL_USERNAME'),
+            'password' => env('SERVICE_MAIL_PASSWORD'),
+            'timeout' => null,
+            'auth_mode' => null,
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],

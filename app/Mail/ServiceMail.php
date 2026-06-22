@@ -28,7 +28,7 @@ class ServiceMail extends Mailable implements ShouldQueue
     public function build()
     {
        // print_r($this->details);exit;
-        $subject='Contact Request From '.$this->details['fullname'];
+        $subject='Service Request From '.$this->details['fullname'];
 
         $mail = $this->subject($subject)->markdown('emails.servicerequest')->with('data',$this->details);
 

@@ -538,8 +538,8 @@ class IndexController extends Controller
         ];
 
         try {
-            Mail::to(config('mail.admin_email'))->send(new \App\Mail\ServiceMail($details));
-            Mail::to(config('mail.other_email'))->send(new \App\Mail\ServiceMail($details));
+            Mail::mailer('service')->to(config('mail.admin_email'))->send(new \App\Mail\ServiceMail($details));
+            Mail::mailer('service')->to(config('mail.other_email'))->send(new \App\Mail\ServiceMail($details));
         } catch (\Exception $ex) {
             return redirect()->route('servicesupport')->with('alerterror', 'Something went wrong. Please try again.');
         }

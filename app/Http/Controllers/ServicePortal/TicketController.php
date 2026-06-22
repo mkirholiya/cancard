@@ -174,7 +174,7 @@ class TicketController extends Controller
         // Notify Admins
         try {
             $adminEmail = env('SERVICE_EMAIL', env('ADMIN_EMAIL', 'sales@cancard.com'));
-            Mail::to($adminEmail)->send(new ServiceTicketRepliedMail($ticket, $response, 'Admin', true));
+            Mail::mailer('service')->to($adminEmail)->send(new ServiceTicketRepliedMail($ticket, $response, 'Admin', true));
         } catch (\Exception $e) {
             \Log::error('Failed to send service reply email to admin: ' . $e->getMessage());
         }
@@ -233,8 +233,8 @@ class TicketController extends Controller
             $adminEmail = env('SERVICE_EMAIL', env('ADMIN_EMAIL', 'sales@cancard.com'));
             $otherEmail = env('OTHER_EMAIL', 'gmodak@cancard.com');
             
-            Mail::to($adminEmail)->send(new ServiceMail($details));
-            Mail::to($otherEmail)->send(new ServiceMail($details));
+            Mail::mailer('service')->to($adminEmail)->send(new ServiceMail($details));
+            Mail::mailer('service')->to($otherEmail)->send(new ServiceMail($details));
         } catch (\Exception $e) {
             \Log::error('Failed to notify admins of new ticket ' . $ticket->ticket_number . ': ' . $e->getMessage());
         }

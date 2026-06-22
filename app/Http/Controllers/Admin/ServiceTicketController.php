@@ -81,7 +81,17 @@ class ServiceTicketController extends Controller
 
         // Notify Customer of Admin's Reply
         try {
-            Mail::to($ticket->email)->send(new ServiceTicketRepliedMail($ticket, $response, $ticket->contact_name, false));
+            // Mail::to($ticket->email)->send(new ServiceTicketRepliedMail($ticket, $response, $ticket->contact_name, false));
+            Mail::mailer('service')
+                ->to($ticket->email)
+                ->send(
+                    new ServiceTicketRepliedMail(
+                        $ticket,
+                        $response,
+                        $ticket->contact_name,
+                        false
+                    )
+                );
         } catch (\Exception $e) {
             \Log::error('Failed to send service reply email to customer: ' . $e->getMessage());
         }
