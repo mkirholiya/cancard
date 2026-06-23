@@ -12,6 +12,10 @@
         max-width: 500px;
         margin: 40px auto;
     }
+
+    .form-control.is-valid, .was-validated .form-control:valid, .form-control.is-invalid, .was-validated .form-control:invalid {
+        background-image:none;
+    }
     
     .card-login {
         border: none;
