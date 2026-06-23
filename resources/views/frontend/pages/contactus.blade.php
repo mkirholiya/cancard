@@ -19,7 +19,7 @@
             <div class="row">
                 <div class="col-md-5 col-sm-12 ps-contact__info">
                     <div>
-                        <h1 class="mb-0 lh-1">Get In Touch.</h1>
+                        <h1 class="mb-0 lh-1">Get In Touch</h1>
                         <div>
                             <img class="mb-2" width="800" height="1" src="{{ asset('assets/images/line.png') }}" alt="Explore Categories" style="width: 80px; height: 4px;">
                         </div>
