@@ -1,5 +1,10 @@
 @extends('layouts.service')
 
+@php
+    $hide_sidebar = false;
+    $hide_header = false;
+@endphp
+
 @section('title', 'Login')
 @section('page_title', 'Access Service Portal')
 
@@ -182,6 +187,9 @@
 <div class="login-container">
     <div class="card card-login">
         <div class="login-header">
+            <div class="mb-3">
+                <img src="{{ asset('assets/images/logo.webp') }}" alt="Cancard Logo" style="max-height: 50px; width: auto;">
+            </div>
             <h2 class="text-white">Support Portal</h2>
             <p>Enter your email to verify and manage your service tickets</p>
         </div>

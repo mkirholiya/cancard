@@ -111,7 +111,7 @@
                                 <tr>
                                     <td colspan="10" class="text-center py-5 text-muted">
                                         <i class="mdi mdi-tools d-block mb-3 font-size-28 text-muted"></i>
-                                        No service tickets found matching the filters.
+                                        Create your first ticket.
                                     </td>
                                 </tr>
                             @endforelse

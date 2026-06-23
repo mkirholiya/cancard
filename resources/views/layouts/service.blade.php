@@ -428,6 +428,7 @@
 <body>
     <div class="portal-wrapper">
         <!-- Sidebar -->
+        @if(!isset($hide_sidebar) || !$hide_sidebar)
         <aside class="portal-sidebar" id="sidebar">
             <div class="sidebar-brand">
                 <img src="{{ asset('assets/images/logo.webp') }}" alt="Cancard Logo">
@@ -463,21 +464,13 @@
                     </a>
                 </li>
             </ul>
-            @auth('service')
-            <div class="sidebar-footer">
-                <div class="small text-white-50">Logged in as:</div>
-                <div class="font-weight-bold truncate">
-                    @auth('service')
-                        {{ auth('service')->user()->name }}
-                    @endauth
-                </div>
-            </div>
-            @endauth
         </aside>
+        @endif
 
         <!-- Main Workspace -->
         <div class="portal-content">
             <!-- Top Header -->
+            @if(!isset($hide_header) || !$hide_header)
             <header class="portal-header">
                 <div class="header-left">
                     <button class="sidebar-toggle" id="sidebarToggle">
@@ -521,6 +514,7 @@
                     @endauth
                 </div>
             </header>
+            @endif
 
             <!-- Page Body -->
             <main class="portal-body">

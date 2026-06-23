@@ -246,11 +246,8 @@
                             <td colspan="6" class="text-center py-5">
                                 <div class="text-muted mb-3">
                                     <i class="fas fa-ticket-alt fa-3x mb-3 text-white-50"></i>
-                                    <p class="mb-0">No service tickets found under your email.</p>
+                                    <p class="mb-0">Create your first ticket.</p>
                                 </div>
-                                <a href="{{ route('service.tickets.create') }}" class="btn-portal">
-                                    <i class="fas fa-plus"></i> Create Your First Ticket
-                                </a>
                             </td>
                         </tr>
                     @endforelse

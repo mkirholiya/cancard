@@ -184,7 +184,7 @@
                     @csrf
                     <div class="mb-3">
                         <label for="status" class="form-label">Update Status</label>
-                        <select name="status" class="form-control mb-3">
+                        <select name="status" class="form-select mb-3">
                             <option value="Open" {{ $ticket->status === 'Open' ? 'selected' : '' }}>Open</option>
                             <option value="In Progress" {{ $ticket->status === 'In Progress' ? 'selected' : '' }}>In Progress</option>
                             <option value="Pending Customer" {{ $ticket->status === 'Pending Customer' ? 'selected' : '' }}>Pending Customer</option>
