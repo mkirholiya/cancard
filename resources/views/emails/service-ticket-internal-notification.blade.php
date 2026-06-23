@@ -1,0 +1,22 @@
+@component('mail::message')
+New service ticket ({{ $ticket->ticket_number }}) has been submitted. Please see the details below and login to review any attachments.
+
+Name: {{ $ticket->contact_name }}
+
+Company name: {{ $ticket->company_name }}
+
+Email: {{ $ticket->email }}
+
+Phone: {{ $ticket->phone }}
+
+Product: {{ $ticket->product_name }}
+
+Serial number: {{ $ticket->serial_number }}
+
+Sub: {{ $ticket->subject }}
+
+Message:
+{!! nl2br(e($ticket->description)) !!}
+
+Image / Video: {{ $ticket->file_path ? 'attached, login to view images, videos' : 'none' }}
+@endcomponent

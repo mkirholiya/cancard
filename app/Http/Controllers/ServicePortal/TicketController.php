@@ -9,6 +9,8 @@ use App\Models\ServiceTicketResponse;
 use App\Models\ServiceUser;
 use App\Mail\ServiceMail;
 use App\Mail\ServiceTicketRepliedMail;
+use App\Mail\ServiceTicketInternalNotificationMail;
+use App\Mail\ServiceTicketCustomerNotificationMail;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -210,33 +212,24 @@ class TicketController extends Controller
     }
 
     /**
-     * Helper to send new ticket details to admin.
+     * Helper to send new ticket details to admin and customer.
      */
     private function notifyAdminOfNewTicket(ServiceTicket $ticket)
     {
-        $details = [
-            'fullname' => $ticket->contact_name,
-            'company_name' => $ticket->company_name,
-            'address' => $ticket->service_address,
-            'product_name' => $ticket->product_name,
-            'product_type' => $ticket->serial_number, // We map serial_number into this parameter
-            'issue' => $ticket->subject,
-            'visit_date' => $ticket->created_at->format('Y-m-d'),
-            'service_type' => 'Portal Submission',
-            'email' => $ticket->email,
-            'phoneno' => $ticket->phone,
-            'comment' => $ticket->description,
-            'product_image_path' => $ticket->file_path,
-        ];
-
         try {
             $adminEmail = env('SERVICE_EMAIL', env('ADMIN_EMAIL', 'sales@cancard.com'));
             $otherEmail = env('OTHER_EMAIL', 'gmodak@cancard.com');
             
-            Mail::mailer('service')->to($adminEmail)->send(new ServiceMail($details));
-            Mail::mailer('service')->to($otherEmail)->send(new ServiceMail($details));
+            // Notify Service Team
+            Mail::mailer('service')->to($adminEmail)->send(new ServiceTicketInternalNotificationMail($ticket));
+            Mail::mailer('service')->to($otherEmail)->send(new ServiceTicketInternalNotificationMail($ticket));
+
+            // Notify Customer
+            if (!empty($ticket->email)) {
+                Mail::mailer('service')->to($ticket->email)->send(new ServiceTicketCustomerNotificationMail($ticket));
+            }
         } catch (\Exception $e) {
-            \Log::error('Failed to notify admins of new ticket ' . $ticket->ticket_number . ': ' . $e->getMessage());
+            \Log::error('Failed to notify for new ticket ' . $ticket->ticket_number . ': ' . $e->getMessage());
         }
     }
 }
