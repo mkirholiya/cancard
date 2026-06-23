@@ -27,7 +27,7 @@ class RedirectIfAuthenticated
                     return redirect('/admin/dashboard');
                 }
                 if ($guard == 'service') {
-                    return redirect()->route('service.dashboard');
+                    return redirect()->route('service-ticket.index');
                 }
                 return redirect('/orders');
             }

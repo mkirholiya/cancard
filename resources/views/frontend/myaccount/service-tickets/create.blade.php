@@ -1,11 +1,22 @@
-@extends('layouts.service')
-
-@section('title', 'Create Ticket')
-@section('page_title', 'Submit Service Request')
+@extends('layouts.frontend')
 
 @push('styles')
 <link href="{{ asset('backend/assets/libs/select2/css/select2.min.css') }}" rel="stylesheet">
 <style>
+    :root {
+        --primary: #0f2e5a;
+        --primary-light: #1e4d8c;
+        --accent: #2563eb;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --border: #e2e8f0;
+        --text-main: #1e293b;
+        --text-muted: #64748b;
+        --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+        --transition: all 0.25s ease;
+    }
+
     /* Premium Select2 Styling */
     .select2-container--default .select2-selection--single {
         border: 2px solid var(--border);
@@ -163,12 +174,6 @@
         border-color: var(--accent);
     }
     
-    .form-check-label {
-        font-size: 0.9rem;
-        font-weight: 500;
-        cursor: pointer;
-    }
-    
     .required-star {
         color: var(--danger);
         font-weight: bold;
@@ -181,114 +186,131 @@
         padding: 15px;
         margin-bottom: 20px;
     }
+
+    .portal-card {
+        background-color: #ffffff;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        box-shadow: var(--card-shadow);
+        margin-bottom: 24px;
+        overflow: hidden;
+        transition: var(--transition);
+    }
+
+    .portal-card-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--border);
+        background-color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .portal-card-title {
+        font-size: 1rem;
+        font-weight: 600;
+        margin: 0;
+        color: var(--primary);
+    }
+
+    .portal-card-body {
+        padding: 24px;
+    }
 </style>
 @endpush
 
 @section('content')
-<div class="row justify-content-center">
-    <div class="col-lg-9 col-xl-8">
-        <div class="portal-card">
-            <div class="portal-card-header">
-                <h3 class="portal-card-title">
-                    <i class="fas fa-ticket-alt mr-2 text-primary"></i>
-                    New Support Ticket Details
-                </h3>
-                <a href="{{ route('service.dashboard') }}" class="btn-portal-secondary btn-sm">
-                    <i class="fas fa-arrow-left"></i> Dashboard
-                </a>
+<main class="main-container bg-light py-4">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-3">
+                @include('frontend.myaccount.leftsidebar')
             </div>
-            <div class="portal-card-body">
-                <form action="{{ route('service.tickets.store') }}" method="POST" enctype="multipart/form-data" id="ticket-form">
-                    @csrf
-                    
-                    <!-- Authenticated User Summary -->
-                    <div class="profile-summary-box d-flex flex-wrap justify-content-between align-items-center gap-3">
-                        <div>
-                            <h5 class="mb-1 text-dark" style="font-weight: 600;">{{ auth('service')->user()->name }}</h5>
-                            <p class="mb-0 text-muted small"><i class="fas fa-building mr-1"></i> {{ auth('service')->user()->company_name }} | <i class="fas fa-envelope mr-1"></i> {{ auth('service')->user()->email }}</p>
-                        </div>
-                        <a href="{{ route('service.profile') }}" class="btn btn-sm btn-outline-secondary rounded-pill">
-                            <i class="fas fa-user-edit mr-1"></i> Update Contact Info
-                        </a>
-                    </div>
+            
+            <div class="col-md-9">
+                <div class="portal-card">
+                    <div class="portal-card-body">
+                        <form action="{{ route('service-ticket.store') }}" method="POST" enctype="multipart/form-data" id="ticket-form">
+                            @csrf
+                            <!-- Ticket Core Details Section -->
+                            <h3 class="form-section-title mt-2">
+                                <i class="fas fa-tools mr-2"></i> New Serivce Ticket
+                            </h3>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="product_name">Product <span class="required-star">*</span></label>
+                                    <select name="product_name" id="product_name" class="form-control @error('product_name') is-invalid @enderror" data-placeholder="e.g., Tag Embosser" required>
+                                        <option value=""></option>
+                                        @if(old('product_name'))
+                                            <option value="{{ old('product_name') }}" selected>{{ old('product_name') }}</option>
+                                        @endif
+                                    </select>
+                                    @error('product_name')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
 
-                    <!-- Ticket Core Details Section -->
-                    <h4 class="form-section-title mt-2">
-                        <i class="fas fa-tools mr-2"></i> Request & Equipment Details
-                    </h4>
-                    
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="product_name">Product <span class="required-star">*</span></label>
-                            <select name="product_name" id="product_name" class="form-control @error('product_name') is-invalid @enderror" data-placeholder="e.g., Tag Embosser" required>
-                                <option value=""></option>
-                                @if(old('product_name'))
-                                    <option value="{{ old('product_name') }}" selected>{{ old('product_name') }}</option>
-                                @endif
-                            </select>
-                            @error('product_name')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+                                    {{-- Other product details specification field --}}
+                                    <div id="product_name_other_wrapper" class="mt-2" style="display: none;">
+                                        <label for="product_name_other">Specify Other Product Details <span class="required-star">*</span></label>
+                                        <input type="text" name="product_name_other" id="product_name_other" class="form-control @error('product_name_other') is-invalid @enderror" placeholder="Enter other product details" value="{{ old('product_name_other') }}" maxlength="255">
+                                        @error('product_name_other')
+                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="serial_number">Serial Number / Part number <span class="required-star">*</span></label>
+                                    <input type="text" name="serial_number" id="serial_number" class="form-control @error('serial_number') is-invalid @enderror" placeholder="Serial Number / Part number" value="{{ old('serial_number') }}" required>
+                                    @error('serial_number')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
 
-                            {{-- Other product details specification field --}}
-                            <div id="product_name_other_wrapper" class="mt-2" style="display: none;">
-                                <label for="product_name_other">Specify Other Product Details <span class="required-star">*</span></label>
-                                <input type="text" name="product_name_other" id="product_name_other" class="form-control @error('product_name_other') is-invalid @enderror" placeholder="Enter other product details" value="{{ old('product_name_other') }}" maxlength="255">
-                                @error('product_name_other')
-                                    <div class="invalid-feedback d-block">{{ $message }}</div>
-                                @enderror
+                                <div class="col-12 mb-3">
+                                    <label for="subject">Request Subject <span class="required-star">*</span></label>
+                                    <input type="text" name="subject" id="subject" class="form-control @error('subject') is-invalid @enderror" placeholder="Brief summary of the issue" value="{{ old('subject') }}" required>
+                                    @error('subject')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <div class="col-12 mb-3">
+                                    <label for="description">Detailed Description of Issue <span class="required-star">*</span></label>
+                                    <textarea name="description" id="description" class="form-control @error('description') is-invalid @enderror" rows="4" placeholder="Please describe what happens, error messages, and any details to help diagnose the issue" required>{{ old('description') }}</textarea>
+                                    @error('description')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <div class="col-12 mb-4">
+                                    <label>Supporting Files (Images or Videos)</label>
+                                    <div class="custom-file">
+                                        <input type="file" name="file_attachment" id="file_attachment" class="custom-file-input @error('file_attachment') is-invalid @enderror" accept="image/*,video/*,application/pdf,application/zip">
+                                        <label class="custom-file-label" id="file_label" for="file_attachment">
+                                            <i class="fas fa-cloud-upload-alt mr-2 text-primary"></i> Choose image, video, PDF or zip (Max 5MB)
+                                        </label>
+                                        @error('file_attachment')
+                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <!-- Action Button -->
+                                <div class="col-12 text-center mt-3">
+                                    <button type="submit" class="btn btn-primary px-5" style="width: auto;">
+                                        <i class="fas fa-check-circle mr-2"></i> Submit Service Request
+                                    </button>
+                                </div>
                             </div>
-                        </div>
-                        
-                        <div class="col-md-6 mb-3">
-                            <label for="serial_number">Serial Number / Part number <span class="required-star">*</span></label>
-                            <input type="text" name="serial_number" id="serial_number" class="form-control @error('serial_number') is-invalid @enderror" placeholder="Serial Number / Part number" value="{{ old('serial_number') }}" required>
-                            @error('serial_number')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <div class="col-12 mb-3">
-                            <label for="subject">Request Subject <span class="required-star">*</span></label>
-                            <input type="text" name="subject" id="subject" class="form-control @error('subject') is-invalid @enderror" placeholder="Brief summary of the issue" value="{{ old('subject') }}" required>
-                            @error('subject')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <div class="col-12 mb-3">
-                            <label for="description">Detailed Description of Issue <span class="required-star">*</span></label>
-                            <textarea name="description" id="description" class="form-control @error('description') is-invalid @enderror" rows="4" placeholder="Please describe what happens, error messages, and any details to help diagnose the issue" required>{{ old('description') }}</textarea>
-                            @error('description')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <div class="col-12 mb-4">
-                            <label>Supporting Files (Images or Videos)</label>
-                            <div class="custom-file">
-                                <input type="file" name="file_attachment" id="file_attachment" class="custom-file-input @error('file_attachment') is-invalid @enderror" accept="image/*,video/*,application/pdf,application/zip">
-                                <label class="custom-file-label" id="file_label" for="file_attachment">
-                                    <i class="fas fa-cloud-upload-alt mr-2 text-primary"></i> Choose image, video, PDF or zip (Max 5MB)
-                                </label>
-                                @error('file_attachment')
-                                    <div class="invalid-feedback d-block">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <!-- Action Button -->
-                        <div class="col-12 text-center mt-3">
-                            <button type="submit" class="btn btn-primary px-5" style="width: auto;">
-                                <i class="fas fa-check-circle mr-2"></i> Submit Service Request
-                            </button>
-                        </div>
+                        </form>
                     </div>
-                </form>
+                </div>
             </div>
         </div>
     </div>
-</div>
+</main>
 @endsection
 
 @push('scripts')
@@ -301,7 +323,7 @@
             allowClear: true,
             width: '100%',
             ajax: {
-                url: "{{ route('service.products.search') }}",
+                url: "{{ route('service-ticket.products.search') }}",
                 dataType: 'json',
                 delay: 250,
                 data: function (params) {

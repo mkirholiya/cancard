@@ -39,41 +39,9 @@ class AppServiceProvider extends ServiceProvider
             $currencies = Currency::active()->orderBy('currency_name')->get();
             $currentCurrency = CurrencyController::getCurrentCurrency();
 
-            $userApplications = [];
-
-            // Get user applications if logged in
-            if (auth('web')->check()) {
-                // Use web guard explicitly: default guard may be "admin" on backend requests.
-                $userApplications = auth('web')->user()->applications->pluck('id')->toArray();
-            }
-
-            // Determine if filtering should be applied
-            $shouldFilter = !empty($userApplications);
-
-            // Build base queries
-            $categoriesQuery = Category::where('status', '1')->orderByRaw('(sortorder IS NULL), sortorder ASC');
-            $subcategoriesQuery = Category::where('status', '1')->orderByRaw('(sortorder IS NULL), sortorder ASC');
-
-            if ($shouldFilter) {
-                // Apply application filtering
-                $categoriesQuery->whereNull('parentid')
-                    ->where(function($query) use ($userApplications) {
-                        foreach ($userApplications as $appId) {
-                            $query->orWhereRaw("FIND_IN_SET(?, applications)", [$appId]);
-                        }
-                    });
-
-                $subcategoriesQuery->whereNotNull('parentid')
-                    ->where(function($query) use ($userApplications) {
-                        foreach ($userApplications as $appId) {
-                            $query->orWhereRaw("FIND_IN_SET(?, applications)", [$appId]);
-                        }
-                    });
-            } else {
-                // No filtering - get all
-                $categoriesQuery->whereNull('parentid');
-                $subcategoriesQuery->whereNotNull('parentid');
-            }
+            // Build base queries (no application filtering)
+            $categoriesQuery = Category::where('status', '1')->orderByRaw('(sortorder IS NULL), sortorder ASC')->whereNull('parentid');
+            $subcategoriesQuery = Category::where('status', '1')->orderByRaw('(sortorder IS NULL), sortorder ASC')->whereNotNull('parentid');
 
             $headercategories = $categoriesQuery->get();
             $headersubcategories = $subcategoriesQuery->get();
@@ -125,15 +93,7 @@ class AppServiceProvider extends ServiceProvider
             return 'Disposable email addresses are not allowed.';
         });
 
-        Validator::extend('service_email_unique', function($attribute, $value, $parameters, $validator) {
-            $rule = new \App\Rules\ServicePortal\ServiceEmailUnique();
-            return $rule->passes($attribute, $value);
-        });
 
-        Validator::replacer('service_email_unique', function($message, $attribute, $rule, $parameters) {
-            $rule = new \App\Rules\ServicePortal\ServiceEmailUnique();
-            return $rule->message();
-        });
     }
 
 }

@@ -6,7 +6,7 @@ use App\Http\Requests\ServicePortal\TicketRequest;
 use App\Http\Controllers\Controller;
 use App\Models\ServiceTicket;
 use App\Models\ServiceTicketResponse;
-use App\Models\ServiceUser;
+use App\Models\User;
 use App\Mail\ServiceMail;
 use App\Mail\ServiceTicketRepliedMail;
 use App\Mail\ServiceTicketInternalNotificationMail;
@@ -21,12 +21,57 @@ use Illuminate\Support\Str;
 class TicketController extends Controller
 {
     /**
+     * Display the service ticket history list.
+     */
+    public function index()
+    {
+        $user = Auth::user();
+        
+        // Find tickets matching user's ID or email address for metrics
+        $allTickets = ServiceTicket::where(function($q) use ($user) {
+            $q->where('service_user_id', $user->id)
+              ->orWhere('email', $user->email);
+        })->get();
+
+        // Calculate simple dashboard metrics based on all tickets
+        $metrics = [
+            'total' => $allTickets->count(),
+            'open' => $allTickets->whereIn('status', ['Open', 'In Progress', 'Pending Customer'])->count(),
+            'resolved' => $allTickets->whereIn('status', ['Resolved', 'Closed'])->count(),
+        ];
+
+        // Build filtered paginated query
+        $query = ServiceTicket::where(function($q) use ($user) {
+            $q->where('service_user_id', $user->id)
+              ->orWhere('email', $user->email);
+        });
+
+        $status = request('status');
+        if ($status && $status !== 'all') {
+            $statusMap = [
+                'open' => 'Open',
+                'inprogress' => 'In Progress',
+                'pendingcustomer' => 'Pending Customer',
+                'resolved' => 'Resolved',
+                'closed' => 'Closed',
+            ];
+            if (isset($statusMap[$status])) {
+                $query->where('status', $statusMap[$status]);
+            }
+        }
+
+        $tickets = $query->orderBy('created_at', 'desc')->paginate(10)->withQueryString();
+
+        return view('frontend.myaccount.service-tickets.index', compact('tickets', 'metrics'));
+    }
+
+    /**
      * Show form for creating a ticket as an authenticated user.
      */
     public function create()
     {
-        $user = Auth::guard('service')->user();
-        return view('service.tickets.create', compact('user'));
+        $user = Auth::user();
+        return view('frontend.myaccount.service-tickets.create', compact('user'));
     }
 
     /**
@@ -72,7 +117,7 @@ class TicketController extends Controller
      */
     public function store(TicketRequest $request)
     {
-        $user = Auth::guard('service')->user();
+        $user = Auth::user();
 
         $filePath = null;
         if ($request->hasFile('file_attachment')) {
@@ -94,15 +139,29 @@ class TicketController extends Controller
             $productName = $request->product_name_other;
         }
 
+        // Resolve regular user's default address as service address
+        $defaultAddress = $user->addresses()->where('is_default', 1)->first() ?? $user->addresses()->first();
+        $serviceAddress = '';
+        if ($defaultAddress) {
+            $serviceAddress = trim(implode(', ', array_filter([
+                $defaultAddress->address1,
+                $defaultAddress->address2,
+                $defaultAddress->city,
+                $defaultAddress->province_id ?? $defaultAddress->province,
+                $defaultAddress->zipcode,
+                $defaultAddress->country_id ?? $defaultAddress->country,
+            ])));
+        }
+
         $ticket = ServiceTicket::create([
             'ticket_number' => $ticketNumber,
             'service_user_id' => $user->id,
             'contact_name' => $user->name,
-            'phone' => $user->phone ?? '',
-            'phone_updates' => $user->phone_updates,
+            'phone' => $user->phoneno ?? '',
+            'phone_updates' => $request->has('phone_updates') ? true : false,
             'email' => $user->email,
-            'company_name' => $user->company_name ?? '',
-            'service_address' => $user->service_address ?? '',
+            'company_name' => $user->company ?? '',
+            'service_address' => $serviceAddress,
             'subject' => $request->subject,
             'description' => $request->description,
             'product_name' => $productName,
@@ -114,7 +173,7 @@ class TicketController extends Controller
         // Send Email to Admin (matching config settings in IndexController)
         $this->notifyAdminOfNewTicket($ticket);
 
-        return redirect()->route('service.tickets.show', $ticket->id)->with('success', 'Ticket created successfully! Reference: ' . $ticketNumber);
+        return redirect()->route('service-ticket.show', $ticket->id)->with('success', 'Ticket created successfully! Reference: ' . $ticketNumber);
     }
 
     /**
@@ -122,7 +181,7 @@ class TicketController extends Controller
      */
     public function show($id)
     {
-        $user = Auth::guard('service')->user();
+        $user = Auth::user();
         $ticket = ServiceTicket::with('responses')->findOrFail($id);
 
         // Access check: Ensure user owns the ticket by ID or matching email address
@@ -130,7 +189,7 @@ class TicketController extends Controller
             abort(403, 'Unauthorized access.');
         }
 
-        return view('service.tickets.show', compact('ticket'));
+        return view('frontend.myaccount.service-tickets.show', compact('ticket'));
     }
 
     /**
@@ -138,7 +197,7 @@ class TicketController extends Controller
      */
     public function reply(Request $request, $id)
     {
-        $user = Auth::guard('service')->user();
+        $user = Auth::user();
         $ticket = ServiceTicket::findOrFail($id);
 
         // Access check
@@ -189,7 +248,7 @@ class TicketController extends Controller
      */
     public function close($id)
     {
-        $user = Auth::guard('service')->user();
+        $user = Auth::user();
         $ticket = ServiceTicket::findOrFail($id);
 
         // Access check

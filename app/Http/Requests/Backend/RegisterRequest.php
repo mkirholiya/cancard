@@ -85,8 +85,8 @@ class RegisterRequest extends FormRequest
                 'min:10',
                 'regex:/^(?=.*[A-Z])(?=.*[0-9])(?=.*[@$!%*#?&]).+$/',
             ],
-            'industry_type' => ['required', 'array', 'min:1'],
-            'industry_type.*' => ['required', 'exists:applications,id'],
+            'industry_type' => ['nullable', 'array'],
+            'industry_type.*' => ['nullable', 'exists:applications,id'],
             'bill_firstname'  => ['required', 'string', 'min:3', 'max:255'],
             'bill_lastname'   => ['required', 'string', 'min:3', 'max:255'],
             'bill_address1'   => ['required', 'string', 'min:3', 'max:255'],
@@ -103,7 +103,7 @@ class RegisterRequest extends FormRequest
             'ship_zipcode'    => [ 'required_unless:same_as_billing,1', 'nullable', new ZipCodeRule($this->ship_country), ],
             'terms_check'     => ['required'],
             'marketing_check' => ['nullable'],
-            'g-recaptcha-response' => ['required'],
+            'g-recaptcha-response' => in_array(request()->getHost(), ['localhost', '127.0.0.1']) ? ['nullable'] : ['required'],
         ];
     }
 

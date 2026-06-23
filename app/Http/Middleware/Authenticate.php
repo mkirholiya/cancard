@@ -16,7 +16,7 @@ class Authenticate extends Middleware
     {
         if (! $request->expectsJson()) {
             if ($request->is('service/*') || $request->is('service')) {
-                return route('service.login');
+                return route('login');
             }
             // Check if the request is for an admin route
             if ($request->is('admin/*') || $request->is('admin')) {

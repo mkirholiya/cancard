@@ -194,6 +194,15 @@ Route::middleware(['auth:sanctum,web', 'verified'])->group(function () {
     Route::post('/update-payment', [UserController::class, 'updatepayment'])->name('updatepayment');
     Route::get('/security', [UserController::class, 'security'])->name('security');
     Route::post('/update-password', [UserController::class, 'updatePassword'])->name('update.user.password');
+
+    // Service Ticket Routes (Integrated into User Dashboard)
+    Route::get('/service-ticket', [App\Http\Controllers\ServicePortal\TicketController::class, 'index'])->name('service-ticket.index');
+    Route::get('/service-ticket/create', [App\Http\Controllers\ServicePortal\TicketController::class, 'create'])->name('service-ticket.create');
+    Route::post('/service-ticket', [App\Http\Controllers\ServicePortal\TicketController::class, 'store'])->name('service-ticket.store');
+    Route::get('/service-ticket/{id}', [App\Http\Controllers\ServicePortal\TicketController::class, 'show'])->name('service-ticket.show');
+    Route::post('/service-ticket/{id}/reply', [App\Http\Controllers\ServicePortal\TicketController::class, 'reply'])->name('service-ticket.reply');
+    Route::post('/service-ticket/{id}/close', [App\Http\Controllers\ServicePortal\TicketController::class, 'close'])->name('service-ticket.close');
+    Route::get('/service-ticket-products/search', [App\Http\Controllers\ServicePortal\TicketController::class, 'searchProducts'])->name('service-ticket.products.search');
 });
 
 Route::view('/page404', 'frontend.page404')->name('page404');
@@ -278,30 +287,17 @@ Route::get('/retry-jobs', function () {
 
 /*
 |--------------------------------------------------------------------------
-| Service Portal Routes
+| Service Portal Redirects (Deprecated OTP auth, migrated to User Dashboard)
 |--------------------------------------------------------------------------
 */
-Route::prefix('service')->name('service.')->group(function () {
-    // Guest & Auth landing / login
-    Route::get('/', [App\Http\Controllers\ServicePortal\AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login/send-otp', [App\Http\Controllers\ServicePortal\AuthController::class, 'sendOtp'])->name('login.send-otp');
-    Route::post('/login/register-otp', [App\Http\Controllers\ServicePortal\AuthController::class, 'registerAndSendOtp'])->name('login.register-otp');
-    Route::post('/login/verify-otp', [App\Http\Controllers\ServicePortal\AuthController::class, 'verifyOtp'])->name('login.verify-otp');
-
-    // Authenticated customer area
-    Route::middleware(['auth:service'])->group(function () {
-        Route::get('/dashboard', [App\Http\Controllers\ServicePortal\DashboardController::class, 'index'])->name('dashboard');
-        Route::get('/profile', [App\Http\Controllers\ServicePortal\DashboardController::class, 'profile'])->name('profile');
-        Route::post('/profile', [App\Http\Controllers\ServicePortal\DashboardController::class, 'updateProfile'])->name('profile.update');
-        Route::post('/logout', [App\Http\Controllers\ServicePortal\AuthController::class, 'logout'])->name('logout');
-        
-        // Authenticated Ticketing
-        Route::get('/products/search', [App\Http\Controllers\ServicePortal\TicketController::class, 'searchProducts'])->name('products.search');
-        Route::get('/tickets/create', [App\Http\Controllers\ServicePortal\TicketController::class, 'create'])->name('tickets.create');
-        Route::post('/tickets', [App\Http\Controllers\ServicePortal\TicketController::class, 'store'])->name('tickets.store');
-        Route::get('/tickets/{id}', [App\Http\Controllers\ServicePortal\TicketController::class, 'show'])->name('tickets.show');
-        Route::post('/tickets/{id}/reply', [App\Http\Controllers\ServicePortal\TicketController::class, 'reply'])->name('tickets.reply');
-        Route::post('/tickets/{id}/close', [App\Http\Controllers\ServicePortal\TicketController::class, 'close'])->name('tickets.close');
-    });
+Route::get('/service', function () {
+    return redirect()->route('service-ticket.index');
 });
+Route::get('/service/dashboard', function () {
+    return redirect()->route('service-ticket.index');
+});
+Route::get('/service/tickets/{id}', function ($id) {
+    return redirect()->route('service-ticket.show', $id);
+});
+
 

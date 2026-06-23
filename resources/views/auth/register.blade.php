@@ -2,7 +2,9 @@
 @section('title', 'Login and New Register - Cancard Inc')
 @section('description', 'New Customer Registration for Cancard Inc')
 @push('styles')
+@if(!in_array(request()->getHost(), ['localhost', '127.0.0.1']))
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+@endif
 @endpush
 
 @section('content')
@@ -128,7 +130,7 @@
                     <!-- Industry Type -->
                     <div class="col-md-4">
                         <div class="form-group mb-1">
-                            <label class="mb-0">Industry Type*</label>
+                            <label class="mb-0">Industry Type</label>
                             <select name="industry_type[]" id="industry_type" multiple class="form-control form-control-sm select2 sm-select">
                                 @foreach ($applications as $item )
                                     <option value="{{ $item->id }}" {{ (is_array(old('industry_type')) && in_array($item->id, old('industry_type'))) ? 'selected' : '' }}>{{ $item->applicationname }}</option>
@@ -352,12 +354,14 @@
                     </div>
 
                     <!-- reCAPTCHA -->
+                    @if(!in_array(request()->getHost(), ['localhost', '127.0.0.1']))
                     <div class="col-md-12 pt-3">
                         <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
                         @error('g-recaptcha-response')
                             <div class="text-danger small">{{ $message }}</div>
                         @enderror
                     </div>
+                    @endif
 
                     <!-- Register Button -->
                     <div class="col-12 d-flex justify-content-between align-items-center mt-3">

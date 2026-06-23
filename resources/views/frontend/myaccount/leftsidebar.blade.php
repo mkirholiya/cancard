@@ -33,6 +33,11 @@
                 Orders
             </a>
 
+            <a href="{{route('service-ticket.index')}}" class="nav-link d-flex align-items-center {{ request()->routeIs('service-ticket.*') ? 'active' : '' }} nav-menu-item">
+                <i class="fas fa-fw fa-ticket-alt mr-3"></i>
+                Service Tickets
+            </a>
+
             <a href="{{route('myquotes')}}" class="nav-link d-flex align-items-center {{ request()->routeIs('myquotes') ? 'active' : '' }} nav-menu-item">
                 <i class="fas fa-fw fa-quote-right mr-3"></i>
                 Quotes
