@@ -104,6 +104,19 @@ class RegisterRequest extends FormRequest
             'terms_check'     => ['required'],
             'marketing_check' => ['nullable'],
             'g-recaptcha-response' => in_array(request()->getHost(), ['localhost', '127.0.0.1']) ? ['nullable'] : ['required'],
+            'email_otp' => [
+                'required',
+                'string',
+                'size:4',
+                function ($attribute, $value, $fail) {
+                    try {
+                        $otpService = app(\App\Services\OtpService::class);
+                        $otpService->verify($this->email ?? '', $value, 'email');
+                    } catch (\Exception $e) {
+                        $fail($e->getMessage());
+                    }
+                }
+            ],
         ];
     }
 
@@ -168,6 +181,8 @@ class RegisterRequest extends FormRequest
             'ship_city.required_unless' => 'The shipping city field is required.',
 
             'terms_check.required' => 'You must agree to the terms and conditions.',
+            'email_otp.required' => 'The email OTP field is required.',
+            'email_otp.size' => 'The email OTP must be 4 digits.',
 
             // 'g-recaptcha-response.captcha' => 'Captcha verification failed. Please try again.',
 

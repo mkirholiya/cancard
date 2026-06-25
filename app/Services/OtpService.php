@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\OTPVerificationMail;
+use App\Mail\RegistrationOTPMail;
 use App\Services\PlivoService;
 
 class OtpService
@@ -69,7 +70,11 @@ class OtpService
                 $this->plivoService->message($target, $message);
                 break;
             case 'email':
-                Mail::to($target)->send(new OTPVerificationMail($otp));
+                if ($request->input('purpose') === 'registration') {
+                    Mail::to($target)->send(new RegistrationOTPMail($otp));
+                } else {
+                    Mail::to($target)->send(new OTPVerificationMail($otp));
+                }
                 break;
         }
 

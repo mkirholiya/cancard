@@ -122,8 +122,27 @@
                     <div class="col-md-4">
                         <div class="form-group mb-1">
                             <label class="mb-0">Email*</label>
-                            <input type="email" class="form-control form-control-sm" name="email"
-                                value="{{ old('email') }}">
+                            <div class="input-group">
+                                <input type="email" class="form-control form-control-sm" name="email" id="email"
+                                    value="{{ old('email') }}">
+                                <div class="input-group-append">
+                                    <button class="btn btn-primary btn-sm" type="button" id="send-email-otp">Verify OTP</button>
+                                </div>
+                            </div>
+                            <span id="send-otp-error" class="text-danger small mt-1 otp-message"></span>
+                            <span id="send-otp-success" class="text-success small mt-1 otp-message"></span>
+                        </div>
+                    </div>
+
+                    <!-- Enter OTP -->
+                    <div class="col-md-4">
+                        <div class="form-group mb-1">
+                            <label class="mb-0">Enter OTP*</label>
+                            <input type="text" class="form-control form-control-sm" name="email_otp" id="email_otp"
+                                placeholder="Enter 4-digit OTP" value="{{ old('email_otp') }}">
+                            @error('email_otp')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
                         </div>
                     </div>
 
@@ -451,6 +470,67 @@ $(function () {
         $('#ship_zipcode').val('');
     });
 
+    // Send OTP button click handler
+    $('#send-email-otp').on('click', function(e) {
+        e.preventDefault();
+        
+        var emailInput = $('#email');
+        var email = emailInput.val().trim();
+        var errorSpan = $('#send-otp-error');
+        var successSpan = $('#send-otp-success');
+        
+        errorSpan.text('').hide();
+        successSpan.text('').hide();
+        
+        if (!email) {
+            errorSpan.text('Please enter your email address first.').show();
+            return;
+        }
+        
+        // Simple regex check
+        var emailReg = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        if (!emailReg.test(email)) {
+            errorSpan.text('Please enter a valid email address.').show();
+            return;
+        }
+        
+        var $btn = $(this);
+        $btn.prop('disabled', true).text('Sending...');
+        
+        $.ajax({
+            url: "{{ route('send.otp', ['type' => 'email']) }}",
+            type: "POST",
+            data: {
+                _token: "{{ csrf_token() }}",
+                email: email,
+                purpose: 'registration'
+            },
+            success: function(response) {
+                successSpan.text(response.message || 'OTP sent successfully!').show();
+                
+                // 60 seconds cooldown
+                var cooldown = 60;
+                var interval = setInterval(function() {
+                    cooldown--;
+                    if (cooldown <= 0) {
+                        clearInterval(interval);
+                        $btn.prop('disabled', false).text('Verify OTP');
+                    } else {
+                        $btn.text('Resend in ' + cooldown + 's');
+                    }
+                }, 1000);
+            },
+            error: function(xhr) {
+                $btn.prop('disabled', false).text('Verify OTP');
+                var errorMsg = 'Failed to send OTP. Please try again.';
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errorMsg = xhr.responseJSON.message;
+                }
+                errorSpan.text(errorMsg).show();
+            }
+        });
+    });
+
 });
 </script>
 <style>
@@ -464,6 +544,12 @@ $(function () {
     }
     .sm-select + .select2-container .select2-search--inline .select2-search__field {
         margin-top: 0px !important;
+    }
+    #send-email-otp {
+        font-size: 11px;
+    }
+    .otp-message {
+        display: none;
     }
 </style>
 

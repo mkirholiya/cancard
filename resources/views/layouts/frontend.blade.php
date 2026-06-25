@@ -93,6 +93,85 @@
     <script type="text/javascript" src="{{ asset('vendor/jsvalidation/js/jsvalidation.min.js')}}"></script>
     @stack('styles')
     @stack('markup')
+    <style>
+        .header-contact-widget {
+            gap: 16px;
+        }
+        .header-contact-phone-box {
+            gap: 8px;
+        }
+        .header-contact-phone-icon {
+            width: 28px;
+            height: 28px;
+            background-color: #eff6ff;
+            border-radius: 50%;
+            color: #0b5cab;
+        }
+        .header-contact-phone-icon svg {
+            width: 14px;
+            height: 14px;
+        }
+        .header-contact-phone-text {
+            line-height: 1.1;
+        }
+        .header-contact-phone-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: #6b7280;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .header-contact-phone-num {
+            color: #0b5cab;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .header-contact-divider {
+            width: 1px;
+            height: 24px;
+            background-color: #e5e7eb;
+        }
+        .header-contact-email-list {
+            line-height: 1.2;
+            gap: 2px;
+        }
+        .header-contact-email-link {
+            font-size: 11px;
+            font-weight: 500;
+            color: #4b5563;
+            transition: color 0.15s;
+            text-decoration: none;
+        }
+        .header-contact-email-link:hover {
+            color: #0b5cab !important;
+            text-decoration: none;
+        }
+        .header-contact-email-link svg {
+            width: 12px;
+            height: 12px;
+            margin-right: 4px;
+            color: #9ca3af;
+        }
+        .header-service-tickets-btn {
+            background-color: #0b5cab !important;
+            border-color: #0b5cab !important;
+            font-weight: 600;
+            height: 30px;
+            font-size: 11px;
+            padding: 0 10px;
+            border-radius: 4px;
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+        }
+        .header-service-tickets-btn:hover {
+            background-color: #084887 !important;
+            border-color: #084887 !important;
+        }
+        .header-service-tickets-btn i {
+            font-size: 12px;
+        }
+    </style>
 </head>
 
 <body>
@@ -292,6 +371,256 @@
             </div>
         </div>
     </div>
+    <style>
+        /* Custom header modifications */
+        .profile-initials-badge {
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #0b5cab;
+            color: #fff !important;
+            font-weight: bold;
+            border-radius: 50%;
+            font-size: 13px;
+            text-align: center;
+            line-height: 1;
+            transition: opacity 0.2s ease;
+        }
+        .profile-initials-badge:hover {
+            opacity: 0.9;
+        }
+        .desktop-header .no-caret::after {
+            display: none !important;
+        }
+        .desktop-header .dropdown-toggle::after {
+            display: none !important;
+        }
+        .desktop-header .navbar-nav .nav-link {
+            display: inline-flex;
+            align-items: center;
+        }
+        .desktop-header .cart-count {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background-color: #dc2626;
+            color: white !important;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 11px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+            line-height: 1;
+        }
+        .desktop-header .cart-btn {
+            width: 38px;
+            height: 38px;
+            background-color: #f3f4f6;
+            border-radius: 50%;
+            border: 1px solid #e5e7eb;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #1f2937;
+            transition: all 0.2s ease;
+            position: relative;
+            margin-left: 4px;
+        }
+        .desktop-header .cart-btn:hover {
+            background-color: #e5e7eb;
+            border-color: #d1d5db;
+            color: #0b5cab;
+        }
+        .desktop-header .cart-btn svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+        }
+        
+        /* Search Form Restructuring */
+        .desktop-header .header-search-form {
+            flex-grow: 1;
+            max-width: 236px;
+        }
+        .desktop-header .header-search-icon-wrapper {
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 5;
+            color: #4b5563;
+        }
+        .desktop-header .header-search-icon-wrapper svg {
+            width: 18px;
+            height: 18px;
+        }
+        .desktop-header .header-search-input {
+            background-color: #f3f4f6;
+            border: none;
+            border-radius: 50px;
+            height: 42px;
+            font-size: 14px;
+            padding-left: 42px;
+            padding-right: 12px;
+            color: #1f2937;
+        }
+        .desktop-header .header-search-clear-btn {
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 5;
+        }
+
+        /* Language Selector Redesign & Polish */
+        .desktop-header .header-lang-dropdown {
+            margin: 0 8px;
+            display: inline-block;
+        }
+        .desktop-header .header-lang-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 38px;
+            padding: 0 14px;
+            background-color: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: 50px;
+            color: #1f2937 !important;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none !important;
+            transition: all 0.2s ease;
+        }
+        .desktop-header .header-lang-toggle:hover, 
+        .desktop-header .header-lang-toggle:focus {
+            background-color: #e5e7eb;
+            border-color: #d1d5db;
+            color: #0b5cab !important;
+        }
+        .desktop-header .header-lang-toggle::after {
+            display: none !important;
+        }
+        .desktop-header .header-lang-icon {
+            font-size: 14px;
+            color: #4b5563;
+            transition: color 0.2s ease;
+        }
+        .desktop-header .header-lang-toggle:hover .header-lang-icon {
+            color: #0b5cab;
+        }
+        .desktop-header .header-lang-label {
+            text-transform: uppercase;
+        }
+        .desktop-header .header-lang-caret {
+            font-size: 9px;
+            color: #9ca3af;
+            margin-left: 2px;
+            transition: transform 0.2s ease;
+        }
+        .desktop-header .header-lang-dropdown.show .header-lang-caret {
+            transform: rotate(180deg);
+        }
+        .desktop-header .header-lang-menu {
+            min-width: 120px;
+            padding: 6px 0;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            margin-top: 6px !important;
+        }
+        .desktop-header .header-lang-menu .dropdown-item {
+            width: 100%;
+            background: none;
+            border: none;
+            font-size: 13px;
+            font-weight: 500;
+            color: #4b5563;
+            padding: 8px 16px;
+            text-align: left;
+            transition: background-color 0.15s, color 0.15s;
+        }
+        .desktop-header .header-lang-menu .dropdown-item:hover {
+            background-color: #eff6ff;
+            color: #0b5cab;
+        }
+
+        /* Sign In Button Style */
+        .desktop-header .header-signin-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 38px;
+            padding: 0 14px;
+            color: #1f2937 !important;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none !important;
+            transition: all 0.2s ease;
+            margin-right: 8px;
+        }
+        .desktop-header .header-signin-btn:hover {
+            color: #0b5cab !important;
+        }
+        .desktop-header .header-signin-btn svg {
+            width: 18px;
+            height: 18px;
+            color: #4b5563;
+            transition: color 0.2s ease;
+        }
+        .desktop-header .header-signin-btn:hover svg {
+            color: #0b5cab;
+        }
+
+        /* User Initials Badge & Profile Dropdown */
+        .desktop-header .header-profile-dropdown {
+            margin: 0 8px;
+            display: inline-block;
+        }
+        .desktop-header .header-profile-toggle {
+            display: block;
+            padding: 0;
+            border: none;
+            background: none;
+            text-decoration: none !important;
+        }
+        .desktop-header .header-profile-menu {
+            min-width: 200px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            margin-top: 6px !important;
+            padding: 8px 0;
+        }
+        .desktop-header .header-profile-menu .dropdown-item {
+            color: #425f9d !important;
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background-color 0.15s, color 0.15s;
+            margin: 4px 0 !important;
+        }
+        .desktop-header .header-profile-menu .dropdown-item:hover {
+            background-color: #eff6ff;
+            color: #0b5cab !important;
+        }
+        .desktop-header .header-profile-menu .dropdown-item i {
+            color: #0b5cab;
+        }
+
+        /* Caret for products dropdown in navbar */
+        .desktop-header .navbar-dropdown-caret {
+            width: 10px;
+            height: 10px;
+            display: inline-block;
+            vertical-align: middle;
+        }
+    </style>
     <!-- Desktop Header -->
     <header class="desktop-header sticky-header d-none d-lg-block">
         <div class="topbar py-2">
@@ -300,99 +629,104 @@
                     <a href="{{ route('homepage') }}">
                         <img src="{{ asset('assets/images/logo.webp') }}" class="main-logo" alt="Cancard Logo" width="140" height="40">
                     </a>
-                    <form method="POST" action="{{ route('product.search') }}" class="form-inline mb-0 ml-2 position-relative" id="searchform">
+                    
+                    <form method="POST" action="{{ route('product.search') }}" class="form-inline mb-0 ml-2 position-relative header-search-form" id="searchform">
                         @csrf
-                        <div class="input-group product-search">
-                            <div class="input-group-prepend">
-                                <span class="input-group-text bg-white" id="basic-addon1">
-                                    <img src="{{ asset('/assets/images/icons/search.svg') }}" alt="search" />
-                                </span>
-                            </div>
-                            <input type="text" class="form-control rounded-pill bg-white" placeholder="Search for products"
+                        <div class="position-relative w-100">
+                            <span class="position-absolute header-search-icon-wrapper">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.602 10.602Z" />
+                                </svg>
+                            </span>
+                            <input type="text" class="form-control w-100 header-search-input" placeholder="Search for products"
                                 name="search" id="searchinput" value="{{ !empty($searchterm) ? $searchterm : '' }}"
-                                aria-label="Search" aria-describedby="basic-addon1" autocomplete="off">
+                                aria-label="Search" autocomplete="off">
                             <input type="hidden" value="{{ url('/') }}" id="getbaseurlpath" name="getbaseurlpath">
                             @if(!empty($searchterm))
-                                <a class="position-absolute p-1 pr-2 end-0 top-0" title="clear search" href="{{ url('/') }}">
+                                <a class="position-absolute header-search-clear-btn" title="clear search" href="{{ url('/') }}">
                                     <i class="fas fa-times text-muted"></i>
                                 </a>
                             @endif
-
                         </div>
                         <div class="ps-search--result">
                             <div class="ps-result__content"></div>
                         </div>
                     </form>
-                    <div class="mr-2">
-                        <a href="tel:+18559491110" class="small mb-0"><span class="text-gray">Contact Sales</span>
-                            {{-- <i class="fa fa-phone text-primary mr-1"></i> --}}
-                            <div translate="no">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:16px;" class="size-6">
+
+                    <div class="d-flex align-items-center justify-content-end py-2 header-contact-widget">
+                        <!-- Call Center Section -->
+                        <div class="d-flex align-items-center header-contact-phone-box">
+                            <div class="d-flex align-items-center justify-content-center header-contact-phone-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
                                 </svg>
-                                855-949-1110
                             </div>
-                        </a>
-                        <a href="mailto:sales@cancard.com" class="small mb-0">
-                            {{-- <i class="fa fa-envelope text-primary mr-1"></i>  --}}
-                            <div translate="no">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:16px;" class="size-6">
+                            <div class="d-flex flex-column header-contact-phone-text">
+                                <span class="header-contact-phone-label">Call Us</span>
+                                <a href="tel:+18559491110" class="text-decoration-none header-contact-phone-num">855-949-1110</a>
+                            </div>
+                        </div>
+
+                        <!-- Divider Line -->
+                        <div class="header-contact-divider"></div>
+
+                        <!-- Email Section -->
+                        <div class="d-flex flex-column header-contact-email-list">
+                            <a href="mailto:sales@cancard.com" class="text-decoration-none d-flex align-items-center header-contact-email-link">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
                                 </svg>
                                 sales@cancard.com
-                            </div>
-                        </a>
-                    </div>
-                    <div class="mr-2">
-                        <a href="tel:+18559491110" class="small mb-0"><span class="text-gray">Contact Service</span>
-                            {{-- <i class="fa fa-phone text-primary mr-1"></i> --}}
-                            <div translate="no">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:16px;" class="size-6">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
-                                </svg>
-                                855-949-1110
-                            </div>
-                        </a>
-                        <a href="mailto:service@cancard.com" class="small mb-0">
-                            <div translate="no">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:16px;" class="size-6">
+                            </a>
+                            <a href="mailto:service@cancard.com" class="text-decoration-none d-flex align-items-center header-contact-email-link">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
                                 </svg>
                                 service@cancard.com
-                            </div>
+                            </a>
+                        </div>
+
+                        <!-- Divider Line -->
+                        <div class="header-contact-divider"></div>
+
+                        <!-- Service Tickets Section -->
+                        <a href="{{ route('service-ticket.index') }}" class="btn btn-primary btn-sm text-white header-service-tickets-btn">
+                            <i class="fa fa-headset mr-1"></i>
+                            Service Tickets
                         </a>
                     </div>
 
                     <div class="d-flex align-items-center flex-shrink-0">
+                        <div class="dropdown header-lang-dropdown">
+                            <a class="dropdown-toggle header-lang-toggle" href="#" role="button" id="languageDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="header-lang-icon" width="16" height="16">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m10.5 21 5.25-11.25L21 21m-9-3h7.5M3 5.621a48.474 48.474 0 0 1 6-.371m0 0c1.12 0 2.233.038 3.334.114M9 5.25V3m3.334 2.364C11.176 10.658 7.69 15.08 3 17.502m9.334-12.138c.896.061 1.785.147 2.666.257m-4.589 8.495a18.023 18.023 0 0 1-3.827-5.802" />
+                                </svg>
+                                <span id="current-lang-label" class="header-lang-label">En</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="header-lang-caret" width="10" height="10">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                                </svg>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right header-lang-menu" aria-labelledby="languageDropdown">
+                                <button type="button" data-lang="en" class="dropdown-item btn btn-link nturl notranslate locale text-left py-1">English</button>
+                                <button type="button" data-lang="fr" class="dropdown-item btn btn-link nturl notranslate locale text-left py-1">Français</button>
+                            </div>
+                        </div>
+
                         @guest
-                        <a href="{{ route('login') }}" class="d-inline-flex align-items-center p-2 text-body text-decoration-none" title="Sign in">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 mr-1 flex-shrink-0" style="width:18px;" aria-hidden="true">
+                        <a href="{{ route('login') }}" class="header-signin-btn" title="Sign in">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
                             </svg>
                             Sign in
                         </a>
                         @endguest
 
-                        <span class="d-inline-flex align-items-center">
-                            <button type="button" data-lang="en" title="English" class="btn btn-link nturl notranslate locale active p-2">En</button>
-                            <span class="text-gray-200 align-self-center"> | </span>
-                            <button type="button" data-lang="fr" title="French" class="btn btn-link nturl notranslate locale p-2">Fr</button>
-                        </span>
-
-                        <button type="button" class="open-sidebar position-relative btn btn-link p-2 d-inline-flex align-items-center" aria-label="Open shopping cart">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 flex-shrink-0" style="stroke: black;width: 28px;">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"></path>
-                            </svg>
-                            <span class="cart-count count-primary">
-                                {{ \App\Models\Cart::where('sessionid', session()->getId())->sum('qty') }}
-                            </span>
-                        </button>
-                    </div>
-                    @auth
-                        <div class="dropdown d-inline-block">
-                            <a class="dropdown-toggle mr-1 no-caret" type="button" id="dropdownMenuButton"
+                        @auth
+                        <div class="dropdown header-profile-dropdown">
+                            <a class="dropdown-toggle header-profile-toggle no-caret" type="button" id="dropdownMenuButton"
                                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                <span class="badge rounded-circle bg-primary text-white py-2 px-1 mr-2 profile-icon-hover">
+                                <span class="profile-initials-badge">
                                     @if (auth()->user()->name)
                                         {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}{{ strtoupper(substr(explode(' ', auth()->user()->name)[count(explode(' ', auth()->user()->name)) - 1], 0, 1)) }}
                                     @else
@@ -400,18 +734,30 @@
                                     @endif
                                 </span>
                             </a>
-                            <div class="dropdown-menu dropdown-menu-right">
-                                <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('profile')}}"> <i class="fas fa-user mr-2 fa-fw"></i> My Profile</a>
-                                <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('addresses')}}"> <i class="fas fa-map-marker-alt mr-2 fa-fw"></i> Addresses</a>
-                                <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('favorites')}}"> <i class="fas fa-heart mr-2 fa-fw"></i> Favorites</a>
-                                <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('orders')}}"> <i class="fas fa-sticky-note mr-2 fa-fw"></i> Orders</a>
-                                <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('myquotes')}}"> <i class="fas fa-quote-right mr-2 fa-fw"></i> Quotes</a>
-                                <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('paymentsetting')}}"> <i class="fas fa-fw fa-money-bill-1 mr-2 fa-fw"></i> Payment Settings</a>
-                                <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('security')}}"> <i class="fas fa-shield-alt mr-2 fa-fw"></i> Security</a>
-                                <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('user.logout')}}"> <i class="fas fa-sign-out-alt mr-2 fa-fw"></i> Sign Out</a>
+                            <div class="dropdown-menu dropdown-menu-right header-profile-menu" aria-labelledby="dropdownMenuButton">
+                                <a class="dropdown-item" href="{{route('profile')}}"> <i class="fas fa-user mr-2 fa-fw"></i> My Profile</a>
+                                <a class="dropdown-item" href="{{route('addresses')}}"> <i class="fas fa-map-marker-alt mr-2 fa-fw"></i> Addresses</a>
+                                <a class="dropdown-item" href="{{route('favorites')}}"> <i class="fas fa-heart mr-2 fa-fw"></i> Favorites</a>
+                                <a class="dropdown-item" href="{{route('orders')}}"> <i class="fas fa-sticky-note mr-2 fa-fw"></i> Orders</a>
+                                <a class="dropdown-item" href="{{route('myquotes')}}"> <i class="fas fa-quote-right mr-2 fa-fw"></i> Quotes</a>
+                                <a class="dropdown-item" href="{{route('paymentsetting')}}"> <i class="fas fa-fw fa-money-bill-1 mr-2 fa-fw"></i> Payment Settings</a>
+                                <a class="dropdown-item" href="{{route('security')}}"> <i class="fas fa-shield-alt mr-2 fa-fw"></i> Security</a>
+                                <a class="dropdown-item" href="{{route('user.logout')}}"> <i class="fas fa-sign-out-alt mr-2 fa-fw"></i> Sign Out</a>
                             </div>
                         </div>
-                    @endauth
+                        @endauth
+
+                        <button type="button" class="open-sidebar position-relative cart-btn ml-1" aria-label="Open shopping cart">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+                                <path d="M4 8 H10 L16 40 H54 L59 16 H18" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                                <circle cx="24" cy="54" r="4" stroke="currentColor" stroke-width="4"/>
+                                <circle cx="48" cy="54" r="4" stroke="currentColor" stroke-width="4"/>
+                            </svg>
+                            <span class="cart-count count-primary mini-cart-count">
+                                {{ \App\Models\Cart::where('sessionid', session()->getId())->sum('qty') }}
+                            </span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -428,7 +774,12 @@
 
 
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle {{ Request::routeIs('categorydetail') ? 'menuactive' : '' }}" href="{{ route('allproductscategory') }}">Products</a>
+                        <a class="nav-link dropdown-toggle {{ Request::routeIs('categorydetail') ? 'menuactive' : '' }}" href="{{ route('allproductscategory') }}">
+                            Products
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="ml-1 opacity-75 navbar-dropdown-caret">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                            </svg>
+                        </a>
                         <div class="dropdown-menu">
                             @foreach($headercategories as $category)
                                 @if($category->parentid == null)
@@ -463,6 +814,9 @@
                             <a class="nav-link dropdown-toggle {{ (Request::segment(1) === 'application' && Request::segment(2) === $headerindustry->slug) ? 'menuactive' : '' }}"
                                 href="{{ route('applicationdetail', $headerindustry->slug) }}">
                                 {{ $headerindustry->applicationname }}
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" style="width: 10px; height: 10px; display: inline-block; vertical-align: middle;" class="ml-1 opacity-75">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                                </svg>
                             </a>
                             <div class="dropdown-menu">
                                 @foreach($headercategories as $category)
@@ -509,9 +863,11 @@
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link position-relative {{ Request::routeIs('requestquotelist') ? 'menuactive' : '' }}" href="{{ route('requestquotelist') }}">
-                            <img src="{{ asset('assets/images/icons/quote.svg') }}" alt="Quote Icon">
-                            My Quote (<span id="myquotecount" class="myquotecount" style="right:-12px">0</span>)
+                        <a class="nav-link position-relative {{ Request::routeIs('requestquotelist') ? 'menuactive' : '' }} d-inline-flex align-items-center" href="{{ route('requestquotelist') }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 18px; height: 18px; margin-right: 4px;">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2Z" />
+                            </svg>
+                            My Quote (<span id="myquotecount" class="myquotecount">0</span>)
                         </a>
                     </li>
                     {{-- AI Product Request — re-enable nav + @include('frontend.partials.request_product') + search_product button when ready
@@ -1029,6 +1385,7 @@
             // Update active state
             $('button[data-lang]').removeClass('active');
             $(this).addClass('active');
+            $('#current-lang-label').text(lang === 'fr' ? 'Fr' : 'En');
         });
 
         // Set active language button on page load
@@ -1046,6 +1403,7 @@
                     var $targetButton = $('button[data-lang="' + currentLang + '"]');
                     if ($targetButton.length > 0) {
                         $targetButton.addClass('active');
+                        $('#current-lang-label').text(currentLang === 'fr' ? 'Fr' : 'En');
                         return true; // Success
                     }
                 }
@@ -1056,6 +1414,7 @@
                 } else {
                     $('button[data-lang]').removeClass('active');
                     $('button[data-lang="en"]').addClass('active');
+                    $('#current-lang-label').text('En');
                 }
                 return false;
             }
