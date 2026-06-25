@@ -753,8 +753,8 @@
         border-color: #cbd5e1;
     }
     .vbc-icon-wrapper {
-        width: 55px;
-        height: 55px;
+        width: 75px;
+        height: 75px;
         border-radius: 50%;
         display: flex;
         align-items: center;
@@ -947,8 +947,8 @@
         border-color: #005dab;
     }
     .uc-circle-icon {
-        width: 55px;
-        height: 55px;
+        width: 76px;
+        height: 76px;
         border-radius: 50%;
         display: flex;
         align-items: center;
@@ -1008,8 +1008,8 @@
         justify-content: center;
     }
     .www-icon-box img {
-        width: 40px;
-        height: 40px;
+        width: 70px;
+        height: 70px;
     }
     .www-card h6 {
         font-size: 13.5px;
@@ -1586,9 +1586,9 @@
                         <li><i class="fa fa-check-circle"></i> Minimal workflow changes</li>
                     </ul>
                     
-                    <div class="d-flex flex-column gap-3 mt-4" style="max-width: 320px;">
-                        <a href="#request-demo-anchor" class="btn-rhtp-primary w-100 justify-content-center mb-2">See Integration in Your Workflow <i class="fa fa-angle-right ml-auto"></i></a>
-                        <a href="#request-demo-anchor" class="btn-rhtp-outline w-100 justify-content-center" style="border-width: 1px;"><i class="fa fa-calendar-check-o mr-2"></i> Integration Demo / Technical Overview Call</a>
+                    <div class="d-flex flex-column gap-3 mt-4" style="max-width: 420px;">
+                        <a href="#request-demo-anchor" class="btn-rhtp-primary w-100 mb-2">See Integration in Your Workflow <i class="fa fa-angle-right ml-auto"></i></a>
+                        <a href="#request-demo-anchor" class="text-left btn-rhtp-outline w-100 px-3 py-2 rounded-lg" style="text-align:left;border-width: 1px;"><i class="fa fa-calendar-check-o mr-2"></i> Integration Demo / Technical Overview Call</a>
                     </div>
                 </div>
                 <div class="col-lg-6">
@@ -1604,28 +1604,27 @@
             <div class="text-center mb-5">
                 <span class="rhtp-tag">IMPROVE QUALITY. CLOSE GAPS. BETTER OUTCOMES.</span>
                 <h2 class="rhtp-heading-2 text-center">Support Value-Based Care</h2>
-                <div class="divider-blue"></div>
             </div>
             
             <div class="vbc-grid">
                 <div class="vbc-card blue-card">
-                    <div class="vbc-icon-wrapper"><i class="fa fa-user-circle"></i></div>
+                    <div class="vbc-icon-wrapper"><i class="fa fa-2x fa-fw fa-user-circle"></i></div>
                     <h5>Identify high-risk patients early</h5>
                 </div>
                 <div class="vbc-card green-card">
-                    <div class="vbc-icon-wrapper"><i class="fa fa-shield"></i></div>
+                    <div class="vbc-icon-wrapper"><i class="fa fa-2x fa-fw fa-shield"></i></div>
                     <h5>Improve preventive care visits</h5>
                 </div>
                 <div class="vbc-card purple-card">
-                    <div class="vbc-icon-wrapper"><i class="fa fa-bullseye"></i></div>
+                    <div class="vbc-icon-wrapper"><i class="fa fa-2x fa-fw fa-bullseye"></i></div>
                     <h5>Close gaps in care</h5>
                 </div>
                 <div class="vbc-card orange-card">
-                    <div class="vbc-icon-wrapper"><i class="fa fa-bar-chart"></i></div>
+                    <div class="vbc-icon-wrapper"><i class="fa fa-2x fa-fw fa-bar-chart"></i></div>
                     <h5>Track quality metrics</h5>
                 </div>
                 <div class="vbc-card teal-card">
-                    <div class="vbc-icon-wrapper"><i class="fa fa-users"></i></div>
+                    <div class="vbc-icon-wrapper"><i class="fa fa-2x fa-fw fa-users"></i></div>
                     <h5>Improve care coordination</h5>
                 </div>
             </div>
@@ -1717,33 +1716,32 @@
         <div class="container">
             <div class="text-center mb-5">
                 <span class="rhtp-tag">BUILT FOR THE CARE YOU DELIVER</span>
-                <h2 class="rhtp-heading-2">Common Use Cases</h2>
-                <div class="divider-blue"></div>
+                <h2 class="rhtp-heading-2 pt-0">Common Use Cases</h2>
             </div>
             
             <div class="uc-grid">
                 <div class="uc-card">
-                    <div class="uc-circle-icon"><i class="fa fa-heart"></i></div>
+                    <div class="uc-circle-icon"><i class="fa fa-2x fa-fw fa-heart"></i></div>
                     <h6>Chronic Care Management</h6>
                 </div>
                 <div class="uc-card">
-                    <div class="uc-circle-icon"><i class="fa fa-heartbeat"></i></div>
+                    <div class="uc-circle-icon"><i class="fa fa-2x fa-fw fa-heartbeat"></i></div>
                     <h6>Hypertension monitoring</h6>
                 </div>
                 <div class="uc-card">
-                    <div class="uc-circle-icon"><i class="fa fa-tint"></i></div>
+                    <div class="uc-circle-icon"><i class="fa fa-2x fa-fw fa-tint"></i></div>
                     <h6>Diabetes care programs</h6>
                 </div>
                 <div class="uc-card">
-                    <div class="uc-circle-icon"><i class="fa fa-check-square-o"></i></div>
+                    <div class="uc-circle-icon"><i class="fa fa-2x fa-fw fa-check-square-o"></i></div>
                     <h6>Post-discharge follow-up</h6>
                 </div>
                 <div class="uc-card">
-                    <div class="uc-circle-icon"><i class="fa fa-users"></i></div>
+                    <div class="uc-circle-icon"><i class="fa fa-2x fa-fw fa-users"></i></div>
                     <h6>High-risk patient tracking</h6>
                 </div>
                 <div class="uc-card">
-                    <div class="uc-circle-icon"><i class="fa fa-shield"></i></div>
+                    <div class="uc-circle-icon"><i class="fa fa-2x fa-fw fa-shield"></i></div>
                     <h6>Preventive care (AWV, screenings)</h6>
                 </div>
             </div>
@@ -1755,8 +1753,7 @@
         <div class="container">
             <div class="text-center mb-5">
                 <span class="rhtp-tag">TRUSTED BY RURAL HEALTHCARE ORGANIZATIONS</span>
-                <h2 class="rhtp-heading-2">Who We Work With</h2>
-                <div class="divider-blue"></div>
+                <h2 class="rhtp-heading-2 pt-0">Who We Work With</h2>
             </div>
             
             <div class="www-container">
@@ -1765,25 +1762,25 @@
                         <div class="www-icon-box">
                             <img src="{{ asset('assets/images/rural-health/Rural Health Clinics.svg') }}" alt="RHCs">
                         </div>
-                        <h6>Rural Health Clinics (RHCs)</h6>
+                        <h5>Rural Health Clinics (RHCs)</h5>
                     </div>
                     <div class="www-card">
                         <div class="www-icon-box">
                             <img src="{{ asset('assets/images/rural-health/Critical Access Hospital.svg') }}" alt="CAHs">
                         </div>
-                        <h6>Critical Access Hospitals (CAHs)</h6>
+                        <h5>Critical Access Hospitals (CAHs)</h5>
                     </div>
                     <div class="www-card">
                         <div class="www-icon-box">
                             <img src="{{ asset('assets/images/rural-health/FQHCs Group of People.svg') }}" alt="FQHCs">
                         </div>
-                        <h6>FQHCs</h6>
+                        <h5>FQHCs</h5>
                     </div>
                     <div class="www-card">
                         <div class="www-icon-box">
                             <img src="{{ asset('assets/images/rural-health/Community Health.svg') }}" alt="Community Health Centers">
                         </div>
-                        <h6>Community Health Centers</h6>
+                        <h5>Community Health Centers</h5>
                     </div>
                 </div>
                 <div class="www-row www-row-3 mt-4">
@@ -1791,19 +1788,19 @@
                         <div class="www-icon-box">
                             <img src="{{ asset('assets/images/rural-health/Independent Primary care.svg') }}" alt="Independent Primary Care Practices">
                         </div>
-                        <h6>Independent Primary Care Practices</h6>
+                        <h5>Independent Primary Care Practices</h5>
                     </div>
                     <div class="www-card">
                         <div class="www-icon-box">
                             <img src="{{ asset('assets/images/rural-health/ACOs Connected Network.svg') }}" alt="ACOs">
                         </div>
-                        <h6>ACOs</h6>
+                        <h5>ACOs</h5>
                     </div>
                     <div class="www-card">
                         <div class="www-icon-box">
                             <img src="{{ asset('assets/images/rural-health/Value Based Care Organisation (1).svg') }}" alt="Value-Based Care Organizations">
                         </div>
-                        <h6>Value-Based Care Organizations</h6>
+                        <h5>Value-Based Care Organizations</h5>
                     </div>
                 </div>
             </div>
