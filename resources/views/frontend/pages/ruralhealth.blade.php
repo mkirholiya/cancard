@@ -1,0 +1,1895 @@
+@extends('layouts.frontend')
+
+@section('title', 'Remote Patient Monitoring & Care Management for Rural Health')
+
+@section('content')
+<!-- Google Fonts Link for Jost/Inter -->
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    .h4, h4 {
+        font-size: 24px !important;
+    }
+    /* Styling System for Rural Health Landing Page */
+    .rhtp-page {
+        font-family: 'Jost', 'Inter', sans-serif;
+        color: #0a2540;
+        background-color: #fff;
+        overflow-x: hidden;
+    }
+    
+    /* Layout Helpers & Common styles */
+    .rhtp-section {
+        padding: 90px 0;
+        position: relative;
+    }
+    .rhtp-section-bg {
+        background-color: #f4f8fb;
+    }
+    .text-blue {
+        color: #005dab;
+    }
+    .rhtp-tag, .rhtp-subtitle {
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #005dab;
+        letter-spacing: 1.5px;
+        display: block;
+        margin-bottom: 12px;
+    }
+    .bg-blue-50 {
+        background-color: #eff6fe;
+    }
+    .rhtp-heading-2 {
+        font-weight: 600;
+        font-size: 38px;
+        line-height: 1.25;
+        color: #0a2540;
+    }
+    .rhtp-text {
+        font-size: 16.5px;
+        line-height: 1.7;
+        color: #4a607a;
+    }
+    .divider-blue {
+        width: 60px;
+        height: 3px;
+        background-color: #005dab;
+        margin: 15px auto 0 auto;
+    }
+
+    /* Buttons */
+    .btn-rhtp-primary {
+        background-color: #005dab;
+        color: #fff !important;
+        font-weight: 600;
+        font-size: 15px;
+        padding: 13px 30px;
+        border-radius: 8px;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0, 93, 171, 0.25);
+    }
+    .btn-rhtp-primary:hover {
+        background-color: #0a2540;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(10, 37, 64, 0.3);
+    }
+    .btn-rhtp-primary i {
+        transition: transform 0.3s ease;
+    }
+    .btn-rhtp-primary:hover i {
+        transform: translateX(4px);
+    }
+
+    .btn-rhtp-outline {
+        background-color: transparent;
+        color: #005dab !important;
+        font-weight: 600;
+        font-size: 15px;
+        padding: 13px 30px;
+        border-radius: 30px;
+        border: 2px solid #005dab;
+        display: inline-flex;
+        align-items: center;
+        transition: all 0.3s ease;
+    }
+    .btn-rhtp-outline:hover {
+        background-color: #005dab;
+        color: #fff !important;
+        transform: translateY(-2px);
+    }
+    .btn-rhtp-outline i {
+        transition: transform 0.3s ease;
+    }
+    .btn-rhtp-outline:hover i {
+        transform: translateX(4px);
+    }
+
+    /* HERO SECTION */
+    .main-section {
+        background: linear-gradient(135deg, #eef4f9 0%, #ffffff 100%);
+        padding: 30px 0;
+        position: relative;
+    }
+    .hero-title {
+        font-size: 40px;
+        font-weight: 600;
+        line-height: 1.2;
+        color: #0a2540;
+        letter-spacing: -0.5px;
+    }
+    .hero-subtitle {
+        font-size: 18px;
+        line-height: 1.6;
+        color: #4a607a;
+    }
+    
+    .hero-badge-tag {
+        font-size: 13px;
+        font-weight: 700;
+        color: #005dab;
+        letter-spacing: 1.5px;
+        margin-bottom: 5px;
+        display: inline-block;
+    }
+    .hero-badge-line {
+        height: 1px;
+        margin-bottom: 14px;
+        opacity: 0.8;
+    }
+    .hero-badge-line:before {
+        height: 1px;
+        content:"";
+        width:100px;
+        float: left;
+        border-top:2px solid #005dab;
+    }
+
+    /* Dark Blue Demo Form Card */
+    .demo-card-navy {
+        background-color: #0a2540;
+        border-radius: 16px;
+        padding: 35px;
+        box-shadow: 0 15px 35px rgba(10, 37, 64, 0.2);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .demo-card-navy h3 {
+        font-weight: 700;
+        font-size: 24px;
+        color: #fff;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+    .demo-card-navy label {
+        font-weight: 500;
+        font-size: 13px;
+        margin-bottom: 6px;
+        display: block;
+    }
+    .demo-card-navy .form-control {
+        border-radius: 8px;
+        padding: 11px 15px;
+        font-size: 14px;
+        height: auto;
+    }
+    .demo-card-navy .form-control::placeholder {
+        color: #94a3b8;
+    }
+    .demo-card-navy .form-control:focus {
+        background-color: #1e3a67;
+        border-color: #38bdf8;
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+        color: #fff;
+    }
+
+    /* Section 2: Features Cards */
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 20px;
+    }
+    .feature-card {
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        padding: 30px 20px;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+    .feature-card.col-span-2 {
+        grid-column: span 2;
+    }
+    .feature-card.col-span-3 {
+        grid-column: span 3;
+    }
+    .feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 93, 171, 0.08);
+        border-color: rgba(0, 93, 171, 0.2);
+    }
+    .feature-card img {
+        width: 55px;
+        height: 55px;
+        margin-bottom: 20px;
+    }
+    .feature-card h5 {
+        font-size: 15px;
+        font-weight: 700;
+        color: #0a2540;
+        line-height: 1.4;
+        margin: 0;
+    }
+    @media (max-width: 991px) {
+        .feature-grid {
+            grid-template-columns: 1fr;
+        }
+        .feature-card.col-span-2, .feature-card.col-span-3 {
+            grid-column: span 1;
+        }
+    }
+
+    /* Section 3: Comparative Table */
+    .comp-table-card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+    }
+    .comp-header {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        font-weight: 600;
+        font-size: 18px;
+        text-align: center;
+    }
+    .comp-header-left {
+        color: #ef4444;
+        padding: 22px;
+        border-right: 1px solid #e2e8f0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .comp-header-right {
+        border-bottom: 1px solid #e2e8f0;
+        color: #005dab;
+        padding: 22px;
+    }
+    .comp-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 15px;
+        color: #334155;
+    }
+    .comp-row:last-child {
+        border-bottom: none;
+    }
+    .comp-cell-left {
+        padding: 20px 25px;
+        border-right: 1px solid #e2e8f0;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+    }
+    .comp-cell-right {
+        padding: 20px 25px;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+    }
+    .icon-circle-x {
+        width: 28px;
+        height: 28px;
+        border:solid 2px;
+        border-radius: 50%;
+        color: #ef4444;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 12px;
+        flex-shrink: 0;
+    }
+    .icon-circle-check {
+        width: 28px;
+        height: 28px;
+        border:solid 2px;
+        border-radius: 50%;
+        color: #22c55e;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 12px;
+        flex-shrink: 0;
+    }
+
+    /* Section 4 & 8: Large Banner CTA Boxes */
+    .bar-cta-box {
+        background-color: #f4f8fb;
+        border-radius: 16px;
+        padding: 35px 40px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+    }
+    .bar-cta-content {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .bar-cta-icon-wrapper {
+        width: 120px;
+        height: 120px;
+        background-color: #e0f2fe;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #005dab;
+        font-size: 24px;
+        margin-right: 25px;
+        flex-shrink: 0;
+    }
+    .bar-cta-text h3 {
+        font-weight: 600;
+        font-size: 22px;
+        margin-bottom: 6px;
+        color: #0a2540;
+    }
+    .bar-cta-text p {
+        font-size: 15px;
+        color: #4a607a;
+        margin: 0;
+    }
+    @media (max-width: 991px) {
+        .bar-cta-content {
+            flex-direction: column;
+            text-align: center;
+        }
+        .bar-cta-icon-wrapper {
+            margin-right: 0;
+            margin-bottom: 15px;
+        }
+        .bar-cta-btn-wrapper {
+            margin-top: 20px;
+        }
+    }
+
+    /* Section 5: RPM Populations Condition list */
+    .condition-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    .condition-item {
+        display: flex;
+        align-items: center;
+        padding: 14px 20px;
+        background: #fff;
+        border-bottom: 1px solid #cbd5e1;
+        font-weight: 600;
+        color: #0a2540;
+        font-size: 15px;
+    }
+    .condition-item:last-child {
+        border-bottom: none;
+    }
+    .condition-icon-wrapper {
+        width: 32px;
+        height: 32px;
+        background-color: #f0f7ff;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #005dab;
+        margin-right: 15px;
+        font-size: 14px;
+    }
+    .alert-box-heart {
+        display: flex;
+        align-items: flex-start;
+        background-color: #f0f7ff;
+        padding: 20px;
+        border-radius: 0 8px 8px 0;
+        margin-bottom: 25px;
+    }
+    .alert-box-heart i {
+        color: #005dab;
+        font-size: 22px;
+        margin-right: 15px;
+        margin-top: 3px;
+    }
+    .alert-box-heart p {
+        font-size: 15px;
+        line-height: 1.6;
+        color: #1e293b;
+        font-weight: 500;
+        margin: 0;
+    }
+
+    /* Section 5 New Action Box styled horizontally */
+    .action-box-light-new {
+        background-color: #f0f7ff;
+        border-radius: 12px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+    .action-left {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    .action-circle-icon {
+        width: 60px;
+        height: 60px;
+        background-color: #0a2540;
+        color: #fff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+    }
+    .action-title {
+        font-weight: 700;
+        font-size: 16px;
+        color: #0a2540;
+    }
+    .action-right {
+        display: flex;
+        gap: 10px;
+    }
+    .btn-action-primary {
+        background-color: #005dab;
+        color: #fff !important;
+        font-weight: 700;
+        font-size: 13.5px;
+        padding: 10px 20px;
+        border-radius: 8px;
+        text-decoration: none !important;
+        transition: all 0.3s ease;
+    }
+    .btn-action-primary:hover {
+        background-color: #0a2540;
+    }
+    .btn-action-outline {
+        background-color: transparent;
+        color: #005dab !important;
+        border: 2px solid #005dab;
+        font-weight: 700;
+        font-size: 13.5px;
+        padding: 8px 20px;
+        border-radius: 8px;
+        text-decoration: none !important;
+        transition: all 0.3s ease;
+    }
+    .btn-action-outline:hover {
+        background-color: #005dab;
+        color: #fff !important;
+    }
+    @media (max-width: 576px) {
+        .action-box-light-new {
+            flex-direction: column;
+            text-align: center;
+            align-items: stretch;
+        }
+        .action-left {
+            flex-direction: column;
+        }
+        .action-right {
+            flex-direction: column;
+        }
+    }
+
+    /* Section 6: Programs 5-column grid with borders */
+    .prog-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+        overflow: hidden;
+        border:none;
+    }
+    @media (max-width: 991px) {
+        .prog-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+    @media (max-width: 576px) {
+        .prog-grid {
+            grid-template-columns: repeat(1, 1fr);
+        }
+    }
+    .prog-card {
+        padding: 30px 15px;
+        text-align: center;
+        border-right: 1px solid #cbd5e1;
+        background: #fff;
+        transition: background-color 0.3s ease;
+    }
+    .prog-card:last-child {
+        border-right: none;
+    }
+    .prog-card:hover {
+        background-color: #f8fafc;
+    }
+    .prog-icon-circle {
+        width: 60px;
+        height: 60px;
+        background-color: #f0f7ff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px auto;
+    }
+    .prog-icon-circle img {
+        width: 30px;
+        height: 30px;
+    }
+    .prog-card-code {
+        font-size: 18px;
+        font-weight: 600;
+        color: #0a2540;
+        margin-top: 10px;
+        margin-bottom: 4px;
+    }
+    .prog-card-name {
+        font-size: 11px;
+        color: #64748b;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+
+    /* Section 7: Outcomes Columns */
+    .outcome-column-card {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid #cbd5e1;
+        overflow: hidden;
+        height: 100%;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        transition: all 0.3s ease;
+    }
+    .outcome-column-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.07);
+    }
+    .outcome-header-flex {
+        display: flex;
+        align-items: center;
+        padding: 22px 25px;
+    }
+    .outcome-circle-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        font-size: 20px;
+        border: solid 1px;
+    }
+    .green-border .outcome-circle-icon { background-color: #dcfce7 !important; color: #16a34a; border-color: #bbf7d0; }
+    .blue-border .outcome-circle-icon { background-color: #dbeafe; color: #005dab; border-color: #bfdbfe; }
+    .purple-border .outcome-circle-icon { background-color: #f3e8ff; color: #7c3aed; border-color: #e9d5ff; }
+
+    .outcome-header-flex h4 {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0;
+    }
+    .outcome-column-card.green-border .outcome-header-flex { background-color: #f0fdf4 !important; color: #16a34a; }
+    .outcome-column-card.blue-border .outcome-header-flex { background-color: #f0f7ff; color: #005dab; }
+    .outcome-column-card.purple-border .outcome-header-flex { background-color: #faf5ff; color: #7c3aed; }
+
+    .outcome-column-card ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    .outcome-column-card ul li {
+        padding: 20px 25px;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 14.5px;
+        color: #4a607a;
+        line-height: 1.5;
+        display: flex;
+        align-items: center;
+    }
+    .outcome-column-card ul li:last-child {
+        border-bottom: none;
+    }
+    .outcome-column-card ul li > i {
+        font-size: 16px;
+        margin-right: 12px;
+        flex-shrink: 0;
+    }
+    .outcome-column-card ul li .outcome-list-icon {
+        font-size: 10px;
+        margin-right: 12px;
+        width: 2em;
+        height: 2em;
+        line-height: 2em;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .outcome-column-card ul li .outcome-list-icon .fa-stack-2x {
+        font-size: 2em !important;
+    }
+    .outcome-column-card ul li .outcome-list-icon .fa-stack-1x {
+        font-size: 1em !important;
+    }
+    .outcome-column-card.green-border ul li > i,
+    .outcome-column-card.green-border ul li .outcome-list-icon { color: #22c55e; }
+    .outcome-column-card.blue-border ul li > i,
+    .outcome-column-card.blue-border ul li .outcome-list-icon { color: #005dab; }
+    .outcome-column-card.purple-border ul li > i,
+    .outcome-column-card.purple-border ul li .outcome-list-icon { color: #a855f7; }
+
+    /* Section 8: Stacked button list */
+    .btn-card-stacked {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 20px 25px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 15px;
+        text-decoration: none !important;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.01);
+    }
+    .btn-card-stacked:last-child {
+        margin-bottom: 0;
+    }
+    .btn-card-stacked:hover {
+        transform: translateX(5px);
+        border-color: #005dab;
+        box-shadow: 0 10px 20px rgba(0, 93, 171, 0.05);
+    }
+    .btn-card-left {
+        display: flex;
+        align-items: center;
+    }
+    .btn-card-circle-icon {
+        width: 44px;
+        height: 44px;
+        background-color: #005dab;
+        color: #fffff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        font-weight: 700;
+        margin-right: 15px;
+    }
+    .btn-card-text {
+        font-weight: 700;
+        font-size: 16px;
+        color: #0a2540;
+    }
+    .btn-card-stacked i.arrow-right {
+        color: #005dab;
+        font-size: 18px;
+        transition: transform 0.3s ease;
+    }
+    .btn-card-stacked:hover i.arrow-right {
+        transform: translateX(4px);
+    }
+
+    /* Section 9: EHR Integration Pill-style checklist */
+    .ehr-checklist {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 0;
+        margin: 0;
+    }
+    .ehr-checklist li {
+        display: flex;
+        align-items: center;
+        background-color: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 12px 20px;
+        font-size: 15px;
+        font-weight: 600;
+        color: #0a2540;
+        margin-bottom: 0 !important;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+    .ehr-checklist li i {
+        color: #005dab;
+        font-size: 18px;
+        margin-right: 15px;
+        flex-shrink: 0;
+        position: static !important;
+    }
+
+    /* Section 10: Support Value-Based Care 5 Cards */
+    .vbc-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 15px;
+    }
+    @media (max-width: 991px) {
+        .vbc-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+    @media (max-width: 576px) {
+        .vbc-grid {
+            grid-template-columns: repeat(1, 1fr);
+        }
+    }
+    .vbc-card {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 25px 15px;
+        text-align: center;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.01);
+        transition: all 0.3s ease;
+    }
+    .vbc-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.04);
+        border-color: #cbd5e1;
+    }
+    .vbc-icon-wrapper {
+        width: 75px;
+        height: 75px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px auto;
+        font-size: 20px;
+    }
+    .vbc-card.blue-card .vbc-icon-wrapper { background-color: #eff6ff; color: #3b82f6; }
+    .vbc-card.green-card .vbc-icon-wrapper { background-color: #f0fdf4 !important; color: #22c55e; }
+    .vbc-card.purple-card .vbc-icon-wrapper { background-color: #faf5ff; color: #a855f7; }
+    .vbc-card.orange-card .vbc-icon-wrapper { background-color: #fff7ed; color: #f97316; }
+    .vbc-card.teal-card .vbc-icon-wrapper { background-color: #f0fdfa; color: #14b8a6; }
+    .vbc-card h5 {
+        font-size: 14px;
+        font-weight: 700;
+        color: #0a2540;
+        margin: 0;
+        line-height: 1.4;
+    }
+
+    /* Section 11: Improve Financial Stability Dashboard container */
+    .dashboard-bg-section {
+        background-color: #0a2540;
+        color: #fff;
+    }
+    .dashboard-bg-section .rhtp-heading-2 {
+        color: #fff;
+    }
+    .dashboard-checklist {
+        list-style: none;
+        padding: 0;
+        margin: 30px 0 0 0;
+    }
+    .dashboard-checklist li {
+        position: relative;
+        padding-left: 32px;
+        margin-bottom: 16px;
+        font-size: 16px;
+        color: #cbd5e1;
+        font-weight: 500;
+    }
+    .dashboard-checklist li i {
+        position: absolute;
+        left: 0;
+        top: 2px;
+        color: #38bdf8;
+        font-size: 18px;
+    }
+    .dashboard-mockup-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 25px;
+        color: #334155;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+    .dashboard-mockup-header {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+        border-bottom: 1px solid #f1f5f9;
+        padding-bottom: 20px;
+        margin-bottom: 20px;
+    }
+    @media (max-width: 576px) {
+        .dashboard-mockup-header {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    .dashboard-metric-box {
+        text-align: center;
+    }
+    .dashboard-metric-value {
+        font-size: 20px;
+        font-weight: 600;
+        color: #0f172a;
+        margin-bottom: 3px;
+    }
+    .dashboard-metric-value.green-val {
+        color: #10b981;
+    }
+    .dashboard-metric-label {
+        font-size: 11px;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .dashboard-metric-sublabel {
+        font-size: 10px;
+        color: #10b981;
+        display: block;
+        margin-top: 2px;
+        font-weight: 600;
+    }
+    .dashboard-chart-row {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 20px;
+    }
+    @media (max-width: 768px) {
+        .dashboard-chart-row {
+            grid-template-columns: 1fr;
+        }
+    }
+    .chart-box {
+        background-color: #f8fafc;
+        border: 1px solid #f1f5f9;
+        border-radius: 8px;
+        padding: 15px;
+    }
+    .chart-box-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 15px;
+    }
+    .donut-visual-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+    }
+    .donut-chart-circle {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: conic-gradient(#005dab 0% 45%, #10b981 45% 75%, #a855f7 75% 90%, #f59e0b 90% 100%);
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .donut-chart-circle::after {
+        content: '';
+        width: 44px;
+        height: 44px;
+        background-color: #f8fafc;
+        border-radius: 50%;
+        position: absolute;
+    }
+    .donut-legend {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    .donut-legend li {
+        font-size: 10px;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 5px;
+        display: flex;
+        align-items: center;
+    }
+    .legend-color {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        margin-right: 6px;
+        display: inline-block;
+    }
+
+    /* Section 12: Common Use Cases grid */
+    .uc-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 15px;
+    }
+    @media (max-width: 1199px) {
+        .uc-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+    @media (max-width: 576px) {
+        .uc-grid {
+            grid-template-columns: repeat(1, 1fr);
+        }
+    }
+    .uc-card {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 25px 15px;
+        text-align: center;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.01);
+        transition: all 0.3s ease;
+    }
+    .uc-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 20px rgba(0, 93, 171, 0.05);
+        border-color: #005dab;
+    }
+    .uc-circle-icon {
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px auto;
+        font-size: 20px;
+    }
+    .uc-card:nth-child(1) .uc-circle-icon { background-color: #fef2f2; color: #ef4444; }
+    .uc-card:nth-child(2) .uc-circle-icon { background-color: #faf5ff; color: #a855f7; }
+    .uc-card:nth-child(3) .uc-circle-icon { background-color: #eff6ff; color: #3b82f6; }
+    .uc-card:nth-child(4) .uc-circle-icon { background-color: #f0fdf4 !important; color: #22c55e; }
+    .uc-card:nth-child(5) .uc-circle-icon { background-color: #fff7ed; color: #f97316; }
+    .uc-card:nth-child(6) .uc-circle-icon { background-color: #f0fdfa; color: #14b8a6; }
+    .uc-card h6 {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #0a2540;
+        margin: 0;
+        line-height: 1.4;
+    }
+
+    /* Section 13: Who We Work With Two-Row Grid */
+    .www-container {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+    .www-row {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+    .www-card {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 25px 15px;
+        text-align: center;
+        flex: 1;
+        min-width: 180px;
+        max-width: 240px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.01);
+    }
+    .www-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.04);
+        border-color: #cbd5e1;
+    }
+    .www-icon-box {
+        width: 50px;
+        height: 50px;
+        margin: 0 auto 15px auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .www-icon-box img {
+        width: 70px;
+        height: 70px;
+    }
+    .www-card h6 {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #0a2540;
+        margin: 0;
+        line-height: 1.4;
+    }
+
+    /* Section 14: Ready to Improve Blue Banner */
+    .ready-banner {
+        background: linear-gradient(135deg, #005dab 0%, #0a2540 100%);
+        border-radius: 8px;
+        padding: 60px 50px;
+        color: #fff;
+    }
+    .ready-banner h2 {
+        font-weight: 600;
+        font-size: 38px;
+        color: #fff;
+        line-height: 1.2;
+    }
+    .ready-banner p {
+        font-size: 16px;
+        color: #cbd5e1;
+        margin-top: 15px;
+        line-height: 1.6;
+    }
+    .ready-action-card-stacked {
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+    }
+    .btn-ready-white {
+        background-color: #fff;
+        color: #005dab !important;
+        font-weight: 700;
+        font-size: 16px;
+        padding: 16px 25px;
+        border-radius: 12px;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        max-width: 360px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        text-decoration: none !important;
+    }
+    .btn-ready-white:hover {
+        background-color: #f1f5f9;
+        transform: translateY(-2px);
+    }
+    .btn-ready-outline {
+        background-color: transparent;
+        color: #fff !important;
+        font-weight: 700;
+        font-size: 16px;
+        padding: 16px 25px;
+        border-radius: 12px;
+        border: 2px solid #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        max-width: 360px;
+        transition: all 0.3s ease;
+        text-decoration: none !important;
+    }
+    .btn-ready-outline:hover {
+        background-color: #fff;
+        color: #005dab !important;
+        transform: translateY(-2px);
+    }
+    .ready-circle-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        margin-right: 12px;
+    }
+    .btn-ready-white .ready-circle-icon {
+        background-color: #f0f7ff;
+        color: #005dab;
+    }
+    .btn-ready-outline .ready-circle-icon {
+        background-color: rgba(255, 255, 255, 0.15);
+        color: #fff;
+        border: 1px solid rgba(255,255,255,0.3);
+    }
+</style>
+
+<div class="rhtp-page">
+
+    <!-- HERO SECTION -->
+    <section class="main-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-7 col-md-12 mb-5 mt-5 pt-2 mb-lg-0 text-left">
+                    <span class="hero-badge-tag">RURAL HEALTH TRANSFORMATION PROGRAM</span>
+                    <div class="hero-badge-line"></div>
+                    <h1 class="hero-title">Remote Patient Monitoring & Care Management Platform for <span class="text-blue">Rural Health Transformation Program</span></h1>
+                    <p class="hero-subtitle mt-4">Unify RPM, CCM, and care coordination workflows to improve rural healthcare delivery, increase Medicare care management revenue, and strengthen patient outcomes across underserved communities.</p>
+                    <hr>
+                    <p class="font-weight-bold mt-4" style="font-size: 16px; color: #0a2540;">Built for RHCs, CAHs, FQHCs, ACOs, and primary care networks.</p>
+                    <a href="#request-demo-anchor" class="btn-rhtp-primary mt-3">
+                        Request a Demo
+                        <svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 ml-2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                        </svg>
+                    </a>
+                </div>
+                <div class="col-lg-5 col-md-12" id="request-demo-anchor">
+                    <div class="demo-card-navy">
+                        <h3 class="mb-2">Request a Demo</h3>
+                        <div class="hero-badge-line"  style="justify-self: anchor-center;"></div>
+                        <div id="demo-form-alert" class="alert d-none"></div>
+                        <form id="rhtp-demo-form">
+                            @csrf
+                            <div class="form-group">
+                                <label for="full_name">Full Name:</label>
+                                <input type="text" id="full_name" class="form-control" placeholder="Enter your full name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="company_org">Practice name:</label>
+                                <input type="text" id="company_org" class="form-control" placeholder="Enter your practice name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="work_email">Business Email:</label>
+                                <input type="email" id="work_email" class="form-control" placeholder="Enter your business email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="phone_no">Phone Number:</label>
+                                <input type="tel" id="phone_no" class="form-control" placeholder="Enter your phone number" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="org_needs">Msg:</label>
+                                <textarea id="org_needs" class="form-control" rows="4" placeholder="Tell us how we can help you..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn-rhtp-primary w-100 py-2 mt-3 justify-content-center" id="btn-submit-demo" style="border-radius: 8px;">Request a Demo</button>
+                            <p class="text-center mt-3 mb-0" style="font-size: 14px; color: #cbd5e1;">
+                                <svg width="16" height="16" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+                                </svg>
+
+                                Your information is secure and will never be shared.
+                            </p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: IMPROVE CARE DELIVERY -->
+    <section class="rhtp-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-5 mb-lg-0 text-left">
+                    <span class="rhtp-tag">IMPROVE OUTCOMES. STRENGTHEN COMMUNITIES.</span>
+                    <h2 class="rhtp-heading-2 mt-2">Improve Care Delivery in <span class="text-blue">Rural Communities</span></h2>
+                    <p class="rhtp-text mt-4">
+                        Rural providers often work with limited staff, growing chronic care needs, and gaps in follow-up care between visits.
+                    </p>
+                    <p class="rhtp-text font-weight-bold" style="color: #0a2540;">
+                        Advaa Health helps teams stay connected with patients and manage care more consistently through:
+                    </p>
+                    <a href="#request-demo-anchor" class="btn-rhtp-primary mt-3">Request a Demo <i class="fa fa-arrow-right ml-2"></i></a>
+                </div>
+                <div class="col-lg-6">
+                    <div class="feature-grid">
+                        <div class="feature-card col-span-2 bg-blue-50">
+                            <img src="{{ asset('assets/images/rural-health/RHTP Icons set 1_RPM.svg') }}" alt="RPM">
+                            <h5>Remote Patient Monitoring (RPM)</h5>
+                        </div>
+                        <div class="feature-card col-span-2 bg-blue-50">
+                            <img src="{{ asset('assets/images/rural-health/RHTP Icons set 1_Chronic Care-01.svg') }}" alt="CCM">
+                            <h5>Chronic Care Management (CCM)</h5>
+                        </div>
+                        <div class="feature-card col-span-2 bg-blue-50">
+                            <img src="{{ asset('assets/images/rural-health/RHTP Icons set 1_Care Coordination.svg') }}" alt="Care Coordination">
+                            <h5>Care coordination workflows</h5>
+                        </div>
+                        <div class="feature-card col-span-3 bg-blue-50">
+                            <img src="{{ asset('assets/images/rural-health/RHTP Icons set 1-04.svg') }}" alt="Patient Engagement">
+                            <h5>Patient engagement between visits</h5>
+                        </div>
+                        <div class="feature-card col-span-3 bg-blue-50">
+                            <img src="{{ asset('assets/images/rural-health/RHTP Icons set 1_Population health tracking.svg') }}" alt="Population Health">
+                            <h5>Population health tracking</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: KEY CHALLENGES COMPARISON TABLE -->
+    <section class="rhtp-section rhtp-section-bg pb-4">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h3>Key Challenges in Rural Healthcare vs What Advaa Health Enables</h3>
+            </div>
+            
+            <div class="comp-table-card">
+                <div class="comp-header">
+                    <div class="comp-header-left">Challenges in Rural Healthcare</div>
+                    <div class="comp-header-right">What You Can Do With Advaa Health</div>
+                </div>
+                
+                <div class="comp-row">
+                    <p class="comp-cell-left hero-subtitle mb-0">
+                        <span class="icon-circle-x"><i class="fa fa-times"></i></span>
+                        Not enough staff to manage growing patient load
+                    </p>
+                    <p class="comp-cell-right hero-subtitle mb-0">
+                        <span class="icon-circle-check"><i class="fa fa-check"></i></span>
+                        Extend care capacity with RPM and virtual support
+                    </p>
+                </div>
+
+                <div class="comp-row">
+                    <p class="comp-cell-left hero-subtitle mb-0">
+                        <span class="icon-circle-x"><i class="fa fa-times"></i></span>
+                        Patients with chronic conditions need constant follow-up
+                    </p>
+                    <p class="comp-cell-right hero-subtitle mb-0">
+                        <span class="icon-circle-check"><i class="fa fa-check"></i></span>
+                        Run structured RPM, CCM, and care programs
+                    </p>
+                </div>
+
+                <div class="comp-row">
+                    <p class="comp-cell-left hero-subtitle mb-0">
+                        <span class="icon-circle-x"><i class="fa fa-times"></i></span>
+                        Care teams use disconnected systems
+                    </p>
+                    <p class="comp-cell-right hero-subtitle mb-0">
+                        <span class="icon-circle-check"><i class="fa fa-check"></i></span>
+                        Bring care coordination into one platform
+                    </p>
+                </div>
+
+                <div class="comp-row">
+                    <p class="comp-cell-left hero-subtitle mb-0">
+                        <span class="icon-circle-x"><i class="fa fa-times"></i></span>
+                        Long travel distance for patients
+                    </p>
+                    <p class="comp-cell-right hero-subtitle mb-0">
+                        <span class="icon-circle-check"><i class="fa fa-check"></i></span>
+                        Support care beyond clinic visits
+                    </p>
+                </div>
+
+                <div class="comp-row">
+                    <p class="comp-cell-left hero-subtitle mb-0">
+                        <span class="icon-circle-x"><i class="fa fa-times"></i></span>
+                        Missed reimbursement opportunities
+                    </p>
+                    <p class="comp-cell-right hero-subtitle mb-0">
+                        <span class="icon-circle-check"><i class="fa fa-check"></i></span>
+                        Improve RPM and CCM billing capture
+                    </p>
+                </div>
+
+                <div class="comp-row">
+                    <p class="comp-cell-left hero-subtitle mb-0">
+                        <span class="icon-circle-x"><i class="fa fa-times"></i></span>
+                        Low patient follow-up between visits
+                    </p>
+                    <p class="comp-cell-right hero-subtitle mb-0">
+                        <span class="icon-circle-check"><i class="fa fa-check"></i></span>
+                        Automate reminders and engagement
+                    </p>
+                </div>
+
+                <div class="comp-row">
+                    <p class="comp-cell-left hero-subtitle mb-0">
+                        <span class="icon-circle-x"><i class="fa fa-times"></i></span>
+                        Manual work slows down care teams
+                    </p>
+                    <p class="comp-cell-right hero-subtitle mb-0">
+                        <span class="icon-circle-check"><i class="fa fa-check"></i></span>
+                        Automate workflows and care tracking
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: ORGANIZATIONAL WORKFLOW CTA BANNER -->
+    <section>
+        <div class="container">
+            <div class="bar-cta-box">
+                <div class="bar-cta-content">
+                    <div class="d-flex align-items-center text-left">
+                        <div class="bar-cta-icon-wrapper">
+                            <svg width="90" height="90" xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+                                <rect x="12" y="16" width="40" height="36" rx="4"
+                                    stroke="#2563EB" stroke-width="3"/>
+
+                                <line x1="12" y1="26" x2="52" y2="26"
+                                    stroke="#2563EB" stroke-width="3"/>
+
+                                <line x1="22" y1="10" x2="22" y2="20"
+                                    stroke="#2563EB" stroke-width="3" stroke-linecap="round"/>
+
+                                <line x1="42" y1="10" x2="42" y2="20"
+                                    stroke="#2563EB" stroke-width="3" stroke-linecap="round"/>
+
+                                <circle cx="27" cy="35" r="2" fill="#2563EB"/>
+                                <circle cx="37" cy="35" r="2" fill="#2563EB"/>
+                                <circle cx="27" cy="43" r="2" fill="#2563EB"/>
+                                <circle cx="37" cy="43" r="2" fill="#2563EB"/>
+                            </svg>
+
+                        </div>
+                        <div>
+                            <h3>See how this fits your organization</h3>
+                            <p class="hero-subtitle">Advaa Health helps rural care teams simplify workflows, <br>engage patients, and improve outcomes.</p>
+                        </div>
+                    </div>
+                    <div class="bar-cta-btn-wrapper">
+                        <a href="#request-demo-anchor" class="btn-rhtp-primary h4 px-4">
+                            Request Demo
+                            <svg width="30" height="30" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 ml-3">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"></path>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: RPM FOR POPULATIONS -->
+    <section class="rhtp-section rhtp-section-bg pt-4">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-5 mb-lg-0 text-left">
+                    <h2 class="rhtp-heading-2">Remote Patient Monitoring (RPM) for <span class="text-blue">Rural Populations</span></h2>
+                    <p class="rhtp-text mt-3 mb-4">Stay connected with patients even after they leave the clinic. Track patient health at home and act early when something changes.</p>
+                    
+                    <div class="alert-box-heart">
+                        <i class="fa fa-heartbeat" style="color: #005dab; font-size: 22px; margin-right: 15px; margin-top: 3px;"></i>
+                        <p>RPM helps care teams spot risks early and keep patients more stable over time.</p>
+                    </div>
+
+                    <div class="action-box-light-new">
+                        <div class="action-left">
+                            <span class="action-circle-icon"><i class="fa fa-desktop lead"></i></span>
+                            <div class="action-right">
+                                <div>
+                                    <div class="action-title pb-2">Want to see RPM in action?</div>
+                                    <a href="#request-demo-anchor" class="btn-action-primary">See RPM Demo <i class="fa fa-arrow-right ml-1"></i></a>
+                                    <a href="{{ route('contactus') }}" class="btn-action-outline">Talk to Expert <i class="fa fa-arrow-right ml-1"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+                <div class="col-lg-6" style="background-image:url('{{ asset('assets/images/rural-health/rural-health-image.jpg') }}'); background-size: contain; background-position: right; background-repeat: no-repeat;">
+                    <div class="row">
+                        <div class="col-sm-8 mb-4 mb-sm-0 text-left">
+                            <h4 class="font-weight-bold rhtp-navy mb-3" style="font-size:16px;">Common use cases:</h4>
+                            <ul class="condition-list">
+                                <li class="condition-item">
+                                    <span class="condition-icon-wrapper"><i class="fa fa-heartbeat"></i></span>
+                                    High blood pressure (Hypertension)
+                                </li>
+                                <li class="condition-item">
+                                    <span class="condition-icon-wrapper"><i class="fa fa-tint"></i></span>
+                                    Diabetes management
+                                </li>
+                                <li class="condition-item">
+                                    <span class="condition-icon-wrapper"><i class="fa fa-heartbeat"></i></span>
+                                    Heart failure monitoring
+                                </li>
+                                <li class="condition-item">
+                                    <span class="condition-icon-wrapper"><i class="fa fa-stethoscope"></i></span>
+                                    COPD care
+                                </li>
+                                <li class="condition-item">
+                                    <span class="condition-icon-wrapper"><i class="fa fa-user"></i></span>
+                                    Weight management programs
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 6: MEDICARE CARE MANAGEMENT PROGRAMS -->
+    <section class="rhtp-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-5 mb-5 mb-lg-0 text-left">
+                    <h2 class="rhtp-heading-3">Medicare Care Management Programs Supported</h2>
+                    <p class="rhtp-text mt-3">Run and manage reimbursable care programs in one place:</p>
+                    <p class="rhtp-text">These programs help care teams stay connected with patients and create steady reimbursement opportunities.</p>
+                </div>
+                <div class="col-lg-7">
+                    <div class="prog-grid">
+                        <div class="prog-card">
+                            <div class="prog-icon-circle">
+                                <img src="{{ asset('assets/images/rural-health/RHTP Icons set 1_RPM.svg') }}" alt="RPM">
+                            </div>
+                            <div class="prog-card-code">RPM</div>
+                            <div class="prog-card-name">Remote Patient Monitoring</div>
+                        </div>
+                        <div class="prog-card">
+                            <div class="prog-icon-circle">
+                                <img src="{{ asset('assets/images/rural-health/RHTP Icons set 1_Chronic Care-01.svg') }}" alt="CCM">
+                            </div>
+                            <div class="prog-card-code">CCM</div>
+                            <div class="prog-card-name">Chronic Care Management</div>
+                        </div>
+                        <div class="prog-card">
+                            <div class="prog-icon-circle">
+                                <img src="{{ asset('assets/images/rural-health/RHTP Icons set 1_Chronic Care-06.svg') }}" alt="PCM">
+                            </div>
+                            <div class="prog-card-code">PCM</div>
+                            <div class="prog-card-name">Principal Care Management</div>
+                        </div>
+                        <div class="prog-card">
+                            <div class="prog-icon-circle">
+                                <img src="{{ asset('assets/images/rural-health/RHTP Icons set 1-04.svg') }}" alt="TCM">
+                            </div>
+                            <div class="prog-card-code">TCM</div>
+                            <div class="prog-card-name">Transitional Care Management</div>
+                        </div>
+                        <div class="prog-card">
+                            <div class="prog-icon-circle">
+                                <img src="{{ asset('assets/images/rural-health/RHTP Icons set 1-11.svg') }}" alt="AWV">
+                            </div>
+                            <div class="prog-card-code">AWV</div>
+                            <div class="prog-card-name">Annual Wellness Visits</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 7: BETTER OUTCOMES 3-COLUMN LAYOUT -->
+    <section class="rhtp-section rhtp-section-bg">
+        <div class="container">
+            <div class="text-center mb-5">
+                <span class="rhtp-tag mb-0">OUTCOMES YOU CAN EXPECT</span>
+                <h2 class="rhtp-heading-2">Better Outcomes. Stronger Operations. <br><span class="text-blue">Improved Financial Results.</span></h2>
+                <div class="divider-blue"></div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-4 mb-md-0 text-left">
+                    <div class="outcome-column-card green-border">
+                        <div class="outcome-header-flex">
+                            <span class="outcome-circle-icon">
+                                <i class="fa fa-heartbeat fa-2x"></i>
+                            </span>
+                            <h4>Better <br>patient care</h4>
+                        </div>
+                        <ul>
+                            <li><span class="fa-stack outcome-list-icon"><i class="far fa-circle fa-stack-2x"></i><i class="fas fa-check fa-stack-1x"></i></span> More consistent monitoring of chronic patients</li>
+                            <li><span class="fa-stack outcome-list-icon"><i class="far fa-circle fa-stack-2x"></i><i class="fas fa-check fa-stack-1x"></i></span> Earlier detection of health risks</li>
+                            <li><span class="fa-stack outcome-list-icon"><i class="far fa-circle fa-stack-2x"></i><i class="fas fa-check fa-stack-1x"></i></span> Better follow-up after visits</li>
+                            <li><span class="fa-stack outcome-list-icon"><i class="far fa-circle fa-stack-2x"></i><i class="fas fa-check fa-stack-1x"></i></span> More preventive care participation</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4 mb-md-0 text-left">
+                    <div class="outcome-column-card blue-border">
+                        <div class="outcome-header-flex">
+                            <span class="outcome-circle-icon">
+                                <i class="fa fa-users fa-2x"></i>
+                            </span>
+                            <h4>Easier <br>operations</h4>
+                        </div>
+                        <ul>
+                            <li><span class="fa-stack outcome-list-icon"><i class="far fa-circle fa-stack-2x"></i><i class="fas fa-check fa-stack-1x"></i></span> Less manual work for care teams</li>
+                            <li><span class="fa-stack outcome-list-icon"><i class="far fa-circle fa-stack-2x"></i><i class="fas fa-check fa-stack-1x"></i></span> Better coordination across staff</li>
+                            <li><span class="fa-stack outcome-list-icon"><i class="far fa-circle fa-stack-2x"></i><i class="fas fa-check fa-stack-1x"></i></span> Simple enrollment into care programs</li>
+                            <li><span class="fa-stack outcome-list-icon"><i class="far fa-circle fa-stack-2x"></i><i class="fas fa-check fa-stack-1x"></i></span> Clear visibility into patient activity</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-4 text-left">
+                    <div class="outcome-column-card purple-border">
+                        <div class="outcome-header-flex">
+                            <span class="outcome-circle-icon">
+                                <i class="fa fa-line-chart fa-2x"></i>
+                            </span>
+                            <h4>Financial <br>improvement</h4>
+                        </div>
+                        <ul>
+                            <li><span class="fa-stack outcome-list-icon"><i class="far fa-circle fa-stack-2x"></i><i class="fas fa-check fa-stack-1x"></i></span> Higher RPM and CCM reimbursement capture</li>
+                            <li><span class="fa-stack outcome-list-icon"><i class="far fa-circle fa-stack-2x"></i><i class="fas fa-check fa-stack-1x"></i></span> Fewer avoidable hospital visits</li>
+                            <li><span class="fa-stack outcome-list-icon"><i class="far fa-circle fa-stack-2x"></i><i class="fas fa-check fa-stack-1x"></i></span> More patients enrolled in care programs</li>
+                            <li><span class="fa-stack outcome-list-icon"><i class="far fa-circle fa-stack-2x"></i><i class="fas fa-check fa-stack-1x"></i></span> More stable long-term revenue</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 8: REVENUE POTENTIAL CTA -->
+    <section class="rhtp-section">
+        <div class="container">
+            <div class="bar-cta-box bg-white">
+                <div class="row align-items-center">
+                    <div class="col-lg-7 d-flex text-left mb-4 mb-lg-0">
+                        <div class="bar-cta-icon-wrapper" style="width: 115px; height: 115px; font-size: 28px;">
+                            <svg width="80" height="80" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" class="size-6">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 15.75V18m-7.5-6.75h.008v.008H8.25v-.008Zm0 2.25h.008v.008H8.25V13.5Zm0 2.25h.008v.008H8.25v-.008Zm0 2.25h.008v.008H8.25V18Zm2.498-6.75h.007v.008h-.007v-.008Zm0 2.25h.007v.008h-.007V13.5Zm0 2.25h.007v.008h-.007v-.008Zm0 2.25h.007v.008h-.007V18Zm2.504-6.75h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V13.5Zm0 2.25h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V18Zm2.498-6.75h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V13.5ZM8.25 6h7.5v2.25h-7.5V6ZM12 2.25c-1.892 0-3.758.11-5.593.322C5.307 2.7 4.5 3.65 4.5 4.757V19.5a2.25 2.25 0 0 0 2.25 2.25h10.5a2.25 2.25 0 0 0 2.25-2.25V4.757c0-1.108-.806-2.057-1.907-2.185A48.507 48.507 0 0 0 12 2.25Z" />
+                            </svg>
+
+                        </div>
+                        <div style="border-right: solid 1px #cbd5e1;">
+                            <h3 style="font-weight: 600; font-size: 26px;">👉 Estimate your RPM / CCM <br>revenue potential</h3>
+                            <p style="font-size: 15px;">See how much your organization could earn with better patient monitoring and care management.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <a href="#request-demo-anchor" class="btn-card-stacked">
+                            <span class="btn-card-left">
+                                <span class="btn-card-circle-icon">
+                                    <i class="fa fa-dollar text-white"></i>
+                                </span>
+                                <span class="btn-card-text">Request Revenue Assessment</span>
+                            </span>
+                            <i class="fa fa-angle-right arrow-right"></i>
+                        </a>
+                        <a href="#request-demo-anchor" class="btn-card-stacked mb-0">
+                            <span class="btn-card-left">
+                                <span class="btn-card-circle-icon">
+                                    <i class="fa fa-calendar-alt text-white"></i>
+                                </span>
+                                <span class="btn-card-text">Schedule Consultation</span>
+                            </span>
+                            <i class="fa fa-angle-right arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 9: WORKS WITH YOUR EXISTING EHR -->
+    <section class="rhtp-section rhtp-section-bg">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-5 mb-lg-0 text-left">
+                    <span class="rhtp-tag">INTEGRATION THAT FITS YOUR WORKFLOW</span>
+                    <h2 class="rhtp-heading-2">Works With Your Existing EHR</h2>
+                    <p class="rhtp-text mt-3 mb-4">Advaa Health fits into your current system without replacing it.</p>
+                    
+                    <ul class="ehr-checklist mb-4">
+                        <li><i class="fa fa-check-circle"></i> Works alongside your EHR</li>
+                        <li><i class="fa fa-check-circle"></i> No duplicate data entry</li>
+                        <li><i class="fa fa-check-circle"></i> One place to manage care programs</li>
+                        <li><i class="fa fa-check-circle"></i> Easy for care teams to adopt</li>
+                        <li><i class="fa fa-check-circle"></i> Minimal workflow changes</li>
+                    </ul>
+                    
+                    <div class="d-flex flex-column gap-3 mt-4" style="max-width: 420px;">
+                        <a href="#request-demo-anchor" class="btn-rhtp-primary w-100 mb-2">See Integration in Your Workflow <i class="fa fa-angle-right ml-auto"></i></a>
+                        <a href="#request-demo-anchor" class="text-left btn-rhtp-outline w-100 px-3 py-2 rounded-lg" style="text-align:left;border-width: 1px;"><i class="fa fa-calendar-check-o mr-2"></i> Integration Demo / Technical Overview Call</a>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <img class="w-100" src="{{ asset('assets/images/rural-health/RHTP Website Images and Icons-01.jpg') }}" alt="EHR">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 10: SUPPORT VALUE-BASED CARE -->
+    <section class="rhtp-section">
+        <div class="container">
+            <div class="text-center mb-5">
+                <span class="rhtp-tag">IMPROVE QUALITY. CLOSE GAPS. BETTER OUTCOMES.</span>
+                <h2 class="rhtp-heading-2 text-center">Support Value-Based Care</h2>
+            </div>
+            
+            <div class="vbc-grid">
+                <div class="vbc-card blue-card">
+                    <div class="vbc-icon-wrapper"><i class="fa fa-2x fa-fw fa-user-circle"></i></div>
+                    <h5>Identify high-risk patients early</h5>
+                </div>
+                <div class="vbc-card green-card">
+                    <div class="vbc-icon-wrapper"><i class="fa fa-2x fa-fw fa-shield"></i></div>
+                    <h5>Improve preventive care visits</h5>
+                </div>
+                <div class="vbc-card purple-card">
+                    <div class="vbc-icon-wrapper"><i class="fa fa-2x fa-fw fa-bullseye"></i></div>
+                    <h5>Close gaps in care</h5>
+                </div>
+                <div class="vbc-card orange-card">
+                    <div class="vbc-icon-wrapper"><i class="fa fa-2x fa-fw fa-bar-chart"></i></div>
+                    <h5>Track quality metrics</h5>
+                </div>
+                <div class="vbc-card teal-card">
+                    <div class="vbc-icon-wrapper"><i class="fa fa-2x fa-fw fa-users"></i></div>
+                    <h5>Improve care coordination</h5>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 11: IMPROVE FINANCIAL STABILITY (DASHBOARD) -->
+    <section class="rhtp-section dashboard-bg-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-5 mb-5 mb-lg-0 text-left">
+                    <span class="rhtp-tag" style="color: #38bdf8;">BUILD A STRONGER FINANCIAL FUTURE</span>
+                    <h2 class="rhtp-heading-2">Improve Financial Stability</h2>
+                    <p class="mt-3" style="color: #cbd5e1; font-size:16px;">Rural healthcare organizations need predictable and efficient care models.</p>
+                    <p style="color: #cbd5e1; font-size:15px; line-height: 1.6;">Advaa Health helps you:</p>
+                    <ul class="dashboard-checklist">
+                        <li><i class="fa fa-check-circle"></i> Run Medicare care management programs</li>
+                        <li><i class="fa fa-check-circle"></i> Reduce administrative burden</li>
+                        <li><i class="fa fa-check-circle"></i> Improve staff efficiency</li>
+                        <li><i class="fa fa-check-circle"></i> Scale care programs across patients</li>
+                        <li><i class="fa fa-check-circle"></i> Build steady revenue from care programs</li>
+                    </ul>
+                </div>
+                <div class="col-lg-7">
+                    <div class="dashboard-mockup-card">
+                        <div class="dashboard-mockup-header">
+                            <div class="dashboard-metric-box">
+                                <div class="dashboard-metric-label">RPM Revenue</div>
+                                <div class="dashboard-metric-value green-val">$246,540</div>
+                                <span class="dashboard-metric-sublabel"><i class="fa fa-caret-up"></i> 18% vs prior year</span>
+                            </div>
+                            <div class="dashboard-metric-box">
+                                <div class="dashboard-metric-label">CCM Revenue</div>
+                                <div class="dashboard-metric-value green-val">$184,320</div>
+                                <span class="dashboard-metric-sublabel"><i class="fa fa-caret-up"></i> 14% vs prior year</span>
+                            </div>
+                            <div class="dashboard-metric-box">
+                                <div class="dashboard-metric-label">Total Patients</div>
+                                <div class="dashboard-metric-value green-val">1,248</div>
+                                <span class="dashboard-metric-sublabel"><i class="fa fa-caret-up"></i> 23% vs prior year</span>
+                            </div>
+                            <div class="dashboard-metric-box">
+                                <div class="dashboard-metric-label">Care Programs</div>
+                                <div class="dashboard-metric-value">6</div>
+                                <span class="text-muted" style="font-size: 10px; font-weight:600; display:block; margin-top:2px;">Active Programs</span>
+                            </div>
+                        </div>
+                        <div class="dashboard-chart-row">
+                            <div class="chart-box">
+                                <div class="chart-box-title">Revenue Over Time</div>
+                                <!-- CSS SVG Line Chart Mock -->
+                                <svg viewBox="0 0 200 60" width="100%" height="60px">
+                                    <defs>
+                                        <linearGradient id="gradient-chart" x1="0%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" stop-color="#005dab" stop-opacity="0.3"></stop>
+                                            <stop offset="100%" stop-color="#005dab" stop-opacity="0"></stop>
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M 0 50 Q 20 40 40 45 T 80 20 T 120 30 T 160 10 T 200 5 L 200 60 L 0 60 Z" fill="url(#gradient-chart)"></path>
+                                    <path d="M 0 50 Q 20 40 40 45 T 80 20 T 120 30 T 160 10 T 200 5" fill="none" stroke="#005dab" stroke-width="2.5"></path>
+                                    <circle cx="80" cy="20" r="3" fill="#005dab"></circle>
+                                    <circle cx="160" cy="10" r="3" fill="#005dab"></circle>
+                                </svg>
+                                <div class="d-flex justify-content-between text-muted mt-2" style="font-size: 8px;">
+                                    <span>Jan</span><span>Mar</span><span>Jun</span><span>Sep</span><span>Dec</span>
+                                </div>
+                            </div>
+                            <div class="chart-box">
+                                <div class="chart-box-title">Revenue by Program</div>
+                                <div class="donut-visual-container">
+                                    <div class="donut-chart-circle"></div>
+                                    <ul class="donut-legend">
+                                        <li><span class="legend-color" style="background-color: #005dab;"></span> RPM (45%)</li>
+                                        <li><span class="legend-color" style="background-color: #10b981;"></span> CCM (30%)</li>
+                                        <li><span class="legend-color" style="background-color: #a855f7;"></span> PCM (15%)</li>
+                                        <li><span class="legend-color" style="background-color: #f59e0b;"></span> TCM (10%)</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 12: COMMON USE CASES -->
+    <section class="rhtp-section">
+        <div class="container">
+            <div class="text-center mb-5">
+                <span class="rhtp-tag">BUILT FOR THE CARE YOU DELIVER</span>
+                <h2 class="rhtp-heading-2 pt-0">Common Use Cases</h2>
+            </div>
+            
+            <div class="uc-grid">
+                <div class="uc-card">
+                    <div class="uc-circle-icon"><i class="fa fa-2x fa-fw fa-heart"></i></div>
+                    <h6>Chronic Care Management</h6>
+                </div>
+                <div class="uc-card">
+                    <div class="uc-circle-icon"><i class="fa fa-2x fa-fw fa-heartbeat"></i></div>
+                    <h6>Hypertension monitoring</h6>
+                </div>
+                <div class="uc-card">
+                    <div class="uc-circle-icon"><i class="fa fa-2x fa-fw fa-tint"></i></div>
+                    <h6>Diabetes care programs</h6>
+                </div>
+                <div class="uc-card">
+                    <div class="uc-circle-icon"><i class="fa fa-2x fa-fw fa-check-square-o"></i></div>
+                    <h6>Post-discharge follow-up</h6>
+                </div>
+                <div class="uc-card">
+                    <div class="uc-circle-icon"><i class="fa fa-2x fa-fw fa-users"></i></div>
+                    <h6>High-risk patient tracking</h6>
+                </div>
+                <div class="uc-card">
+                    <div class="uc-circle-icon"><i class="fa fa-2x fa-fw fa-shield"></i></div>
+                    <h6>Preventive care (AWV, screenings)</h6>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 13: WHO WE WORK WITH -->
+    <section class="rhtp-section rhtp-section-bg">
+        <div class="container">
+            <div class="text-center mb-5">
+                <span class="rhtp-tag">TRUSTED BY RURAL HEALTHCARE ORGANIZATIONS</span>
+                <h2 class="rhtp-heading-2 pt-0">Who We Work With</h2>
+            </div>
+            
+            <div class="www-container">
+                <div class="www-row www-row-4">
+                    <div class="www-card">
+                        <div class="www-icon-box">
+                            <img src="{{ asset('assets/images/rural-health/Rural Health Clinics.svg') }}" alt="RHCs">
+                        </div>
+                        <h5>Rural Health Clinics (RHCs)</h5>
+                    </div>
+                    <div class="www-card">
+                        <div class="www-icon-box">
+                            <img src="{{ asset('assets/images/rural-health/Critical Access Hospital.svg') }}" alt="CAHs">
+                        </div>
+                        <h5>Critical Access Hospitals (CAHs)</h5>
+                    </div>
+                    <div class="www-card">
+                        <div class="www-icon-box">
+                            <img src="{{ asset('assets/images/rural-health/FQHCs Group of People.svg') }}" alt="FQHCs">
+                        </div>
+                        <h5>FQHCs</h5>
+                    </div>
+                    <div class="www-card">
+                        <div class="www-icon-box">
+                            <img src="{{ asset('assets/images/rural-health/Community Health.svg') }}" alt="Community Health Centers">
+                        </div>
+                        <h5>Community Health Centers</h5>
+                    </div>
+                </div>
+                <div class="www-row www-row-3 mt-4">
+                    <div class="www-card">
+                        <div class="www-icon-box">
+                            <img src="{{ asset('assets/images/rural-health/Independent Primary care.svg') }}" alt="Independent Primary Care Practices">
+                        </div>
+                        <h5>Independent Primary Care Practices</h5>
+                    </div>
+                    <div class="www-card">
+                        <div class="www-icon-box">
+                            <img src="{{ asset('assets/images/rural-health/ACOs Connected Network.svg') }}" alt="ACOs">
+                        </div>
+                        <h5>ACOs</h5>
+                    </div>
+                    <div class="www-card">
+                        <div class="www-icon-box">
+                            <img src="{{ asset('assets/images/rural-health/Value Based Care Organisation (1).svg') }}" alt="Value-Based Care Organizations">
+                        </div>
+                        <h5>Value-Based Care Organizations</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 14: READY TO IMPROVE RURAL CARE DELIVERY? BANNER -->
+    <section class="rhtp-section pt-0">
+        <div class="container">
+            <div class="ready-banner">
+                <div class="row align-items-center">
+                    <div class="col-lg-7 text-left mb-4 mb-lg-0">
+                        <h2>Ready to Improve <br>Rural Care Delivery?</h2>
+                        <p>See how Advaa Health helps your team stay connected with patients, manage chronic care programs, and improve outcomes across rural communities.</p>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="ready-action-card-stacked">
+                            <a href="#request-demo-anchor" class="btn-ready-white">
+                                <span class="d-flex align-items-center">
+                                    <span class="ready-circle-icon"><i class="fa fa-calendar"></i></span>
+                                    <span>Request Demo</span>
+                                </span>
+                                <i class="fa fa-angle-right" style="font-size: 18px;"></i>
+                            </a>
+                            <a href="{{ route('contactus') }}" class="btn-ready-outline">
+                                <span class="d-flex align-items-center">
+                                    <span class="ready-circle-icon"><i class="fa fa-user"></i></span>
+                                    <span>Speak with Expert</span>
+                                </span>
+                                <i class="fa fa-angle-right" style="font-size: 18px;"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<script>
+    // AJAX Form Handling for Demo Request
+    $(document).ready(function() {
+        $('#rhtp-demo-form').on('submit', function(e) {
+            e.preventDefault();
+            
+            const fullname = $('#full_name').val().trim();
+            const email = $('#work_email').val().trim();
+            const company = $('#company_org').val().trim();
+            const phone = $('#phone_no').val().trim();
+            const needs = $('#org_needs').val().trim();
+            
+            // Combine inputs for existing /ajaxcontactrequest validation structure
+            const message = "Rural Health Demo Request Form. Company: " + company + ", Message: " + needs;
+            
+            const alertBox = $('#demo-form-alert');
+            alertBox.addClass('d-none').removeClass('alert-danger alert-success');
+            
+            const submitBtn = $('#btn-submit-demo');
+            submitBtn.prop('disabled', true).text('Submitting...');
+            
+            $.ajax({
+                type: 'POST',
+                url: "{{ route('ajaxcontactrequest') }}",
+                data: {
+                    _token: "{{ csrf_token() }}",
+                    fullname: fullname,
+                    email: email,
+                    phoneno: phone,
+                    message: message
+                },
+                dataType: 'json',
+                success: function(response) {
+                    submitBtn.prop('disabled', false).text('Request a Demo');
+                    if (response.errors) {
+                        alertBox.removeClass('d-none').addClass('alert-danger').html(response.errors);
+                    } else if (response.success) {
+                        alertBox.removeClass('d-none').addClass('alert-success').html("Your request was submitted successfully! Redirecting...");
+                        setTimeout(function() {
+                            window.location.href = response.redirecturl || "{{ route('thankyou') }}";
+                        }, 1500);
+                    }
+                },
+                error: function(xhr) {
+                    submitBtn.prop('disabled', false).text('Request a Demo');
+                    alertBox.removeClass('d-none').addClass('alert-danger').text("An error occurred. Please try again later.");
+                }
+            });
+        });
+    });
+</script>
+@endsection

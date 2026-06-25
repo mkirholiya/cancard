@@ -641,6 +641,16 @@ private function verifyRecaptcha($recaptchaResponse, $recaptchaSecret)
         return view('frontend.pages.industry');
     }
 
+    public function ruralhealth()
+    {
+        return view('frontend.pages.ruralhealth');
+    }
+
+    public function ruralhealthimage()
+    {
+        return view('frontend.pages.ruralhealthimage');
+    }
+
     /**
      * E-store search: each whitespace-separated term must match product name, tags, or SKU (not descriptions).
      * Comma-separated tags in DB still match per-word searches.
