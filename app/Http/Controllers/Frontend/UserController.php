@@ -320,12 +320,15 @@ class UserController extends Controller
                 'posttitle' => $request->posttitle,
                 'email' => $request->email,
                 'password' => Hash::make(trim($request->password)),
-                'status' => '2', // pending by default (0=inactive, 1=active, 2=pending)
+                'status' => '1', // active by default since OTP is verified
                 'terms_check' => $request->terms_check ? 1 : 0,
                 'marketing_check' => $request->marketing_check ? 1 : 0,
                 'country_id' => $request->bill_country,
                 'province_id' => $request->bill_state,
             ]);
+
+            $user->email_verified_at = now();
+            $user->save();
 
             // Attach multiple applications to user
             if ($request->industry_type && is_array($request->industry_type)) {
@@ -408,8 +411,7 @@ class UserController extends Controller
             \Log::warning('Admin notification (new registration) failed: '.$ex->getMessage());
         }
 
-        // $successMessage = 'Registration successful. Once we approve you can login and check our products';
-        $successMessage = 'Thank you for submitting your registration request. You will receive a notification once your account has been approved by Cancard Admin team. We look forward to working with you!';
+        $successMessage = 'Registration successful! Your account is active and you can now log in.';
 
         if ($request->ajax()) {
             return response()->json(['success' => $successMessage]);
