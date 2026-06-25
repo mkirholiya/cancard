@@ -116,6 +116,8 @@ Route::get('/healthcaredemo', [IndexController::class, 'healthcaredemo'])->name(
 Route::view('/corporatedemo', 'frontend.pages.corporate')->name('corporate');
 Route::view('/financialdemo', 'frontend.pages.financial')->name('financial');
 Route::view('/governmentdemo', 'frontend.pages.government')->name('government');
+Route::get('/rural-health', [IndexController::class, 'ruralhealth'])->name('ruralhealth');
+Route::get('/rural-health-image', [IndexController::class, 'ruralhealthimage'])->name('ruralhealthimage');
 
 Route::prefix('blog')->group(function () {
     Route::get('/', [WebNewsController::class, 'blog'])->name('blog');

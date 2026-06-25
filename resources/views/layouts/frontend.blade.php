@@ -220,6 +220,12 @@
                     </li>
 
                     <li class="mb-2">
+                        <a href="{{ route('ruralhealth') }}" class="d-flex justify-content-between align-items-center py-2 font-weight-medium">
+                            Rural Health
+                        </a>
+                    </li>
+
+                    <li class="mb-2">
                         <a class="d-block py-2" href="{{ route('contactus') }}">
                             Contact Us
                         </a>
@@ -502,6 +508,10 @@
 
                     <li class="nav-item">
                         <a class="nav-link {{ Request::routeIs('store') ? 'menuactive' : '' }}" href="{{ route('store') }}">E-Store</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link {{ Request::routeIs('ruralhealth') ? 'menuactive' : '' }}" href="{{ route('ruralhealth') }}">Rural Health</a>
                     </li>
 
                     <li class="nav-item">
