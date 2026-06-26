@@ -742,7 +742,7 @@
 
                         <!-- Service Tickets Section -->
                         <a href="{{ route('service-ticket.index') }}" class="btn btn-primary btn-sm text-white header-service-tickets-btn">
-                            <i class="fa fa-headset mr-1"></i>
+                            <i class="fa fa-plus mr-1"></i>
                             Service Tickets
                         </a>
                     </div>
