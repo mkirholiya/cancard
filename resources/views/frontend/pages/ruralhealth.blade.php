@@ -8,19 +8,30 @@
 
 <style>
     .h4, h4 {
+        font-family: 'Jost', 'Inter', sans-serif;
         font-size: 24px !important;
+        font-weight: 600;
+        letter-spacing: -0.01em;
     }
     /* Styling System for Rural Health Landing Page */
     .rhtp-page {
-        font-family: 'Jost', 'Inter', sans-serif;
+        font-family: 'Inter', sans-serif;
         color: #0a2540;
         background-color: #fff;
         overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+    .rhtp-page h1, .rhtp-page h2, .rhtp-page h3, .rhtp-page h4, .rhtp-page h5, .rhtp-page h6,
+    .rhtp-page .hero-title, .rhtp-page .rhtp-heading-2 {
+        font-family: 'Jost', sans-serif;
+        font-weight: 700;
+        letter-spacing: -0.02em;
     }
     
     /* Layout Helpers & Common styles */
     .rhtp-section {
-        padding: 90px 0;
+        padding: 50px 0;
         position: relative;
     }
     .rhtp-section-bg {
@@ -30,11 +41,12 @@
         color: #005dab;
     }
     .rhtp-tag, .rhtp-subtitle {
-        font-size: 13px;
+        font-family: 'Inter', sans-serif;
+        font-size: 12px;
         font-weight: 700;
         text-transform: uppercase;
         color: #005dab;
-        letter-spacing: 1.5px;
+        letter-spacing: 0.08em;
         display: block;
         margin-bottom: 12px;
     }
@@ -42,15 +54,18 @@
         background-color: #eff6fe;
     }
     .rhtp-heading-2 {
-        font-weight: 600;
-        font-size: 38px;
-        line-height: 1.25;
+        font-family: 'Jost', sans-serif;
+        font-weight: 700;
+        font-size: 36px;
+        line-height: 1.2;
         color: #0a2540;
+        letter-spacing: -0.02em;
     }
     .rhtp-text {
-        font-size: 16.5px;
-        line-height: 1.7;
-        color: #4a607a;
+        font-family: 'Inter', sans-serif;
+        font-size: 16px;
+        line-height: 1.75;
+        color: #334155;
     }
     .divider-blue {
         width: 60px;
@@ -91,7 +106,7 @@
         font-weight: 600;
         font-size: 15px;
         padding: 13px 30px;
-        border-radius: 30px;
+        border-radius: 8px;
         border: 2px solid #005dab;
         display: inline-flex;
         align-items: center;
@@ -116,16 +131,18 @@
         position: relative;
     }
     .hero-title {
-        font-size: 40px;
-        font-weight: 600;
-        line-height: 1.2;
+        font-family: 'Jost', sans-serif;
+        font-size: 44px;
+        font-weight: 700;
+        line-height: 1.15;
         color: #0a2540;
-        letter-spacing: -0.5px;
+        letter-spacing: -0.03em;
     }
     .hero-subtitle {
-        font-size: 18px;
-        line-height: 1.6;
-        color: #4a607a;
+        font-family: 'Inter', sans-serif;
+        font-size: 17.5px;
+        line-height: 1.65;
+        color: #334155;
     }
     
     .hero-badge-tag {
@@ -211,17 +228,33 @@
         box-shadow: 0 10px 25px rgba(0, 93, 171, 0.08);
         border-color: rgba(0, 93, 171, 0.2);
     }
-    .feature-card img {
+    .rhtp-svg-icon {
+        stroke: #005dab;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+        display: inline-block;
+        vertical-align: middle;
+        transition: stroke 0.3s ease, transform 0.3s ease;
+    }
+    .feature-card img, .feature-card .rhtp-svg-icon {
         width: 55px;
         height: 55px;
         margin-bottom: 20px;
     }
+    .feature-card:hover .rhtp-svg-icon {
+        transform: scale(1.08);
+        stroke: #0a2540;
+    }
     .feature-card h5 {
-        font-size: 15px;
-        font-weight: 700;
+        font-family: 'Jost', sans-serif;
+        font-size: 16px;
+        font-weight: 600;
         color: #0a2540;
-        line-height: 1.4;
+        line-height: 1.45;
         margin: 0;
+        letter-spacing: -0.01em;
     }
     @media (max-width: 991px) {
         .feature-grid {
@@ -450,11 +483,13 @@
     .btn-action-primary {
         background-color: #005dab;
         color: #fff !important;
-        font-weight: 700;
-        font-size: 13.5px;
-        padding: 10px 20px;
+        font-weight: 600;
+        font-size: 15px;
+        padding: 13px 30px;
         border-radius: 8px;
         text-decoration: none !important;
+        display: inline-flex;
+        align-items: center;
         transition: all 0.3s ease;
     }
     .btn-action-primary:hover {
@@ -464,11 +499,13 @@
         background-color: transparent;
         color: #005dab !important;
         border: 2px solid #005dab;
-        font-weight: 700;
-        font-size: 13.5px;
-        padding: 8px 20px;
+        font-weight: 600;
+        font-size: 15px;
+        padding: 13px 30px;
         border-radius: 8px;
         text-decoration: none !important;
+        display: inline-flex;
+        align-items: center;
         transition: all 0.3s ease;
     }
     .btn-action-outline:hover {
@@ -533,22 +570,29 @@
         justify-content: center;
         margin: 0 auto 15px auto;
     }
-    .prog-icon-circle img {
+    .prog-icon-circle img, .prog-icon-circle .rhtp-svg-icon {
         width: 30px;
         height: 30px;
     }
+    .prog-card:hover .rhtp-svg-icon {
+        transform: scale(1.08);
+        stroke: #0a2540;
+    }
     .prog-card-code {
-        font-size: 18px;
-        font-weight: 600;
+        font-family: 'Jost', sans-serif;
+        font-size: 19px;
+        font-weight: 700;
         color: #0a2540;
         margin-top: 10px;
         margin-bottom: 4px;
+        letter-spacing: -0.01em;
     }
     .prog-card-name {
-        font-size: 11px;
+        font-family: 'Inter', sans-serif;
+        font-size: 11.5px;
         color: #64748b;
-        font-weight: 600;
-        line-height: 1.3;
+        font-weight: 500;
+        line-height: 1.35;
     }
 
     /* Section 7: Outcomes Columns */
@@ -762,17 +806,27 @@
         margin: 0 auto 15px auto;
         font-size: 20px;
     }
+    .vbc-icon-wrapper .rhtp-svg-icon {
+        width: 32px;
+        height: 32px;
+        stroke: currentColor;
+    }
+    .vbc-card:hover .rhtp-svg-icon {
+        transform: scale(1.1);
+    }
     .vbc-card.blue-card .vbc-icon-wrapper { background-color: #eff6ff; color: #3b82f6; }
     .vbc-card.green-card .vbc-icon-wrapper { background-color: #f0fdf4 !important; color: #22c55e; }
     .vbc-card.purple-card .vbc-icon-wrapper { background-color: #faf5ff; color: #a855f7; }
     .vbc-card.orange-card .vbc-icon-wrapper { background-color: #fff7ed; color: #f97316; }
     .vbc-card.teal-card .vbc-icon-wrapper { background-color: #f0fdfa; color: #14b8a6; }
     .vbc-card h5 {
-        font-size: 14px;
-        font-weight: 700;
+        font-family: 'Jost', sans-serif;
+        font-size: 15px;
+        font-weight: 600;
         color: #0a2540;
         margin: 0;
-        line-height: 1.4;
+        line-height: 1.45;
+        letter-spacing: -0.01em;
     }
 
     /* Section 11: Improve Financial Stability Dashboard container */
@@ -956,6 +1010,14 @@
         margin: 0 auto 15px auto;
         font-size: 20px;
     }
+    .uc-circle-icon .rhtp-svg-icon {
+        width: 32px;
+        height: 32px;
+        stroke: currentColor;
+    }
+    .uc-card:hover .rhtp-svg-icon {
+        transform: scale(1.1);
+    }
     .uc-card:nth-child(1) .uc-circle-icon { background-color: #fef2f2; color: #ef4444; }
     .uc-card:nth-child(2) .uc-circle-icon { background-color: #faf5ff; color: #a855f7; }
     .uc-card:nth-child(3) .uc-circle-icon { background-color: #eff6ff; color: #3b82f6; }
@@ -963,11 +1025,13 @@
     .uc-card:nth-child(5) .uc-circle-icon { background-color: #fff7ed; color: #f97316; }
     .uc-card:nth-child(6) .uc-circle-icon { background-color: #f0fdfa; color: #14b8a6; }
     .uc-card h6 {
-        font-size: 13.5px;
-        font-weight: 700;
+        font-family: 'Jost', sans-serif;
+        font-size: 14.5px;
+        font-weight: 600;
         color: #0a2540;
         margin: 0;
-        line-height: 1.4;
+        line-height: 1.45;
+        letter-spacing: -0.01em;
     }
 
     /* Section 13: Who We Work With Two-Row Grid */
@@ -1007,16 +1071,25 @@
         align-items: center;
         justify-content: center;
     }
-    .www-icon-box img {
-        width: 70px;
-        height: 70px;
+    .www-icon-box img, .www-icon-box .rhtp-svg-icon {
+        width: 44px;
+        height: 44px;
     }
-    .www-card h6 {
-        font-size: 13.5px;
-        font-weight: 700;
+    .www-icon-box .rhtp-svg-icon {
+        stroke: #2563eb;
+    }
+    .www-card:hover .rhtp-svg-icon {
+        transform: scale(1.08);
+        stroke: #005dab;
+    }
+    .www-card h5, .www-card h6 {
+        font-family: 'Jost', sans-serif;
+        font-size: 15px;
+        font-weight: 600;
         color: #0a2540;
         margin: 0;
         line-height: 1.4;
+        letter-spacing: -0.01em;
     }
 
     /* Section 14: Ready to Improve Blue Banner */
@@ -1027,10 +1100,12 @@
         color: #fff;
     }
     .ready-banner h2 {
-        font-weight: 600;
+        font-family: 'Jost', sans-serif;
+        font-weight: 700;
         font-size: 38px;
         color: #fff;
         line-height: 1.2;
+        letter-spacing: -0.02em;
     }
     .ready-banner p {
         font-size: 16px;
@@ -1051,9 +1126,9 @@
         background-color: #fff;
         color: #005dab !important;
         font-weight: 700;
-        font-size: 16px;
-        padding: 16px 25px;
-        border-radius: 12px;
+        font-size: 15px;
+        padding: 13px 30px;
+        border-radius: 8px;
         border: none;
         display: flex;
         align-items: center;
@@ -1072,9 +1147,9 @@
         background-color: transparent;
         color: #fff !important;
         font-weight: 700;
-        font-size: 16px;
-        padding: 16px 25px;
-        border-radius: 12px;
+        font-size: 15px;
+        padding: 13px 30px;
+        border-radius: 8px;
         border: 2px solid #fff;
         display: flex;
         align-items: center;
@@ -1117,15 +1192,15 @@
         <div class="container">
             <div class="row">
                 <div class="col-lg-7 col-md-12 mb-5 mt-5 pt-2 mb-lg-0 text-left">
-                    <span class="hero-badge-tag">RURAL HEALTH TRANSFORMATION PROGRAM</span>
-                    <div class="hero-badge-line"></div>
+                    <!-- <span class="hero-badge-tag">RURAL HEALTH TRANSFORMATION PROGRAM</span>
+                    <div class="hero-badge-line"></div> -->
                     <h1 class="hero-title">Remote Patient Monitoring & Care Management Platform for <span class="text-blue">Rural Health Transformation Program</span></h1>
                     <p class="hero-subtitle mt-4">Unify RPM, CCM, and care coordination workflows to improve rural healthcare delivery, increase Medicare care management revenue, and strengthen patient outcomes across underserved communities.</p>
                     <hr>
                     <p class="font-weight-bold mt-4" style="font-size: 16px; color: #0a2540;">Built for RHCs, CAHs, FQHCs, ACOs, and primary care networks.</p>
                     <a href="#request-demo-anchor" class="btn-rhtp-primary mt-3">
                         Request a Demo
-                        <svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 ml-2">
+                        <svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="size-6 ml-2" style="display: inline-block; vertical-align: middle;">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
                         </svg>
                     </a>
@@ -1157,9 +1232,9 @@
                                 <label for="org_needs">Msg:</label>
                                 <textarea id="org_needs" class="form-control" rows="4" placeholder="Tell us how we can help you..." required></textarea>
                             </div>
-                            <button type="submit" class="btn-rhtp-primary w-100 py-2 mt-3 justify-content-center" id="btn-submit-demo" style="border-radius: 8px;">Request a Demo</button>
+                            <button type="submit" class="btn-rhtp-primary w-100 mt-3 justify-content-center" id="btn-submit-demo" style="border-radius: 8px;">Request a Demo</button>
                             <p class="text-center mt-3 mb-0" style="font-size: 14px; color: #cbd5e1;">
-                                <svg width="16" height="16" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                <svg width="16" height="16" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="size-6" style="display: inline-block; vertical-align: middle;">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
                                 </svg>
 
@@ -1190,23 +1265,49 @@
                 <div class="col-lg-6">
                     <div class="feature-grid">
                         <div class="feature-card col-span-2 bg-blue-50">
-                            <img src="{{ asset('assets/images/rural-health/RHTP Icons set 1_RPM.svg') }}" alt="RPM">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                                <rect width="20" height="14" x="2" y="3" rx="2"/>
+                                <line x1="8" x2="16" y1="21" y2="21"/>
+                                <line x1="12" x2="12" y1="17" y2="21"/>
+                                <path d="M17 9h-2l-2 4-2-6-2 4H7"/>
+                            </svg>
                             <h5>Remote Patient Monitoring (RPM)</h5>
                         </div>
                         <div class="feature-card col-span-2 bg-blue-50">
-                            <img src="{{ asset('assets/images/rural-health/RHTP Icons set 1_Chronic Care-01.svg') }}" alt="CCM">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                                <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
+                                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                                <path d="M12 11h4"/>
+                                <path d="M12 16h4"/>
+                                <path d="M8 11h.01"/>
+                                <path d="M8 16h.01"/>
+                            </svg>
                             <h5>Chronic Care Management (CCM)</h5>
                         </div>
                         <div class="feature-card col-span-2 bg-blue-50">
-                            <img src="{{ asset('assets/images/rural-health/RHTP Icons set 1_Care Coordination.svg') }}" alt="Care Coordination">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                                <circle cx="18" cy="5" r="3"/>
+                                <circle cx="6" cy="12" r="3"/>
+                                <circle cx="18" cy="19" r="3"/>
+                                <path d="M9 13.5l6.5 3.5"/>
+                                <path d="M9 10.5l6.5-3.5"/>
+                            </svg>
                             <h5>Care coordination workflows</h5>
                         </div>
                         <div class="feature-card col-span-3 bg-blue-50">
-                            <img src="{{ asset('assets/images/rural-health/RHTP Icons set 1-04.svg') }}" alt="Patient Engagement">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                                <path d="M12 7c-1.3-1.2-3.3-1.2-4.5 0-1.2 1.2-1.2 3.3 0 4.5L12 16l4.5-4.5c1.2-1.2 1.2-3.3 0-4.5-1.2-1.2-3.2-1.2-4.5 0z"/>
+                            </svg>
                             <h5>Patient engagement between visits</h5>
                         </div>
                         <div class="feature-card col-span-3 bg-blue-50">
-                            <img src="{{ asset('assets/images/rural-health/RHTP Icons set 1_Population health tracking.svg') }}" alt="Population Health">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                                <circle cx="9" cy="7" r="4"/>
+                                <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                            </svg>
                             <h5>Population health tracking</h5>
                         </div>
                     </div>
@@ -1315,25 +1416,18 @@
                 <div class="bar-cta-content">
                     <div class="d-flex align-items-center text-left">
                         <div class="bar-cta-icon-wrapper">
-                            <svg width="90" height="90" xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
-                                <rect x="12" y="16" width="40" height="36" rx="4"
-                                    stroke="#2563EB" stroke-width="3"/>
-
-                                <line x1="12" y1="26" x2="52" y2="26"
-                                    stroke="#2563EB" stroke-width="3"/>
-
-                                <line x1="22" y1="10" x2="22" y2="20"
-                                    stroke="#2563EB" stroke-width="3" stroke-linecap="round"/>
-
-                                <line x1="42" y1="10" x2="42" y2="20"
-                                    stroke="#2563EB" stroke-width="3" stroke-linecap="round"/>
-
-                                <circle cx="27" cy="35" r="2" fill="#2563EB"/>
-                                <circle cx="37" cy="35" r="2" fill="#2563EB"/>
-                                <circle cx="27" cy="43" r="2" fill="#2563EB"/>
-                                <circle cx="37" cy="43" r="2" fill="#2563EB"/>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="width: 52px; height: 52px;">
+                                <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                                <line x1="16" x2="16" y1="2" y2="6"/>
+                                <line x1="8" x2="8" y1="2" y2="6"/>
+                                <line x1="3" x2="21" y1="10" y2="10"/>
+                                <path d="M8 14h.01"/>
+                                <path d="M12 14h.01"/>
+                                <path d="M16 14h.01"/>
+                                <path d="M8 18h.01"/>
+                                <path d="M12 18h.01"/>
+                                <path d="M16 18h.01"/>
                             </svg>
-
                         </div>
                         <div>
                             <h3>See how this fits your organization</h3>
@@ -1341,9 +1435,9 @@
                         </div>
                     </div>
                     <div class="bar-cta-btn-wrapper">
-                        <a href="#request-demo-anchor" class="btn-rhtp-primary h4 px-4">
+                        <a href="#request-demo-anchor" class="btn-rhtp-primary">
                             Request Demo
-                            <svg width="30" height="30" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 ml-3">
+                            <svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="size-6 ml-2" style="display: inline-block; vertical-align: middle;">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"></path>
                             </svg>
                         </a>
@@ -1426,35 +1520,58 @@
                     <div class="prog-grid">
                         <div class="prog-card">
                             <div class="prog-icon-circle">
-                                <img src="{{ asset('assets/images/rural-health/RHTP Icons set 1_RPM.svg') }}" alt="RPM">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                                    <rect width="20" height="14" x="2" y="3" rx="2"/>
+                                    <line x1="8" x2="16" y1="21" y2="21"/>
+                                    <line x1="12" x2="12" y1="17" y2="21"/>
+                                    <path d="M17 9h-2l-2 4-2-6-2 4H7"/>
+                                </svg>
                             </div>
                             <div class="prog-card-code">RPM</div>
                             <div class="prog-card-name">Remote Patient Monitoring</div>
                         </div>
                         <div class="prog-card">
                             <div class="prog-icon-circle">
-                                <img src="{{ asset('assets/images/rural-health/RHTP Icons set 1_Chronic Care-01.svg') }}" alt="CCM">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                                    <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
+                                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                                    <path d="M12 11h4"/>
+                                    <path d="M12 16h4"/>
+                                    <path d="M8 11h.01"/>
+                                    <path d="M8 16h.01"/>
+                                </svg>
                             </div>
                             <div class="prog-card-code">CCM</div>
                             <div class="prog-card-name">Chronic Care Management</div>
                         </div>
                         <div class="prog-card">
                             <div class="prog-icon-circle">
-                                <img src="{{ asset('assets/images/rural-health/RHTP Icons set 1_Chronic Care-06.svg') }}" alt="PCM">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                                    <path d="M7 11h2.5l1.5-3 2 6 1.5-3h2.5"/>
+                                </svg>
                             </div>
                             <div class="prog-card-code">PCM</div>
                             <div class="prog-card-name">Principal Care Management</div>
                         </div>
                         <div class="prog-card">
                             <div class="prog-icon-circle">
-                                <img src="{{ asset('assets/images/rural-health/RHTP Icons set 1-04.svg') }}" alt="TCM">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                                    <polyline points="9 22 9 12 15 12 15 22"/>
+                                    <path d="M12 5v14"/>
+                                    <path d="M5 12h14"/>
+                                </svg>
                             </div>
                             <div class="prog-card-code">TCM</div>
                             <div class="prog-card-name">Transitional Care Management</div>
                         </div>
                         <div class="prog-card">
                             <div class="prog-icon-circle">
-                                <img src="{{ asset('assets/images/rural-health/RHTP Icons set 1-11.svg') }}" alt="AWV">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                    <path d="m9 11 2 2 4-4"/>
+                                </svg>
                             </div>
                             <div class="prog-card-code">AWV</div>
                             <div class="prog-card-name">Annual Wellness Visits</div>
@@ -1534,13 +1651,21 @@
                 <div class="row align-items-center">
                     <div class="col-lg-7 d-flex text-left mb-4 mb-lg-0">
                         <div class="bar-cta-icon-wrapper" style="width: 115px; height: 115px; font-size: 28px;">
-                            <svg width="80" height="80" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" class="size-6">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 15.75V18m-7.5-6.75h.008v.008H8.25v-.008Zm0 2.25h.008v.008H8.25V13.5Zm0 2.25h.008v.008H8.25v-.008Zm0 2.25h.008v.008H8.25V18Zm2.498-6.75h.007v.008h-.007v-.008Zm0 2.25h.007v.008h-.007V13.5Zm0 2.25h.007v.008h-.007v-.008Zm0 2.25h.007v.008h-.007V18Zm2.504-6.75h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V13.5Zm0 2.25h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V18Zm2.498-6.75h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V13.5ZM8.25 6h7.5v2.25h-7.5V6ZM12 2.25c-1.892 0-3.758.11-5.593.322C5.307 2.7 4.5 3.65 4.5 4.757V19.5a2.25 2.25 0 0 0 2.25 2.25h10.5a2.25 2.25 0 0 0 2.25-2.25V4.757c0-1.108-.806-2.057-1.907-2.185A48.507 48.507 0 0 0 12 2.25Z" />
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="width: 50px; height: 50px;">
+                                <rect width="16" height="20" x="4" y="2" rx="2" ry="2"/>
+                                <line x1="8" x2="16" y1="6" y2="6"/>
+                                <line x1="16" x2="16" y1="14" y2="18"/>
+                                <path d="M16 10h.01"/>
+                                <path d="M12 10h.01"/>
+                                <path d="M8 10h.01"/>
+                                <path d="M12 14h.01"/>
+                                <path d="M8 14h.01"/>
+                                <path d="M12 18h.01"/>
+                                <path d="M8 18h.01"/>
                             </svg>
-
                         </div>
                         <div style="border-right: solid 1px #cbd5e1;">
-                            <h3 style="font-weight: 600; font-size: 26px;">👉 Estimate your RPM / CCM <br>revenue potential</h3>
+                            <h3 style="font-weight: 600; font-size: 26px;">Estimate your RPM / CCM <br>revenue potential</h3>
                             <p style="font-size: 15px;">See how much your organization could earn with better patient monitoring and care management.</p>
                         </div>
                     </div>
@@ -1588,7 +1713,7 @@
                     
                     <div class="d-flex flex-column gap-3 mt-4" style="max-width: 420px;">
                         <a href="#request-demo-anchor" class="btn-rhtp-primary w-100 mb-2">See Integration in Your Workflow <i class="fa fa-angle-right ml-auto"></i></a>
-                        <a href="#request-demo-anchor" class="text-left btn-rhtp-outline w-100 px-3 py-2 rounded-lg" style="text-align:left;border-width: 1px;"><i class="fa fa-calendar-check-o mr-2"></i> Integration Demo / Technical Overview Call</a>
+                        <a href="#request-demo-anchor" class="text-left btn-rhtp-outline w-100" style="text-align:left; border-width: 2px;"><i class="fa fa-calendar-check-o mr-2"></i> Integration Demo / Technical Overview Call</a>
                     </div>
                 </div>
                 <div class="col-lg-6">
@@ -1603,28 +1728,57 @@
         <div class="container">
             <div class="text-center mb-5">
                 <span class="rhtp-tag">IMPROVE QUALITY. CLOSE GAPS. BETTER OUTCOMES.</span>
-                <h2 class="rhtp-heading-2 text-center">Support Value-Based Care</h2>
+                <h2 class="rhtp-heading-2 pt-0 text-center">Support Value-Based Care</h2>
             </div>
             
             <div class="vbc-grid">
                 <div class="vbc-card blue-card">
-                    <div class="vbc-icon-wrapper"><i class="fa fa-2x fa-fw fa-user-circle"></i></div>
+                    <div class="vbc-icon-wrapper">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                            <circle cx="12" cy="12" r="10"/>
+                            <circle cx="12" cy="10" r="3"/>
+                            <path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/>
+                        </svg>
+                    </div>
                     <h5>Identify high-risk patients early</h5>
                 </div>
                 <div class="vbc-card green-card">
-                    <div class="vbc-icon-wrapper"><i class="fa fa-2x fa-fw fa-shield"></i></div>
+                    <div class="vbc-icon-wrapper">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </div>
                     <h5>Improve preventive care visits</h5>
                 </div>
                 <div class="vbc-card purple-card">
-                    <div class="vbc-icon-wrapper"><i class="fa fa-2x fa-fw fa-bullseye"></i></div>
+                    <div class="vbc-icon-wrapper">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                            <circle cx="12" cy="12" r="10"/>
+                            <circle cx="12" cy="12" r="6"/>
+                            <circle cx="12" cy="12" r="2"/>
+                        </svg>
+                    </div>
                     <h5>Close gaps in care</h5>
                 </div>
                 <div class="vbc-card orange-card">
-                    <div class="vbc-icon-wrapper"><i class="fa fa-2x fa-fw fa-bar-chart"></i></div>
+                    <div class="vbc-icon-wrapper">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                            <line x1="18" y1="20" x2="18" y2="10"/>
+                            <line x1="12" y1="20" x2="12" y2="4"/>
+                            <line x1="6" y1="20" x2="6" y2="14"/>
+                        </svg>
+                    </div>
                     <h5>Track quality metrics</h5>
                 </div>
                 <div class="vbc-card teal-card">
-                    <div class="vbc-icon-wrapper"><i class="fa fa-2x fa-fw fa-users"></i></div>
+                    <div class="vbc-icon-wrapper">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    </div>
                     <h5>Improve care coordination</h5>
                 </div>
             </div>
@@ -1676,7 +1830,7 @@
                             <div class="chart-box">
                                 <div class="chart-box-title">Revenue Over Time</div>
                                 <!-- CSS SVG Line Chart Mock -->
-                                <svg viewBox="0 0 200 60" width="100%" height="60px">
+                                <svg viewBox="0 0 200 60" width="100%" height="180px">
                                     <defs>
                                         <linearGradient id="gradient-chart" x1="0%" y1="0%" x2="0%" y2="100%">
                                             <stop offset="0%" stop-color="#005dab" stop-opacity="0.3"></stop>
@@ -1721,27 +1875,57 @@
             
             <div class="uc-grid">
                 <div class="uc-card">
-                    <div class="uc-circle-icon"><i class="fa fa-2x fa-fw fa-heart"></i></div>
+                    <div class="uc-circle-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                        </svg>
+                    </div>
                     <h6>Chronic Care Management</h6>
                 </div>
                 <div class="uc-card">
-                    <div class="uc-circle-icon"><i class="fa fa-2x fa-fw fa-heartbeat"></i></div>
+                    <div class="uc-circle-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                            <path d="M7 11h2.5l1.5-3 2 6 1.5-3h2.5"/>
+                        </svg>
+                    </div>
                     <h6>Hypertension monitoring</h6>
                 </div>
                 <div class="uc-card">
-                    <div class="uc-circle-icon"><i class="fa fa-2x fa-fw fa-tint"></i></div>
+                    <div class="uc-circle-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                            <path d="M12 22a7 7 0 0 0 7-7c0-4.3-7-13-7-13s-7 8.7-7 13a7 7 0 0 0 7 7z"/>
+                        </svg>
+                    </div>
                     <h6>Diabetes care programs</h6>
                 </div>
                 <div class="uc-card">
-                    <div class="uc-circle-icon"><i class="fa fa-2x fa-fw fa-check-square-o"></i></div>
+                    <div class="uc-circle-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                            <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+                            <path d="m9 12 2 2 4-4"/>
+                        </svg>
+                    </div>
                     <h6>Post-discharge follow-up</h6>
                 </div>
                 <div class="uc-card">
-                    <div class="uc-circle-icon"><i class="fa fa-2x fa-fw fa-users"></i></div>
+                    <div class="uc-circle-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <line x1="19" y1="8" x2="19" y2="12"/>
+                            <line x1="19" y1="16" x2="19.01" y2="16"/>
+                        </svg>
+                    </div>
                     <h6>High-risk patient tracking</h6>
                 </div>
                 <div class="uc-card">
-                    <div class="uc-circle-icon"><i class="fa fa-2x fa-fw fa-shield"></i></div>
+                    <div class="uc-circle-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <path d="m9 11 2 2 4-4"/>
+                        </svg>
+                    </div>
                     <h6>Preventive care (AWV, screenings)</h6>
                 </div>
             </div>
@@ -1760,25 +1944,44 @@
                 <div class="www-row www-row-4">
                     <div class="www-card">
                         <div class="www-icon-box">
-                            <img src="{{ asset('assets/images/rural-health/Rural Health Clinics.svg') }}" alt="RHCs">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                                <line x1="12" y1="9" x2="12" y2="15"/>
+                                <line x1="9" y1="12" x2="15" y2="12"/>
+                            </svg>
                         </div>
                         <h5>Rural Health Clinics (RHCs)</h5>
                     </div>
                     <div class="www-card">
                         <div class="www-icon-box">
-                            <img src="{{ asset('assets/images/rural-health/Critical Access Hospital.svg') }}" alt="CAHs">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                                <path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16"/>
+                                <path d="M3 21h18"/>
+                                <line x1="12" y1="9" x2="12" y2="15"/>
+                                <line x1="10" y1="12" x2="14" y2="12"/>
+                            </svg>
                         </div>
                         <h5>Critical Access Hospitals (CAHs)</h5>
                     </div>
                     <div class="www-card">
                         <div class="www-icon-box">
-                            <img src="{{ asset('assets/images/rural-health/FQHCs Group of People.svg') }}" alt="FQHCs">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                <circle cx="9" cy="7" r="4"/>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                            </svg>
                         </div>
                         <h5>FQHCs</h5>
                     </div>
                     <div class="www-card">
                         <div class="www-icon-box">
-                            <img src="{{ asset('assets/images/rural-health/Community Health.svg') }}" alt="Community Health Centers">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                                <rect width="20" height="12" x="2" y="10" rx="2"/>
+                                <path d="M6 10V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v6"/>
+                                <path d="M10 6h4"/>
+                                <path d="M12 4v4"/>
+                            </svg>
                         </div>
                         <h5>Community Health Centers</h5>
                     </div>
@@ -1786,19 +1989,35 @@
                 <div class="www-row www-row-3 mt-4">
                     <div class="www-card">
                         <div class="www-icon-box">
-                            <img src="{{ asset('assets/images/rural-health/Independent Primary care.svg') }}" alt="Independent Primary Care Practices">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                            </svg>
                         </div>
                         <h5>Independent Primary Care Practices</h5>
                     </div>
                     <div class="www-card">
                         <div class="www-icon-box">
-                            <img src="{{ asset('assets/images/rural-health/ACOs Connected Network.svg') }}" alt="ACOs">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                                <circle cx="12" cy="12" r="3"/>
+                                <circle cx="19" cy="5" r="3"/>
+                                <circle cx="5" cy="5" r="3"/>
+                                <circle cx="5" cy="19" r="3"/>
+                                <circle cx="19" cy="19" r="3"/>
+                                <line x1="7.12" y1="7.12" x2="9.88" y2="9.88"/>
+                                <line x1="14.12" y1="9.88" x2="16.88" y2="7.12"/>
+                                <line x1="7.12" y1="16.88" x2="9.88" y2="14.12"/>
+                                <line x1="14.12" y1="14.12" x2="16.88" y2="16.88"/>
+                            </svg>
                         </div>
                         <h5>ACOs</h5>
                     </div>
                     <div class="www-card">
                         <div class="www-icon-box">
-                            <img src="{{ asset('assets/images/rural-health/Value Based Care Organisation (1).svg') }}" alt="Value-Based Care Organizations">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="rhtp-svg-icon">
+                                <circle cx="12" cy="8" r="7"/>
+                                <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>
+                            </svg>
                         </div>
                         <h5>Value-Based Care Organizations</h5>
                     </div>

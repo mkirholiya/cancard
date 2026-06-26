@@ -1,12 +1,12 @@
 {
-    "/js/app.js": "/js/app.js?id=f91e3b9a764a9a38ee72",
-    "/js/script.js": "/js/script.js?id=66cc98afe114c7ecbebb",
-    "/css/currency.css": "/css/currency.css?id=583951e6aa9613c2f4f3",
-    "/css/custom.css": "/css/custom.css?id=ee6e56756782cf1faf23",
-    "/css/main.css": "/css/main.css?id=fa0d2839462a06f879bb",
-    "/css/homepage.css": "/css/homepage.css?id=78280621f274697dacf5",
-    "/css/app.css": "/css/app.css?id=68b329da9893e34099c7",
-    "/css/blog-main.css": "/css/blog-main.css?id=e3cd28aba7340a1b45ca",
-    "/css/admin-rbac-pages.css": "/css/admin-rbac-pages.css?id=b1353fd6a66a77dbf710",
-    "/css/subcategorydetailnew.css": "/css/subcategorydetailnew.css?id=2922ae57f671f2fee886"
+    "/js/app.js": "/js/app.js",
+    "/js/script.js": "/js/script.js",
+    "/css/currency.css": "/css/currency.css",
+    "/css/custom.css": "/css/custom.css",
+    "/css/main.css": "/css/main.css",
+    "/css/homepage.css": "/css/homepage.css",
+    "/css/app.css": "/css/app.css",
+    "/css/blog-main.css": "/css/blog-main.css",
+    "/css/admin-rbac-pages.css": "/css/admin-rbac-pages.css",
+    "/css/subcategorydetailnew.css": "/css/subcategorydetailnew.css"
 }
