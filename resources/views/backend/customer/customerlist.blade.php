@@ -3,161 +3,138 @@
 @section('admincontent')
 <div class="container-fluid">
 
-    {{-- ═══ SaaS Hero Card ═══════════════════════════════════════════════ --}}
-    <div class="row mb-0">
-        <div class="col-12">
-            <div class="card border-0 shadow-sm mb-0 overflow-hidden" style="border-radius:.75rem .75rem 0 0;">
-                {{-- Gradient Banner --}}
-                <div class="position-relative" style="background:#0958a3;padding:1.5rem 1.75rem 4.5rem;">
-
-                    {{-- Top bar: breadcrumb left, actions right --}}
-                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                        <nav aria-label="breadcrumb">
-                            <ol class="breadcrumb mb-0" style="--bs-breadcrumb-divider-color:rgba(255,255,255,.5);">
-                                <li class="breadcrumb-item text-white active" style="font-size:.82rem;">
-                                    <i class="mdi mdi-account-group-outline me-1"></i>Customers
-                                </li>
-                            </ol>
-                        </nav>
-
-                        @can('admin.customers.create')
-                        <div class="d-flex align-items-center gap-2">
-                            <a href="{{ route('addcustomer') }}"
-                               class="btn btn-sm text-white d-flex align-items-center gap-1"
-                               style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(4px);border-radius:.45rem;padding:.3rem .9rem;">
-                                <i class="mdi mdi-account-plus-outline font-size-15"></i>
-                                <span>Add Customer</span>
-                            </a>
-                        </div>
-                        @endcan
-                    </div>
-
-                    {{-- Title + Description row --}}
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="d-flex align-items-center justify-content-center rounded-circle border border-3 flex-shrink-0"
-                             style="width:4rem;height:4rem;background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.4)!important;color:#fff;font-size:1.5rem;font-weight:700;">
-                            <i class="mdi mdi-account-group"></i>
-                        </div>
-                        <div>
-                            <h4 class="mb-1 text-white fw-bold" style="font-size:1.4rem;letter-spacing:-.01em;">
-                                Customers
-                            </h4>
-                            <p class="text-white-50 mb-0" style="font-size:.85rem;">
-                                Manage and monitor all customer accounts.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Stats strip that overlaps the gradient --}}
-                <div class="px-4 pb-0" style="margin-top:-2.6rem; margin-bottom:1.5rem;">
-                    <div class="row g-3">
-                        <div class="col-6 col-sm-3">
-                            <div class="card border shadow-none mb-0" style="border-radius:.6rem;">
-                                <div class="card-body py-3 px-3">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="rounded d-inline-flex align-items-center justify-content-center flex-shrink-0"
-                                              style="width:2.2rem;height:2.2rem;background:rgba(80,86,232,.1);color:#5056e8;">
-                                            <i class="mdi mdi-account-group font-size-16"></i>
-                                        </span>
-                                        <div>
-                                            <div class="fw-bold font-size-16 lh-1" id="stat-total">—</div>
-                                            <div class="text-muted font-size-11 mt-1">Total</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-6 col-sm-3">
-                            <div class="card border shadow-none mb-0" style="border-radius:.6rem;">
-                                <div class="card-body py-3 px-3">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="rounded d-inline-flex align-items-center justify-content-center flex-shrink-0"
-                                              style="width:2.2rem;height:2.2rem;background:rgba(52,195,143,.12);color:#34c38f;">
-                                            <i class="mdi mdi-account-check font-size-16"></i>
-                                        </span>
-                                        <div>
-                                            <div class="fw-bold font-size-16 lh-1" id="stat-active">—</div>
-                                            <div class="text-muted font-size-11 mt-1">Active</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-6 col-sm-3">
-                            <div class="card border shadow-none mb-0" style="border-radius:.6rem;">
-                                <div class="card-body py-3 px-3">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="rounded d-inline-flex align-items-center justify-content-center flex-shrink-0"
-                                              style="width:2.2rem;height:2.2rem;background:rgba(241,180,76,.15);color:#f1b44c;">
-                                            <i class="mdi mdi-clock-outline font-size-16"></i>
-                                        </span>
-                                        <div>
-                                            <div class="fw-bold font-size-16 lh-1" id="stat-pending">—</div>
-                                            <div class="text-muted font-size-11 mt-1">Pending</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-6 col-sm-3">
-                            <div class="card border shadow-none mb-0" style="border-radius:.6rem;">
-                                <div class="card-body py-3 px-3">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="rounded d-inline-flex align-items-center justify-content-center flex-shrink-0"
-                                              style="width:2.2rem;height:2.2rem;background:rgba(244,106,106,.15);color:#f46a6a;">
-                                            <i class="mdi mdi-account-off font-size-16"></i>
-                                        </span>
-                                        <div>
-                                            <div class="fw-bold font-size-16 lh-1" id="stat-inactive">—</div>
-                                            <div class="text-muted font-size-11 mt-1">Inactive</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </div>
-
-    {{-- ─── Filter + Table Card ──────────────────────────────────────────── --}}
+    {{-- ═══ Unified Customer List Card ═══════════════════════════════════ --}}
     <div class="row">
         <div class="col-12">
-            <div class="card border shadow-sm" style="border-top:none;border-radius:0 0 .75rem .75rem;">
-                <div class="card-body p-0">
+            <div class="card border shadow-sm overflow-hidden" style="border-radius:.75rem; background: #ffffff;">
+                {{-- Clean White Banner --}}
+                <div class="position-relative border-bottom" style="padding:1.25rem 1.5rem;">
+                    
+                    {{-- Compact layout --}}
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        
+                        {{-- Left: Breadcrumb, Title & Add Button --}}
+                        <div class="d-flex flex-column gap-1">
+                            
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <h4 class="mb-0 fw-bold" style="font-size:1.35rem; letter-spacing:-.01em; color: #0f172a;">
+                                    Customers
+                                </h4>
+                                @can('admin.customers.create')
+                                <a href="{{ route('addcustomer') }}"
+                                   class="btn btn-sm btn-primary d-flex align-items-center gap-1 ms-2"
+                                   style="border-radius:.35rem; padding:.25rem .75rem; font-size:.78rem; background: #0958a3; border-color: #0958a3;">
+                                    <i class="mdi mdi-account-plus-outline font-size-13"></i>
+                                    <span>Add Customer</span>
+                                </a>
+                                @endcan
+                            </div>
+                        </div>
 
-                    {{-- Filters --}}
-                    <div class="px-3 py-2 border-bottom bg-light">
-                        <div class="d-flex flex-wrap align-items-center gap-2">
-                            <select class="form-select form-select-sm" id="status-filter" style="width:auto;min-width:130px;">
+                        {{-- Right: Stats Widget (Compact Modern Cards) --}}
+                        <div class="d-flex flex-wrap align-items-center gap-2 ms-md-auto">
+                            <!-- Total Customers -->
+                            <div class="d-flex align-items-center gap-2 px-3 py-1.5" 
+                                 style="border-radius: 8px; min-width:100px;">
+                                <span class="d-inline-flex align-items-center justify-content-center rounded" 
+                                      style="width: 1.8rem; height: 1.8rem; background: rgba(9, 88, 163, 0.1); color: #0958a3;">
+                                    <i class="mdi mdi-account-group font-size-14"></i>
+                                </span>
+                                <div>
+                                    <div style="color: #64748b; font-size:.65rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Total</div>
+                                    <div class="fw-bold font-size-13 mt-0.5" id="stat-total" style="color: #0f172a; line-height:1.2;">—</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Active Customers -->
+                            <div class="d-flex align-items-center gap-2 px-3 py-1.5" 
+                                 style="border-radius: 8px; min-width:100px;">
+                                <span class="d-inline-flex align-items-center justify-content-center rounded" 
+                                      style="width: 1.8rem; height: 1.8rem; background: rgba(16, 185, 129, 0.1); color: #10b981;">
+                                    <i class="mdi mdi-account-check font-size-14"></i>
+                                </span>
+                                <div>
+                                    <div style="color: #64748b; font-size:.65rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Active</div>
+                                    <div class="fw-bold font-size-13 mt-0.5" id="stat-active" style="color: #0f172a; line-height:1.2;">—</div>
+                                </div>
+                            </div>
+
+                            <!-- Pending Customers -->
+                            <div class="d-flex align-items-center gap-2 px-3 py-1.5" 
+                                 style="border-radius: 8px; min-width:100px;">
+                                <span class="d-inline-flex align-items-center justify-content-center rounded" 
+                                      style="width: 1.8rem; height: 1.8rem; background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+                                    <i class="mdi mdi-clock-outline font-size-14"></i>
+                                </span>
+                                <div>
+                                    <div style="color: #64748b; font-size:.65rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Pending</div>
+                                    <div class="fw-bold font-size-13 mt-0.5" id="stat-pending" style="color: #0f172a; line-height:1.2;">—</div>
+                                </div>
+                            </div>
+
+                            <!-- Inactive Customers -->
+                            <div class="d-flex align-items-center gap-2 px-3 py-1.5" 
+                                 style="border-radius: 8px; min-width:100px;">
+                                <span class="d-inline-flex align-items-center justify-content-center rounded" 
+                                      style="width: 1.8rem; height: 1.8rem; background: rgba(239, 68, 68, 0.1); color: #ef4444;">
+                                    <i class="mdi mdi-account-off font-size-14"></i>
+                                </span>
+                                <div>
+                                    <div style="color: #64748b; font-size:.65rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Inactive</div>
+                                    <div class="fw-bold font-size-13 mt-0.5" id="stat-inactive" style="color: #0f172a; line-height:1.2;">—</div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    
+                </div>
+
+                {{-- Filters --}}
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-3 px-3" style="background: #ffffff;">
+                    <!-- Search Box -->
+                    <div class="position-relative flex-grow-1" style="max-width: 320px;">
+                        <span class="position-absolute top-50 start-0 translate-middle-y ps-3 text-muted">
+                            <i class="mdi mdi-magnify font-size-16"></i>
+                        </span>
+                        <input type="text" class="form-control ps-5" id="cust-search" placeholder="Search name, email, phone…" style="border-radius: 6px; border-color: #cbd5e1; height: 36px; font-size: 0.85rem;">
+                    </div>
+                    
+                    <!-- Filter Actions -->
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <!-- Status Select -->
+                        <div class="d-flex align-items-center gap-2">
+                            <select class="form-select" id="status-filter" style="border-radius: 6px; border-color: #cbd5e1; height: 36px; width: 140px; font-size: 0.85rem;">
                                 <option value="all">All Statuses</option>
                                 <option value="2">Pending</option>
                                 <option value="1">Active</option>
                                 <option value="0">Inactive</option>
                             </select>
-                            <div class="input-group input-group-sm" style="width:auto;">
-                                <span class="input-group-text bg-white text-muted"><i class="mdi mdi-calendar-range"></i></span>
-                                <input type="text" class="form-control" id="start-date" placeholder="Start date" style="width:100px;" readonly>
-                                <span class="input-group-text bg-white text-muted">&ndash;</span>
-                                <input type="text" class="form-control" id="end-date" placeholder="End date" style="width:100px;" readonly>
-                            </div>
-                            <div class="input-group input-group-sm" style="width:auto;">
-                                <span class="input-group-text bg-white text-muted"><i class="mdi mdi-magnify"></i></span>
-                                <input type="text" class="form-control" id="cust-search" placeholder="Search name, email, phone…" style="width:200px;">
-                            </div>
-                            <button type="button" class="btn btn-primary btn-sm" id="filter-btn">
-                                <i class="mdi mdi-filter-variant me-1"></i> Filter
-                            </button>
-                            <button type="button" class="btn btn-outline-secondary btn-sm" id="reset-filters">
-                                Reset
-                            </button>
                         </div>
-                    </div>
 
-                    {{-- Table --}}
+                        <!-- Date Range -->
+                        <div class="d-flex align-items-center gap-2 ms-lg-2">
+                            <div class="input-group" style="width: auto;">
+                                <span class="input-group-text bg-white border-end-0" style="border-color: #cbd5e1;"><i class="mdi mdi-calendar-range"></i></span>
+                                <input type="text" class="form-control border-start-0 border-end-0" id="start-date" placeholder="Start" style="border-color: #cbd5e1; width: 85px; text-align: center; height: 36px; font-size: 0.85rem;" readonly>
+                                <span class="input-group-text bg-white border-start-0 border-end-0 text-muted" style="border-color: #cbd5e1;">–</span>
+                                <input type="text" class="form-control border-start-0" id="end-date" placeholder="End" style="border-color: #cbd5e1; width: 85px; text-align: center; height: 36px; font-size: 0.85rem;" readonly>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <button type="button" class="btn btn-sm btn-primary d-flex align-items-center gap-1 ms-lg-2 px-3" id="filter-btn" style="background: #0958a3; border-color: #0958a3; height: 36px; border-radius: 6px; font-weight: 600;">
+                            <i class="mdi mdi-filter-variant font-size-14"></i>
+                            <span>Apply</span>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-light border d-flex align-items-center gap-1 px-3" id="reset-filters" style="background: #ffffff; color: #475569; height: 36px; border-radius: 6px; font-weight: 500;">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+
+                {{-- Table --}}
+                <div class="p-3">
                     <div class="table-responsive border rounded-3">
                         <table id="user-datatable" class="table align-middle mb-0 dt-responsive nowrap w-100">
                             <thead class="table-light">
@@ -174,7 +151,6 @@
                             </thead>
                         </table>
                     </div>
-
                 </div>
             </div>
         </div>
@@ -370,8 +346,7 @@ const CustomerList = {
             drawCallback() {
                 $(".dataTables_paginate > .pagination").addClass("pagination-rounded");
             },
-            dom: "<'row align-items-center px-3 pt-3'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6'f>>" +
-                 "<'row'<'col-sm-12'tr>>" +
+            dom: "<'row'<'col-sm-12'tr>>" +
                  "<'row align-items-center px-3 pb-2'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>"
         });
     },

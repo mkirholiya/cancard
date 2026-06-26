@@ -1230,7 +1230,7 @@
                             </div>
                             <div class="form-group">
                                 <label for="org_needs">Msg:</label>
-                                <textarea id="org_needs" class="form-control" rows="4" placeholder="Tell us how we can help you..." required></textarea>
+                                <textarea id="org_needs" class="form-control" rows="2" placeholder="Tell us how we can help you..." required></textarea>
                             </div>
                             <button type="submit" class="btn-rhtp-primary w-100 mt-3 justify-content-center" id="btn-submit-demo" style="border-radius: 8px;">Request a Demo</button>
                             <p class="text-center mt-3 mb-0" style="font-size: 14px; color: #cbd5e1;">
@@ -1727,8 +1727,9 @@
     <section class="rhtp-section">
         <div class="container">
             <div class="text-center mb-5">
-                <span class="rhtp-tag">IMPROVE QUALITY. CLOSE GAPS. BETTER OUTCOMES.</span>
+                <span class="rhtp-tag">IMPROVE QUALITY. CLOSE GAPS. BETTER OUTCOMES</span>
                 <h2 class="rhtp-heading-2 pt-0 text-center">Support Value-Based Care</h2>
+                <p class="rhtp-text text-center mt-3">Help your organization improve quality scores and close care gaps</p>
             </div>
             
             <div class="vbc-grid">

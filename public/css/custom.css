@@ -1466,7 +1466,7 @@ input.input-checkbox {
   height: 100%;
   max-width: inherit;
   -o-object-fit: cover;
-  object-fit: cover;
+     object-fit: cover;
 }
 
 .newsinner-title {
@@ -1907,7 +1907,7 @@ button[data-lang].locale.active {
   width: auto;
   height: auto;
   -o-object-fit: contain;
-  object-fit: contain;
+     object-fit: contain;
   cursor: zoom-in;
 }
 
@@ -1973,9 +1973,9 @@ button[data-lang].locale.active {
 .product-feature-gallery--accessory-locked .product-slider.slick-initialized .slick-list {
   cursor: default;
   -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
+     -moz-user-select: none;
+      -ms-user-select: none;
+          user-select: none;
 }
 
 /* Product detail — delivery options card (matches volume Offers card) */

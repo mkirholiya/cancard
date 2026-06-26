@@ -17,148 +17,109 @@
     {{-- ═══ SaaS Hero Card ═══════════════════════════════════════════════ --}}
     <div class="row mb-0">
         <div class="col-12">
-            <div class="card border-0 shadow-sm mb-0 overflow-hidden" style="border-radius:.75rem .75rem 0 0;">
-                {{-- Gradient Banner --}}
-                <div class="position-relative" style="background:#0958a3;padding:1.5rem 1.75rem 4.5rem;">
+            <div class="card border shadow-sm mb-0 overflow-hidden" style="border-radius:.75rem .75rem 0 0; background: #ffffff; border-bottom: none;">
+                {{-- Clean White Banner --}}
+                <div class="position-relative" style="padding:1.25rem 1.5rem;">
 
-                    {{-- Top bar: breadcrumb left, actions right --}}
-                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                        <nav aria-label="breadcrumb">
-                            <ol class="breadcrumb mb-0" style="--bs-breadcrumb-divider-color:rgba(255,255,255,.5);">
-                                <li class="breadcrumb-item">
-                                    <a href="{{ route('allcustomers') }}" class="text-white-50 text-decoration-none" style="font-size:.82rem;">
-                                        <i class="mdi mdi-account-group-outline me-1"></i>Customers
-                                    </a>
-                                </li>
-                                <li class="breadcrumb-item">
-                                    <a href="{{ route('customer.profile.view', $customerdetails->id) }}" class="text-white-50 text-decoration-none" style="font-size:.82rem;">
+                    {{-- Compact layout --}}
+                    <div class="row align-items-center">
+                        <!-- Left: Avatar, Name, Badges & Actions -->
+                        <div class="col-lg-6 col-md-12 d-flex align-items-center gap-3 mb-2 mb-lg-0">
+                        
+                            <div class="d-flex flex-column gap-1">
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <h4 class="mb-0 fw-bold" style="font-size:1.25rem; letter-spacing:-.01em; color: #0f172a;">
                                         {{ $name }}
-                                    </a>
-                                </li>
-                                <li class="breadcrumb-item text-white active" style="font-size:.82rem;">Edit</li>
-                            </ol>
-                        </nav>
-
-                        <div class="d-flex align-items-center gap-2">
-                            <a href="{{ route('customer.profile.view', $customerdetails->id) }}"
-                               class="btn btn-sm text-white d-flex align-items-center gap-1"
-                               style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(4px);border-radius:.45rem;padding:.3rem .9rem;">
-                                <i class="mdi mdi-eye-outline font-size-15"></i>
-                                <span>View Profile</span>
-                            </a>
-                            <a href="{{ route('customerpricing', $customerdetails->id) }}"
-                               class="btn btn-sm text-white d-flex align-items-center gap-1"
-                               style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(4px);border-radius:.45rem;padding:.3rem .9rem;">
-                                <i class="mdi mdi-tag-outline font-size-15"></i>
-                                <span>Pricing</span>
-                            </a>
-                        </div>
-                    </div>
-
-                    {{-- Avatar + Name row --}}
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="d-flex align-items-center justify-content-center rounded-circle border border-3 flex-shrink-0"
-                             style="width:4rem;height:4rem;background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.4)!important;color:#fff;font-size:1.25rem;font-weight:700;letter-spacing:.03em;">
-                            {{ $initials ?: '?' }}
-                        </div>
-                        <div>
-                            <h4 class="mb-1 text-white fw-bold" style="font-size:1.2rem;letter-spacing:-.01em;">
-                                {{ $name }}
-                            </h4>
-                            <div class="d-flex flex-wrap align-items-center gap-2">
-                                <span class="badge {{ $statusCls }}">{{ $statusLbl }}</span>
-                                @if($customerdetails->account_type == 2)
-                                    <span class="badge bg-white text-dark border-0" style="background:rgba(255,255,255,.15)!important;color:#fff!important;">Corporate</span>
-                                @elseif($customerdetails->account_type == 0)
-                                    <span class="badge bg-white text-dark border-0" style="background:rgba(255,255,255,.15)!important;color:#fff!important;">Individual</span>
-                                @endif
-                                @if($customerdetails->company)
-                                    <span class="text-white-50" style="font-size:.82rem;">
-                                        <i class="mdi mdi-domain me-1"></i>{{ $customerdetails->company }}
-                                    </span>
-                                @endif
-                                @if($customerdetails->email)
-                                    <span class="text-white-50" style="font-size:.82rem;">
-                                        <i class="mdi mdi-email-outline me-1"></i>{{ $customerdetails->email }}
-                                    </span>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Stats strip that overlaps the gradient --}}
-                <div class="px-4 pb-0" style="margin-top:-2.6rem;">
-                    <div class="row g-3">
-                        <div class="col-6 col-sm-3">
-                            <div class="card border shadow-none mb-0" style="border-radius:.6rem;">
-                                <div class="card-body py-3 px-3">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="rounded d-inline-flex align-items-center justify-content-center flex-shrink-0"
-                                              style="width:2rem;height:2rem;background:rgba(9,88,163,.1);color:#0958a3;">
-                                            <i class="mdi mdi-cart-outline font-size-15"></i>
-                                        </span>
-                                        <div>
-                                            <div class="fw-bold font-size-16 lh-1">{{ $totalOrders }}</div>
-                                            <div class="text-muted font-size-11 mt-1">Orders</div>
-                                        </div>
+                                    </h4>
+                                    
+                                    <div class="d-inline-flex gap-1 ms-2">
+                                        <a href="{{ route('customer.profile.view', $customerdetails->id) }}"
+                                           class="btn btn-xs btn-primary d-flex align-items-center gap-1"
+                                           style="border-radius:.3rem; font-size:.72rem; color: #ffffff; font-weight: 600; background: #0958a3; border-color: #0958a3; line-height: 1.2; padding: 2px 8px;">
+                                            <i class="mdi mdi-eye-outline font-size-12"></i>
+                                            <span>View Profile</span>
+                                        </a>
+                                        <a href="{{ route('customerpricing', $customerdetails->id) }}"
+                                           class="btn btn-xs btn-success d-flex align-items-center gap-1"
+                                           style="border-radius:.3rem; font-size:.72rem; color: #ffffff; font-weight: 600; background: #10b981; border-color: #10b981; line-height: 1.2; padding: 2px 8px;">
+                                            <i class="mdi mdi-tag-outline font-size-12"></i>
+                                            <span>Pricing</span>
+                                        </a>
                                     </div>
+                                </div>
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <span class="badge {{ $statusCls }}" style="font-size:.7rem; padding: 0.15rem 0.4rem;">{{ $statusLbl }}</span>
+                                    @if($customerdetails->account_type == 2)
+                                        <span class="badge bg-light text-dark border" style="font-size:.7rem; padding: 0.15rem 0.4rem;">Corporate</span>
+                                    @elseif($customerdetails->account_type == 0)
+                                        <span class="badge bg-light text-dark border" style="font-size:.7rem; padding: 0.15rem 0.4rem;">Individual</span>
+                                    @endif
+                                    @if($customerdetails->company)
+                                        <span style="font-size:.75rem; color: #64748b;">
+                                            <i class="mdi mdi-domain me-1"></i>{{ $customerdetails->company }}
+                                        </span>
+                                    @endif
+                                    @if($customerdetails->email)
+                                        <span style="font-size:.75rem; color: #64748b;">
+                                            <i class="mdi mdi-email-outline me-1"></i>{{ $customerdetails->email }}
+                                        </span>
+                                    @endif
                                 </div>
                             </div>
                         </div>
-                        <div class="col-6 col-sm-3">
-                            <div class="card border shadow-none mb-0" style="border-radius:.6rem;">
-                                <div class="card-body py-3 px-3">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="rounded d-inline-flex align-items-center justify-content-center flex-shrink-0"
-                                              style="width:2rem;height:2rem;background:rgba(52,195,143,.12);color:#34c38f;">
-                                            <i class="mdi mdi-currency-usd font-size-15"></i>
-                                        </span>
-                                        <div>
-                                            <div class="fw-bold font-size-16 lh-1">{{ $totalSpent > 0 ? '$'.number_format($totalSpent,2) : '—' }}</div>
-                                            <div class="text-muted font-size-11 mt-1">Total Spent</div>
-                                        </div>
+
+                        <!-- Right: Stats Widgets -->
+                        <div class="col-lg-6 col-md-12 d-flex flex-wrap align-items-center gap-2 justify-content-lg-end">
+                            <!-- Orders Count -->
+                            <div class="d-flex align-items-center gap-2 px-2.5 py-1" style="border-radius: 8px; min-width:90px; border: 1px solid #f1f5f9;">
+                                <span class="d-inline-flex align-items-center justify-content-center rounded" style="width: 1.6rem; height: 1.6rem; background: rgba(9, 88, 163, 0.08); color: #0958a3;">
+                                    <i class="mdi mdi-cart-outline font-size-13"></i>
+                                </span>
+                                <div>
+                                    <div style="color: #64748b; font-size:.6rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Orders</div>
+                                    <div class="fw-bold font-size-12 mt-0.5" style="color: #0f172a; line-height:1.2;">{{ $totalOrders }}</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Total Spent -->
+                            <div class="d-flex align-items-center gap-2 px-2.5 py-1" style="border-radius: 8px; min-width:90px; border: 1px solid #f1f5f9;">
+                                <span class="d-inline-flex align-items-center justify-content-center rounded" style="width: 1.6rem; height: 1.6rem; background: rgba(16, 185, 129, 0.08); color: #10b981;">
+                                    <i class="mdi mdi-currency-usd font-size-13"></i>
+                                </span>
+                                <div>
+                                    <div style="color: #64748b; font-size:.6rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Spent</div>
+                                    <div class="fw-bold font-size-12 mt-0.5" style="color: #0f172a; line-height:1.2;">{{ $totalSpent > 0 ? '$'.number_format($totalSpent,2) : '—' }}</div>
+                                </div>
+                            </div>
+
+                            <!-- Last Order -->
+                            <div class="d-flex align-items-center gap-2 px-2.5 py-1" style="border-radius: 8px; min-width:90px; border: 1px solid #f1f5f9;">
+                                <span class="d-inline-flex align-items-center justify-content-center rounded" style="width: 1.6rem; height: 1.6rem; background: rgba(245, 158, 11, 0.08); color: #f59e0b;">
+                                    <i class="mdi mdi-calendar-check-outline font-size-13"></i>
+                                </span>
+                                <div>
+                                    <div style="color: #64748b; font-size:.6rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Last Order</div>
+                                    <div class="fw-bold font-size-12 mt-0.5" style="color: #0f172a; line-height:1.2;">
+                                        {{ $latestOrder ? \Carbon\Carbon::parse($latestOrder->created_at)->format('M d, Y') : '—' }}
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                        <div class="col-6 col-sm-3">
-                            <div class="card border shadow-none mb-0" style="border-radius:.6rem;">
-                                <div class="card-body py-3 px-3">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="rounded d-inline-flex align-items-center justify-content-center flex-shrink-0"
-                                              style="width:2rem;height:2rem;background:rgba(241,180,76,.15);color:#f1b44c;">
-                                            <i class="mdi mdi-calendar-check-outline font-size-15"></i>
-                                        </span>
-                                        <div>
-                                            <div class="fw-bold font-size-14 lh-1">
-                                                {{ $latestOrder ? \Carbon\Carbon::parse($latestOrder->created_at)->format('M d, Y') : '—' }}
-                                            </div>
-                                            <div class="text-muted font-size-11 mt-1">Last Order</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-6 col-sm-3">
-                            <div class="card border shadow-none mb-0" style="border-radius:.6rem;">
-                                <div class="card-body py-3 px-3">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="rounded d-inline-flex align-items-center justify-content-center flex-shrink-0"
-                                              style="width:2rem;height:2rem;background:rgba(80,86,232,.1);color:#5056e8;">
-                                            <i class="mdi mdi-clock-outline font-size-15"></i>
-                                        </span>
-                                        <div>
-                                            <div class="fw-bold font-size-14 lh-1">
-                                                {{ $customerdetails->created_at ? $customerdetails->created_at->format('M d, Y') : '—' }}
-                                            </div>
-                                            <div class="text-muted font-size-11 mt-1">Member Since</div>
-                                        </div>
+
+                            <!-- Member Since -->
+                            <div class="d-flex align-items-center gap-2 px-2.5 py-1" style="border-radius: 8px; min-width:90px; border: 1px solid #f1f5f9;">
+                                <span class="d-inline-flex align-items-center justify-content-center rounded" style="width: 1.6rem; height: 1.6rem; background: rgba(6, 182, 212, 0.08); color: #06b6d4;">
+                                    <i class="mdi mdi-clock-outline font-size-13"></i>
+                                </span>
+                                <div>
+                                    <div style="color: #64748b; font-size:.6rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Member Since</div>
+                                    <div class="fw-bold font-size-12 mt-0.5" style="color: #0f172a; line-height:1.2;">
+                                        {{ $customerdetails->created_at ? $customerdetails->created_at->format('M d, Y') : '—' }}
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
+
                 </div>
 
                 {{-- Tabs inside the card --}}

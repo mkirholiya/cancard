@@ -182,3 +182,17 @@ body[data-sidebar="dark"] #sidebar-menu ul li.menu-title {
     background: #fafbfc;
     border-top: 1px solid #e9ecef;
 }
+
+/* Sidebar collapse mode spacing optimization */
+.vertical-collpsed .vertical-menu #sidebar-menu > ul > li > a {
+    margin: 0.1rem 0.45rem !important;
+    padding: 0.45rem 0 !important;
+    text-align: center;
+    min-height: auto !important;
+}
+
+.vertical-collpsed .vertical-menu #sidebar-menu .sidebar-menu-icon {
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+    font-size: 1.2rem;
+}
