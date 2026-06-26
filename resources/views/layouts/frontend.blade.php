@@ -115,15 +115,17 @@
             line-height: 1.1;
         }
         .header-contact-phone-label {
+            font-family: 'Inter', sans-serif;
             font-size: 10px;
             text-transform: uppercase;
             color: #6b7280;
             font-weight: 700;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.05em;
         }
         .header-contact-phone-num {
+            font-family: 'Inter', sans-serif;
             color: #0b5cab;
-            font-size: 13px;
+            font-size: 13.5px;
             font-weight: 700;
         }
         .header-contact-divider {
@@ -136,7 +138,8 @@
             gap: 2px;
         }
         .header-contact-email-link {
-            font-size: 11px;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
             font-weight: 500;
             color: #4b5563;
             transition: color 0.15s;
@@ -153,13 +156,14 @@
             color: #9ca3af;
         }
         .header-service-tickets-btn {
+            font-family: 'Inter', sans-serif;
             background-color: #0b5cab !important;
             border-color: #0b5cab !important;
             font-weight: 600;
             height: 30px;
             font-size: 11px;
-            padding: 0 10px;
-            border-radius: 4px;
+            padding: 0 12px;
+            border-radius: 6px;
             display: inline-flex !important;
             align-items: center;
             justify-content: center;
@@ -170,6 +174,43 @@
         }
         .header-service-tickets-btn i {
             font-size: 12px;
+        }
+
+        /* Unified navigation typography overrides */
+        .desktop-header .navbar-nav .nav-item {
+            padding-right: 6px;
+            padding-left: 6px;
+        }
+        .desktop-header .navbar-nav .nav-link {
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151 !important; /* Clean gray-700 */
+            transition: color 0.15s ease-in-out;
+            padding: 14px 8px;
+            text-transform: uppercase;
+        }
+        .desktop-header .navbar-nav .nav-link:hover,
+        .desktop-header .navbar-nav .nav-link.menuactive {
+            color: #0b5cab !important;
+        }
+        .desktop-header .dropdown-menu {
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+            padding: 8px 0;
+            margin-top: 0;
+        }
+        .desktop-header .dropdown-menu .dropdown-item {
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            color: #4b5563 !important;
+            padding: 4px 20px;
+            transition: background-color 0.15s, color 0.15s;
+        }
+        .desktop-header .dropdown-menu .dropdown-item:hover {
+            background-color: #eff6fe;
+            color: #0b5cab !important;
         }
     </style>
 </head>
@@ -199,6 +240,12 @@
                 </form>
 
                 <ul class="list-unstyled mb-4">
+
+                    <li class="mb-2">
+                        <a href="{{ route('ruralhealth') }}" class="d-flex justify-content-between align-items-center py-2 font-weight-medium">
+                            Rural Health
+                        </a>
+                    </li>
 
                     {{-- Products Menu --}}
                     <li class="mb-2 has-submenu">
@@ -299,12 +346,6 @@
                     </li>
 
                     <li class="mb-2">
-                        <a href="{{ route('ruralhealth') }}" class="d-flex justify-content-between align-items-center py-2 font-weight-medium">
-                            Rural Health
-                        </a>
-                    </li>
-
-                    <li class="mb-2">
                         <a class="d-block py-2" href="{{ route('contactus') }}">
                             Contact Us
                         </a>
@@ -352,9 +393,14 @@
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20" stroke-width="1.5" stroke="currentColor" class="size-6" style="stroke: black;width: 20px;">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"></path>
                         </svg>
+                        @php
+                            $mobileCartCount = \App\Models\Cart::where('sessionid', session()->getId())->count();
+                        @endphp
+                        @if ($mobileCartCount > 0)
                         <span class="cart-count count-primary mini-cart-count">
-                            {{ \App\Models\Cart::where('sessionid', session()->getId())->count() }}
+                            {{ $mobileCartCount }}
                         </span>
+                        @endif
                     </button>
                     <a href="#" id="mobileSearchToggle" class="pl-2" aria-controls="mobileSearch"
                         aria-expanded="false"><img src="{{ asset('/assets/images/icons/search.svg') }}" alt="Search" height="18"></a>
@@ -562,13 +608,12 @@
             align-items: center;
             gap: 6px;
             height: 38px;
-            padding: 0 14px;
+            padding: 0 8px;
             color: #1f2937 !important;
             font-size: 13px;
             font-weight: 600;
             text-decoration: none !important;
             transition: all 0.2s ease;
-            margin-right: 8px;
         }
         .desktop-header .header-signin-btn:hover {
             color: #0b5cab !important;
@@ -679,13 +724,13 @@
                         <!-- Email Section -->
                         <div class="d-flex flex-column header-contact-email-list">
                             <a href="mailto:sales@cancard.com" class="text-decoration-none d-flex align-items-center header-contact-email-link">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
                                 </svg>
                                 sales@cancard.com
                             </a>
                             <a href="mailto:service@cancard.com" class="text-decoration-none d-flex align-items-center header-contact-email-link">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
                                 </svg>
                                 service@cancard.com
@@ -759,9 +804,14 @@
                                 <circle cx="24" cy="54" r="4" stroke="currentColor" stroke-width="4"/>
                                 <circle cx="48" cy="54" r="4" stroke="currentColor" stroke-width="4"/>
                             </svg>
+                            @php
+                                $desktopCartCount = \App\Models\Cart::where('sessionid', session()->getId())->sum('qty');
+                            @endphp
+                            @if ($desktopCartCount > 0)
                             <span class="cart-count count-primary mini-cart-count">
-                                {{ \App\Models\Cart::where('sessionid', session()->getId())->sum('qty') }}
+                                {{ $desktopCartCount }}
                             </span>
+                            @endif
                         </button>
                     </div>
                 </div>
@@ -779,6 +829,10 @@
                 <ul class="navbar-nav">
 
 
+                    <li class="nav-item">
+                        <a class="nav-link {{ Request::routeIs('ruralhealth') ? 'menuactive' : '' }}" href="{{ route('ruralhealth') }}">RHTP</a>
+                    </li>
+
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle {{ Request::routeIs('categorydetail') ? 'menuactive' : '' }}" href="{{ route('allproductscategory') }}">
                             Products
@@ -794,8 +848,9 @@
                                     @endif
                                     @if(!empty($category->subcategories) && $category->subcategories->count() > 0)
                                         <div class="dropdown-submenu position-relative">
-                                            <a class="dropdown-item dropdown-toggle" href="{{ route('categorydetail', $category->slug) }}">
+                                            <a class="dropdown-item dropdown-toggle d-flex align-items-center justify-content-between" href="{{ route('categorydetail', $category->slug) }}">
                                                 {{ $category->name }}
+                                                <i class="fa fa-angle-right ml-2 opacity-75" style="font-size: 11px;"></i>
                                             </a>
                                             <div class="dropdown-menu">
                                                 @foreach($category->subcategories as $subcategory)
@@ -833,8 +888,9 @@
                                         @if(in_array($headerindustry->id, $related))
                                             @if(!empty($category->subcategories) && $category->subcategories->count() > 0)
                                                 <div class="dropdown-submenu position-relative">
-                                                    <a class="dropdown-item dropdown-toggle" href="{{ route('categorydetail', $category->slug) }}">
+                                                    <a class="dropdown-item dropdown-toggle d-flex align-items-center justify-content-between" href="{{ route('categorydetail', $category->slug) }}">
                                                         {{ $category->name }}
+                                                        <i class="fa fa-angle-right ml-2 opacity-75" style="font-size: 11px;"></i>
                                                     </a>
                                                     <div class="dropdown-menu">
                                                         @foreach($category->subcategories as $subcategory)
@@ -862,10 +918,6 @@
 
                     <li class="nav-item">
                         <a class="nav-link {{ Request::routeIs('store') ? 'menuactive' : '' }}" href="{{ route('store') }}">E-Store</a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link {{ Request::routeIs('ruralhealth') ? 'menuactive' : '' }}" href="{{ route('ruralhealth') }}">Rural Health</a>
                     </li>
 
                     <li class="nav-item">
