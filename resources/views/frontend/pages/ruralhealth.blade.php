@@ -1210,27 +1210,27 @@
                         <h3 class="mb-2">Request a Demo</h3>
                         <div class="hero-badge-line"  style="justify-self: anchor-center;"></div>
                         <div id="demo-form-alert" class="alert d-none"></div>
-                        <form id="rhtp-demo-form">
+                        <form id="rhtp-demo-form" method="POST" action="{{ route('ruralhealth.store') }}">
                             @csrf
                             <div class="form-group">
                                 <label for="full_name">Full Name:</label>
-                                <input type="text" id="full_name" class="form-control" placeholder="Enter your full name" required>
+                                <input type="text" id="full_name" name="full_name" class="form-control" placeholder="Enter your full name">
                             </div>
                             <div class="form-group">
                                 <label for="company_org">Practice name:</label>
-                                <input type="text" id="company_org" class="form-control" placeholder="Enter your practice name" required>
+                                <input type="text" id="company_org" name="company_org" class="form-control" placeholder="Enter your practice name">
                             </div>
                             <div class="form-group">
                                 <label for="work_email">Business Email:</label>
-                                <input type="email" id="work_email" class="form-control" placeholder="Enter your business email" required>
+                                <input type="email" id="work_email" name="work_email" class="form-control" placeholder="Enter your business email">
                             </div>
                             <div class="form-group">
                                 <label for="phone_no">Phone Number:</label>
-                                <input type="tel" id="phone_no" class="form-control" placeholder="Enter your phone number" required>
+                                <input type="tel" id="phone_no" name="phone_no" class="form-control" placeholder="Enter your phone number">
                             </div>
                             <div class="form-group">
                                 <label for="org_needs">Msg:</label>
-                                <textarea id="org_needs" class="form-control" rows="2" placeholder="Tell us how we can help you..." required></textarea>
+                                <textarea id="org_needs" name="org_needs" class="form-control" rows="2" placeholder="Tell us how we can help you..."></textarea>
                             </div>
                             <button type="submit" class="btn-rhtp-primary w-100 mt-3 justify-content-center" id="btn-submit-demo" style="border-radius: 8px;">Request a Demo</button>
                             <p class="text-center mt-3 mb-0" style="font-size: 14px; color: #cbd5e1;">
@@ -2064,52 +2064,76 @@
 <script>
     // AJAX Form Handling for Demo Request
     $(document).ready(function() {
+        // Toast config for errors
+        const Toast = Swal.mixin({
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 4000,
+            timerProgressBar: true,
+            didOpen: (toast) => {
+                toast.addEventListener('mouseenter', Swal.stopTimer)
+                toast.addEventListener('mouseleave', Swal.resumeTimer)
+            }
+        });
+
+        function showToastError(message) {
+            Toast.fire({
+                icon: 'error',
+                title: message
+            });
+        }
+
         $('#rhtp-demo-form').on('submit', function(e) {
             e.preventDefault();
             
-            const fullname = $('#full_name').val().trim();
-            const email = $('#work_email').val().trim();
-            const company = $('#company_org').val().trim();
-            const phone = $('#phone_no').val().trim();
-            const needs = $('#org_needs').val().trim();
-            
-            // Combine inputs for existing /ajaxcontactrequest validation structure
-            const message = "Rural Health Demo Request Form. Company: " + company + ", Message: " + needs;
-            
-            const alertBox = $('#demo-form-alert');
-            alertBox.addClass('d-none').removeClass('alert-danger alert-success');
+            // Check jsvalidation client-side validity
+            if (!$(this).valid()) {
+                return false;
+            }
             
             const submitBtn = $('#btn-submit-demo');
             submitBtn.prop('disabled', true).text('Submitting...');
             
             $.ajax({
                 type: 'POST',
-                url: "{{ route('ajaxcontactrequest') }}",
-                data: {
-                    _token: "{{ csrf_token() }}",
-                    fullname: fullname,
-                    email: email,
-                    phoneno: phone,
-                    message: message
-                },
+                url: "{{ route('ruralhealth.store') }}",
+                data: $(this).serialize(),
                 dataType: 'json',
                 success: function(response) {
                     submitBtn.prop('disabled', false).text('Request a Demo');
                     if (response.errors) {
-                        alertBox.removeClass('d-none').addClass('alert-danger').html(response.errors);
+                        showToastError(response.errors);
                     } else if (response.success) {
-                        alertBox.removeClass('d-none').addClass('alert-success').html("Your request was submitted successfully! Redirecting...");
-                        setTimeout(function() {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Success!',
+                            text: response.success,
+                            confirmButtonColor: '#005dab',
+                            confirmButtonText: 'OK'
+                        }).then((result) => {
                             window.location.href = response.redirecturl || "{{ route('thankyou') }}";
-                        }, 1500);
+                        });
                     }
                 },
                 error: function(xhr) {
                     submitBtn.prop('disabled', false).text('Request a Demo');
-                    alertBox.removeClass('d-none').addClass('alert-danger').text("An error occurred. Please try again later.");
+                    if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors) {
+                        let errors = xhr.responseJSON.errors;
+                        let errMsgs = [];
+                        $.each(errors, function(key, value) {
+                            errMsgs.push(value[0]);
+                        });
+                        showToastError(errMsgs.join('<br>'));
+                    } else {
+                        let errorMsg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'An error occurred. Please try again later.';
+                        showToastError(errorMsg);
+                    }
                 }
             });
         });
     });
 </script>
+
+{!! JsValidator::formRequest('App\Http\Requests\Frontend\RuralHealthDemoRequest', '#rhtp-demo-form') !!}
 @endsection

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Frontend\ContactFormRequest;
 use App\Http\Requests\Frontend\BlogContactFormRequest;
 use App\Http\Requests\Frontend\StoreProductSearchRequest;
+use App\Http\Requests\Frontend\RuralHealthDemoRequest;
 use App\Http\Requests\ServiceSupportRequest;
 use App\Models\Admin;
 use App\Models\News;
@@ -644,6 +645,24 @@ private function verifyRecaptcha($recaptchaResponse, $recaptchaSecret)
     public function ruralhealth()
     {
         return view('frontend.pages.ruralhealth');
+    }
+
+    public function storeRuralHealthDemo(RuralHealthDemoRequest $request)
+    {
+        try {
+            $message = "Rural Health Demo Request Form. Company/Practice: " . $request->company_org . ", Message: " . $request->org_needs;
+            $details = [
+                'fullname' => $request->full_name,
+                'email'    => $request->work_email,
+                'phoneno'  => $request->phone_no,
+                'comment'  => $message,
+            ];
+            Notification::route('mail', env('ADMIN_EMAIL'))->notify(new ContactRequestNotification($details));
+        } catch (Exception $ex) {
+            return response()->json(['errors' => 'Something went wrong. Please try again.']);
+        }
+
+        return response()->json(['success' => 'Request successfully submitted', 'redirecturl' => route('thankyou')]);
     }
 
     /**
