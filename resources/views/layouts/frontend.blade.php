@@ -117,7 +117,6 @@
         .header-contact-phone-label {
             font-family: 'Inter', sans-serif;
             font-size: 10px;
-            text-transform: uppercase;
             color: #6b7280;
             font-weight: 700;
             letter-spacing: 0.05em;
@@ -188,7 +187,7 @@
             color: #374151 !important; /* Clean gray-700 */
             transition: color 0.15s ease-in-out;
             padding: 14px 8px;
-            text-transform: uppercase;
+            text-transform: none;
         }
         .desktop-header .navbar-nav .nav-link:hover,
         .desktop-header .navbar-nav .nav-link.menuactive {
@@ -567,7 +566,6 @@
             color: #0b5cab;
         }
         .desktop-header .header-lang-label {
-            text-transform: uppercase;
         }
         .desktop-header .header-lang-caret {
             font-size: 9px;
@@ -743,7 +741,7 @@
                         <!-- Service Tickets Section -->
                         <a href="{{ route('service-ticket.index') }}" class="btn btn-primary btn-sm text-white header-service-tickets-btn">
                             <i class="fa fa-plus mr-1"></i>
-                            Service Tickets
+                            Request Service
                         </a>
                     </div>
 
