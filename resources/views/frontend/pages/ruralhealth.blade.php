@@ -3,12 +3,12 @@
 @section('title', 'Remote Patient Monitoring & Care Management for Rural Health')
 
 @section('content')
-<!-- Google Fonts Link for Jost/Inter -->
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Google Fonts Link for Inter -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
     .h4, h4 {
-        font-family: 'Jost', 'Inter', sans-serif;
+        font-family: 'Inter', sans-serif;
         font-size: 24px !important;
         font-weight: 600;
         letter-spacing: -0.01em;
@@ -24,18 +24,18 @@
     }
     .rhtp-page h1, .rhtp-page h2, .rhtp-page h3, .rhtp-page h4, .rhtp-page h5, .rhtp-page h6,
     .rhtp-page .hero-title, .rhtp-page .rhtp-heading-2 {
-        font-family: 'Jost', sans-serif;
+        font-family: 'Inter', sans-serif;
         font-weight: 700;
         letter-spacing: -0.02em;
     }
     
     /* Layout Helpers & Common styles */
     .rhtp-section {
-        padding: 50px 0;
+        padding: 35px 0;
         position: relative;
     }
     .rhtp-section-bg {
-        background-color: #f4f8fb;
+        background-color: #fff;
     }
     .text-blue {
         color: #005dab;
@@ -54,7 +54,7 @@
         background-color: #eff6fe;
     }
     .rhtp-heading-2 {
-        font-family: 'Jost', sans-serif;
+        font-family: 'Inter', sans-serif;
         font-weight: 700;
         font-size: 36px;
         line-height: 1.2;
@@ -126,12 +126,12 @@
 
     /* HERO SECTION */
     .main-section {
-        background: linear-gradient(135deg, #eef4f9 0%, #ffffff 100%);
+        background: #fff;
         padding: 30px 0;
         position: relative;
     }
     .hero-title {
-        font-family: 'Jost', sans-serif;
+        font-family: 'Inter', sans-serif;
         font-size: 44px;
         font-weight: 700;
         line-height: 1.15;
@@ -170,28 +170,31 @@
     .demo-card-navy {
         background-color: #0a2540;
         border-radius: 16px;
-        padding: 35px;
+        padding: 20px 24px;
         box-shadow: 0 15px 35px rgba(10, 37, 64, 0.2);
         color: #fff;
         border: 1px solid rgba(255, 255, 255, 0.1);
     }
     .demo-card-navy h3 {
         font-weight: 700;
-        font-size: 24px;
+        font-size: 22px;
         color: #fff;
-        margin-bottom: 20px;
+        margin-bottom: 12px;
         text-align: center;
     }
     .demo-card-navy label {
         font-weight: 500;
-        font-size: 13px;
-        margin-bottom: 6px;
+        font-size: 12px;
+        margin-bottom: 4px;
         display: block;
+    }
+    .demo-card-navy .form-group {
+        margin-bottom: 10px;
     }
     .demo-card-navy .form-control {
         border-radius: 8px;
-        padding: 11px 15px;
-        font-size: 14px;
+        padding: 8px 12px;
+        font-size: 13px;
         height: auto;
     }
     .demo-card-navy .form-control::placeholder {
@@ -248,7 +251,7 @@
         stroke: #0a2540;
     }
     .feature-card h5 {
-        font-family: 'Jost', sans-serif;
+        font-family: 'Inter', sans-serif;
         font-size: 16px;
         font-weight: 600;
         color: #0a2540;
@@ -579,7 +582,7 @@
         stroke: #0a2540;
     }
     .prog-card-code {
-        font-family: 'Jost', sans-serif;
+        font-family: 'Inter', sans-serif;
         font-size: 19px;
         font-weight: 700;
         color: #0a2540;
@@ -739,11 +742,16 @@
 
     /* Section 9: EHR Integration Pill-style checklist */
     .ehr-checklist {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
         padding: 0;
         margin: 0;
+    }
+    @media (max-width: 576px) {
+        .ehr-checklist {
+            grid-template-columns: 1fr;
+        }
     }
     .ehr-checklist li {
         display: flex;
@@ -751,8 +759,8 @@
         background-color: #ffffff;
         border: 1px solid #cbd5e1;
         border-radius: 8px;
-        padding: 12px 20px;
-        font-size: 15px;
+        padding: 8px 12px;
+        font-size: 13.5px;
         font-weight: 600;
         color: #0a2540;
         margin-bottom: 0 !important;
@@ -760,10 +768,14 @@
     }
     .ehr-checklist li i {
         color: #005dab;
-        font-size: 18px;
-        margin-right: 15px;
+        font-size: 16px;
+        margin-right: 10px;
         flex-shrink: 0;
         position: static !important;
+    }
+    .ehr-img {
+        max-height: 550px;
+        object-fit: contain;
     }
 
     /* Section 10: Support Value-Based Care 5 Cards */
@@ -820,7 +832,7 @@
     .vbc-card.orange-card .vbc-icon-wrapper { background-color: #fff7ed; color: #f97316; }
     .vbc-card.teal-card .vbc-icon-wrapper { background-color: #f0fdfa; color: #14b8a6; }
     .vbc-card h5 {
-        font-family: 'Jost', sans-serif;
+        font-family: 'Inter', sans-serif;
         font-size: 15px;
         font-weight: 600;
         color: #0a2540;
@@ -1025,7 +1037,7 @@
     .uc-card:nth-child(5) .uc-circle-icon { background-color: #fff7ed; color: #f97316; }
     .uc-card:nth-child(6) .uc-circle-icon { background-color: #f0fdfa; color: #14b8a6; }
     .uc-card h6 {
-        font-family: 'Jost', sans-serif;
+        font-family: 'Inter', sans-serif;
         font-size: 14.5px;
         font-weight: 600;
         color: #0a2540;
@@ -1083,7 +1095,7 @@
         stroke: #005dab;
     }
     .www-card h5, .www-card h6 {
-        font-family: 'Jost', sans-serif;
+        font-family: 'Inter', sans-serif;
         font-size: 15px;
         font-weight: 600;
         color: #0a2540;
@@ -1100,7 +1112,7 @@
         color: #fff;
     }
     .ready-banner h2 {
-        font-family: 'Jost', sans-serif;
+        font-family: 'Inter', sans-serif;
         font-weight: 700;
         font-size: 38px;
         color: #fff;
@@ -1208,32 +1220,44 @@
                 <div class="col-lg-5 col-md-12" id="request-demo-anchor">
                     <div class="demo-card-navy">
                         <h3 class="mb-2">Request a Demo</h3>
-                        <div class="hero-badge-line"  style="justify-self: anchor-center;"></div>
+                        <div class="hero-badge-line" style="justify-self: anchor-center;"></div>
                         <div id="demo-form-alert" class="alert d-none"></div>
                         <form id="rhtp-demo-form" method="POST" action="{{ route('ruralhealth.store') }}">
                             @csrf
-                            <div class="form-group">
-                                <label for="full_name">Full Name:</label>
-                                <input type="text" id="full_name" name="full_name" class="form-control" placeholder="Enter your full name">
+                            <div class="row">
+                                <div class="col-sm-6 col-12">
+                                    <div class="form-group">
+                                        <label for="full_name">Full Name:</label>
+                                        <input type="text" id="full_name" name="full_name" class="form-control" placeholder="Enter your full name">
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-12">
+                                    <div class="form-group">
+                                        <label for="company_org">Practice name:</label>
+                                        <input type="text" id="company_org" name="company_org" class="form-control" placeholder="Enter your practice name">
+                                    </div>
+                                </div>
                             </div>
-                            <div class="form-group">
-                                <label for="company_org">Practice name:</label>
-                                <input type="text" id="company_org" name="company_org" class="form-control" placeholder="Enter your practice name">
-                            </div>
-                            <div class="form-group">
-                                <label for="work_email">Business Email:</label>
-                                <input type="email" id="work_email" name="work_email" class="form-control" placeholder="Enter your business email">
-                            </div>
-                            <div class="form-group">
-                                <label for="phone_no">Phone Number:</label>
-                                <input type="tel" id="phone_no" name="phone_no" class="form-control" placeholder="Enter your phone number">
+                            <div class="row">
+                                <div class="col-sm-6 col-12">
+                                    <div class="form-group">
+                                        <label for="work_email">Business Email:</label>
+                                        <input type="email" id="work_email" name="work_email" class="form-control" placeholder="Enter your business email">
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-12">
+                                    <div class="form-group">
+                                        <label for="phone_no">Phone Number:</label>
+                                        <input type="tel" id="phone_no" name="phone_no" class="form-control" placeholder="Enter your phone number">
+                                    </div>
+                                </div>
                             </div>
                             <div class="form-group">
                                 <label for="org_needs">Msg:</label>
-                                <textarea id="org_needs" name="org_needs" class="form-control" rows="2" placeholder="Tell us how we can help you..."></textarea>
+                                <textarea id="org_needs" name="org_needs" class="form-control" rows="3" placeholder="Tell us how we can help you..."></textarea>
                             </div>
-                            <button type="submit" class="btn-rhtp-primary w-100 mt-3 justify-content-center" id="btn-submit-demo" style="border-radius: 8px;">Request a Demo</button>
-                            <p class="text-center mt-3 mb-0" style="font-size: 14px; color: #cbd5e1;">
+                            <button type="submit" class="btn-rhtp-primary w-100 mt-2 justify-content-center" id="btn-submit-demo" style="border-radius: 8px;">Request a Demo</button>
+                            <p class="text-center mt-2 mb-0" style="font-size: 12px; color: #cbd5e1;">
                                 <svg width="16" height="16" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="size-6" style="display: inline-block; vertical-align: middle;">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
                                 </svg>
@@ -1474,34 +1498,8 @@
                         
                     </div>
                 </div>
-                <div class="col-lg-6" style="background-image:url('{{ asset('assets/images/rural-health/rural-health-image.jpg') }}'); background-size: contain; background-position: right; background-repeat: no-repeat;">
-                    <div class="row">
-                        <div class="col-sm-8 mb-4 mb-sm-0 text-left">
-                            <h4 class="font-weight-bold rhtp-navy mb-3" style="font-size:16px;">Common use cases:</h4>
-                            <ul class="condition-list">
-                                <li class="condition-item">
-                                    <span class="condition-icon-wrapper"><i class="fa fa-heartbeat"></i></span>
-                                    High blood pressure (Hypertension)
-                                </li>
-                                <li class="condition-item">
-                                    <span class="condition-icon-wrapper"><i class="fa fa-tint"></i></span>
-                                    Diabetes management
-                                </li>
-                                <li class="condition-item">
-                                    <span class="condition-icon-wrapper"><i class="fa fa-heartbeat"></i></span>
-                                    Heart failure monitoring
-                                </li>
-                                <li class="condition-item">
-                                    <span class="condition-icon-wrapper"><i class="fa fa-stethoscope"></i></span>
-                                    COPD care
-                                </li>
-                                <li class="condition-item">
-                                    <span class="condition-icon-wrapper"><i class="fa fa-user"></i></span>
-                                    Weight management programs
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
+                <div class="col-lg-6">
+                    <img class="w-100" src="{{ asset('assets/images/rural-health/common-use-cases.jpg') }}" alt="Common Use Cases" >
                 </div>
             </div>
         </div>
@@ -1695,15 +1693,15 @@
     </section>
 
     <!-- SECTION 9: WORKS WITH YOUR EXISTING EHR -->
-    <section class="rhtp-section rhtp-section-bg">
+    <section class="rhtp-section rhtp-section-bg py-4">
         <div class="container">
             <div class="row align-items-center">
-                <div class="col-lg-6 mb-5 mb-lg-0 text-left">
+                <div class="col-lg-7 mb-4 mb-lg-0 text-left">
                     <span class="rhtp-tag">INTEGRATION THAT FITS YOUR WORKFLOW</span>
                     <h2 class="rhtp-heading-2">Works With Your Existing EHR</h2>
-                    <p class="rhtp-text mt-3 mb-4">Advaa Health fits into your current system without replacing it.</p>
+                    <p class="rhtp-text mt-2 mb-3">Advaa Health fits into your current system without replacing it.</p>
                     
-                    <ul class="ehr-checklist mb-4">
+                    <ul class="ehr-checklist mb-3">
                         <li><i class="fa fa-check-circle"></i> Works alongside your EHR</li>
                         <li><i class="fa fa-check-circle"></i> No duplicate data entry</li>
                         <li><i class="fa fa-check-circle"></i> One place to manage care programs</li>
@@ -1711,13 +1709,13 @@
                         <li><i class="fa fa-check-circle"></i> Minimal workflow changes</li>
                     </ul>
                     
-                    <div class="d-flex flex-column gap-3 mt-4" style="max-width: 420px;">
-                        <a href="#request-demo-anchor" class="btn-rhtp-primary w-100 mb-2">See Integration in Your Workflow <i class="fa fa-angle-right ml-auto"></i></a>
-                        <a href="#request-demo-anchor" class="text-left btn-rhtp-outline w-100" style="text-align:left; border-width: 2px;"><i class="fa fa-calendar-check-o mr-2"></i> Integration Demo / Technical Overview Call</a>
+                    <div class="d-flex flex-column gap-2 mt-3 ehr-btn-container" style="max-width: 420px;">
+                        <a href="#request-demo-anchor" class="btn-rhtp-primary w-100 mb-1" style="padding: 10px 20px; font-size: 14px;">See Integration in Your Workflow <i class="fa fa-angle-right ml-auto"></i></a>
+                        <a href="#request-demo-anchor" class="text-left btn-rhtp-outline w-100" style="text-align:left; border-width: 2px; padding: 10px 20px; font-size: 14px;"><i class="fa fa-calendar-check-o mr-2"></i> Integration Demo / Technical Overview Call</a>
                     </div>
                 </div>
-                <div class="col-lg-6">
-                    <img class="w-100" src="{{ asset('assets/images/rural-health/RHTP Website Images and Icons-01.jpg') }}" alt="EHR">
+                <div class="col-lg-5 text-center">
+                    <img class="w-100 ehr-img" src="{{ asset('assets/images/rural-health/RHTP Website Images and Icons-01.jpg') }}" alt="EHR">
                 </div>
             </div>
         </div>
