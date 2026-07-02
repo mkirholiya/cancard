@@ -1253,10 +1253,15 @@
                                 </div>
                             </div>
                             <div class="form-group">
-                                <label for="org_needs">Msg:</label>
-                                <textarea id="org_needs" name="org_needs" class="form-control" rows="3" placeholder="Tell us how we can help you..."></textarea>
-                            </div>
-                            <button type="submit" class="btn-rhtp-primary w-100 mt-2 justify-content-center" id="btn-submit-demo" style="border-radius: 8px;">Request a Demo</button>
+                                 <label for="org_needs">Msg:</label>
+                                 <textarea id="org_needs" name="org_needs" class="form-control" rows="3" placeholder="Tell us how we can help you..."></textarea>
+                             </div>
+                             @if (!in_array(request()->getHost(), ['localhost', '127.0.0.1'], true))
+                             <div class="form-group mb-3 d-flex justify-content-center">
+                                 <div class="g-recaptcha" data-sitekey="{{ env('RECAPTCHA_SITE_KEY') }}"></div>
+                             </div>
+                             @endif
+                             <button type="submit" class="btn-rhtp-primary w-100 mt-2 justify-content-center" id="btn-submit-demo" style="border-radius: 8px;">Request a Demo</button>
                             <p class="text-center mt-2 mb-0" style="font-size: 12px; color: #cbd5e1;">
                                 <svg width="16" height="16" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="size-6" style="display: inline-block; vertical-align: middle;">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
@@ -2135,3 +2140,9 @@
 
 {!! JsValidator::formRequest('App\Http\Requests\Frontend\RuralHealthDemoRequest', '#rhtp-demo-form') !!}
 @endsection
+
+@push('scripts')
+@if (!in_array(request()->getHost(), ['localhost', '127.0.0.1'], true))
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+@endif
+@endpush

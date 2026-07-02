@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Frontend;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Rules\Frontend\RecaptchaRule;
 
 class RuralHealthDemoRequest extends FormRequest
 {
@@ -23,13 +24,19 @@ class RuralHealthDemoRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'full_name'   => ['required', 'string', 'min:3', 'max:255'],
             'company_org' => ['required', 'string', 'min:3', 'max:255'],
             'work_email'  => ['required', 'email', 'max:255', 'regex:/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/'],
             'phone_no'    => ['required', 'string', 'min:8', 'max:18', 'regex:/^[0-9+\-\s()]*$/'],
             'org_needs'   => ['required', 'string', 'max:2000'],
         ];
+
+        if (!in_array(request()->getHost(), ['localhost', '127.0.0.1'], true)) {
+            $rules['g-recaptcha-response'] = ['required', new RecaptchaRule()];
+        }
+
+        return $rules;
     }
 
     /**
@@ -64,6 +71,8 @@ class RuralHealthDemoRequest extends FormRequest
             'org_needs.required'   => 'Please tell us how we can help you.',
             'org_needs.string'     => 'Message must be a string.',
             'org_needs.max'        => 'Message cannot exceed 2000 characters.',
+            
+            'g-recaptcha-response.required' => 'Please verify you are not a robot.',
         ];
     }
 }
