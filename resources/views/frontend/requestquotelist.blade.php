@@ -5,7 +5,7 @@
 <div class="ps-shopping quote-request-page">
 
     <section class="hero-banner py-5 text-center"
-        style="background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),url({{ asset('frontend/img/slide1.jpg') }});background-size:cover;background-position:center;">
+        style="background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),url({{ asset('frontend/img/quote-banner.jpg') }});background-size:cover;background-position:center;">
         <div class="container">
             <h1 class="text-white font-weight-bold mb-1">Request a quote</h1>
             <p class="text-light mb-0">Review your items and send us the details—we’ll get back to you shortly.</p>
