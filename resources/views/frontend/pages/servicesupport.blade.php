@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
 
-    <section class="hero-banner py-5 text-center" style="background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url({{ URL::asset('frontend/img/service-support-banner.jpg') }}); background-size: cover; background-position: center;">
+    <section class="hero-banner py-5 text-center" style="background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url({{ URL::asset('frontend/img/service-support-banner.webp') }}); background-size: cover; background-position: center;">
         <div class="py-4">
             <h1 class="ps-banner__title text-white mb-0"><b>Service & Support</b></h1>
             <p class="service-heading-1">Cancard offers and supports complete hardware service coverage</p>

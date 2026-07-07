@@ -828,7 +828,7 @@
 
 
                     <li class="nav-item">
-                        <a class="nav-link {{ Request::routeIs('ruralhealth') ? 'menuactive' : '' }}" href="{{ route('ruralhealth') }}">RHTP</a>
+                        <a class="nav-link {{ Request::routeIs('ruralhealth') ? 'menuactive' : '' }}" href="{{ route('ruralhealth') }}">Rural Health</a>
                     </li>
 
                     <li class="nav-item dropdown">
