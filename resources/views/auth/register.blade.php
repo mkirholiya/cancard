@@ -80,6 +80,9 @@
 
             <form method="POST" action="{{ route('customregister') }}" id="register-form">
                 @csrf
+                <!-- Dummy inputs to prevent Chrome autofill -->
+                <input style="position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0;" type="text" name="fakeusernameremembered" autocomplete="username" tabindex="-1" />
+                <input style="position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0;" type="password" name="fakepasswordremembered" autocomplete="current-password" tabindex="-1" />
                 <div class="row">
 
                     <!-- First & Last Name -->
@@ -113,8 +116,8 @@
                     <div class="col-md-4">
                         <div class="form-group mb-1">
                             <label class="mb-0">Username*</label>
-                            <input type="text" class="form-control form-control-sm" name="username"
-                                value="{{ old('username') }}" >
+                            <input type="text" class="form-control form-control-sm" name="username" id="username"
+                                value="{{ old('username') }}" autocomplete="off" >
                         </div>
                     </div>
 
@@ -470,6 +473,95 @@ $(function () {
         $('#ship_zipcode').val('');
     });
 
+    var isOtpCooldown = false;
+
+    function checkEmailStatus() {
+        if (isOtpCooldown) return;
+        var emailInput = $('#email');
+        var email = emailInput.val().trim();
+        var $btn = $('#send-email-otp');
+
+        var emailReg = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        if (!email || !emailReg.test(email)) {
+            $btn.prop('disabled', true);
+            return;
+        }
+
+        var hasError = emailInput.hasClass('error') || 
+                       emailInput.closest('.form-group').hasClass('has-error') || 
+                       emailInput.attr('aria-invalid') === 'true';
+
+        var validator = $("#register-form").data('validator');
+        if (validator && validator.invalid && validator.invalid['email']) {
+            hasError = true;
+        }
+
+        if (hasError) {
+            $btn.prop('disabled', true);
+        } else {
+            $btn.prop('disabled', false);
+        }
+    }
+
+    // Bind to input changes
+    $('#email').on('keyup change input focusout blur', function() {
+        setTimeout(checkEmailStatus, 150);
+    });
+
+    // Hook into validator callbacks to handle remote validation results
+    var validator = $("#register-form").data('validator');
+    if (validator) {
+        var oldHighlight = validator.settings.highlight;
+        var oldUnhighlight = validator.settings.unhighlight;
+        var oldSuccess = validator.settings.success;
+
+        validator.settings.highlight = function(element, errorClass, validClass) {
+            if (oldHighlight) {
+                oldHighlight.apply(this, arguments);
+            } else {
+                $(element).closest('.form-group').removeClass('has-success').addClass('has-error');
+                $(element).addClass(errorClass || 'error');
+            }
+            if ($(element).attr('id') === 'email') {
+                $('#send-email-otp').prop('disabled', true);
+            }
+        };
+
+        validator.settings.unhighlight = function(element, errorClass, validClass) {
+            if (oldUnhighlight) {
+                oldUnhighlight.apply(this, arguments);
+            } else {
+                $(element).closest('.form-group').removeClass('has-error');
+                $(element).removeClass(errorClass || 'error');
+            }
+            if ($(element).attr('id') === 'email') {
+                setTimeout(checkEmailStatus, 50);
+            }
+        };
+
+        validator.settings.success = function(label, element) {
+            if (oldSuccess) {
+                oldSuccess.apply(this, arguments);
+            }
+            var targetElement = element || label;
+            var isEmail = false;
+            if (targetElement) {
+                if ($(targetElement).attr('id') === 'email' || 
+                    $(targetElement).attr('name') === 'email' || 
+                    $(targetElement).attr('for') === 'email' || 
+                    $(targetElement).attr('id') === 'email-error') {
+                    isEmail = true;
+                }
+            }
+            if (isEmail) {
+                setTimeout(checkEmailStatus, 50);
+            }
+        };
+    }
+
+    // Run initial check
+    checkEmailStatus();
+
     // Send OTP button click handler
     $('#send-email-otp').on('click', function(e) {
         e.preventDefault();
@@ -494,8 +586,16 @@ $(function () {
             return;
         }
         
+        // Validate email field via JsValidator if available
+        if ($("#register-form").data('validator')) {
+            if (!$("#register-form").validate().element("#email")) {
+                return;
+            }
+        }
+        
         var $btn = $(this);
         $btn.prop('disabled', true).text('Sending...');
+        isOtpCooldown = true;
         
         $.ajax({
             url: "{{ route('send.otp', ['type' => 'email']) }}",
@@ -514,19 +614,23 @@ $(function () {
                     cooldown--;
                     if (cooldown <= 0) {
                         clearInterval(interval);
-                        $btn.prop('disabled', false).text('Verify OTP');
+                        isOtpCooldown = false;
+                        $btn.text('Verify OTP');
+                        checkEmailStatus();
                     } else {
                         $btn.text('Resend in ' + cooldown + 's');
                     }
                 }, 1000);
             },
             error: function(xhr) {
-                $btn.prop('disabled', false).text('Verify OTP');
+                isOtpCooldown = false;
+                $btn.text('Verify OTP');
                 var errorMsg = 'Failed to send OTP. Please try again.';
                 if (xhr.responseJSON && xhr.responseJSON.message) {
                     errorMsg = xhr.responseJSON.message;
                 }
                 errorSpan.text(errorMsg).show();
+                checkEmailStatus();
             }
         });
     });

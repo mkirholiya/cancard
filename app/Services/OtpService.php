@@ -38,6 +38,12 @@ class OtpService
             throw new \Exception("Please provide " . ($type == 'mobile' ? 'phone number' : 'email') . ".");
         }
 
+        if ($type === 'email' && $request->input('purpose') === 'registration') {
+            if (\App\Models\User::withTrashed()->where('email', $target)->exists()) {
+                throw new \Exception("The email is already taken.");
+            }
+        }
+
         $key = $this->cacheKey($target, $type);
         $data = Cache::get($key, []);
 
