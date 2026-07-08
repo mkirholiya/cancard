@@ -77,9 +77,9 @@ class OtpService
                 break;
             case 'email':
                 if ($request->input('purpose') === 'registration') {
-                    Mail::to($target)->send(new RegistrationOTPMail($otp));
+                    Mail::mailer('service')->to($target)->send(new RegistrationOTPMail($otp));
                 } else {
-                    Mail::to($target)->send(new OTPVerificationMail($otp));
+                    Mail::mailer('service')->to($target)->send(new OTPVerificationMail($otp));
                 }
                 break;
         }
