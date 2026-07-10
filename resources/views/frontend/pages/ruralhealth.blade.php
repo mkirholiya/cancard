@@ -1311,16 +1311,8 @@
     }
 
     .metric-title {
-        font-size: 14px;
         font-weight: 700;
-        color: #0a2540;
         margin-bottom: 6px;
-    }
-    .metric-description {
-        font-size: 12px;
-        line-height: 1.45;
-        color: #475569;
-        margin: 0;
     }
 
     .metric-card img {
