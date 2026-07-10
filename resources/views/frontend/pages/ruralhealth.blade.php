@@ -1195,6 +1195,154 @@
         color: #fff;
         border: 1px solid rgba(255,255,255,0.3);
     }
+
+    /* New Metrics Section Styling */
+    .metrics-section {
+        background: linear-gradient(180deg, #ffffff 0%, #f1f7fc 100%);
+        color: #0a2540;
+        position: relative;
+        padding: 30px 0;
+        border-top: 1px solid #e2e8f0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .metrics-tag {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #005dab;
+        display: inline-block;
+        margin-bottom: 6px;
+    }
+    .metrics-heading {
+        font-size: 26px;
+        font-weight: 800;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        color: #0a2540;
+        margin-bottom: 25px;
+    }
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+    }
+    .metric-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 20px 15px;
+        text-align: center;
+        transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+        position: relative;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    }
+    .metric-card:hover {
+        transform: translateY(-4px);
+        border-color: #005dab;
+        box-shadow: 0 10px 15px -3px rgba(0, 93, 171, 0.1), 0 4px 6px -2px rgba(0, 93, 171, 0.05);
+    }
+    .metric-icon-box {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 12px;
+        transition: all 0.3s ease;
+    }
+    .metric-card:hover .metric-icon-box {
+        transform: scale(1.08);
+    }
+    
+    /* Variant icon box backgrounds */
+    .metric-ib-sky {
+        background: #eff6ff;
+        color: #005dab;
+    }
+    .metric-ib-emerald {
+        background: #f0fdf4;
+        color: #16a34a;
+    }
+    .metric-ib-indigo {
+        background: #eef2ff;
+        color: #4f46e5;
+    }
+    .metric-ib-amber {
+        background: #fffbeb;
+        color: #d97706;
+    }
+
+    .metric-number-wrapper {
+        margin-bottom: 6px;
+    }
+    .metric-number {
+        font-size: 24px;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.02em;
+        color: #0a2540;
+    }
+    .metric-number-sky {
+        color: #005dab;
+    }
+    .metric-number-emerald {
+        color: #16a34a;
+    }
+    .metric-number-indigo {
+        color: #4f46e5;
+    }
+    .metric-number-amber {
+        color: #d97706;
+    }
+    .metric-link {
+        font-size: 13px;
+        font-weight: 600;
+        color: #005dab;
+        display: inline-block;
+        margin-top: 12px;
+        transition: color 0.2s ease;
+        text-decoration: none;
+    }
+    .metric-link:hover {
+        color: #0a2540;
+        text-decoration: underline;
+    }
+
+    .metric-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #0a2540;
+        margin-bottom: 6px;
+    }
+    .metric-description {
+        font-size: 12px;
+        line-height: 1.45;
+        color: #475569;
+        margin: 0;
+    }
+
+    .metric-card img {
+        width: 80px;
+    }
+
+    @media (max-width: 991px) {
+        .metrics-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        .metrics-heading {
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+    }
+    @media (max-width: 575px) {
+        .metrics-grid {
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+    }
 </style>
 
 <div class="rhtp-page">
@@ -1340,6 +1488,62 @@
                             <h5>Population health tracking</h5>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEW SECTION: PROGRAM IMPACT METRICS -->
+    <section class="metrics-section">
+        <div class="container">
+            <div class="text-center">
+                <h2 class="metrics-heading mb-1">Our Solutions for Rural Healthcare Transformation</h2>
+                <span class="metrics-tag mb-4">Empowering rural communities with technology-enabled care, better access, and improved health outcomes.</span>
+            </div>
+            
+            <div class="metrics-grid">
+                <!-- Card 1 -->
+                <div class="metric-card py-4">
+                    <img class="mb-3" src="assets/images/icons/rpm.png" alt="Icon">
+                    <div class="metric-number-wrapper">
+                        <span class="metric-number metric-number-sky">RPM</span>
+                    </div>
+                    <div class="metric-title">Remote Patient Monitoring</div>
+                    <p class="metric-description">Remote Patient Monitoring to track vital signs and chronic conditions in real time, enabling proactive interventions.</p>
+                    <a href="#request-demo-anchor" class="metric-link">Know More →</a>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="metric-card py-4">
+                    <img class="mb-3" src="assets/images/icons/ccm.png" alt="Icon">
+                    <div class="metric-number-wrapper">
+                        <span class="metric-number metric-number-emerald">CCM</span>
+                    </div>
+                    <div class="metric-title">Chronic Care Management</div>
+                    <p class="metric-description">Chronic Care Management to improve outcomes, reduce hospital visits, and support long-term care.</p>
+                    <a href="#request-demo-anchor" class="metric-link">Know More →</a>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="metric-card py-4">
+                    <img class="mb-3" src="assets/images/icons/bhm.png" alt="Icon">
+                    <div class="metric-number-wrapper">
+                        <span class="metric-number metric-number-indigo">BHM</span>
+                    </div>
+                    <div class="metric-title">Behavioral Health Management</div>
+                    <p class="metric-description">Behavioral Health Management for mental wellness and substance use support in rural communities.</p>
+                    <a href="#request-demo-anchor" class="metric-link">Know More →</a>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="metric-card py-4">
+                    <img class="mb-3" src="assets/images/icons/telepods.png" alt="Icon">
+                    <div class="metric-number-wrapper">
+                        <span class="metric-number metric-number-amber">Telepods</span>
+                    </div>
+                    <div class="metric-title">Telepods</div>
+                    <p class="metric-description">Telehealth-enabled pods that bring specialty care closer to rural communities, bridging the access gap.</p>
+                    <a href="#request-demo-anchor" class="metric-link">Know More →</a>
                 </div>
             </div>
         </div>
