@@ -33,6 +33,7 @@
             <div class="media{{ $loop->last ? '': ' border-bottom mb-3' }}" data-cartproduct="{{ $item->product->id }}">
                 <!-- IMAGE -->
                 <img src="{{ url('storage/uploads/product/' . $item->product->productimage) }}"
+                    alt="{{ $item->product->productname }}"
                     class="rounded mr-3 border" style="width:56px;height:56px;object-fit:cover">
                 <!-- CONTENT -->
                 <div class="media-body">
@@ -49,8 +50,8 @@
                                 <i class="far fa-heart text-primary"></i>
                             </a>
                             @endauth
-                            <a href="#" class="small pr-3 remove-cartitem" data-row-id="{{ $item->id }}" data-removeproduct="{{ $item->product->id }}">
-                                <i class="fa fa-trash-alt text-danger"></i>
+                            <a href="#" class="small pr-3 remove-cartitem" data-row-id="{{ $item->id }}" data-removeproduct="{{ $item->product->id }}" aria-label="Remove {{ $item->product->productname }} from cart" title="Remove {{ $item->product->productname }} from cart">
+                                <i class="fa fa-trash-alt text-danger" aria-hidden="true"></i>
                             </a>
                         </div>
                     </div>

@@ -205,7 +205,7 @@
                                                     <div class="ps-product__info">
                                                 <h1 class="h2 font-weight-bold p-0 text-primary mb-2">{{ $productdetails->productname }}</h1>
 
-                                                <div class="show_rating mb-3" role="button" style="font-size: 24px !important;">
+                                                <div class="show_rating mb-3" role="button" tabindex="0" aria-label="View ratings and reviews" style="font-size: 24px !important;">
                                                     @if (empty($product_rating))
                                                         {{-- <i class="mdi mdi-star-outline text-secondary"></i> ... --}}
                                                     @else
@@ -342,7 +342,7 @@
                                                         ])
 
                                                         <div class="form-group row align-items-center mb-4">
-                                                            <label
+                                                            <label for="qty"
                                                                 class="col-md-1 col-form-label font-weight-bold">Qty</label>
                                                             <div class="col-md-3">
                                                                 <input class="form-control form-control" type="number"

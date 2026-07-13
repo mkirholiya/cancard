@@ -153,22 +153,36 @@
             background-color: #e5e7eb;
         }
         .header-contact-email-list {
-            line-height: 1;
+            line-height: 1.4;
+            display: flex;
+            flex-direction: column;
         }
         .header-contact-email-link {
             font-family: 'Inter', sans-serif;
-            transition: color 0.15s;
+            color: #374151;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.15s ease-in-out;
             text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 6px;
+            border-radius: 6px;
         }
         .header-contact-email-link:hover {
             color: #0b5cab !important;
             text-decoration: none;
+            background-color: #eff6ff;
+        }
+        .header-contact-email-link:hover svg {
+            color: #0b5cab;
         }
         .header-contact-email-link svg {
             width: 14px;
             height: 14px;
-            margin-right: 4px;
+            margin-right: 6px;
             color: #9ca3af;
+            transition: color 0.15s ease-in-out;
         }
         .header-service-tickets-btn {
             font-family: 'Inter', sans-serif;
@@ -397,7 +411,7 @@
                         <i class="fa fa-bars fa-lg text-blue-600"></i>
                     </button>
                     <a href="{{ route('homepage') }}">
-                        <img src="{{ asset('assets/images/logo.webp') }}" alt="Cancard Logo" width="140" height="40" class="mt-n1">
+                        <img src="{{ asset('assets/images/logo.webp') }}" alt="Cancard Logo" width="140" height="40" class="mt-n1" fetchpriority="high" decoding="async">
                     </a>
                 </div>
                 <div class="col-6 text-right pl-0">
@@ -692,7 +706,7 @@
             <div class="container">
                 <div class="d-flex justify-content-between align-items-center">
                     <a href="{{ route('homepage') }}">
-                        <img src="{{ asset('assets/images/logo.webp') }}" class="main-logo" alt="Cancard Logo" width="140" height="40">
+                        <img src="{{ asset('assets/images/logo.webp') }}" class="main-logo" alt="Cancard Logo" width="140" height="40" fetchpriority="high" decoding="async">
                     </a>
                     
                     <form method="POST" action="{{ route('product.search') }}" class="form-inline mb-0 ml-2 position-relative header-search-form" id="searchform">
@@ -737,13 +751,13 @@
 
                         <!-- Email Section -->
                         <div class="d-flex flex-column header-contact-email-list">
-                            <a href="mailto:sales@cancard.com" class="text-decoration-none d-flex align-items-center header-contact-email-link btn btn-sm p-0">
+                            <a href="mailto:sales@cancard.com" class="text-decoration-none header-contact-email-link">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
                                 </svg>
                                 sales@cancard.com
                             </a>
-                            <a href="mailto:service@cancard.com" class="text-decoration-none d-flex align-items-center header-contact-email-link btn btn-sm p-0">
+                            <a href="mailto:service@cancard.com" class="text-decoration-none header-contact-email-link">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
                                 </svg>
@@ -789,8 +803,8 @@
 
                         @auth
                         <div class="dropdown header-profile-dropdown">
-                            <a class="dropdown-toggle header-profile-toggle no-caret" type="button" id="dropdownMenuButton"
-                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <button class="dropdown-toggle header-profile-toggle no-caret" type="button" id="dropdownMenuButton"
+                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="User profile menu">
                                 <span class="profile-initials-badge">
                                     @if (auth()->user()->name)
                                         {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}{{ strtoupper(substr(explode(' ', auth()->user()->name)[count(explode(' ', auth()->user()->name)) - 1], 0, 1)) }}
@@ -798,7 +812,7 @@
                                         {{ strtoupper(substr(auth()->user()->email, 0, 1)) }}
                                     @endif
                                 </span>
-                            </a>
+                            </button>
                             <div class="dropdown-menu dropdown-menu-right header-profile-menu" aria-labelledby="dropdownMenuButton">
                                 <a class="dropdown-item" href="{{route('profile')}}"> <i class="fas fa-user mr-2 fa-fw"></i> My Profile</a>
                                 <a class="dropdown-item" href="{{route('addresses')}}"> <i class="fas fa-map-marker-alt mr-2 fa-fw"></i> Addresses</a>
