@@ -153,8 +153,7 @@
             background-color: #e5e7eb;
         }
         .header-contact-email-list {
-            line-height: 1.2;
-            gap: 2px;
+            line-height: 1;
         }
         .header-contact-email-link {
             font-family: 'Inter', sans-serif;
@@ -741,13 +740,13 @@
 
                         <!-- Email Section -->
                         <div class="d-flex flex-column header-contact-email-list">
-                            <a href="mailto:sales@cancard.com" class="text-decoration-none d-flex align-items-center header-contact-email-link">
+                            <a href="mailto:sales@cancard.com" class="text-decoration-none d-flex align-items-center header-contact-email-link py-1">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
                                 </svg>
                                 sales@cancard.com
                             </a>
-                            <a href="mailto:service@cancard.com" class="text-decoration-none d-flex align-items-center header-contact-email-link">
+                            <a href="mailto:service@cancard.com" class="text-decoration-none d-flex align-items-center header-contact-email-link py-1">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
                                 </svg>

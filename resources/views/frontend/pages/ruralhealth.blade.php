@@ -1576,10 +1576,10 @@
                     </g>
                     </svg>
                     <div class="metric-number-wrapper mt-4">
-                        <span class="metric-number metric-number-indigo">BHM</span>
+                        <span class="metric-number metric-number-indigo">BHI</span>
                     </div>
-                    <div class="metric-title">Behavioral Health Management</div>
-                    <p class="metric-description">Behavioral Health Management for mental wellness and substance use support in rural communities.</p>
+                    <div class="metric-title">Behavioral Health Integration</div>
+                    <p class="metric-description">Behavioral Health Integration for mental wellness and substance use support in rural communities.</p>
                     <a href="#request-demo-anchor" class="metric-link">Know More →</a>
                 </div>
 

@@ -92,7 +92,7 @@
             View Cart
         </a>
 
-        <a href="{{ route('checkout') }}" class="btn btn-primary btn-block rounded-pill mb-2">
+        <a href="{{ route('checkout') }}" class="btn btn-primary btn-block rounded-pill">
             Proceed to checkout
         </a>
     </div>
