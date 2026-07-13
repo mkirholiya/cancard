@@ -6,50 +6,50 @@
 
 @section('description', $categorydetail->metadescription ?? '')
 
+@section('banner_image', $categorydetail->banner ? ($categorydetail->banner && Storage::disk()->exists('uploads/categorybanner/' . $categorydetail->banner) ? Storage::disk()->url('uploads/categorybanner/' . $categorydetail->banner) : asset('storage/uploads/categorybanner/' . $categorydetail->banner)) : '')
+
 @section('sharingmetatag')
 <script type="application/ld+json">
-    @php
-        // Clean and prepare manual JSON-LD
-        $manualJsonLd = '';
-        if (!empty($categorydetail->manual_json_ld)) {
-            $manualJsonLd = $categorydetail->manual_json_ld;
+@php
+    // Clean and prepare manual JSON-LD
+    $manualJsonLd = '';
+    if (!empty($categorydetail->manual_json_ld)) {
+        $manualJsonLd = $categorydetail->manual_json_ld;
 
-            // Clean up the JSON string
-            if (is_string($manualJsonLd)) {
-                // Remove extra quotes and whitespace
-                $manualJsonLd = trim($manualJsonLd, " \t\n\r");
+        // Clean up the JSON string
+        if (is_string($manualJsonLd)) {
+            // Remove extra quotes and whitespace
+            $manualJsonLd = trim($manualJsonLd, " \t\n\r");
 
-                // Fix if JSON is wrapped in extra quotes
-                if ((substr($manualJsonLd, 0, 1) === '"' && substr($manualJsonLd, -1) === '"') ||
-                    (substr($manualJsonLd, 0, 1) === "'" && substr($manualJsonLd, -1) === "'")) {
-                    $manualJsonLd = substr($manualJsonLd, 1, -1);
-                }
-
-                // Fix escaped newlines and quotes
-                $manualJsonLd = str_replace(['\r\n', '\\"'], ["", '"'], $manualJsonLd);
-            } else {
-                $manualJsonLd = json_encode($manualJsonLd);
+            // Fix if JSON is wrapped in extra quotes
+            if ((substr($manualJsonLd, 0, 1) === '"' && substr($manualJsonLd, -1) === '"') ||
+                (substr($manualJsonLd, 0, 1) === "'" && substr($manualJsonLd, -1) === "'")) {
+                $manualJsonLd = substr($manualJsonLd, 1, -1);
             }
-        }
-    @endphp
 
-    @if(!empty($manualJsonLd))
-        {!! $manualJsonLd !!}
-    @else
-        {
-          "@context": "https://schema.org",
-          "@type": "Category",
-          "name": "{{ $categorydetail->name }}",
-          "image": "{{ asset('storage/uploads/categorybanner/'.$categorydetail->banner) }}",
-          "description": "{{ strip_tags($categorydetail->description) }}",
-          "brand": {
+            // Fix escaped newlines and quotes
+            $manualJsonLd = str_replace(['\r\n', '\\"'], ["", '"'], $manualJsonLd);
+        } else {
+            $manualJsonLd = json_encode($manualJsonLd);
+        }
+    }
+@endphp
+@if(!empty($manualJsonLd))
+    {!! $manualJsonLd !!}
+@else
+    {
+        "@context": "https://schema.org",
+        "@type": "Category",
+        "name": "{{ $categorydetail->name }}",
+        "image": "{{ asset('storage/uploads/categorybanner/'.$categorydetail->banner) }}",
+        "description": "{{ strip_tags($categorydetail->description) }}",
+        "brand": {
             "@type": "Organization",
             "name": "Cancard"
-          }
         }
-    @endif
-</script>
-@endsection
+    }
+@endif
+</script>@endsection
 
 @section('content')
 

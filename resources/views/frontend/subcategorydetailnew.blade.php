@@ -8,6 +8,8 @@
 
 @section('sharingmetatag', '')
 
+@section('banner_image', isset($categorydetail) && $categorydetail->banner ? asset('storage/uploads/categorybanner/' . $categorydetail->banner) : asset('storage/uploads/categorybanner/ci1720303190517515.jpg'))
+
 @section('content')
     <!-- Loading Spinner with Backdrop -->
     <div id="loadingSpinner" class="d-none position-fixed" style="top: 0; left: 0; width: 100%; height: 100%; z-index: 9999;">
@@ -18,14 +20,18 @@
             </div>
         </div>
     </div>
+    @php
+        $bannerImage = isset($categorydetail) && $categorydetail->banner ? asset('storage/uploads/categorybanner/' . $categorydetail->banner) : asset('storage/uploads/categorybanner/ci1720303190517515.jpg');
+        $categoryName = isset($categorydetail) ? $categorydetail->name : 'Metal Tags';
+    @endphp
     <section class="hero-banner text-white" style="background: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.5)),
-        url('/storage/uploads/categorybanner/ci1720303190517515.jpg');
+        url('{{ $bannerImage }}');
         background-size: cover;
         background-position: center;
         min-height: 228px;">
         <div class="container h-100 d-flex flex-column justify-content-center">
-            @include('frontend.body.breadcrumbs', ['categorydetail' => (object) ['name' => 'Metal Tags']])
-            <h1 class="font-weight-bold mb-0">Metal Tags</h1>
+            @include('frontend.body.breadcrumbs', ['categorydetail' => $categorydetail ?? (object) ['name' => 'Metal Tags']])
+            <h1 class="font-weight-bold mb-0">{{ $categoryName }}</h1>
         </div>
     </section>
     <div class="container py-4" id="product-listing">

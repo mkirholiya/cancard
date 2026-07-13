@@ -29,6 +29,9 @@ class WebproductController extends Controller
         $catIds = [96, 97, 98, 99];
         // redirect to new product page if category is metal-tags
         if ($request->slug == 'metal-tags') {
+            $categorydetail = Category::where('status', '1')
+                ->where('slug', 'metal-tags')
+                ->first();
             // Base category IDs
 
             // Base query
@@ -198,7 +201,8 @@ class WebproductController extends Controller
                 'shapeCounts',
                 'anodizingCounts',
                 'holeCounts',
-                'scoringCounts'
+                'scoringCounts',
+                'categorydetail'
             ));
         }
 

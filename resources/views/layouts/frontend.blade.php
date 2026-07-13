@@ -9,6 +9,25 @@
     <title>@yield('title', 'Cancard Inc. | Healthcare & Industrial Solutions')</title>
     <meta name="description" content="@yield('description', 'Cancard Inc. delivers advanced healthcare and industrial solutions, including medical carts and workstations designed for safety, mobility, and performance.')">
     <meta name="keywords" content="@yield('metakeywords', '')">
+
+    @if(isset($categorydetail))
+<meta property="og:title" content="{{ $categorydetail->metatitle ?: $categorydetail->name }}">
+    <meta property="og:description" content="{{ $categorydetail->metadescription ?: 'Delivering AI-powered healthcare, industrial, and medical solutions across North America.' }}">
+    <meta property="og:image" content="@if(View::hasSection('banner_image') && !empty(trim($__env->yieldContent('banner_image'))))@yield('banner_image')@else{{ asset('frontend/img/cancard-logo.png') }}@endif">
+    <meta property="og:url" content="{{ url()->current() }}">
+    @elseif(isset($productdetails))
+    <meta property="og:title" content="{{ $productdetails->metatitle ?: $productdetails->productname }}">
+    <meta property="og:description" content="{{ $productdetails->metadescription ?: 'Delivering AI-powered healthcare, industrial, and medical solutions across North America.' }}">
+    <meta property="og:image" content="@if(View::hasSection('banner_image') && !empty(trim($__env->yieldContent('banner_image'))))@yield('banner_image')@else{{ asset('frontend/img/cancard-logo.png') }}@endif">
+    <meta property="og:url" content="{{ route('productdetail', $productdetails->slug) }}">
+    @else
+    <meta property="og:title" content="Cancard Inc. - Innovative Healthcare Solutions">
+    <meta property="og:description" content="Delivering AI-powered healthcare, industrial, and medical solutions across North America.">
+    <meta property="og:image" content="{{ asset('frontend/img/cancard-logo.png') }}">
+    <meta property="og:url" content="https://www.cancard.com">
+    @endif
+<meta property="og:type" content="website">
+    <meta property="og:site_name" content="Cancard Inc.">
     <link rel="canonical" href="{{ rtrim(config('app.url'), '/') . '/' . ltrim(request()->path(), '/') }}" />
     {{-- if subdomain is staging2.cancard.com --}}
     @if(request()->getHost() == 'staging2.cancard.com')
@@ -69,12 +88,7 @@
         </script>
     @endif
 
-    <meta property="og:title" content="Cancard Inc. - Innovative Healthcare Solutions">
-    <meta property="og:description" content="Delivering AI-powered healthcare, industrial, and medical solutions across North America.">
-    <meta property="og:image" content="https://www.cancard.com/images/social-preview.jpg">
-    <meta property="og:url" content="https://www.cancard.com">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Cancard Inc.">
+
 
     <link href="{{ asset('assets/css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/css/fontawesome.min.css') }}" rel="stylesheet">

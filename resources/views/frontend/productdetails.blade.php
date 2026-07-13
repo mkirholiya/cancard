@@ -15,40 +15,7 @@
     <meta name="robots" content="noindex, follow" />
 @stop
 
-@section('sharingmetatag')
-    @if ($productdetails->metatitle != '')
-        <meta property="og:title" content="{{ $productdetails->metatitle }}" />
-    @else
-        <meta property="og:title" content="{{ $productdetails->productname }}" />
-    @endif
-    <?php $exists = Storage::disk()->exists('/uploads/product-thumbnail/' . $productdetails->productimage); ?>
-    @if ($exists && $productdetails->productimage != null)
-        <meta property="og:image"
-            content="{{ Storage::disk()->url('uploads/product-thumbnail/' . $productdetails->productimage) }}" />
-    @else
-        <meta property="og:image" content="{{ Storage::disk()->url('uploads/product/' . $productdetails->productimage) }}" />
-    @endif
-    <meta property="og:url" content="{{ route('productdetail', $productdetails->slug) }}" />
-    <meta property="og:description" content="{{ $productdetails->metadescription }}" />
-
-    @if (!empty($productdetails->manual_json_ld) && !Request::is('product/*'))
-        {!! $productdetails->manual_json_ld !!}
-    @else
-        {{-- <script type="application/ld+json">
-        {
-            "@context": "https://schema.org",
-            "@type": "Product",
-            "name": {!! json_encode($productdetails->productname) !!},
-            "image": {!! json_encode(Storage::disk()->url('uploads/product/'.$productdetails->productimage)) !!},
-            "description": {!! json_encode(strip_tags(html_entity_decode($productdetails->shortdescription))) !!},
-            "brand": {
-                "@type": "Organization",
-                "name": "Cancard"
-            }
-        }
-        </script> --}}
-    @endif
-@stop
+@section('banner_image', Storage::disk()->url('uploads/product/' . $productdetails->productimage))
 
 @section('content')
     @php
