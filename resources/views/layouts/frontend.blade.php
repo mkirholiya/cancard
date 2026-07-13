@@ -7,8 +7,14 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="customer-auth" content="{{ auth()->check() ? '1' : '0' }}">
     <title>@yield('title', 'Cancard Inc. | Healthcare & Industrial Solutions')</title>
-    <meta name="description" content="@yield('description', 'Cancard Inc. delivers advanced healthcare and industrial solutions, including medical carts and workstations designed for safety, mobility, and performance.')">
-    <meta name="keywords" content="@yield('metakeywords', '')">
+    @if(isset($categorydetail))
+<meta name="description" content="{{ $categorydetail->metadescription ?: 'Cancard Inc. delivers advanced healthcare and industrial solutions, including medical carts and workstations designed for safety, mobility, and performance.' }}">
+    @elseif(isset($productdetails))
+<meta name="description" content="{{ $productdetails->metadescription ?: 'Cancard Inc. delivers advanced healthcare and industrial solutions, including medical carts and workstations designed for safety, mobility, and performance.' }}">
+    @else
+<meta name="description" content="@yield('description', 'Cancard Inc. delivers advanced healthcare and industrial solutions, including medical carts and workstations designed for safety, mobility, and performance.')">
+    @endif
+<meta name="keywords" content="@yield('metakeywords', '')">
 
     @if(isset($categorydetail))
 <meta property="og:title" content="{{ $categorydetail->metatitle ?: $categorydetail->name }}">
@@ -16,12 +22,12 @@
     <meta property="og:image" content="@if(View::hasSection('banner_image') && !empty(trim($__env->yieldContent('banner_image'))))@yield('banner_image')@else{{ asset('frontend/img/cancard-logo.png') }}@endif">
     <meta property="og:url" content="{{ url()->current() }}">
     @elseif(isset($productdetails))
-    <meta property="og:title" content="{{ $productdetails->metatitle ?: $productdetails->productname }}">
+<meta property="og:title" content="{{ $productdetails->metatitle ?: $productdetails->productname }}">
     <meta property="og:description" content="{{ $productdetails->metadescription ?: 'Delivering AI-powered healthcare, industrial, and medical solutions across North America.' }}">
     <meta property="og:image" content="@if(View::hasSection('banner_image') && !empty(trim($__env->yieldContent('banner_image'))))@yield('banner_image')@else{{ asset('frontend/img/cancard-logo.png') }}@endif">
     <meta property="og:url" content="{{ route('productdetail', $productdetails->slug) }}">
     @else
-    <meta property="og:title" content="Cancard Inc. - Innovative Healthcare Solutions">
+<meta property="og:title" content="Cancard Inc. - Innovative Healthcare Solutions">
     <meta property="og:description" content="Delivering AI-powered healthcare, industrial, and medical solutions across North America.">
     <meta property="og:image" content="{{ asset('frontend/img/cancard-logo.png') }}">
     <meta property="og:url" content="https://www.cancard.com">
