@@ -169,7 +169,7 @@
         <!-- Advaa Health Content - Top Section -->
         <div class="row mb-4">
           <div class="col-md-12">
-            <img src="assets/images/advaa-health.webp" alt="Advaa Health Logo" class="brand-logo" width="318" height="81">
+            <img src="assets/images/advaa-health.webp" alt="Advaa Health Logo" class="brand-logo" width="270" height="69">
             <p class="main-paragraph">
               Advaa Health is founded with a mission to help small, independent physician practices overcome technology hurdles, so clinicians can do what they are passionate about, patient care. Patients expect clinics to offer latest communication and digital health tools that makes visits more efficient while providing them more control over the care decisions.
             </p>
@@ -242,7 +242,7 @@
         <!-- Zuna QMS Content - Top Section -->
         <div class="row mb-4">
           <div class="col-md-12">
-            <img src="assets/images/Zuna-Logo.webp" alt="Advaa Health Logo" class="brand-logo" width="140px" height="45px">
+            <img src="assets/images/Zuna-Logo.webp" alt="Advaa Health Logo" class="brand-logo" width="140" height="45">
             <p class="main-paragraph">Transform how your business manages queues with AI-powered solutions that enhance productivity, shorten wait times, and delight customers across industries.</p>
             <p class="expandable-paragraph d-none d-md-block">
               Our smart queue management solutions help businesses streamline operations and enhance customer experiences across every industry. By intelligently managing wait times and resources, we enable smoother, more efficient service. The result: happier customers, optimized workflows, and measurable operational improvements.
