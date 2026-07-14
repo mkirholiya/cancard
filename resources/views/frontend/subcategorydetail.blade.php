@@ -120,7 +120,7 @@
                 <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
                     <div class="card h-100 border-0 shadow-sm product-card">
                         <a href="{{ route('productdetail', ['slug' => $product->slug]) }}">
-                            <img src="{{ $productImage }}" class="card-img-top img-fluid" alt="{{ $productImgAlt }}">
+                            <img src="{{ $productImage }}" class="card-img-top img-fluid" alt="{{ $productImgAlt }}" width="300" height="300">
                         </a>
 
                         <div class="card-body text-center">

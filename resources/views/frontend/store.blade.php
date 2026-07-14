@@ -186,7 +186,7 @@
                                             @if($isOOS)
                                                 <span class="pc__oos-badge">Out of stock</span>
                                             @endif
-                                            <img src="{{ $imgSrc }}" alt="{{ $imgtitle }}" class="pc__img">
+                                            <img src="{{ $imgSrc }}" alt="{{ $imgtitle }}" class="pc__img" width="300" height="300">
 
                                             {{-- Low-stock amber chip --}}
                                             @if($isLow)

@@ -635,11 +635,11 @@
                                                     @if ($exists && $relatedproduct->productimage != null)
                                                         <img class="img-fluid"
                                                             src="{{ Storage::disk()->url('uploads/product-thumbnail/' . $relatedproduct->productimage) }}"
-                                                            alt="{{ $imgtitle }}" />
+                                                            alt="{{ $imgtitle }}" width="300" height="300" />
                                                     @else
                                                         <img class="img-fluid"
                                                             src="{{ Storage::disk()->url('uploads/product/' . $relatedproduct->productimage) }}"
-                                                            alt="{{ $imgtitle }}" />
+                                                            alt="{{ $imgtitle }}" width="300" height="300" />
                                                     @endif
                                                 </a>
                                             </div>

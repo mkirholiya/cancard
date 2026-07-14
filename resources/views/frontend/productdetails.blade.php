@@ -694,11 +694,11 @@
                                             @if ($re && $relatedproduct->productimage != null)
                                                 <img class="img-fluid"
                                                     src="{{ Storage::disk()->url('uploads/product-thumbnail/' . $relatedproduct->productimage) }}"
-                                                    alt="{{ $relatedproduct->productname }}" />
+                                                    alt="{{ $relatedproduct->productname }}" width="300" height="300" />
                                             @else
                                                 <img class="img-fluid"
                                                     src="{{ Storage::disk()->url('uploads/product/' . $relatedproduct->productimage) }}"
-                                                    alt="{{ $relatedproduct->productname }}" />
+                                                    alt="{{ $relatedproduct->productname }}" width="300" height="300" />
                                             @endif
                                         </a>
                                         <div class="card-body text-center py-3 px-2">

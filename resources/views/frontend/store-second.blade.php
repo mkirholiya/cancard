@@ -182,9 +182,9 @@
                                     $imgtitle=$product->productname;
                                     ?>
                                     @if($exists && $product->productimage!=NULL)
-                                        <img class="" src="{{ Storage::disk()->url($thumbPath) }}" alt="{{$imgtitle}}"/>
+                                        <img class="" src="{{ Storage::disk()->url($thumbPath) }}" alt="{{$imgtitle}}" width="300" height="300"/>
                                     @else
-                                         <img class="" src="{{ Storage::disk()->url($productPath) }}" alt="{{$imgtitle}}"/>
+                                         <img class="" src="{{ Storage::disk()->url($productPath) }}" alt="{{$imgtitle}}" width="300" height="300"/>
                                     @endif
 
                                 </a>

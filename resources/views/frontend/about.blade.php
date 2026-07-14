@@ -324,39 +324,39 @@
     </div>
     <div class="row mt-5">
       <div class="col-md">
-        <img src="assets/images/about/client-logos/Canadian-Army-Logo-1855.webp" alt="Customers" class="img-fluid">
+        <img src="assets/images/about/client-logos/Canadian-Army-Logo-1855.webp" alt="Customers" class="img-fluid" width="1152" height="648">
       </div>
       <div class="col-md">
-        <img src="assets/images/about/client-logos/sunnybrook-thumb.webp" alt="Customers" class="img-fluid">
+        <img src="assets/images/about/client-logos/sunnybrook-thumb.webp" alt="Customers" class="img-fluid" width="779" height="240">
       </div>
       <div class="col-md">
-        <img src="assets/images/about/client-logos/UHN_logo.webp" alt="Customers" class="img-fluid">
+        <img src="assets/images/about/client-logos/UHN_logo.webp" alt="Customers" class="img-fluid" width="560" height="186">
       </div>
       <div class="col-md">
-        <img src="assets/images/about/client-logos/quebec.webp" alt="Customers" class="img-fluid">
+        <img src="assets/images/about/client-logos/quebec.webp" alt="Customers" class="img-fluid" width="1229" height="675">
       </div>
       <div class="col-md">
-        <img src="assets/images/about/client-logos/unity-health-1200-630-1024x538.webp" alt="Customers" class="img-fluid">
+        <img src="assets/images/about/client-logos/unity-health-1200-630-1024x538.webp" alt="Customers" class="img-fluid" width="958" height="256">
       </div>
       <div class="col-md">
-        <img src="assets/images/about/client-logos/VitaliteNB_Logo.webp" alt="Customers" class="img-fluid">
+        <img src="assets/images/about/client-logos/VitaliteNB_Logo.webp" alt="Customers" class="img-fluid" width="2560" height="1196">
       </div>
     </div>
     <div class="row mt-5">
       <div class="col-md">
-        <img src="assets/images/about/client-logos/Bombardier_new_logo_Foto_C_Bombardier-900x506.webp" alt="Customers" class="img-fluid">
+        <img src="assets/images/about/client-logos/Bombardier_new_logo_Foto_C_Bombardier-900x506.webp" alt="Customers" class="img-fluid" width="900" height="275">
       </div>
       <div class="col-md">
-        <img src="assets/images/about/client-logos/DS_01-01-BIL.webp" alt="Customers" class="img-fluid">
+        <img src="assets/images/about/client-logos/DS_01-01-BIL.webp" alt="Customers" class="img-fluid" width="1000" height="250">
       </div>
       <div class="col-md">
-        <img src="assets/images/about/client-logos/Horizon_Logo_CMYK.webp" alt="Customers" class="img-fluid">
+        <img src="assets/images/about/client-logos/Horizon_Logo_CMYK.webp" alt="Customers" class="img-fluid" width="900" height="300">
       </div>
       <div class="col-md">
-        <img src="assets/images/about/client-logos/NYC.webp" alt="Customers" class="img-fluid">
+        <img src="assets/images/about/client-logos/NYC.webp" alt="Customers" class="img-fluid" width="225" height="112">
       </div>
       <div class="col-md">
-        <img src="assets/images/about/client-logos/shared-canada.webp" alt="Customers" class="img-fluid">
+        <img src="assets/images/about/client-logos/shared-canada.webp" alt="Customers" class="img-fluid" width="196" height="80">
       </div>
     </div>
   </div>

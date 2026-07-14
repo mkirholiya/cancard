@@ -169,7 +169,7 @@
         <!-- Advaa Health Content - Top Section -->
         <div class="row mb-4">
           <div class="col-md-12">
-            <img src="assets/images/advaa-health.webp" alt="Advaa Health Logo" class="brand-logo">
+            <img src="assets/images/advaa-health.webp" alt="Advaa Health Logo" class="brand-logo" width="318" height="81">
             <p class="main-paragraph">
               Advaa Health is founded with a mission to help small, independent physician practices overcome technology hurdles, so clinicians can do what they are passionate about, patient care. Patients expect clinics to offer latest communication and digital health tools that makes visits more efficient while providing them more control over the care decisions.
             </p>
@@ -180,7 +180,7 @@
                 <a href="#" class="read-more-toggle" data-target="advaa">Read More</a>
             </div>
             <a target="_blank" href="https://advaahealth.com/" class="btn btn-primary rounded-pill my-4">Know more Advaa Health <img
-                src="assets/images/icons/icon-link-out.svg" alt="icon-link-out"></a>
+                src="assets/images/icons/icon-link-out.svg" alt="icon-link-out" width="16" height="16"></a>
           </div>
         </div>
 
@@ -190,7 +190,7 @@
             <div class="swiper-slide">
               <div class="card d-flex justify-content-center align-items-center text-center h-100">
                 <div class="px-4 py-3">
-                  <div class="card-icon mb-3"><img src="assets/images/icons/icon-users.png" alt="icon-users"></div>
+                  <div class="card-icon mb-3"><img src="assets/images/icons/icon-users.png" alt="icon-users" width="56" height="56"></div>
                   <h3 class="card-title">Direct Primary <br />Care EHR</h3>
                   <p class="card-text">Provide high quality, and efficient care with virtual care tools specially designed for Concierge practice...</p>
                   <a target="_blank" href="https://advaahealth.com/direct-primary-care-software/" class="read-more">DPC Care</a>
@@ -201,7 +201,7 @@
             <div class="swiper-slide">
               <div class="card d-flex justify-content-center align-items-center text-center h-100">
                 <div class="px-4 py-3">
-                  <div class="card-icon mb-3"><img src="assets/images/icons/icon-patient.png" alt="icon-patient">
+                  <div class="card-icon mb-3"><img src="assets/images/icons/icon-patient.png" alt="icon-patient" width="56" height="56">
                   </div>
                   <h3 class="card-title">Remote Patient <br />Monitoring</h3>
                   <p class="card-text">Advaa Health's RPM solution empowers providers to track patients' vital signs in real-time, enabling...</p>
@@ -213,7 +213,7 @@
             <div class="swiper-slide">
               <div class="card d-flex justify-content-center align-items-center text-center h-100">
                 <div class="px-4 py-3">
-                  <div class="card-icon mb-3"><img src="assets/images/icons/icon-heart.png" alt="icon-heart"></div>
+                  <div class="card-icon mb-3"><img src="assets/images/icons/icon-heart.png" alt="icon-heart" width="56" height="56"></div>
                   <h3 class="card-title">Chronic Care <br />Management</h3>
                   <p class="card-text">Proactive, personalized care for patients with multiple chronic conditions—designed to improve...</p>
                   <a target="_blank" href="https://advaahealth.com/chronic-care-management/" class="read-more">Care Management</a>
@@ -224,7 +224,7 @@
             <div class="swiper-slide">
               <div class="card d-flex justify-content-center align-items-center text-center h-100">
                 <div class="px-4 py-3">
-                  <div class="card-icon mb-3"><img src="assets/images/icons/icon-doc.png" alt="icon-brain"></div>
+                  <div class="card-icon mb-3"><img src="assets/images/icons/icon-doc.png" alt="icon-brain" width="56" height="56"></div>
                   <h3 class="card-title">Behavioral Health - Collaborative Care</h3>
                   <p class="card-text">Empowering Primary Care with Seamless Behavioral Health Support for Whole-Person Care...</p>
                   <a target="_blank" href="https://advaahealth.com/behavioral-health-integration/" class="read-more">Behavioral Health</a>
@@ -252,7 +252,7 @@
             </div>
             <a target="_blank" href="https://zunaqms.com/" class="btn btn-primary rounded-pill my-4">
                 Know more Zuna
-                <img src="assets/images/icons/icon-link-out.svg" alt="icon-link-out">
+                <img src="assets/images/icons/icon-link-out.svg" alt="icon-link-out" width="16" height="16">
             </a>
           </div>
         </div>
@@ -351,9 +351,9 @@
       </div>
       <div class="col-lg-6">
         <picture>
-          <source media="(min-width: 768px)" srcset="assets/images/products-healthcare.webp">
-          <source media="(max-width: 767px)" srcset="assets/images/products-healthcare-sm.webp">
-          <img src="assets/images/products-healthcare.webp" alt="Healthcare Equipment" class="img-fluid rounded-md shadow">
+          <source media="(min-width: 768px)" srcset="assets/images/products-healthcare.webp" width="561" height="375">
+          <source media="(max-width: 767px)" srcset="assets/images/products-healthcare-sm.webp" width="400" height="267">
+          <img src="assets/images/products-healthcare.webp" alt="Healthcare Equipment" class="img-fluid rounded-md shadow" width="561" height="375">
         </picture>
       </div>
     </div>
@@ -364,9 +364,9 @@
     <div class="row">
       <div class="col-lg-6">
         <picture>
-          <source media="(min-width: 768px)" srcset="assets/images/products-industrial.webp">
-          <source media="(max-width: 767px)" srcset="assets/images/products-industrial-sm.webp">
-          <img src="assets/images/products-industrial.webp" alt="Industrial Equipment" class="img-fluid rounded-md shadow mb-4">
+          <source media="(min-width: 768px)" srcset="assets/images/products-industrial.webp" width="561" height="375">
+          <source media="(max-width: 767px)" srcset="assets/images/products-industrial-sm.webp" width="400" height="267">
+          <img src="assets/images/products-industrial.webp" alt="Industrial Equipment" class="img-fluid rounded-md shadow mb-4" width="561" height="375">
         </picture>
       </div>
       <div class="col-lg-6">
@@ -426,7 +426,7 @@
               <p class="product-name">{{ Str::limit($product->productname, 38, '...') }}</p>
             </div>
             <div class="product-thumbnail">
-              <img src="{{ $imagePath }}" alt="{{ $imgtitle }}">
+              <img src="{{ $imagePath }}" alt="{{ $imgtitle }}" width="300" height="300">
             </div>
             <div class="hover-indicator">
               <i class="fa fa-chevron-right"></i>
@@ -448,7 +448,7 @@
         @if($featured)
           <div class="featured-product-container" id="featured-product">
             <div class="featured-product-image">
-              <img id="featured-img" src="{{ Storage::disk()->url('uploads/product-thumbnail/'.$featured->productimage) }}" class="img-fluid" alt="{{ $featured->productimagealttext ?: 'Featured Product' }}">
+              <img id="featured-img" src="{{ Storage::disk()->url('uploads/product-thumbnail/'.$featured->productimage) }}" class="img-fluid" alt="{{ $featured->productimagealttext ?: 'Featured Product' }}" width="300" height="300">
             </div>
             <div class="featured-product-details">
               <span class="featured-badge">Featured Product</span>
@@ -904,58 +904,58 @@
           <!-- Row 1 Logos -->
           <div class="swiper-slide">
             <div class="customer-logo-container">
-              <img src="assets/images/about/client-logos/Canadian-Army-Logo-1855.webp" alt="Canadian Army" class="customer-logo">
+              <img src="assets/images/about/client-logos/Canadian-Army-Logo-1855.webp" alt="Canadian Army" class="customer-logo" width="1152" height="648">
             </div>
           </div>
           <div class="swiper-slide">
             <div class="customer-logo-container">
-              <img src="assets/images/about/client-logos/sunnybrook-thumb.webp" alt="Sunnybrook" class="customer-logo">
+              <img src="assets/images/about/client-logos/sunnybrook-thumb.webp" alt="Sunnybrook" class="customer-logo" width="779" height="240">
             </div>
           </div>
           <div class="swiper-slide">
             <div class="customer-logo-container">
-              <img src="assets/images/about/client-logos/UHN_logo.webp" alt="UHN" class="customer-logo">
+              <img src="assets/images/about/client-logos/UHN_logo.webp" alt="UHN" class="customer-logo" width="560" height="186">
             </div>
           </div>
           <div class="swiper-slide">
             <div class="customer-logo-container">
-              <img src="assets/images/about/client-logos/quebec.webp" alt="Quebec" class="customer-logo">
+              <img src="assets/images/about/client-logos/quebec.webp" alt="Quebec" class="customer-logo" width="1229" height="675">
             </div>
           </div>
           <div class="swiper-slide">
             <div class="customer-logo-container">
-              <img src="assets/images/about/client-logos/unity-health-1200-630-1024x538.webp" alt="Unity Health" class="customer-logo">
+              <img src="assets/images/about/client-logos/unity-health-1200-630-1024x538.webp" alt="Unity Health" class="customer-logo" width="958" height="256">
             </div>
           </div>
           <div class="swiper-slide">
             <div class="customer-logo-container">
-              <img src="assets/images/about/client-logos/VitaliteNB_Logo.webp" alt="Vitalite NB" class="customer-logo">
+              <img src="assets/images/about/client-logos/VitaliteNB_Logo.webp" alt="Vitalite NB" class="customer-logo" width="2560" height="1196">
             </div>
           </div>
           <!-- Row 2 Logos -->
           <div class="swiper-slide">
             <div class="customer-logo-container">
-              <img src="assets/images/about/client-logos/Bombardier_new_logo_Foto_C_Bombardier-900x506.webp" alt="Bombardier" class="customer-logo">
+              <img src="assets/images/about/client-logos/Bombardier_new_logo_Foto_C_Bombardier-900x506.webp" alt="Bombardier" class="customer-logo" width="900" height="275">
             </div>
           </div>
           <div class="swiper-slide">
             <div class="customer-logo-container">
-              <img src="assets/images/about/client-logos/DS_01-01-BIL.webp" alt="BIL" class="customer-logo">
+              <img src="assets/images/about/client-logos/DS_01-01-BIL.webp" alt="BIL" class="customer-logo" width="1000" height="250">
             </div>
           </div>
           <div class="swiper-slide">
             <div class="customer-logo-container">
-              <img src="assets/images/about/client-logos/Horizon_Logo_CMYK.webp" alt="Horizon" class="customer-logo">
+              <img src="assets/images/about/client-logos/Horizon_Logo_CMYK.webp" alt="Horizon" class="customer-logo" width="900" height="300">
             </div>
           </div>
           <div class="swiper-slide">
             <div class="customer-logo-container">
-              <img src="assets/images/about/client-logos/NYC.webp" alt="NYC" class="customer-logo">
+              <img src="assets/images/about/client-logos/NYC.webp" alt="NYC" class="customer-logo" width="225" height="112">
             </div>
           </div>
           <div class="swiper-slide">
             <div class="customer-logo-container">
-              <img src="assets/images/about/client-logos/shared-canada.webp" alt="Shared Canada" class="customer-logo">
+              <img src="assets/images/about/client-logos/shared-canada.webp" alt="Shared Canada" class="customer-logo" width="196" height="80">
             </div>
           </div>
         </div>
