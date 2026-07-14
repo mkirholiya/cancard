@@ -132,7 +132,7 @@
             height: 14px;
         }
         .header-contact-phone-text {
-            line-height: 1.4;
+            line-height: 1.7;
         }
         .header-contact-phone-label {
             font-family: 'Inter', sans-serif;
@@ -156,11 +156,12 @@
             line-height: 1.4;
             display: flex;
             flex-direction: column;
+            gap: 1px;
         }
         .header-contact-email-link {
             font-family: 'Inter', sans-serif;
             color: #374151;
-            font-size: 12px;
+            font-size: 14px;
             font-weight: 500;
             transition: all 0.15s ease-in-out;
             text-decoration: none;
@@ -191,7 +192,7 @@
             font-weight: 600;
             height: 30px;
             font-size: 11px;
-            padding: 0 12px;
+            padding: 19px 12px;
             border-radius: 6px;
             display: inline-flex !important;
             align-items: center;
@@ -528,7 +529,7 @@
         /* Search Form Restructuring */
         .desktop-header .header-search-form {
             flex-grow: 1;
-            max-width: 236px;
+            max-width: 210px;
         }
         .desktop-header .header-search-icon-wrapper {
             left: 14px;
@@ -752,15 +753,9 @@
                         <!-- Email Section -->
                         <div class="d-flex flex-column header-contact-email-list">
                             <a href="mailto:sales@cancard.com" class="text-decoration-none header-contact-email-link">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
-                                </svg>
                                 sales@cancard.com
                             </a>
                             <a href="mailto:service@cancard.com" class="text-decoration-none header-contact-email-link">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
-                                </svg>
                                 service@cancard.com
                             </a>
                         </div>
