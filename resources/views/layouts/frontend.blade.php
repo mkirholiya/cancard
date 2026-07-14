@@ -260,7 +260,7 @@
                     <div class="input-group product-search pt-3">
                         <div class="input-group-prepend">
                             <span class="input-group-text bg-white" id="drawer-search">
-                                <img src="{{ asset('/assets/images/icons/search.svg')}}" alt="search" />
+                                <img src="{{ asset('/assets/images/icons/search.svg')}}" alt="search" width="18" height="18" />
                             </span>
                         </div>
                         <input type="text" class="form-control rounded-pill bg-white" placeholder="Search for products"
@@ -383,7 +383,7 @@
 
                     <li class="mb-2">
                         <a class="d-block py-2" href="{{ route('requestquotelist') }}">
-                            <img src="{{ asset('assets/images/icons/quote.svg') }}" alt="Quote Icon">
+                            <img src="{{ asset('assets/images/icons/quote.svg') }}" alt="Quote Icon" width="24" height="24">
                             My Quote <span id="myquotecount" class="myquotecount badge badge-danger">0</span>
                         </a>
                     </li>
@@ -420,8 +420,8 @@
                     <button type="button" data-lang="fr" title="French" class="btn btn-link nturl notranslate locale h6 px-1 mb-0">Fr</button>
                     <div id="google_translate_element2"></div>
                     <a href="#" id="mobileSearchToggle" class="pl-2" aria-controls="mobileSearch"
-                        aria-expanded="false"><img src="{{ asset('/assets/images/icons/search.svg') }}" alt="Search" height="18"></a>
-                    <a href="{{ route('login') }}" class="pl-2" title="Sign in" aria-label="Sign in"><img src="{{ asset('assets/images/icons/User.svg') }}" alt="" height="22"></a>
+                        aria-expanded="false"><img src="{{ asset('/assets/images/icons/search.svg') }}" alt="Search" width="18" height="18"></a>
+                    <a href="{{ route('login') }}" class="pl-2" title="Sign in" aria-label="Sign in"><img src="{{ asset('assets/images/icons/User.svg') }}" alt="" width="22" height="22"></a>
                     <button type="button" class="open-sidebar position-relative btn btn-link pl-2 pr-1" aria-label="Open shopping cart">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" class="size-6" style="stroke: black; width: 20px; height: 20px;">
                             <path d="M4 8 H10 L16 40 H54 L59 16 H18" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -445,7 +445,7 @@
                     <div class="input-group product-search w-100">
                         <div class="input-group-prepend">
                             <span class="input-group-text bg-white"><img src="{{ asset('/assets/images/icons/search.svg') }}"
-                                    alt="search" /></span>
+                                    alt="search" width="18" height="18" /></span>
                         </div>
                         <input type="text" class="form-control rounded-pill bg-white" placeholder="Search for products"
                             name="search" id="mobile-searchinput" value="{{ !empty($searchterm) ? $searchterm : '' }}"
@@ -1269,7 +1269,7 @@
             </div>
             <div class="row">
                 <div class="col-md-12 text-center">
-                    <img src="{{ asset('assets/images/logo-white.png') }}" alt="Cancard Logo" height="40"
+                    <img src="{{ asset('assets/images/logo-white.png') }}" alt="Cancard Logo" width="140" height="40"
                         class="footer-logo">
                     <p class="copyright-text mb-0">Copyright © 2026 Tracking and Identity Solutions - Cancard Inc.</p>
                 </div>

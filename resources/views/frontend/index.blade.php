@@ -66,9 +66,9 @@
     <div class="row">
       <div class="col-lg-6">
         <picture>
-          <source media="(min-width: 768px)" srcset="assets/images/team.webp">
-          <source media="(max-width: 767px)" srcset="assets/images/team-sm.webp">
-          <img src="assets/images/team.webp" alt="Team Meeting" class="img-fluid shadow">
+          <source media="(min-width: 768px)" srcset="assets/images/team.webp" width="540" height="402">
+          <source media="(max-width: 767px)" srcset="assets/images/team-sm.webp" width="400" height="298">
+          <img src="assets/images/team.webp" alt="Team Meeting" class="img-fluid shadow" width="540" height="402">
         </picture>
       </div>
       <div class="col-lg-6 md-pl-5">
