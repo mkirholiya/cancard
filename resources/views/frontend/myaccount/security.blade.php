@@ -15,12 +15,12 @@
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
                                     <h2 class="h4 mb-1 text-dark font-weight-bold">
-                                        <i class="fas fa-shield-alt mr-2 text-primary"></i>Security
+                                        <i class="icon-shield-alt mr-2 text-primary"></i>Security
                                     </h2>
                                     <small class="text-muted">Manage your account security settings</small>
                                 </div>
                                 <button type="button" class="btn btn-primary change-password-btn" data-toggle="modal" data-target="#myModal">
-                                    <i class="fas fa-key mr-1"></i> Change Password
+                                    <i class="icon-key mr-1"></i> Change Password
                                 </button>
                             </div>
                         </div>
@@ -33,7 +33,7 @@
                                         <div class="col-md-6 mb-4">
                                             <div class="security-item p-3 bg-light rounded">
                                                 <div class="d-flex align-items-center">
-                                                    <i class="fas fa-lock fa-2x text-success mr-3"></i>
+                                                    <i class="icon-lock fa-2x text-success mr-3"></i>
                                                     <div>
                                                         <h6 class="font-weight-bold mb-1">Password Protection</h6>
                                                         <p class="text-muted mb-0 small">Your account is protected with a secure password</p>
@@ -44,7 +44,7 @@
                                         <div class="col-md-6 mb-4">
                                             <div class="security-item p-3 bg-light rounded">
                                                 <div class="d-flex align-items-center">
-                                                    <i class="fas fa-user-shield fa-2x text-info mr-3"></i>
+                                                    <i class="icon-user-shield fa-2x text-info mr-3"></i>
                                                     <div>
                                                         <h6 class="font-weight-bold mb-1">Account Security</h6>
                                                         <p class="text-muted mb-0 small">Last password change: {{ formatDate($customerdata->updated_at) }}</p>
@@ -56,30 +56,30 @@
 
                                     <div class="security-tips mt-4">
                                         <h6 class="font-weight-bold">
-                                            <i class="fas fa-info-circle mr-2 text-primary"></i>Security Tips
+                                            <i class="icon-info-circle mr-2 text-primary"></i>Security Tips
                                         </h6>
                                         <div class="row">
                                             <div class="col-md-12">
                                                 <div class="tip-item">
-                                                    <i class="fas fa-check-circle text-success mr-2"></i>
+                                                    <i class="icon-check-circle text-success mr-2"></i>
                                                     <small class="text-muted">Use a strong password with letters, numbers, and symbols</small>
                                                 </div>
                                             </div>
                                             <div class="col-md-12">
                                                 <div class="tip-item">
-                                                    <i class="fas fa-check-circle text-success mr-2"></i>
+                                                    <i class="icon-check-circle text-success mr-2"></i>
                                                     <small class="text-muted">Never share your password with anyone</small>
                                                 </div>
                                             </div>
                                             <div class="col-md-12">
                                                 <div class="tip-item">
-                                                    <i class="fas fa-check-circle text-success mr-2"></i>
+                                                    <i class="icon-check-circle text-success mr-2"></i>
                                                     <small class="text-muted">Change your password regularly</small>
                                                 </div>
                                             </div>
                                             <div class="col-md-12">
                                                 <div class="tip-item">
-                                                    <i class="fas fa-check-circle text-success mr-2"></i>
+                                                    <i class="icon-check-circle text-success mr-2"></i>
                                                     <small class="text-muted">Avoid using public WiFi for sensitive transactions</small>
                                                 </div>
                                             </div>
@@ -113,10 +113,10 @@
                 if(passwordFieldType == 'password')
                 {
                     passwordField.attr('type', 'text');
-                    eyeIcon.removeClass('fa-eye').addClass('fa-eye-slash');
+                    eyeIcon.removeClass('icon-eye').addClass('icon-eye-slash');
                 } else {
                     passwordField.attr('type', 'password');
-                    eyeIcon.removeClass('fa-eye-slash').addClass('fa-eye');
+                    eyeIcon.removeClass('icon-eye-slash').addClass('icon-eye');
                 }
             }
 
@@ -142,7 +142,7 @@
                 <!-- Modal Header -->
                 <div class="modal-header">
                     <h5 class="modal-title">
-                        <i class="fas fa-key mr-2"></i>Change Password
+                        <i class="icon-key mr-2"></i>Change Password
                     </h5>
                     <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
                 </div>
@@ -161,7 +161,7 @@
                                         <input autocomplete="off" class="form-control security-input" value="{{old('current_password')}}" placeholder="Enter current password" name="current_password" id="current_password" type="password" required>
                                         <div class="input-group-append">
                                             <span class="input-group-text password-toggle" style="cursor: pointer;">
-                                                <i class="fas fa-eye"></i>
+                                                <i class="icon-eye"></i>
                                             </span>
                                         </div>
                                     </div>
@@ -178,7 +178,7 @@
                                         <input autocomplete="off" class="form-control security-input" value="{{old('new_password')}}" placeholder="Enter new password" name="new_password" id="new_password" type="password" required>
                                         <div class="input-group-append">
                                             <span class="input-group-text password-toggle" style="cursor: pointer;">
-                                                <i class="fas fa-eye"></i>
+                                                <i class="icon-eye"></i>
                                             </span>
                                         </div>
                                     </div>
@@ -195,7 +195,7 @@
                                         <input autocomplete="off" class="form-control security-input" value="{{old('confirm_password')}}" placeholder="Confirm new password" name="confirm_password" id="confirm_password" type="password" required>
                                         <div class="input-group-append">
                                             <span class="input-group-text password-toggle" style="cursor: pointer;">
-                                                <i class="fas fa-eye"></i>
+                                                <i class="icon-eye"></i>
                                             </span>
                                         </div>
                                     </div>
@@ -208,10 +208,10 @@
                             <!-- Modal footer -->
                             <div class="modal-footer border-0">
                                 <button type="submit" class="btn btn-success">
-                                    <i class="fas fa-save mr-2"></i>Update Password
+                                    <i class="icon-save mr-2"></i>Update Password
                                 </button>
                                 <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                                    <i class="fas fa-times mr-2"></i>Cancel
+                                    <i class="icon-times mr-2"></i>Cancel
                                 </button>
                             </div>
                         </form>

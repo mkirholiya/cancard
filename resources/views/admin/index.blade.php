@@ -20,7 +20,7 @@
                                 <p class="text-muted mb-0 font-size-13">Total Customers</p>
                             </div>
                             <div class="avatar-sm bg-primary bg-soft rounded flex-shrink-0">
-                                <i class="bx bx-user text-primary font-size-24"></i>
+                                <i class="icon-bx-user text-primary font-size-24"></i>
                             </div>
                         </div>
                     </div>
@@ -36,7 +36,7 @@
                                 <p class="text-muted mb-0 font-size-13">Total Orders</p>
                             </div>
                             <div class="avatar-sm bg-success bg-soft rounded flex-shrink-0">
-                                <i class="bx bx-cart text-success font-size-24"></i>
+                                <i class="icon-bx-cart text-success font-size-24"></i>
                             </div>
                         </div>
                     </div>
@@ -52,7 +52,7 @@
                                 <p class="text-muted mb-0 font-size-13">Total Revenue</p>
                             </div>
                             <div class="avatar-sm bg-warning bg-soft rounded flex-shrink-0">
-                                <i class="bx bx-dollar text-warning font-size-24"></i>
+                                <i class="icon-bx-dollar text-warning font-size-24"></i>
                             </div>
                         </div>
                     </div>
@@ -68,7 +68,7 @@
                                 <p class="text-muted mb-0 font-size-13">Pending Quotes</p>
                             </div>
                             <div class="avatar-sm bg-info bg-soft rounded flex-shrink-0">
-                                <i class="bx bx-file text-info font-size-24"></i>
+                                <i class="icon-bx-file text-info font-size-24"></i>
                             </div>
                         </div>
                     </div>
@@ -93,14 +93,14 @@
                                 <a href="{{ route('allcustomers') }}" class="quick-action-card">
                                     <div class="action-card">
                                         <div class="action-icon bg-primary bg-soft">
-                                            <i class="bx bx-user text-primary"></i>
+                                            <i class="icon-bx-user text-primary"></i>
                                         </div>
                                         <div class="action-content">
                                             <h6 class="mb-1">View Customers</h6>
                                             <p class="text-muted mb-0 font-size-12">Manage customer accounts</p>
                                         </div>
                                         <div class="action-arrow">
-                                            <i class="bx bx-right-arrow-alt"></i>
+                                            <i class="icon-bx-right-arrow-alt"></i>
                                         </div>
                                     </div>
                                 </a>
@@ -109,14 +109,14 @@
                                 <a href="{{ route('adminorders') }}" class="quick-action-card">
                                     <div class="action-card">
                                         <div class="action-icon bg-success bg-soft">
-                                            <i class="bx bx-cart text-success"></i>
+                                            <i class="icon-bx-cart text-success"></i>
                                         </div>
                                         <div class="action-content">
                                             <h6 class="mb-1">View Orders</h6>
                                             <p class="text-muted mb-0 font-size-12">Track and manage orders</p>
                                         </div>
                                         <div class="action-arrow">
-                                            <i class="bx bx-right-arrow-alt"></i>
+                                            <i class="icon-bx-right-arrow-alt"></i>
                                         </div>
                                     </div>
                                 </a>
@@ -125,14 +125,14 @@
                                 <a href="{{ route('adminmyquotes') }}" class="quick-action-card">
                                     <div class="action-card">
                                         <div class="action-icon bg-warning bg-soft">
-                                            <i class="bx bx-chat text-warning"></i>
+                                            <i class="icon-bx-chat text-warning"></i>
                                         </div>
                                         <div class="action-content">
                                             <h6 class="mb-1">View Quotes</h6>
                                             <p class="text-muted mb-0 font-size-12">Review customer quotes</p>
                                         </div>
                                         <div class="action-arrow">
-                                            <i class="bx bx-right-arrow-alt"></i>
+                                            <i class="icon-bx-right-arrow-alt"></i>
                                         </div>
                                     </div>
                                 </a>
@@ -141,14 +141,14 @@
                                 <a href="{{ route('allproduct') }}" class="quick-action-card">
                                     <div class="action-card">
                                         <div class="action-icon bg-info bg-soft">
-                                            <i class="bx bx-box text-info"></i>
+                                            <i class="icon-bx-box text-info"></i>
                                         </div>
                                         <div class="action-content">
                                             <h6 class="mb-1">View Products</h6>
                                             <p class="text-muted mb-0 font-size-12">Manage product inventory</p>
                                         </div>
                                         <div class="action-arrow">
-                                            <i class="bx bx-right-arrow-alt"></i>
+                                            <i class="icon-bx-right-arrow-alt"></i>
                                         </div>
                                     </div>
                                 </a>

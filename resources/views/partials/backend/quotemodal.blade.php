@@ -16,7 +16,7 @@
                             <div class="file-input-row mb-2 d-flex align-items-center">
                                 <input class="form-control" type="file" name="quote_files[]" accept=".pdf">
                                 <button type="button" class="btn btn-sm btn-success ms-2 add-file-btn">
-                                    <i class="fas fa-plus"></i>
+                                    <i class="icon-plus"></i>
                                 </button>
                             </div>
                         </div>
@@ -53,10 +53,10 @@ $(document).ready(function() {
         var newRow = $('<div class="file-input-row mb-2 d-flex align-items-center">' +
             '<input class="form-control" type="file" name="quote_files[]" accept=".pdf">' +
             '<button type="button" class="btn btn-sm btn-success ms-2 add-file-btn">' +
-            '<i class="fas fa-plus"></i>' +
+            '<i class="icon-plus"></i>' +
             '</button>' +
             '<button type="button" class="btn btn-sm btn-danger ms-1 remove-file-btn">' +
-            '<i class="fas fa-minus"></i>' +
+            '<i class="icon-minus"></i>' +
             '</button>' +
             '</div>');
 
@@ -83,7 +83,7 @@ $(document).ready(function() {
             '<div class="file-input-row mb-2 d-flex align-items-center">' +
             '<input class="form-control" type="file" name="quote_files[]" accept=".pdf">' +
             '<button type="button" class="btn btn-sm btn-success ms-2 add-file-btn">' +
-            '<i class="fas fa-plus"></i>' +
+            '<i class="icon-plus"></i>' +
             '</button>' +
             '</div>'
         );

@@ -14,7 +14,7 @@ class PaymentSetting extends Model
        
     protected $guarded = [];
     protected $table = 'payment_setting';
-    public function sluggable()
+    public function sluggable(): array
     {
         return [
             'slug' => [

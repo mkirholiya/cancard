@@ -42,7 +42,7 @@
             </table>
         </div>
         <button type="button" class="btn btn-sm btn-soft-secondary mt-2" id="js-add-qty-tier">
-            <i class="mdi mdi-plus"></i> Add tier
+            <i class="icon-mdi-plus"></i> Add tier
         </button>
         @error('qty_discount_tiers')
             <span class="text-danger small d-block mt-1">{{ $message }}</span>

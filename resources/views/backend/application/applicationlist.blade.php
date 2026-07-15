@@ -41,10 +41,10 @@
                                                 <td>
                                                     <div class="d-flex gap-3">
                                                         @can('admin.applications.edit')
-                                                        <a href="{{ route('editapplication',$application->id) }}" class="btn btn-success waves-effect waves-light"><i class="mdi mdi-pencil font-size-18"></i></a>
+                                                        <a href="{{ route('editapplication',$application->id) }}" class="btn btn-success waves-effect waves-light"><i class="icon-mdi-pencil font-size-18"></i></a>
                                                         @endcan
                                                         @can('admin.applications.delete')
-                                                        <a href="{{ route('deleteapplication',$application->id) }}" class="btn btn-danger waves-effect waves-light deleteaction"><i class="mdi mdi-delete font-size-18"></i></a>
+                                                        <a href="{{ route('deleteapplication',$application->id) }}" class="btn btn-danger waves-effect waves-light deleteaction"><i class="icon-mdi-delete font-size-18"></i></a>
                                                         @endcan
                                                     </div>
                                                 </td>

@@ -1,6 +1,5 @@
 @extends('layouts.frontend')
 @section('content')
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
     <main class="main-container addressarea bg-light">
         <div class="myaccount-wrap py-4">
@@ -16,12 +15,12 @@
                                 <div class="d-flex justify-content-between align-items-center">
                                     <div>
                                         <h2 class="h4 mb-1 text-dark font-weight-bold">
-                                            <i class="fas fa-map-marked-alt mr-2 text-primary"></i>My Addresses
+                                            <i class="icon-map-marked-alt mr-2 text-primary"></i>My Addresses
                                         </h2>
                                         <small class="text-muted">Manage your billing and shipping addresses</small>
                                     </div>
                                     <button class="btn btn-primary add-shipping-address" data-action="add">
-                                        <i class="fas fa-plus-circle mr-1"></i>Add Address
+                                        <i class="icon-plus-circle mr-1"></i>Add Address
                                     </button>
                                 </div>
                             </div>
@@ -31,7 +30,7 @@
                                 <div class="col-12 mb-3">
                                     <div class="section-header mb-2">
                                         <h4 class="h6 mb-0">
-                                            <i class="fas fa-file-invoice-dollar mr-2 text-primary"></i>
+                                            <i class="icon-file-invoice-dollar mr-2 text-primary"></i>
                                             Billing Addresses
                                             <span class="badge badge-primary ml-2">{{ count($billingAddresses) }}</span>
                                         </h4>
@@ -40,12 +39,12 @@
 
                                     @if (empty($billingAddresses))
                                         <div class="empty-state text-center py-3 bg-white rounded shadow-sm border">
-                                            <i class="fas fa-home fa-2x text-muted mb-2"></i>
+                                            <i class="icon-home fa-2x text-muted mb-2"></i>
                                             <h6 class="text-muted mb-2">No Billing Address</h6>
                                             <small class="text-muted mb-3 d-block">Add your billing address to complete
                                                 checkout faster</small>
                                             <a href="{{ route('billingaddress') }}" class="btn btn-primary btn-sm">
-                                                <i class="fas fa-plus mr-1"></i>Add Billing Address
+                                                <i class="icon-plus mr-1"></i>Add Billing Address
                                             </a>
                                         </div>
                                     @else
@@ -58,11 +57,11 @@
                                                                 class="d-flex justify-content-between align-items-start mb-2">
                                                                 <div class="address-type">
                                                                     <h6 class="card-title mb-1">
-                                                                        <i class="fas fa-home mr-2 text-primary"></i>Billing
+                                                                        <i class="icon-home mr-2 text-primary"></i>Billing
                                                                     </h6>
                                                                     @if ($address->is_default == 1)
                                                                         <span class="badge badge-success badge-sm">
-                                                                            <i class="fas fa-check-circle mr-1"></i>Default
+                                                                            <i class="icon-check-circle mr-1"></i>Default
                                                                         </span>
                                                                     @endif
                                                                 </div>
@@ -71,7 +70,7 @@
                                                                         <button
                                                                             class="btn btn-sm btn-link dropdown-toggle text-primary"
                                                                             type="button" data-toggle="dropdown">
-                                                                            <i class="fas fa-ellipsis-v"></i>
+                                                                            <i class="icon-ellipsis-v"></i>
                                                                         </button>
                                                                         <div class="dropdown-menu dropdown-menu-right">
                                                                             <button
@@ -79,13 +78,13 @@
                                                                                 data-action="edit"
                                                                                 data-id="{{ $address->id }}">
                                                                                 <i
-                                                                                    class="fas fa-edit mr-2 text-primary"></i>Edit
+                                                                                    class="icon-edit mr-2 text-primary"></i>Edit
                                                                             </button>
                                                                             @if ($address->is_default == 0)
                                                                                 <a href="{{ route('set.default.addresses', $address->id) }}"
                                                                                     class="dropdown-item">
                                                                                     <i
-                                                                                        class="fas fa-star mr-2 text-warning"></i>Set
+                                                                                        class="icon-star mr-2 text-warning"></i>Set
                                                                                     as Default
                                                                                 </a>
                                                                             @endif
@@ -94,7 +93,7 @@
                                                                                 class="dropdown-item text-danger remove-shipping-address"
                                                                                 data-id="{{ $address->id }}"
                                                                                 data-default="{{ $address->is_default }}">
-                                                                                <i class="fas fa-trash mr-2"></i>Remove
+                                                                                <i class="icon-trash mr-2"></i>Remove
                                                                             </button>
                                                                         </div>
                                                                     </div>
@@ -131,7 +130,7 @@
                                 <div class="col-12">
                                     <div class="section-header mb-2">
                                         <h4 class="h6 mb-0">
-                                            <i class="fas fa-shipping-fast mr-2 text-info"></i>
+                                            <i class="icon-shipping-fast mr-2 text-info"></i>
                                             Shipping Addresses
                                             <span class="badge badge-info ml-2">{{ count($shippingAddresses) }}</span>
                                         </h4>
@@ -140,13 +139,13 @@
 
                                     @if (empty($shippingAddresses))
                                         <div class="empty-state text-center py-3 bg-white rounded shadow-sm border">
-                                            <i class="fas fa-truck fa-2x text-muted mb-2"></i>
+                                            <i class="icon-truck fa-2x text-muted mb-2"></i>
                                             <h6 class="text-muted mb-2">No Shipping Addresses</h6>
                                             <small class="text-muted mb-3 d-block">Add shipping addresses for faster
                                                 checkout</small>
                                             <a href="{{ route('add.shipping.more.addresses') }}"
                                                 class="btn btn-info btn-sm">
-                                                <i class="fas fa-plus mr-1"></i>Add Shipping Address
+                                                <i class="icon-plus mr-1"></i>Add Shipping Address
                                             </a>
                                         </div>
                                     @else
@@ -160,11 +159,11 @@
                                                                 <div class="address-type">
                                                                     <h6 class="card-title mb-1">
                                                                         <i
-                                                                            class="fas fa-shipping-fast mr-2 text-info"></i>Shipping
+                                                                            class="icon-shipping-fast mr-2 text-info"></i>Shipping
                                                                     </h6>
                                                                     @if ($address->is_default == 1)
                                                                         <span class="badge badge-success badge-sm">
-                                                                            <i class="fas fa-check-circle mr-1"></i>Default
+                                                                            <i class="icon-check-circle mr-1"></i>Default
                                                                         </span>
                                                                     @endif
                                                                 </div>
@@ -173,7 +172,7 @@
                                                                         <button
                                                                             class="btn btn-sm btn-link dropdown-toggle text-primary"
                                                                             type="button" data-toggle="dropdown">
-                                                                            <i class="fas fa-ellipsis-v"></i>
+                                                                            <i class="icon-ellipsis-v"></i>
                                                                         </button>
                                                                         <div class="dropdown-menu dropdown-menu-right">
                                                                             <button
@@ -181,13 +180,13 @@
                                                                                 data-action="edit"
                                                                                 data-id="{{ $address->id }}">
                                                                                 <i
-                                                                                    class="fas fa-edit mr-2 text-primary"></i>Edit
+                                                                                    class="icon-edit mr-2 text-primary"></i>Edit
                                                                             </button>
                                                                             @if ($address->is_default == 0)
                                                                                 <a href="{{ route('set.default.addresses', $address->id) }}"
                                                                                     class="dropdown-item">
                                                                                     <i
-                                                                                        class="fas fa-star mr-2 text-warning"></i>Set
+                                                                                        class="icon-star mr-2 text-warning"></i>Set
                                                                                     as Default
                                                                                 </a>
                                                                             @endif
@@ -196,7 +195,7 @@
                                                                                 class="dropdown-item text-danger remove-shipping-address"
                                                                                 data-id="{{ $address->id }}"
                                                                                 data-default="{{ $address->is_default }}">
-                                                                                <i class="fas fa-trash mr-2"></i>Remove
+                                                                                <i class="icon-trash mr-2"></i>Remove
                                                                             </button>
                                                                         </div>
                                                                     </div>
@@ -381,7 +380,7 @@
                     url: path,
                     beforeSend: function() {
                         $('#address_edit_add').html(
-                            '<div class="text-center p-4"><i class="fas fa-spinner fa-spin fa-2x text-primary"></i><p class="mt-3">Loading form...</p></div>'
+                            '<div class="text-center p-4"><i class="icon-spinner fa-spin fa-2x text-primary"></i><p class="mt-3">Loading form...</p></div>'
                             );
                     },
                     success: function(response) {
@@ -394,7 +393,7 @@
                     },
                     error: function() {
                         $('#address_edit_add').html(
-                            '<div class="alert alert-danger m-3"><i class="fas fa-exclamation-triangle mr-2"></i>Error loading address form. Please try again.</div>'
+                            '<div class="alert alert-danger m-3"><i class="icon-exclamation-triangle mr-2"></i>Error loading address form. Please try again.</div>'
                         );
                     }
                 });

@@ -24,7 +24,7 @@
                                 <div class="d-flex align-items-center justify-content-between">
                                     <div class="d-flex align-items-center">
                                         <span class="slider-drag-handle text-muted mr-3" title="Drag to reorder">
-                                            <i class="mdi mdi-drag-vertical font-size-22"></i>
+                                            <i class="icon-mdi-drag-vertical font-size-22"></i>
                                         </span>
                                         <div>
                                             <h6 class="mt-2 ms-2 d-flex align-items-center gap-4">
@@ -38,10 +38,10 @@
                                     </div>
                                     <div class="d-flex gap-2">
                                         <a href="{{ route('edithomepageslider', $slider->id) }}" class="btn btn-success btn-sm waves-effect waves-light">
-                                            <i class="mdi mdi-pencil"></i>
+                                            <i class="icon-mdi-pencil"></i>
                                         </a>
                                         <a href="{{ route('deletehomepageslider', $slider->id) }}" class="btn btn-danger btn-sm waves-effect waves-light deleteaction">
-                                            <i class="mdi mdi-delete"></i>
+                                            <i class="icon-mdi-delete"></i>
                                         </a>
                                     </div>
                                 </div>

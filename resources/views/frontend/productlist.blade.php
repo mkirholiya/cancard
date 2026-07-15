@@ -72,7 +72,7 @@
       <div class="container-fluid">
         <button class="navbar-toggler" type="button" data-mdb-toggle="collapse" data-mdb-target="#navbarExample01"
           aria-controls="navbarExample01" aria-expanded="false" aria-label="Toggle navigation">
-          <i class="fas fa-bars"></i>
+          <i class="icon-bars"></i>
         </button>
         <div class="collapse navbar-collapse" id="navbarExample01">
           <ul class="navbar-nav me-auto mb-2 mb-lg-0">
@@ -228,11 +228,11 @@
            
             <p><span class="mr-1"><strong>$179</strong></span></p>
             <ul class="rating">
-              <li class="fa fa-star checked"></li>
-              <li class="fa fa-star checked"></li>
-              <li class="fa fa-star checked"></li>
-              <li class="fa fa-star checked"></li>
-              <li class="fa fa-star "></li>
+              <li class="icon-star checked"></li>
+              <li class="icon-star checked"></li>
+              <li class="icon-star checked"></li>
+              <li class="icon-star checked"></li>
+              <li class="icon-star "></li>
           </ul>
           
             <p class="pt-1">Matica’s XID8600 is a premium quality micro printer, perfectly suited for the most demanding ID card programs. It is right choice for government, corporate or financial applications.
@@ -337,11 +337,11 @@
             <p class="small text-muted text-uppercase mb-2">RETRANSFER PRINTER</p>
 
               <ul class="rating">
-                <li class="fa fa-star checked"></li>
-                <li class="fa fa-star checked"></li>
-                <li class="fa fa-star checked"></li>
-                <li class="fa fa-star disable"></li>
-                <li class="fa fa-star disable"></li>
+                <li class="icon-star checked"></li>
+                <li class="icon-star checked"></li>
+                <li class="icon-star checked"></li>
+                <li class="icon-star disable"></li>
+                <li class="icon-star disable"></li>
             </ul>
             <h6>$179</h6>
             <p class="pt-1">Matica’s XID8600 is a premium quality micro printer, perfectly suited for the most demanding ID card programs. It is capable of producing up to 120 single-sided cards per hour, though a double-sided configuration is also available. As a part of Matica’s XID Series 8 family, this 600 dpi card printer relies on over-the-edge dye
@@ -387,19 +387,19 @@
                   </style>  
                   
                     <li>
-                      <i class="fa fa-star checked"></i>
+                      <i class="icon-star checked"></i>
                     </li>
                     <li>
-                      <i class="fa fa-star checked"></i>
+                      <i class="icon-star checked"></i>
                     </li>
                     <li>
-                      <i class="fa fa-star checked"></i>
+                      <i class="icon-star checked"></i>
                     </li>
                     <li>
-                      <i class="fa fa-star checked"></i>
+                      <i class="icon-star checked"></i>
                     </li>
                     <li>
-                      <i class="fa fa-star checked"></i>
+                      <i class="icon-star checked"></i>
                     </li>
                   </ul>
                 </div>
@@ -413,27 +413,27 @@
               <ul class="rating mb-0">
                 <li>
                   <a href="#!">
-                    <i class="fa fa-star checked"></i>
+                    <i class="icon-star checked"></i>
                   </a>
                 </li>
                 <li>
                   <a href="#!">
-                    <i class="fa fa-star checked"></i>
+                    <i class="icon-star checked"></i>
                   </a>
                 </li>
                 <li>
                   <a href="#!">
-                    <i class="fa fa-star checked"></i>
+                    <i class="icon-star checked"></i>
                   </a>
                 </li>
                 <li>
                   <a href="#!">
-                    <i class="fa fa-star checked"></i>
+                    <i class="icon-star checked"></i>
                   </a>
                 </li>
                 <li>
                   <a href="#!">
-                    <i class="fa fa-star checked"></i>
+                    <i class="icon-star checked"></i>
                   </a>
                 </li>
               </ul>

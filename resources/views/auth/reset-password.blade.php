@@ -38,7 +38,7 @@
                                             name="password" required autocomplete="new-password" />
                                         <div class="input-group-append">
                                             <span class="input-group-text password-eye" id="toggle-password" style="cursor: pointer;">
-                                                <i class="fa fa-eye-slash"></i>
+                                                <i class="icon-eye-slash"></i>
                                             </span>
                                         </div>
                                     </div>
@@ -52,7 +52,7 @@
                                             name="password_confirmation" required autocomplete="new-password" />
                                         <div class="input-group-append">
                                             <span class="input-group-text password-eye" id="toggle-confirm-password" style="cursor: pointer;">
-                                                <i class="fa fa-eye-slash"></i>
+                                                <i class="icon-eye-slash"></i>
                                             </span>
                                         </div>
                                     </div>
@@ -107,10 +107,10 @@
                 var input = $(this).closest('.input-group').find('input');
                 if (input.attr('type') === 'password') {
                     input.attr('type', 'text');
-                    $(this).find('i').removeClass('fa-eye-slash').addClass('fa-eye');
+                    $(this).find('i').removeClass('icon-eye-slash').addClass('icon-eye');
                 } else {
                     input.attr('type', 'password');
-                    $(this).find('i').removeClass('fa-eye').addClass('fa-eye-slash');
+                    $(this).find('i').removeClass('icon-eye').addClass('icon-eye-slash');
                 }
             });
 
@@ -150,7 +150,7 @@
 
             // Form submission loading state
             $('#reset-password-form').on('submit', function() {
-                $('#reset-btn').html('<i class="fa fa-spinner fa-spin"></i> {{ __("Resetting...") }}')
+                $('#reset-btn').html('<i class="icon-spinner fa-spin"></i> {{ __("Resetting...") }}')
                     .prop('disabled', true);
             });
         });

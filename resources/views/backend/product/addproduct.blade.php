@@ -11,7 +11,7 @@
                 </div>
                 <div class="page-title-right">
                     <a href="{{ route('allproduct') }}" class="btn btn-soft-secondary waves-effect waves-light">
-                        <i class="mdi mdi-format-list-bulleted me-1"></i> All products
+                        <i class="icon-mdi-format-list-bulleted me-1"></i> All products
                     </a>
                 </div>
             </div>
@@ -42,7 +42,7 @@
                         <h2 class="accordion-header" id="heading-product-general">
                             <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-general" aria-expanded="true" aria-controls="collapse-product-general">
                                 <span class="d-flex align-items-center gap-2">
-                                    <i class="mdi mdi-package-variant text-primary"></i>
+                                    <i class="icon-mdi-package-variant text-primary"></i>
                                     <span>General information</span>
                                 </span>
                             </button>
@@ -101,7 +101,7 @@
                                     <div class="col-12 col-lg-3">
                                         <label for="stock_quantity" class="form-label">Stock <span class="text-muted small fw-normal">(blank = unlimited)</span></label>
                                         <div class="input-group">
-                                            <span class="input-group-text" title="Quantity on hand"><i class="mdi mdi-package-variant" aria-hidden="true"></i></span>
+                                            <span class="input-group-text" title="Quantity on hand"><i class="icon-mdi-package-variant" aria-hidden="true"></i></span>
                                             <input name="stock_quantity" type="number" min="0" class="form-control" id="stock_quantity" value="{{ old('stock_quantity') }}" placeholder="e.g. 100"
                                                 aria-describedby="stock_quantity_help">
                                         </div>
@@ -258,7 +258,7 @@
                         <h2 class="accordion-header" id="heading-product-level-discount">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-level-discount" aria-expanded="false" aria-controls="collapse-product-level-discount">
                                 <span class="d-flex align-items-center gap-2">
-                                    <i class="mdi mdi-percent-outline text-primary"></i>
+                                    <i class="icon-mdi-percent-outline text-primary"></i>
                                     <span>Product level discount</span>
                                 </span>
                             </button>
@@ -275,7 +275,7 @@
                         <h2 class="accordion-header" id="heading-product-tags">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-tags" aria-expanded="false" aria-controls="collapse-product-tags">
                                 <span class="d-flex align-items-center gap-2">
-                                    <i class="mdi mdi-tag-multiple-outline text-primary"></i>
+                                    <i class="icon-mdi-tag-multiple-outline text-primary"></i>
                                     <span>Product tags</span>
                                 </span>
                             </button>
@@ -298,7 +298,7 @@
                         <h2 class="accordion-header" id="heading-product-options">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-options" aria-expanded="false" aria-controls="collapse-product-options">
                                 <span class="d-flex align-items-center gap-2">
-                                    <i class="mdi mdi-tune-variant text-primary"></i>
+                                    <i class="icon-mdi-tune-variant text-primary"></i>
                                     <span>Options / variations</span>
                                 </span>
                             </button>
@@ -308,7 +308,7 @@
                                 <p class="text-muted small mb-3">Optional add-ons or variants with their own price and description.</p>
                                 <div id="appendnewoptions"></div>
                                 <button type="button" class="btn btn-outline-primary btn-sm" id="addoptionrow">
-                                    <i class="mdi mdi-plus me-1"></i> Add option row
+                                    <i class="icon-mdi-plus me-1"></i> Add option row
                                 </button>
                             </div>
                         </div>
@@ -321,7 +321,7 @@
                         <h2 class="accordion-header" id="heading-product-gallery">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-gallery" aria-expanded="false" aria-controls="collapse-product-gallery">
                                 <span class="d-flex align-items-center gap-2">
-                                    <i class="mdi mdi-image-multiple-outline text-primary"></i>
+                                    <i class="icon-mdi-image-multiple-outline text-primary"></i>
                                     <span>Gallery</span>
                                 </span>
                             </button>
@@ -340,7 +340,7 @@
                         <h2 class="accordion-header" id="heading-product-longdesc">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-longdesc" aria-expanded="false" aria-controls="collapse-product-longdesc">
                                 <span class="d-flex align-items-center gap-2">
-                                    <i class="mdi mdi-text-box-outline text-primary"></i>
+                                    <i class="icon-mdi-text-box-outline text-primary"></i>
                                     <span>Long description</span>
                                 </span>
                             </button>
@@ -358,7 +358,7 @@
                         <h2 class="accordion-header" id="heading-product-related">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-related" aria-expanded="false" aria-controls="collapse-product-related">
                                 <span class="d-flex align-items-center gap-2">
-                                    <i class="mdi mdi-link-variant text-primary"></i>
+                                    <i class="icon-mdi-link-variant text-primary"></i>
                                     <span>Related products</span>
                                 </span>
                             </button>
@@ -380,7 +380,7 @@
                         <h2 class="accordion-header" id="heading-product-apps">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-apps" aria-expanded="false" aria-controls="collapse-product-apps">
                                 <span class="d-flex align-items-center gap-2">
-                                    <i class="mdi mdi-factory text-primary"></i>
+                                    <i class="icon-mdi-factory text-primary"></i>
                                     <span>Industry / applications</span>
                                 </span>
                             </button>
@@ -402,7 +402,7 @@
                         <h2 class="accordion-header" id="heading-product-seo">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-seo" aria-expanded="false" aria-controls="collapse-product-seo">
                                 <span class="d-flex align-items-center gap-2">
-                                    <i class="mdi mdi-code-json text-primary"></i>
+                                    <i class="icon-mdi-code-json text-primary"></i>
                                     <span>SEO / JSON-LD</span>
                                 </span>
                             </button>
@@ -424,7 +424,7 @@
                         <h2 class="accordion-header" id="heading-product-meta">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-meta" aria-expanded="false" aria-controls="collapse-product-meta">
                                 <span class="d-flex align-items-center gap-2">
-                                    <i class="mdi mdi-tag-text-outline text-primary"></i>
+                                    <i class="icon-mdi-tag-text-outline text-primary"></i>
                                     <span>Meta tags</span>
                                 </span>
                             </button>
@@ -462,7 +462,7 @@
                         <h2 class="accordion-header" id="heading-product-brochure">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-brochure" aria-expanded="false" aria-controls="collapse-product-brochure">
                                 <span class="d-flex align-items-center gap-2">
-                                    <i class="mdi mdi-file-pdf-box text-primary"></i>
+                                    <i class="icon-mdi-file-pdf-box text-primary"></i>
                                     <span>Brochures</span>
                                 </span>
                             </button>
@@ -490,7 +490,7 @@
                     <div class="d-flex flex-wrap gap-2">
                         <a href="{{ route('allproduct') }}" class="btn btn-light border">Cancel</a>
                         <button type="submit" class="btn btn-primary px-4">
-                            <i class="mdi mdi-content-save-outline me-1"></i> Save product
+                            <i class="icon-mdi-content-save-outline me-1"></i> Save product
                         </button>
                     </div>
                 </div>

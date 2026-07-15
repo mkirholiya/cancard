@@ -9,7 +9,7 @@
                          style="background: linear-gradient(135deg, #045fac 0%, #103178 100%);">
                         <div class="mb-3 text-center">
                             <div class="bg-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
-                                <i class="mdi mdi-file-pdf-box text-primary" style="font-size: 2.25rem;"></i>
+                                <i class="icon-mdi-file-pdf-box text-primary" style="font-size: 2.25rem;"></i>
                             </div>
                             <h5 class="font-weight-bold mb-1 text-white">Digital Brochure</h5>
                             <p class="opacity-75 small mb-0" style="line-height: 1.4;">
@@ -18,15 +18,15 @@
                         </div>
                         <div class="mt-3 pt-3 border-top border-white-50 w-100">
                             <div class="d-flex align-items-center mb-2 small">
-                                <i class="mdi mdi-check-circle-outline mr-2 opacity-75"></i>
+                                <i class="icon-mdi-check-circle-outline mr-2 opacity-75"></i>
                                 <span>Technical Specifications</span>
                             </div>
                             <div class="d-flex align-items-center mb-2 small">
-                                <i class="mdi mdi-check-circle-outline mr-2 opacity-75"></i>
+                                <i class="icon-mdi-check-circle-outline mr-2 opacity-75"></i>
                                 <span>Feature Highlights</span>
                             </div>
                             <div class="d-flex align-items-center small">
-                                <i class="mdi mdi-check-circle-outline mr-2 opacity-75"></i>
+                                <i class="icon-mdi-check-circle-outline mr-2 opacity-75"></i>
                                 <span>Installation Guide</span>
                             </div>
                         </div>
@@ -56,7 +56,7 @@
                                         <label for="user_name" class="small font-weight-bold text-dark mb-1">Full Name*</label>
                                         <div class="input-group input-group-sm">
                                             <div class="input-group-prepend">
-                                                <span class="input-group-text bg-light border-right-0" style="border-radius: 0.4rem 0 0 0.4rem;"><i class="mdi mdi-account-outline"></i></span>
+                                                <span class="input-group-text bg-light border-right-0" style="border-radius: 0.4rem 0 0 0.4rem;"><i class="icon-mdi-account-outline"></i></span>
                                             </div>
                                             <input type="text" name="name" id="user_name" class="form-control border-left-0 pl-0" placeholder="John Doe" style="border-radius: 0 0.4rem 0.4rem 0; height: 38px;">
                                         </div>
@@ -67,7 +67,7 @@
                                         <label for="user_email" class="small font-weight-bold text-dark mb-1">Email*</label>
                                         <div class="input-group input-group-sm">
                                             <div class="input-group-prepend">
-                                                <span class="input-group-text bg-light border-right-0" style="border-radius: 0.4rem 0 0 0.4rem;"><i class="mdi mdi-email-outline"></i></span>
+                                                <span class="input-group-text bg-light border-right-0" style="border-radius: 0.4rem 0 0 0.4rem;"><i class="icon-mdi-email-outline"></i></span>
                                             </div>
                                             <input type="email" name="email" id="user_email" class="form-control border-left-0 pl-0" placeholder="john@company.com" style="border-radius: 0 0.4rem 0.4rem 0; height: 38px;">
                                         </div>
@@ -100,7 +100,7 @@
                         
                         <div class="mt-3 text-center">
                             <p class="text-muted mb-0" style="font-size: 0.65rem;">
-                                <i class="mdi mdi-lock-outline mr-1"></i> Data secure & private.
+                                <i class="icon-mdi-lock-outline mr-1"></i> Data secure & private.
                             </p>
                         </div>
                     </div>

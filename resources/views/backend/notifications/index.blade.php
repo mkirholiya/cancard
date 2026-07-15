@@ -14,12 +14,12 @@
                         <form method="post" action="{{ route('admin.notifications.mark-all-read') }}" class="d-inline mb-0">
                             @csrf
                             <button type="submit" class="btn btn-outline-primary btn-sm">
-                                <i class="mdi mdi-email-open-outline me-1"></i> Mark all read
+                                <i class="icon-mdi-email-open-outline me-1"></i> Mark all read
                             </button>
                         </form>
                     @endif
                     <a href="{{ route('admin.dashboard') }}" class="btn btn-light btn-sm">
-                        <i class="mdi mdi-arrow-left me-1"></i> Dashboard
+                        <i class="icon-mdi-arrow-left me-1"></i> Dashboard
                     </a>
                 </div>
             </div>
@@ -48,11 +48,11 @@
                                         $title = $d['title'] ?? 'Notification';
                                         $body = $d['body'] ?? '';
                                         $isUnread = $n->read_at === null;
-                                        $icon = 'mdi-bell-outline';
+                                        $icon = 'icon-mdi-bell-outline';
                                         if ($type === 'customer_registered') {
-                                            $icon = 'mdi-account-plus-outline';
+                                            $icon = 'icon-mdi-account-plus-outline';
                                         } elseif ($type === 'quote_submitted') {
-                                            $icon = 'mdi-file-document-outline';
+                                            $icon = 'icon-mdi-file-document-outline';
                                         }
                                     @endphp
                                     <tr class="{{ $isUnread ? 'table-light' : '' }}">
@@ -87,7 +87,7 @@
                                 @empty
                                     <tr>
                                         <td colspan="4" class="text-center text-muted py-5">
-                                            <i class="mdi mdi-bell-off-outline d-block mb-2 font-size-24"></i>
+                                            <i class="icon-mdi-bell-off-outline d-block mb-2 font-size-24"></i>
                                             No notifications yet.
                                         </td>
                                     </tr>

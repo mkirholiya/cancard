@@ -16,7 +16,7 @@
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
                                     <h2 class="h4 mb-1 text-dark font-weight-bold">
-                                        <i class="fas fa-quote-right mr-2 text-primary"></i>My Quotes
+                                        <i class="icon-quote-right mr-2 text-primary"></i>My Quotes
                                     </h2>
                                     <small class="text-muted">View and manage your quote requests</small>
                                 </div>
@@ -30,7 +30,7 @@
                                             placeholder="Search product name">
                                         <div class="input-group-append">
                                             <button class="btn btn-primary search-btn" type="submit">
-                                                <i class="fas fa-search mr-1"></i>Search
+                                                <i class="icon-search mr-1"></i>Search
                                             </button>
                                         </div>
                                     </div>
@@ -64,19 +64,19 @@
                                                     <td>
                                                         @forelse($quote->quoteItems as $item)
                                                             <span class="d-block mb-1 item-name">
-                                                                <i class="fas fa-box text-muted mr-2"></i>
+                                                                <i class="icon-box text-muted mr-2"></i>
                                                                 {{ Str::limit($item->product->productname, 40) }}
                                                             </span>
                                                         @empty
                                                             <span class="text-muted">
-                                                                <i class="fas fa-inbox mr-2"></i>No items
+                                                                <i class="icon-inbox mr-2"></i>No items
                                                             </span>
                                                         @endforelse
                                                     </td>
                                                     <td class="text-center">
                                                         <a href="{{ route('myquotedetail', $quote->id) }}"
                                                            class="btn btn-sm btn-outline-primary action-btn">
-                                                            <i class="fas fa-eye mr-1"></i>View
+                                                            <i class="icon-eye mr-1"></i>View
                                                         </a>
                                                     </td>
                                                 </tr>
@@ -87,11 +87,11 @@
                                     @endif
                                 @empty
                                     <div class="text-center py-4 bg-white rounded">
-                                        <i class="fas fa-file-invoice fa-2x text-muted mb-3"></i>
+                                        <i class="icon-file-invoice fa-2x text-muted mb-3"></i>
                                         <h6 class="text-muted mb-2">No quotes yet</h6>
                                         <small class="text-muted mb-3 d-block">Your quote requests will appear here once you submit them</small>
                                         <a href="{{ route('store') }}" class="btn btn-primary btn-sm">
-                                            <i class="fas fa-plus mr-1"></i>Request Quote
+                                            <i class="icon-plus mr-1"></i>Request Quote
                                         </a>
                                     </div>
                                 @endforelse

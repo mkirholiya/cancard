@@ -12,7 +12,7 @@
            data-bs-toggle="modal"
            data-bs-target="#subscriberModal">
 
-            <i class="mdi mdi-plus"></i> Add New
+            <i class="icon-mdi-plus"></i> Add New
         </a>
     </div>
 
@@ -40,8 +40,8 @@
                     </div>
 
                     <div class="col-md-5 d-flex gap-2">
-                        <button class="btn btn-primary"><i class="mdi mdi-filter"></i> Filter</button>
-                        <button type="button" class="btn btn-secondary" id="cancel-filters"><i class="mdi mdi-refresh"></i> Clear</button>
+                        <button class="btn btn-primary"><i class="icon-mdi-filter"></i> Filter</button>
+                        <button type="button" class="btn btn-secondary" id="cancel-filters"><i class="icon-mdi-refresh"></i> Clear</button>
                     </div>
                 </div>
             </form>
@@ -134,8 +134,8 @@ const SubscriberTable = {
             responsive: true,
             language: {
                 paginate: {
-                    previous: "<i class='mdi mdi-chevron-left'>",
-                    next: "<i class='mdi mdi-chevron-right'>"
+                    previous: "<i class='icon-mdi-chevron-left'>",
+                    next: "<i class='icon-mdi-chevron-right'>"
                 }
             },
             drawCallback() {

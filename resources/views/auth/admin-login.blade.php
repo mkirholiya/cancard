@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <title>Admin sign in — Cancard</title>
+    <title>Admin sign in | {{ env('APP_NAME') }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Cancard administration sign in" />
     <link rel="shortcut icon" href="{{ asset('frontend/img/favicon.ico') }}">
@@ -140,7 +140,7 @@
                     <div class="mb-3">
                         <label class="form-label" for="email">{{ __('Email') }}</label>
                         <div class="input-group">
-                            <span class="input-group-text"><i class="mdi mdi-email-outline"></i></span>
+                            <span class="input-group-text"><i class="icon-mdi-email-outline"></i></span>
                             <input id="email" class="form-control" type="email" name="email" value="{{ old('email') }}"
                                    required autofocus autocomplete="username" placeholder="you@company.com">
                         </div>
@@ -149,12 +149,12 @@
                     <div class="mb-3">
                         <label class="form-label" for="password">{{ __('Password') }}</label>
                         <div class="input-group">
-                            <span class="input-group-text"><i class="mdi mdi-lock-outline"></i></span>
+                            <span class="input-group-text"><i class="icon-mdi-lock-outline"></i></span>
                             <input id="password" class="form-control" type="password" name="password" required
                                    autocomplete="current-password" placeholder="••••••••" aria-label="Password">
                             <button class="btn btn-toggle-password" type="button" id="admin-password-toggle"
                                     aria-label="Show password">
-                                <i class="mdi mdi-eye-outline"></i>
+                                <i class="icon-mdi-eye-outline"></i>
                             </button>
                         </div>
                     </div>
@@ -176,7 +176,7 @@
                 <div class="admin-login-footer">
                     @if (Route::has('password.request'))
                         <a href="{{ route('password.request') }}" class="text-muted text-decoration-none">
-                            <i class="mdi mdi-lock-reset me-1"></i>{{ __('Forgot password?') }}
+                            <i class="icon-mdi-lock-reset me-1"></i>{{ __('Forgot password?') }}
                         </a>
                     @endif
                 </div>
@@ -206,7 +206,7 @@
                 $toggle.on('click', function () {
                     const isPwd = $pass.attr('type') === 'password';
                     $pass.attr('type', isPwd ? 'text' : 'password');
-                    $(this).find('i').attr('class', isPwd ? 'mdi mdi-eye-off-outline' : 'mdi mdi-eye-outline');
+                    $(this).find('i').attr('class', isPwd ? 'icon-mdi-eye-off-outline' : 'icon-mdi-eye-outline');
                 });
 
                 const $submit = $('#admin-login-submit');

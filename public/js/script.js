@@ -143,7 +143,7 @@ $(document).ready(function () {
   } // Back to top button
 
 
-  var backToTop = $('<button class="back-to-top bg-primary" title="Back to Top"><i class="fas fa-chevron-up"></i></button>');
+  var backToTop = $('<button class="back-to-top bg-primary" title="Back to Top"><i class="icon-chevron-up"></i></button>');
   $('body').append(backToTop);
   $(window).scroll(function () {
     if ($(this).scrollTop() > 300) {

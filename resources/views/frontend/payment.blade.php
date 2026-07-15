@@ -33,7 +33,7 @@
                 <!-- Address summary -->
                 <div class="card shadow-sm mb-4">
                     <div class="card-header bg-light border py-2 px-4">
-                        <small class="text-white font-weight-bold"><i class="fa fa-map-marker mr-1"></i>SHIPPING TO</small>
+                        <small class="text-white font-weight-bold"><i class="icon-map-marker mr-1"></i>SHIPPING TO</small>
                         <a href="{{ route('checkout') }}" class="float-right small text-primary">Change</a>
                     </div>
                     <div class="card-body py-2 px-4 small">
@@ -47,7 +47,7 @@
                 <!-- Payment Method Selector -->
                 <div class="card shadow-sm mb-0">
                     <div class="card-header bg-light border font-weight-bold px-4 py-3">
-                        <h5 class="mb-0 text-white"><i class="fa fa-credit-card mr-2"></i>Payment Method</h5>
+                        <h5 class="mb-0 text-white"><i class="icon-credit-card mr-2"></i>Payment Method</h5>
                     </div>
                     <div class="card-body border p-0">
 
@@ -57,7 +57,7 @@
                                     class="btn btn-block payment-tab-btn active py-3 px-4"
                                     data-method="po"
                                     style="border-radius:0; border-right:1px solid #dee2e6;">
-                                <i class="fa fa-file-invoice mr-2 text-secondary"></i>
+                                <i class="icon-file-invoice mr-2 text-secondary"></i>
                                 <strong>Purchase Order</strong>
                                 <div class="small text-muted mt-1">Upload PO document</div>
                             </button>
@@ -65,7 +65,7 @@
                                     class="btn btn-block payment-tab-btn py-3 px-4"
                                     data-method="online"
                                     style="border-radius:0;">
-                                <i class="fab fa-cc-stripe mr-2 text-primary"></i>
+                                <i class="icon-cc-stripe mr-2 text-primary"></i>
                                 <strong>Pay Online</strong>
                                 <div class="small text-muted mt-1">Credit / Debit Card via Stripe</div>
                             </button>
@@ -97,7 +97,7 @@
                                     class="btn btn-primary btn-block py-3"
                                     style="border-radius:8px; font-size:1rem; font-weight:600;">
                                 <span id="btn-pay-text">
-                                    <i class="fa fa-lock mr-2"></i>
+                                    <i class="icon-lock mr-2"></i>
                                     Pay {{ number_format($order->totalamount, 2) }} {{ $order->currency }}
                                 </span>
                                 <span id="btn-pay-spinner" style="display:none;">
@@ -107,7 +107,7 @@
                             </button>
 
                             <p class="text-center text-muted small mt-2 mb-0">
-                                <i class="fa fa-shield-alt mr-1"></i>
+                                <i class="icon-shield-alt mr-1"></i>
                                 Secured by Stripe. Your card details are never stored on our servers.
                             </p>
                         </div>
@@ -130,7 +130,7 @@
                                     <div class="file-upload-wrapper">
                                         <label for="po-doc-upload" class="file-upload-label p-3 d-block text-center"
                                                style="border:2px dashed #ced4da; border-radius:8px; cursor:pointer;">
-                                            <i class="fas fa-cloud-upload-alt fa-2x mb-2 text-muted d-block"></i>
+                                            <i class="icon-cloud-upload-alt fa-2x mb-2 text-muted d-block"></i>
                                             <span class="d-block text-muted">Click to choose file or drag here</span>
                                             <span class="d-block small text-muted">PDF, DOC, DOCX</span>
                                         </label>
@@ -156,7 +156,7 @@
                                         class="btn btn-success btn-block py-3"
                                         style="border-radius:8px; font-size:1rem; font-weight:600;">
                                     <span id="btn-po-text">
-                                        <i class="fa fa-check mr-2"></i>Place Order with PO
+                                        <i class="icon-check mr-2"></i>Place Order with PO
                                     </span>
                                     <span id="btn-po-spinner" style="display:none;">
                                         <span class="spinner-border spinner-border-sm mr-2"></span>
@@ -178,7 +178,7 @@
                 <div class="card shadow-sm" style="position:sticky; top:130px;">
                     <div class="card-header bg-primary border px-4 py-3">
                         <h5 class="mb-0 text-white">
-                            <i class="fa fa-receipt mr-2"></i>Order Summary
+                            <i class="icon-receipt mr-2"></i>Order Summary
                         </h5>
                     </div>
                     <div class="card-body border">
@@ -237,7 +237,7 @@
                         <hr class="my-2">
                         <div class="text-center">
                             <a href="{{ route('checkout') }}" class="small text-muted">
-                                <i class="fa fa-arrow-left mr-1"></i>Back to address
+                                <i class="icon-arrow-left mr-1"></i>Back to address
                             </a>
                         </div>
 
@@ -457,7 +457,7 @@
         const size = (file.size / 1024).toFixed(1) + ' KB';
         $('#po-file-preview').html(
             `<div class="d-flex align-items-center mt-2 p-2 bg-light rounded small">
-                <i class="fa fa-file mr-2 text-primary"></i>
+                <i class="icon-file mr-2 text-primary"></i>
                 <span class="flex-grow-1">${file.name}</span>
                 <span class="text-muted mr-2">${size}</span>
                 <button type="button" class="btn btn-sm btn-link text-danger p-0" id="remove-po-file">Remove</button>

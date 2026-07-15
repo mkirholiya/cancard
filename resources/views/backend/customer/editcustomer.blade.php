@@ -36,13 +36,13 @@
                                         <a href="{{ route('customer.profile.view', $customerdetails->id) }}"
                                            class="btn btn-xs btn-primary d-flex align-items-center gap-1"
                                            style="border-radius:.3rem; font-size:.72rem; color: #ffffff; font-weight: 600; background: #0958a3; border-color: #0958a3; line-height: 1.2; padding: 2px 8px;">
-                                            <i class="mdi mdi-eye-outline font-size-12"></i>
+                                            <i class="icon-mdi-eye-outline font-size-12"></i>
                                             <span>View Profile</span>
                                         </a>
                                         <a href="{{ route('customerpricing', $customerdetails->id) }}"
                                            class="btn btn-xs btn-success d-flex align-items-center gap-1"
                                            style="border-radius:.3rem; font-size:.72rem; color: #ffffff; font-weight: 600; background: #10b981; border-color: #10b981; line-height: 1.2; padding: 2px 8px;">
-                                            <i class="mdi mdi-tag-outline font-size-12"></i>
+                                            <i class="icon-mdi-tag-outline font-size-12"></i>
                                             <span>Pricing</span>
                                         </a>
                                     </div>
@@ -56,12 +56,12 @@
                                     @endif
                                     @if($customerdetails->company)
                                         <span style="font-size:.75rem; color: #64748b;">
-                                            <i class="mdi mdi-domain me-1"></i>{{ $customerdetails->company }}
+                                            <i class="icon-mdi-domain me-1"></i>{{ $customerdetails->company }}
                                         </span>
                                     @endif
                                     @if($customerdetails->email)
                                         <span style="font-size:.75rem; color: #64748b;">
-                                            <i class="mdi mdi-email-outline me-1"></i>{{ $customerdetails->email }}
+                                            <i class="icon-mdi-email-outline me-1"></i>{{ $customerdetails->email }}
                                         </span>
                                     @endif
                                 </div>
@@ -73,7 +73,7 @@
                             <!-- Orders Count -->
                             <div class="d-flex align-items-center gap-2 px-2.5 py-1" style="border-radius: 8px; min-width:90px; border: 1px solid #f1f5f9;">
                                 <span class="d-inline-flex align-items-center justify-content-center rounded" style="width: 1.6rem; height: 1.6rem; background: rgba(9, 88, 163, 0.08); color: #0958a3;">
-                                    <i class="mdi mdi-cart-outline font-size-13"></i>
+                                    <i class="icon-mdi-cart-outline font-size-13"></i>
                                 </span>
                                 <div>
                                     <div style="color: #64748b; font-size:.6rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Orders</div>
@@ -84,7 +84,7 @@
                             <!-- Total Spent -->
                             <div class="d-flex align-items-center gap-2 px-2.5 py-1" style="border-radius: 8px; min-width:90px; border: 1px solid #f1f5f9;">
                                 <span class="d-inline-flex align-items-center justify-content-center rounded" style="width: 1.6rem; height: 1.6rem; background: rgba(16, 185, 129, 0.08); color: #10b981;">
-                                    <i class="mdi mdi-currency-usd font-size-13"></i>
+                                    <i class="icon-mdi-currency-usd font-size-13"></i>
                                 </span>
                                 <div>
                                     <div style="color: #64748b; font-size:.6rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Spent</div>
@@ -95,7 +95,7 @@
                             <!-- Last Order -->
                             <div class="d-flex align-items-center gap-2 px-2.5 py-1" style="border-radius: 8px; min-width:90px; border: 1px solid #f1f5f9;">
                                 <span class="d-inline-flex align-items-center justify-content-center rounded" style="width: 1.6rem; height: 1.6rem; background: rgba(245, 158, 11, 0.08); color: #f59e0b;">
-                                    <i class="mdi mdi-calendar-check-outline font-size-13"></i>
+                                    <i class="icon-mdi-calendar-check-outline font-size-13"></i>
                                 </span>
                                 <div>
                                     <div style="color: #64748b; font-size:.6rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Last Order</div>
@@ -108,7 +108,7 @@
                             <!-- Member Since -->
                             <div class="d-flex align-items-center gap-2 px-2.5 py-1" style="border-radius: 8px; min-width:90px; border: 1px solid #f1f5f9;">
                                 <span class="d-inline-flex align-items-center justify-content-center rounded" style="width: 1.6rem; height: 1.6rem; background: rgba(6, 182, 212, 0.08); color: #06b6d4;">
-                                    <i class="mdi mdi-clock-outline font-size-13"></i>
+                                    <i class="icon-mdi-clock-outline font-size-13"></i>
                                 </span>
                                 <div>
                                     <div style="color: #64748b; font-size:.6rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Member Since</div>
@@ -127,27 +127,27 @@
                     <ul class="nav nav-tabs nav-tabs-custom border-0 mb-0 px-3" id="editTabs" role="tablist">
                         <li class="nav-item">
                             <a class="nav-link active" id="tab-basic" data-bs-toggle="tab" href="#pane-basic" role="tab">
-                                <i class="mdi mdi-account-edit-outline me-1"></i> Basic Info
+                                <i class="icon-mdi-account-edit-outline me-1"></i> Basic Info
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" id="tab-address" data-bs-toggle="tab" href="#pane-address" role="tab">
-                                <i class="mdi mdi-map-marker-outline me-1"></i> Address
+                                <i class="icon-mdi-map-marker-outline me-1"></i> Address
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" id="tab-password" data-bs-toggle="tab" href="#pane-password" role="tab">
-                                <i class="mdi mdi-lock-outline me-1"></i> Password
+                                <i class="icon-mdi-lock-outline me-1"></i> Password
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" id="tab-orders" data-bs-toggle="tab" href="#pane-orders" role="tab">
-                                <i class="mdi mdi-cart-outline me-1"></i> Order History
+                                <i class="icon-mdi-cart-outline me-1"></i> Order History
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" id="tab-quotes" data-bs-toggle="tab" href="#pane-quotes" role="tab">
-                                <i class="mdi mdi-file-document-outline me-1"></i> Quotes
+                                <i class="icon-mdi-file-document-outline me-1"></i> Quotes
                             </a>
                         </li>
                     </ul>
@@ -261,7 +261,7 @@
                                 </div>
                                 <div class="d-flex gap-2 pt-2 mt-3 border-top">
                                     <button type="submit" class="btn btn-primary px-4">
-                                        <i class="mdi mdi-content-save-outline me-1"></i> Save Changes
+                                        <i class="icon-mdi-content-save-outline me-1"></i> Save Changes
                                     </button>
                                     <a href="{{ route('allcustomers') }}" class="btn btn-outline-secondary">Cancel</a>
                                 </div>
@@ -287,7 +287,7 @@
                                         <h6 class="fw-semibold mb-3 d-flex align-items-center gap-2">
                                             <span class="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0"
                                                   style="width:1.8rem;height:1.8rem;background:rgba(9,88,163,.1);color:#0958a3;">
-                                                <i class="mdi mdi-credit-card-outline font-size-14"></i>
+                                                <i class="icon-mdi-credit-card-outline font-size-14"></i>
                                             </span>
                                             Billing Address
                                         </h6>
@@ -339,7 +339,7 @@
                                         <h6 class="fw-semibold mb-3 d-flex align-items-center gap-2">
                                             <span class="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0"
                                                   style="width:1.8rem;height:1.8rem;background:rgba(52,195,143,.12);color:#34c38f;">
-                                                <i class="mdi mdi-truck-outline font-size-14"></i>
+                                                <i class="icon-mdi-truck-outline font-size-14"></i>
                                             </span>
                                             Shipping Address
                                         </h6>
@@ -389,7 +389,7 @@
                                 </div>
                                 <div class="d-flex gap-2 pt-3 mt-3 border-top">
                                     <button type="submit" class="btn btn-primary px-4">
-                                        <i class="mdi mdi-content-save-outline me-1"></i> Save Changes
+                                        <i class="icon-mdi-content-save-outline me-1"></i> Save Changes
                                     </button>
                                     <a href="{{ route('allcustomers') }}" class="btn btn-outline-secondary">Cancel</a>
                                 </div>
@@ -421,7 +421,7 @@
                                         </div>
                                         <div class="d-flex gap-2 pt-2 mt-3 border-top">
                                             <button type="submit" class="btn btn-primary">
-                                                <i class="mdi mdi-lock-reset me-1"></i> Update Password
+                                                <i class="icon-mdi-lock-reset me-1"></i> Update Password
                                             </button>
                                             <a href="{{ route('allcustomers') }}" class="btn btn-outline-secondary">Cancel</a>
                                         </div>
@@ -444,13 +444,13 @@
                                     @endforeach
                                 </select>
                                 <div class="input-group input-group-sm" style="width:auto;">
-                                    <span class="input-group-text bg-white text-muted"><i class="mdi mdi-calendar-range"></i></span>
+                                    <span class="input-group-text bg-white text-muted"><i class="icon-mdi-calendar-range"></i></span>
                                     <input type="text" class="form-control" id="orders-start-date" placeholder="Start" style="width:90px;" readonly>
                                     <span class="input-group-text bg-white text-muted">&ndash;</span>
                                     <input type="text" class="form-control" id="orders-end-date" placeholder="End" style="width:90px;" readonly>
                                 </div>
                                 <button class="btn btn-primary btn-sm" id="orders-filter-btn">
-                                    <i class="mdi mdi-filter-variant me-1"></i> Filter
+                                    <i class="icon-mdi-filter-variant me-1"></i> Filter
                                 </button>
                                 <button class="btn btn-outline-secondary btn-sm" id="orders-reset-btn">Reset</button>
                             </div>
@@ -483,13 +483,13 @@
                                     <option value="quoted">Quoted</option>
                                 </select>
                                 <div class="input-group input-group-sm" style="width:auto;">
-                                    <span class="input-group-text bg-white text-muted"><i class="mdi mdi-calendar-range"></i></span>
+                                    <span class="input-group-text bg-white text-muted"><i class="icon-mdi-calendar-range"></i></span>
                                     <input type="text" class="form-control" id="quotes-start-date" placeholder="Start" style="width:90px;" readonly>
                                     <span class="input-group-text bg-white text-muted">&ndash;</span>
                                     <input type="text" class="form-control" id="quotes-end-date" placeholder="End" style="width:90px;" readonly>
                                 </div>
                                 <button class="btn btn-primary btn-sm" id="quotes-filter-btn">
-                                    <i class="mdi mdi-filter-variant me-1"></i> Filter
+                                    <i class="icon-mdi-filter-variant me-1"></i> Filter
                                 </button>
                                 <button class="btn btn-outline-secondary btn-sm" id="quotes-reset-btn">Reset</button>
                             </div>
@@ -553,7 +553,7 @@
             ],
             order: [[3, 'desc']], responsive: true, pageLength: 10,
             language: {
-                paginate: { previous: "<i class='mdi mdi-chevron-left'>", next: "<i class='mdi mdi-chevron-right'>" }
+                paginate: { previous: "<i class='icon-mdi-chevron-left'>", next: "<i class='icon-mdi-chevron-right'>" }
             },
             drawCallback() { $('.dataTables_paginate > .pagination').addClass('pagination-rounded'); }
         });
@@ -593,7 +593,7 @@
                 ],
                 order: [[3, 'desc']], pageLength: 10, responsive: true,
                 language: {
-                    paginate: { previous: "<i class='mdi mdi-chevron-left'>", next: "<i class='mdi mdi-chevron-right'>" }
+                    paginate: { previous: "<i class='icon-mdi-chevron-left'>", next: "<i class='icon-mdi-chevron-right'>" }
                 },
                 drawCallback() { $(".dataTables_paginate > .pagination").addClass("pagination-rounded"); },
                 dom: "<'row'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6'f>>" +
@@ -626,7 +626,7 @@
                 $.ajax({
                     url: form.attr('action'), type: 'POST',
                     data: new FormData(e.target), processData: false, contentType: false,
-                    beforeSend: () => submitBtn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i>Sending…'),
+                    beforeSend: () => submitBtn.prop('disabled', true).html('<i class="icon-spinner fa-spin me-1"></i>Sending…'),
                     success: res => {
                         if (res.success) {
                             $('#uploadQuoteModal').modal('hide');

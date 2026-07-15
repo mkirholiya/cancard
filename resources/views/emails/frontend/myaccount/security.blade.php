@@ -10,7 +10,7 @@
             <div class="right-con address-profile-con">
                 <h2>Security</h2>
                 <ul>
-                    <li> <h4><a data-toggle="modal" data-target="#myModal" class="btn btn-primary">Change Password <i class="fas fa-key"></i></a></h4> </li>
+                    <li> <h4><a data-toggle="modal" data-target="#myModal" class="btn btn-primary">Change Password <i class="icon-key"></i></a></h4> </li>
                 </ul>
             </div>
         </div>

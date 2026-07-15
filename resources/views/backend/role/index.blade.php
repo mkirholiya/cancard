@@ -17,7 +17,7 @@
             <div>
                 @can('admin.roles.create')
                 <a href="{{ route('admin.roles.create') }}" class="btn btn-primary btn-lg">
-                    <i class="fas fa-plus me-2"></i>Add role
+                    <i class="icon-plus me-2"></i>Add role
                 </a>
                 @endcan
             </div>
@@ -33,7 +33,7 @@
 
     <div class="card rbac-card">
         <div class="card-header py-3 d-flex align-items-center justify-content-between">
-            <span><i class="fas fa-users-cog me-2 text-primary"></i>All roles</span>
+            <span><i class="icon-users-cog me-2 text-primary"></i>All roles</span>
             <span class="text-muted small fw-normal">{{ $roles->count() }} total</span>
         </div>
         <div class="card-body p-0">
@@ -66,7 +66,7 @@
                                 @if($role->name === 'superadmin')
                                     <span class="text-muted">All permissions</span>
                                 @elseif($count === 0)
-                                    <span class="text-warning"><i class="fas fa-exclamation-circle me-1"></i>No permissions</span>
+                                    <span class="text-warning"><i class="icon-exclamation-circle me-1"></i>No permissions</span>
                                 @else
                                     <span class="badge bg-primary rounded-pill">{{ $count }}</span>
                                     <span class="text-muted small ms-1">permission{{ $count !== 1 ? 's' : '' }}</span>
@@ -79,7 +79,7 @@
                                         <a href="{{ route('admin.roles.edit', $role) }}"
                                            class="btn btn-outline-primary"
                                            title="Edit">
-                                           <i class="fas fa-edit"></i>
+                                           <i class="icon-edit"></i>
                                         </a>
                                         @endcan
                                         @can('admin.roles.delete')
@@ -87,7 +87,7 @@
                                                 class="btn btn-outline-danger delete-role"
                                                 data-id="{{ $role->id }}"
                                                 title="Delete">
-                                            <i class="fas fa-trash-alt"></i>
+                                            <i class="icon-trash-alt"></i>
                                         </button>
                                         @endcan
                                     </div>

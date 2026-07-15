@@ -10,7 +10,7 @@
 
                 <div class="page-title-right">
                     <a href="{{ route('admin.brochure.requests.export') }}" class="btn btn-primary waves-effect waves-light">
-                        <i class="mdi mdi-download me-1"></i> Export All
+                        <i class="icon-mdi-download me-1"></i> Export All
                     </a>
                 </div>
             </div>
@@ -72,8 +72,8 @@ $(function() {
         responsive: true,
         language: {
             paginate: {
-                previous: "<i class='mdi mdi-chevron-left'>",
-                next: "<i class='mdi mdi-chevron-right'>"
+                previous: "<i class='icon-mdi-chevron-left'>",
+                next: "<i class='icon-mdi-chevron-right'>"
             }
         },
         drawCallback: function() {

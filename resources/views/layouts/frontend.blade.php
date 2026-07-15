@@ -97,12 +97,10 @@
 
 
     <!-- Preload critical fonts to break the request chain and improve loading speed -->
-    <link rel="preload" href="{{ asset('assets/webfonts/fa-solid-900.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{{ asset('assets/webfonts/fa-brands-400.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{{ asset('assets/webfonts/fa-regular-400.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('assets/icomoon/fonts/icomoon.woff?o1qsdj') }}" as="font" type="font/woff" crossorigin>
 
     <link href="{{ asset('assets/css/bootstrap.min.css') }}" rel="stylesheet">
-    <link href="{{ asset('assets/css/fontawesome.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/icomoon/style.css') }}" rel="stylesheet">
     <link href="{{ mix('css/main.css') }}" rel="stylesheet">
     <link href="{{ mix('css/custom.css') }}" rel="stylesheet">
     <link href="{{ mix('css/currency.css') }}" rel="stylesheet">
@@ -257,7 +255,7 @@
             <div class="drawer-header d-flex align-items-center justify-content-between px-3">
                 <a href="{{ route('homepage') }}"><img src="{{ asset('assets/images/logo.webp') }}" alt="Cancard Logo" width="175" height="50"></a>
                 <button class="btn btn-link p-0" id="drawerClose" aria-label="Close menu"><i
-                        class="fa fa-times fa-lg text-blue-600"></i></button>
+                        class="icon-times fa-lg text-blue-600"></i></button>
             </div>
             <div class="drawer-body px-3 pb-4">
                 <form method="POST" action="{{ route('product.search') }}" class="form-inline mb-3" id="drawer-searchform">
@@ -286,7 +284,7 @@
                     <li class="mb-2 has-submenu">
                         <a href="{{ route('allproductscategory') }}"
                             class="d-flex justify-content-between align-items-center py-2 font-weight-medium">
-                            Products <i class="fa fa-angle-right"></i>
+                            Products <i class="icon-angle-right"></i>
                         </a>
                         <ul class="list-unstyled pl-3 submenu">
                             @foreach($headercategories as $category)
@@ -298,7 +296,7 @@
                                         <li class="has-submenu">
                                             <a href="{{ route('categorydetail', $category->slug) }}" class="d-block py-2">
                                                 {{ ucwords(strtolower($category->name)) }}
-                                                <i class="fa fa-angle-right float-right"></i>
+                                                <i class="icon-angle-right float-right"></i>
                                             </a>
                                             <ul class="list-unstyled pl-3 submenu">
                                                 @foreach($category->subcategories as $subcategory)
@@ -328,7 +326,7 @@
                             <a href="{{ route('applicationdetail', $headerindustry->slug) }}"
                                 class="d-flex justify-content-between align-items-center py-2 font-weight-medium">
                                 {{ $headerindustry->applicationname }}
-                                <i class="fa fa-angle-right"></i>
+                                <i class="icon-angle-right"></i>
                             </a>
                             <ul class="list-unstyled pl-3 submenu">
                                 @foreach($headercategories as $category)
@@ -341,7 +339,7 @@
                                                 <li class="has-submenu">
                                                     <a href="{{ route('categorydetail', $category->slug) }}" class="d-block py-2">
                                                         {{ ucwords(strtolower($category->name)) }}
-                                                        <i class="fa fa-angle-right float-right"></i>
+                                                        <i class="icon-angle-right float-right"></i>
                                                     </a>
                                                     <ul class="list-unstyled pl-3 submenu">
                                                         @foreach($category->subcategories as $subcategory)
@@ -394,7 +392,7 @@
                     </li>
                     @auth
                         <li class="mt-4 mb-2 border-top border-bottom text-center">
-                            <a href="{{route('user.logout')}}" class="d-block py-2 text-danger"><i class="fa fa-power-off"></i> Logout</a>
+                            <a href="{{route('user.logout')}}" class="d-block py-2 text-danger"><i class="icon-power-off"></i> Logout</a>
                         </li>
                     @endauth
                 </ul>
@@ -414,7 +412,7 @@
             <div class="row py-2">
                 <div class="col-6 pr-0">
                     <button class="btn btn-link p-0" id="mobileMenuToggle" aria-label="Open menu">
-                        <i class="fa fa-bars fa-lg text-blue-600"></i>
+                        <i class="icon-bars fa-lg text-blue-600"></i>
                     </button>
                     <a href="{{ route('homepage') }}">
                         <img src="{{ asset('assets/images/logo.webp') }}" alt="Cancard Logo" width="140" height="40" class="mt-n1" fetchpriority="high" decoding="async">
@@ -731,7 +729,7 @@
                             <input type="hidden" value="{{ url('/') }}" id="getbaseurlpath" name="getbaseurlpath">
                             @if(!empty($searchterm))
                                 <a class="position-absolute header-search-clear-btn" title="clear search" href="{{ url('/') }}">
-                                    <i class="fas fa-times text-muted"></i>
+                                    <i class="icon-times text-muted"></i>
                                 </a>
                             @endif
                         </div>
@@ -772,7 +770,7 @@
 
                         <!-- Service Tickets Section -->
                         <a href="{{ route('service-ticket.index') }}" class="btn btn-primary btn-sm text-white header-service-tickets-btn">
-                            <i class="fa fa-plus mr-1"></i>
+                            <i class="icon-plus mr-1"></i>
                             Request Service
                         </a>
                     </div>
@@ -816,14 +814,14 @@
                                 </span>
                             </button>
                             <div class="dropdown-menu dropdown-menu-right header-profile-menu" aria-labelledby="dropdownMenuButton">
-                                <a class="dropdown-item" href="{{route('profile')}}"> <i class="fas fa-user mr-2 fa-fw"></i> My Profile</a>
-                                <a class="dropdown-item" href="{{route('addresses')}}"> <i class="fas fa-map-marker-alt mr-2 fa-fw"></i> Addresses</a>
-                                <a class="dropdown-item" href="{{route('favorites')}}"> <i class="fas fa-heart mr-2 fa-fw"></i> Favorites</a>
-                                <a class="dropdown-item" href="{{route('orders')}}"> <i class="fas fa-sticky-note mr-2 fa-fw"></i> Orders</a>
-                                <a class="dropdown-item" href="{{route('myquotes')}}"> <i class="fas fa-quote-right mr-2 fa-fw"></i> Quotes</a>
-                                <a class="dropdown-item" href="{{route('paymentsetting')}}"> <i class="fas fa-fw fa-money-bill-1 mr-2 fa-fw"></i> Payment Settings</a>
-                                <a class="dropdown-item" href="{{route('security')}}"> <i class="fas fa-shield-alt mr-2 fa-fw"></i> Security</a>
-                                <a class="dropdown-item" href="{{route('user.logout')}}"> <i class="fas fa-sign-out-alt mr-2 fa-fw"></i> Sign Out</a>
+                                <a class="dropdown-item" href="{{route('profile')}}"> <i class="icon-user mr-2 fa-fw"></i> My Profile</a>
+                                <a class="dropdown-item" href="{{route('addresses')}}"> <i class="icon-map-marker-alt mr-2 fa-fw"></i> Addresses</a>
+                                <a class="dropdown-item" href="{{route('favorites')}}"> <i class="icon-heart mr-2 fa-fw"></i> Favorites</a>
+                                <a class="dropdown-item" href="{{route('orders')}}"> <i class="icon-sticky-note mr-2 fa-fw"></i> Orders</a>
+                                <a class="dropdown-item" href="{{route('myquotes')}}"> <i class="icon-quote-right mr-2 fa-fw"></i> Quotes</a>
+                                <a class="dropdown-item" href="{{route('paymentsetting')}}"> <i class="fas fa-fw icon-money-bill-1 mr-2 fa-fw"></i> Payment Settings</a>
+                                <a class="dropdown-item" href="{{route('security')}}"> <i class="icon-shield-alt mr-2 fa-fw"></i> Security</a>
+                                <a class="dropdown-item" href="{{route('user.logout')}}"> <i class="icon-sign-out-alt mr-2 fa-fw"></i> Sign Out</a>
                             </div>
                         </div>
                         @endauth
@@ -880,7 +878,7 @@
                                         <div class="dropdown-submenu position-relative">
                                             <a class="dropdown-item dropdown-toggle d-flex align-items-center justify-content-between" href="{{ route('categorydetail', $category->slug) }}">
                                                 {{ $category->name }}
-                                                <i class="fa fa-angle-right ml-2 opacity-75" style="font-size: 11px;"></i>
+                                                <i class="icon-angle-right ml-2 opacity-75" style="font-size: 11px;"></i>
                                             </a>
                                             <div class="dropdown-menu">
                                                 @foreach($category->subcategories as $subcategory)
@@ -920,7 +918,7 @@
                                                 <div class="dropdown-submenu position-relative">
                                                     <a class="dropdown-item dropdown-toggle d-flex align-items-center justify-content-between" href="{{ route('categorydetail', $category->slug) }}">
                                                         {{ $category->name }}
-                                                        <i class="fa fa-angle-right ml-2 opacity-75" style="font-size: 11px;"></i>
+                                                        <i class="icon-angle-right ml-2 opacity-75" style="font-size: 11px;"></i>
                                                     </a>
                                                     <div class="dropdown-menu">
                                                         @foreach($category->subcategories as $subcategory)
@@ -971,7 +969,7 @@
                     --}}
                     @auth
                     <li class="nav-item">
-                        <a href="#" data-toggle="modal" data-target="#uploadPOModal" class="btn btn-primary text-white rounded-pill py-1 px-2 mt-2" style="font-size: 14px">Upload PO</a>
+                        <a href="#" data-toggle="modal" data-target="#uploadPOModal" class="btn btn-primary text-white rounded-pill py-1 px-2" style="font-size: 14px; margin:14px 0 14px 0">Upload PO</a>
                     </li>
                     @endauth
                 </ul>
@@ -1054,16 +1052,16 @@
                                 <div class="row">
                                     <div class="col-md-5">
                                         <div>
-                                            <a href="tel:+18559491110" class="help-label"><i class="fa fa-phone"></i>&nbsp;&nbsp; 855-949-1110</a>
+                                            <a href="tel:+18559491110" class="help-label"><i class="icon-phone"></i>&nbsp;&nbsp; 855-949-1110</a>
                                             <p class="help-hours mb-0">Monday - Friday: 8:30-17:00</p>
                                         </div>
                                     </div>
                                     <div class="col-md-7">
                                         <div>
-                                            <a href="mailto:service@cancard.com" class="help-label"><i class="far fa-envelope"></i>&nbsp;&nbsp; service@cancard.com</a>
+                                            <a href="mailto:service@cancard.com" class="help-label"><i class="icon-envelope"></i>&nbsp;&nbsp; service@cancard.com</a>
                                         </div>
                                         <div>
-                                            <a href="mailto:sales@cancard.com" class="help-label"><i class="fas fa-envelope"></i>&nbsp;&nbsp; sales@cancard.com</a>
+                                            <a href="mailto:sales@cancard.com" class="help-label"><i class="icon-envelope"></i>&nbsp;&nbsp; sales@cancard.com</a>
                                         </div>
                                     </div>
                                 </div>
@@ -1077,37 +1075,29 @@
 
     <!-- Upload PO Modal -->
     <div class="modal fade mt-5 pt-5" id="uploadPOModal">
-        <div class="modal-dialog modal-md">
+        <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <p class="modal-title" style="color: #2f5cbe !important;">Upload Purchase Order</p>
+                    <p class="modal-title" style="color: #2f5cbe !important;font-weight:600">Upload Purchase Order</p>
                     <button data-dismiss="modal" style="font-weight: bold;position: absolute;right: 10px;top: 4px;border: none;background-color: transparent;cursor: pointer;font-size: 22px;">&times;</button>
                 </div>
-                <div class="modal-body py-5 pl-5">
+                <div class="modal-body">
                     <form action="{{ route('checkoutstore') }}" method="POST" enctype="multipart/form-data" id="upload_po_form">
                         @csrf
                         <input type="hidden" name="purchaseno" id="purchaseno" value="{{ '' }}">
                         <input type="hidden" name="from_po_upload" id="from_po_upload" value="from_po_upload">
                         <input type="hidden" name="payment_type" id="payment_type" value="Purchase Order">
-                        <label style="color: #2f5cbe !important;">Select PO</label>
+                        <label style="color: #2f5cbe !important;" for="po_file">Select PO</label>
                         <div class="row">
-                            <div class="col-7 ">
-                                <input type="file" required name="purchasedoc" id="po_file" accept="application/pdf">
-                                <span class="text-muted" style="font-size: 14px;position: absolute;left: 19px;top: 45px;">-----Only PDF format acceptable-----</span>
+                            <div class="col-12">
+                                <input class="form-control form-control-sm" type="file" required name="purchasedoc" id="po_file" accept="application/pdf">
+                                <div class="text-danger" style="font-size: 14px;">* Only PDF format acceptable</div>
                             </div>
-                            <div class="col-1"></div>
-                            <div class="col-4">
-                                <button type="submit" class="btn btn-primary">Submit</button>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary mt-4">Submit</button>
                             </div>
                         </div>
                     </form>
-                </div>
-                <div class="row pt-4">
-                    <div class="col-7"></div>
-                    <div class="col-1"></div>
-                    <div class="col-4">
-                        <button type="button" class="btn" onclick="ClearForm()">Cancel</button>
-                    </div>
                 </div>
             </div>
         </div>
@@ -1158,7 +1148,7 @@
     </div>
 
     <!-- Floating Contact Button -->
-    <div class="homeinquirybtn"><a style="border-radius: 10px; border: 0px;" href="#" class="btn btn-secondary" data-toggle="modal" data-target="#contactuspopup"><i class="fa fa-envelope"></i> Contact Us</a></div>
+    <div class="homeinquirybtn"><a style="border-radius: 10px; border: 0px;" href="#" class="btn btn-secondary" data-toggle="modal" data-target="#contactuspopup"><i class="icon-envelope"></i> Contact Us</a></div>
 
     <!-- Footer -->
     <footer class="footer text-white w-100">
@@ -1259,15 +1249,15 @@
                     </div>
 
                     <h5 class="footer-heading text-light">Follow us</h5>
-                    <div class="share-icons">
-                        <a class="mr-2 bg-white text-dark rounded-circle d-inline-block px-1 py-2 text-center" target="_blank" href="https://www.facebook.com/Cancard-Inc-109653311606794" aria-label="Follow us on Facebook">
-                            <i class="fab fa-facebook-f fa-fw"></i>
+                    <div class="share-icons d-flex align-items-center" style="gap:8px;">
+                        <a class="footer-social-icon" target="_blank" href="https://www.facebook.com/Cancard-Inc-109653311606794" aria-label="Follow us on Facebook">
+                            <i class="icon-facebook-f"></i>
                         </a>
-                        <a class="mr-2 bg-white text-dark rounded-circle d-inline-block px-1 py-2 text-center" target="_blank" href="https://www.linkedin.com/company/cancard-inc-" aria-label="Follow us on LinkedIn">
-                            <i class="fab fa-linkedin-in fa-fw"></i>
+                        <a class="footer-social-icon" target="_blank" href="https://www.linkedin.com/company/cancard-inc-" aria-label="Follow us on LinkedIn">
+                            <i class="icon-linkedin-in"></i>
                         </a>
-                        <a class="mr-2 bg-white text-dark rounded-circle d-inline-block px-1 py-2 text-center" target="_blank" href="https://www.youtube.com/@cancardinc.7857" aria-label="Follow us on YouTube">
-                            <i class="fab fa-youtube fa-fw"></i>
+                        <a class="footer-social-icon" target="_blank" href="https://www.youtube.com/@cancardinc.7857" aria-label="Follow us on YouTube">
+                            <i class="icon-youtube"></i>
                         </a>
                     </div>
                 </div>
@@ -1293,7 +1283,7 @@
                     Shopping Cart
                 </h5>
                 <button type="button" class="text-dark px-2 btn btn-link p-0" id="close-sidebar" aria-label="Close shopping cart">
-                    <i class="fa fa-times"></i>
+                    <i class="icon-times"></i>
                 </button>
             </div>
             <div class="cart-contents">

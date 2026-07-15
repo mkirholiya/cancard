@@ -11,7 +11,7 @@
                     <h3 class="card-title">Add New Subscriber</h3>
                     <div class="card-tools">
                         <a href="{{ route('admin.subscribers.index') }}" class="btn btn-default">
-                            <i class="fas fa-arrow-left"></i> Back to List
+                            <i class="icon-arrow-left"></i> Back to List
                         </a>
                     </div>
                 </div>
@@ -49,10 +49,10 @@
 
                     <div class="card-footer">
                         <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-save"></i> Save Subscriber
+                            <i class="icon-save"></i> Save Subscriber
                         </button>
                         <a href="{{ route('admin.subscribers.index') }}" class="btn btn-default">
-                            <i class="fas fa-times"></i> Cancel
+                            <i class="icon-times"></i> Cancel
                         </a>
                     </div>
                 </form>

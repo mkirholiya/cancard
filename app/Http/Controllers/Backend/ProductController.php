@@ -98,17 +98,17 @@ class ProductController extends Controller
                     'actions' =>
                         '<div class="d-flex gap-2">' .
                             '<a href="' . route('productdetail', $product->slug) . '" class="btn btn-info btn-sm waves-effect waves-light" target="_blank">
-                                <i class="mdi mdi-eye"></i>
+                                <i class="icon-mdi-eye"></i>
                             </a>' .
                         (auth()->user()->can('admin.products.edit')
                             ? '<a href="' . route('editproduct', $product->id) . '" class="btn btn-primary btn-sm waves-effect waves-light">
-                                <i class="mdi mdi-pencil"></i>
+                                <i class="icon-mdi-pencil"></i>
                             </a>'
                             : '') .
 
                         (auth()->user()->can('admin.products.delete')
                             ? '<button type="button" data-id="' . $product->id . '" class="btn btn-danger btn-sm waves-effect waves-light deleteaction">
-                                <i class="mdi mdi-delete"></i>
+                                <i class="icon-mdi-delete"></i>
                             </button>'
                             : '') .
 

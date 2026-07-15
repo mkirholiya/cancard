@@ -35,7 +35,7 @@
                     <div class="col-12 col-md-3 pr-md-0">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <h6 class="d-flex align-items-center font-weight-bold mb-0">
-                                <i class="fa fa-search mr-2"></i> Search Products
+                                <i class="icon-search mr-2"></i> Search Products
                             </h6>
 
                             <a href="{{ route('store') }}" class="text-sm text-primary">
@@ -49,7 +49,7 @@
 
                                 <div class="input-group-append">
                                     <button class="btn btn-outline-secondary rounded-pill-end border-left-0" type="submit">
-                                        <i class="fa fa-search"></i>
+                                        <i class="icon-search"></i>
                                     </button>
                                 </div>
                             </div>
@@ -59,7 +59,7 @@
                             <!-- Industry -->
                             <div class="mb-3">
                                 <h6 class="d-flex align-items-center font-weight-bold mb-2">
-                                    <i class="fa fa-industry mr-2"></i> Industry
+                                    <i class="icon-industry mr-2"></i> Industry
                                 </h6>
                                 @foreach ($headerindustries as $headerindustry)
                                     <div class="card mb-2 rounded-lg">
@@ -74,7 +74,7 @@
                             <!-- Products Accordion -->
                             <div>
                                 <h6 class="d-flex align-items-center font-weight-bold mb-2">
-                                    <i class="fa fa-th-large mr-2"></i> Categories
+                                    <i class="icon-th-large mr-2"></i> Categories
                                 </h6>
 
                                 <div id="productAccordion" role="tablist">
@@ -102,7 +102,7 @@
                                                                 aria-expanded="{{ $category->id == $activemaincategoryid ? 'true' : 'false' }}"
                                                                 aria-controls="collapse{{ $category->id }}"
                                                                 class="text-dark ml-2">
-                                                                    <i class="fa fa-chevron-down"></i>
+                                                                    <i class="icon-chevron-down"></i>
                                                                 </a>
                                                             @endif
 
@@ -149,7 +149,7 @@
                             <div class="d-flex justify-content-between align-items-center mb-4">
                                 <div>
                                     <span class="results-count">
-                                        <i class="fa fa-box mr-2"></i>{{ $productlist->total() }} Products Found
+                                        <i class="icon-box mr-2"></i>{{ $productlist->total() }} Products Found
                                     </span>
                                 </div>
                             </div>
@@ -178,7 +178,7 @@
                                         {{-- ❤ Wishlist --}}
                                         <button class="pc__wish toggle-favorite" data-product="{{ $product->id }}"
                                                 title="{{ $product->favorite ? 'Remove from wishlist' : 'Add to wishlist' }}">
-                                            <i class="{{ $product->favorite ? 'fas text-danger' : 'far' }} fa-heart favorite-icon"></i>
+                                            <i class="{{ $product->favorite ? 'fas text-danger' : 'far' }} icon-heart favorite-icon"></i>
                                         </button>
 
                                         {{-- Image --}}
@@ -232,7 +232,7 @@
                                             {{-- Already in cart indicator --}}
                                             @if($globalcartitems->contains('productid', $product->id))
                                             <a href="{{ route('cart') }}" class="pc__incart" data-storeproduct="{{ $product->id }}">
-                                                <i class="fas fa-check-circle mr-1"></i>In your cart
+                                                <i class="icon-check-circle mr-1"></i>In your cart
                                             </a>
                                             @endif
                                         </div>
@@ -244,7 +244,7 @@
                                                     <span class="pc__btn-oos">Out of Stock</span>
                                                 @else
                                                     <button class="pc__btn-cart btn-add-to-cart" onclick="addToCart({{ $product->id }}, 1)">
-                                                        <i class="fas fa-cart-plus mr-2"></i>Add to Cart
+                                                        <i class="icon-cart-plus mr-2"></i>Add to Cart
                                                     </button>
                                                 @endif
                                             @else

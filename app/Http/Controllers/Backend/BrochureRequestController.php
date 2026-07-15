@@ -59,7 +59,7 @@ class BrochureRequestController extends Controller
                     'actions' =>
                         '<div class="d-flex gap-2">' .
                             '<button type="button" class="btn btn-danger btn-sm delete-lead" data-id="' . $lead->id . '">
-                                <i class="mdi mdi-delete"></i>
+                                <i class="icon-mdi-delete"></i>
                             </button>' .
                         '</div>',
                 ];

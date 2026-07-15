@@ -6,37 +6,37 @@
         </li>
         
         <li class="menu-option" id="dashboard">
-            <i class="fas fa-user"></i>
+            <i class="icon-user"></i>
             <span><a href="{{route('profile')}}">My Profile</a></span>
         </li>
         
         <li class="menu-option">
-            <i class="fas fa-map-marker-alt"></i>
+            <i class="icon-map-marker-alt"></i>
             <span><a href="{{route('addresses')}}">Addresses</a></span>
         </li>
         
         <li class="menu-option">
-            <i class="fas fa-sticky-note"></i>
+            <i class="icon-sticky-note"></i>
             <span><a href="{{route('orders')}}">Orders</a></span>
         </li>
         
         <li class="menu-option">
-            <i class="fas fa-quote-right"></i>
+            <i class="icon-quote-right"></i>
             <span><a href="{{route('myquotes')}}">Quotes</a></span>
         </li>
         
         <li class="menu-option">
-            <i class="fas fa-money"></i>
+            <i class="icon-money"></i>
             <span><a href="{{route('paymentsetting')}}">Payment Setting</a></span>
         </li>
 
         <li class="menu-option">
-            <i class="fas fa-shield-alt"></i>
+            <i class="icon-shield-alt"></i>
             <span><a href="{{route('security')}}">Security</a></span>
         </li>
         
         <li class="menu-option">
-            <i class="fas fa-sign-out-alt"></i>
+            <i class="icon-sign-out-alt"></i>
             <span><a href="{{route('user.logout')}}">Log Out</a></span>
         </li>
     </ul>

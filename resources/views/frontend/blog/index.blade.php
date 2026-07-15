@@ -132,7 +132,7 @@ Read expert blogs on safety gear, healthcare equipment, PPE, and industrial solu
                                     </div>
                                     <a href="{{ route('blogdetail', $newsdetail->slug) }}" class="blog-hub-card__link mt-auto pt-1">
                                         Continue reading
-                                        <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                                        <i class="icon-arrow-right" aria-hidden="true"></i>
                                     </a>
                                 </div>
                             </article>

@@ -88,7 +88,7 @@
                         <section class="blog-hub-detail__latest pt-2" aria-labelledby="blog-detail-latest-heading">
                             <h2 id="blog-detail-latest-heading" class="blog-hub-detail__latest-title">
                                 <span class="blog-hub-detail__latest-title-icon" aria-hidden="true"><i
-                                        class="fa fa-newspaper"></i></span>
+                                        class="icon-newspaper"></i></span>
                                 Latest blog
                             </h2>
                             <div class="col-lg-12">
@@ -114,7 +114,7 @@
                                                 <a href="{{ route('blogdetail', $latestblog->slug) }}"
                                                     class="blog-hub-card__link mt-auto pt-1">
                                                     Read More
-                                                    <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                                                    <i class="icon-arrow-right" aria-hidden="true"></i>
                                                 </a>
                                             </div>
                                         </article>

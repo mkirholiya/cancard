@@ -24,7 +24,7 @@
                                 <a href="{{ route('addcustomer') }}"
                                    class="btn btn-sm btn-primary d-flex align-items-center gap-1 ms-2"
                                    style="border-radius:.35rem; padding:.25rem .75rem; font-size:.78rem; background: #0958a3; border-color: #0958a3;">
-                                    <i class="mdi mdi-account-plus-outline font-size-13"></i>
+                                    <i class="icon-mdi-account-plus-outline font-size-13"></i>
                                     <span>Add Customer</span>
                                 </a>
                                 @endcan
@@ -38,7 +38,7 @@
                                  style="border-radius: 8px; min-width:100px;">
                                 <span class="d-inline-flex align-items-center justify-content-center rounded" 
                                       style="width: 1.8rem; height: 1.8rem; background: rgba(9, 88, 163, 0.1); color: #0958a3;">
-                                    <i class="mdi mdi-account-group font-size-14"></i>
+                                    <i class="icon-mdi-account-group font-size-14"></i>
                                 </span>
                                 <div>
                                     <div style="color: #64748b; font-size:.65rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Total</div>
@@ -51,7 +51,7 @@
                                  style="border-radius: 8px; min-width:100px;">
                                 <span class="d-inline-flex align-items-center justify-content-center rounded" 
                                       style="width: 1.8rem; height: 1.8rem; background: rgba(16, 185, 129, 0.1); color: #10b981;">
-                                    <i class="mdi mdi-account-check font-size-14"></i>
+                                    <i class="icon-mdi-account-check font-size-14"></i>
                                 </span>
                                 <div>
                                     <div style="color: #64748b; font-size:.65rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Active</div>
@@ -64,7 +64,7 @@
                                  style="border-radius: 8px; min-width:100px;">
                                 <span class="d-inline-flex align-items-center justify-content-center rounded" 
                                       style="width: 1.8rem; height: 1.8rem; background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
-                                    <i class="mdi mdi-clock-outline font-size-14"></i>
+                                    <i class="icon-mdi-clock-outline font-size-14"></i>
                                 </span>
                                 <div>
                                     <div style="color: #64748b; font-size:.65rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Pending</div>
@@ -77,7 +77,7 @@
                                  style="border-radius: 8px; min-width:100px;">
                                 <span class="d-inline-flex align-items-center justify-content-center rounded" 
                                       style="width: 1.8rem; height: 1.8rem; background: rgba(239, 68, 68, 0.1); color: #ef4444;">
-                                    <i class="mdi mdi-account-off font-size-14"></i>
+                                    <i class="icon-mdi-account-off font-size-14"></i>
                                 </span>
                                 <div>
                                     <div style="color: #64748b; font-size:.65rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Inactive</div>
@@ -95,7 +95,7 @@
                     <!-- Search Box -->
                     <div class="position-relative flex-grow-1" style="max-width: 320px;">
                         <span class="position-absolute top-50 start-0 translate-middle-y ps-3 text-muted">
-                            <i class="mdi mdi-magnify font-size-16"></i>
+                            <i class="icon-mdi-magnify font-size-16"></i>
                         </span>
                         <input type="text" class="form-control ps-5" id="cust-search" placeholder="Search name, email, phone…" style="border-radius: 6px; border-color: #cbd5e1; height: 36px; font-size: 0.85rem;">
                     </div>
@@ -115,7 +115,7 @@
                         <!-- Date Range -->
                         <div class="d-flex align-items-center gap-2 ms-lg-2">
                             <div class="input-group" style="width: auto;">
-                                <span class="input-group-text bg-white border-end-0" style="border-color: #cbd5e1;"><i class="mdi mdi-calendar-range"></i></span>
+                                <span class="input-group-text bg-white border-end-0" style="border-color: #cbd5e1;"><i class="icon-mdi-calendar-range"></i></span>
                                 <input type="text" class="form-control border-start-0 border-end-0" id="start-date" placeholder="Start" style="border-color: #cbd5e1; width: 85px; text-align: center; height: 36px; font-size: 0.85rem;" readonly>
                                 <span class="input-group-text bg-white border-start-0 border-end-0 text-muted" style="border-color: #cbd5e1;">–</span>
                                 <input type="text" class="form-control border-start-0" id="end-date" placeholder="End" style="border-color: #cbd5e1; width: 85px; text-align: center; height: 36px; font-size: 0.85rem;" readonly>
@@ -124,7 +124,7 @@
 
                         <!-- Action Buttons -->
                         <button type="button" class="btn btn-sm btn-primary d-flex align-items-center gap-1 ms-lg-2 px-3" id="filter-btn" style="background: #0958a3; border-color: #0958a3; height: 36px; border-radius: 6px; font-weight: 600;">
-                            <i class="mdi mdi-filter-variant font-size-14"></i>
+                            <i class="icon-mdi-filter-variant font-size-14"></i>
                             <span>Apply</span>
                         </button>
                         <button type="button" class="btn btn-sm btn-light border d-flex align-items-center gap-1 px-3" id="reset-filters" style="background: #ffffff; color: #475569; height: 36px; border-radius: 6px; font-weight: 500;">
@@ -262,7 +262,7 @@ const CustomerList = {
                     render(d, type, row) {
                         if (!row.phone) return '<span class="text-muted">—</span>';
                         return `<a href="tel:${self.esc(row.phone)}" class="d-flex align-items-center gap-1 text-body text-decoration-none">
-                            <i class="mdi mdi-phone-outline text-primary"></i>
+                            <i class="icon-mdi-phone-outline text-primary"></i>
                             <span>${self.esc(row.phone)}</span>
                         </a>`;
                     }
@@ -273,7 +273,7 @@ const CustomerList = {
                     render(d, type, row) {
                         if (!row.email) return '<span class="text-muted">—</span>';
                         return `<a href="mailto:${self.esc(row.email)}" class="d-flex align-items-center gap-1 text-body text-decoration-none">
-                            <i class="mdi mdi-email-outline text-primary"></i>
+                            <i class="icon-mdi-email-outline text-primary"></i>
                             <span class="text-truncate d-inline-block" style="max-width:14rem;">${self.esc(row.email)}</span>
                         </a>`;
                     }
@@ -316,7 +316,7 @@ const CustomerList = {
                     data: null, orderable: false,
                     render(d, type, row) {
                         if (!row.last_ordered_at) return '<span class="text-muted">—</span>';
-                        return `<span class="text-nowrap"><i class="mdi mdi-calendar-clock text-muted font-size-14 me-1"></i>${self.esc(row.last_ordered_at)}</span>`;
+                        return `<span class="text-nowrap"><i class="icon-mdi-calendar-clock text-muted font-size-14 me-1"></i>${self.esc(row.last_ordered_at)}</span>`;
                     }
                 },
                 /* 8 — Actions */
@@ -338,8 +338,8 @@ const CustomerList = {
             responsive: true,
             language: {
                 paginate: {
-                    previous: "<i class='fa fa-chevron-left'>",
-                    next: "<i class='fa fa-chevron-right'>"
+                    previous: "<i class='icon-chevron-left'>",
+                    next: "<i class='icon-chevron-right'>"
                 },
                 processing: '<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading…</span></div>',
             },

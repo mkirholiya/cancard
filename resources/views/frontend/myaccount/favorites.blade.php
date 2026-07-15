@@ -1,6 +1,5 @@
 @extends('layouts.frontend')
 @section('content')
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
 <main class="main-container addressarea bg-light">
     <div class="myaccount-wrap py-4">
@@ -16,7 +15,7 @@
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
                                     <h2 class="h4 mb-1 text-dark font-weight-bold">
-                                        <i class="fas fa-heart mr-2 text-danger"></i>My Favorites
+                                        <i class="icon-heart mr-2 text-danger"></i>My Favorites
                                     </h2>
                                     <small class="text-muted">Products you've saved for later</small>
                                 </div>
@@ -44,14 +43,14 @@
                                                             <button type="button" class="btn btn-light remove-favorite border px-2 py-1 rounded-circle position-relative action-btn mb-2"
                                                                     data-product-id="{{ $product->id }}"
                                                                     title="Remove from favorites">
-                                                                <i class="fas fa-heart text-danger"></i>
+                                                                <i class="icon-heart text-danger"></i>
                                                             </button>
                                                             @if (!$product->hideprice && auth()->user())
                                                                 <button type="button" class="btn btn-light border px-2 py-1 rounded-circle position-relative action-btn"
                                                                         data-product-id="{{ $product->id }}"
                                                                         title="Add to Cart"
                                                                         onclick="addToCart({{ $product->id }})">
-                                                                    <i class="fas fa-shopping-cart text-primary"></i>
+                                                                    <i class="icon-shopping-cart text-primary"></i>
                                                                 </button>
                                                             @endif
                                                         </div>
@@ -79,7 +78,7 @@
                                                     </div>
                                                     <div class="card-footer bg-transparent border-0 px-3 py-2">
                                                         <small class="text-muted">
-                                                            <i class="far fa-clock mr-1"></i>
+                                                            <i class="icon-clock mr-1"></i>
                                                             Added {{ $product->favorite->created_at->diffForHumans() }}
                                                         </small>
                                                     </div>
@@ -93,11 +92,11 @@
                                     @else
                                         <div class="col-12">
                                             <div class="text-center py-4 bg-white rounded">
-                                                <i class="fas fa-heart fa-2x text-muted mb-3"></i>
+                                                <i class="icon-heart fa-2x text-muted mb-3"></i>
                                                 <h6 class="text-muted mb-2">No favorites yet</h6>
                                                 <small class="text-muted mb-3 d-block">Start adding products to your favorites to see them here!</small>
                                                 <a href="{{ route('store') }}" class="btn btn-primary btn-sm">
-                                                    <i class="fas fa-shopping-bag mr-1"></i>Browse Products
+                                                    <i class="icon-shopping-bag mr-1"></i>Browse Products
                                                 </a>
                                             </div>
                                         </div>

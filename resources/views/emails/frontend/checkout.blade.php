@@ -214,7 +214,7 @@
                                         <label class="ps-checkout__label ps-label--danger">Create account password *</label>
                                         <div class="input-group">
                                             <input class="form-control ps-input" type="password" placeholder="Password">
-                                            <div class="input-group-append"><a class="fa fa-eye-slash toogle-password" href="javascript: vois(0);"></a></div>
+                                            <div class="input-group-append"><a class="icon-eye-slash toogle-password" href="javascript: vois(0);"></a></div>
                                         </div>
                                     </div>
                                 </div>--}}

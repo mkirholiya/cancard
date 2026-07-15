@@ -66,7 +66,7 @@
                                 @endif
 
                                 <div class="text-center mb-4">
-                                    <i class="fas fa-mobile-alt text-primary" style="font-size: 3rem;"></i>
+                                    <i class="icon-mobile-alt text-primary" style="font-size: 3rem;"></i>
                                     <h5 class="mt-3">Enter Your Authentication Code</h5>
                                     <p class="text-muted">Open your authenticator app and enter the 6-digit code.</p>
                                 </div>
@@ -88,7 +88,7 @@
 
                                 <div class="mt-4 text-center">
                                     <a href="{{ url('/admin/login') }}" class="text-muted">
-                                        <i class="mdi mdi-arrow-left me-1"></i> Back to Login
+                                        <i class="icon-mdi-arrow-left me-1"></i> Back to Login
                                     </a>
                                 </div>
                             </div>

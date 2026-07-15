@@ -15,7 +15,7 @@
             <div class="modal-header bg-primary text-white border-0 modal-header-custom">
                 <div class="d-flex align-items-center">
                     <div class="mr-3">
-                        <i class="fas fa-box-open fa-lg"></i>
+                        <i class="icon-box-open fa-lg"></i>
                     </div>
                     <div>
                         <h5 class="modal-title mb-0 font-weight-bold text-white modal-title-custom">Request New Product</h5>
@@ -23,7 +23,7 @@
                     </div>
                 </div>
                 <button type="button" class="btn btn-link text-white p-0 close-btn-custom" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true"><i class="fa fa-times"></i></span>
+                    <span aria-hidden="true"><i class="icon-times"></i></span>
                 </button>
             </div>
 
@@ -38,7 +38,7 @@
                                 <div class="input-group">
                                     <div class="input-group-prepend">
                                         <span class="input-group-text bg-white border-end-0 input-group-prepend-custom">
-                                            <i class="fas fa-user text-muted"></i>
+                                            <i class="icon-user text-muted"></i>
                                         </span>
                                     </div>
                                     <input class="form-control border-left-0 pl-0 input-group-append-custom" type="text" name="name" id="name" placeholder="Enter your full name" required class="input-control-custom">
@@ -51,7 +51,7 @@
                                 <div class="input-group">
                                     <div class="input-group-prepend">
                                         <span class="input-group-text bg-white border-end-0 input-group-prepend-custom">
-                                            <i class="fas fa-building text-muted"></i>
+                                            <i class="icon-building text-muted"></i>
                                         </span>
                                     </div>
                                     <input class="form-control border-left-0 pl-0 input-group-append-custom" type="text" name="company_name" id="company_name" placeholder="Enter company name" class="input-control-custom">
@@ -64,7 +64,7 @@
                                 <div class="input-group">
                                     <div class="input-group-prepend">
                                         <span class="input-group-text bg-white border-end-0 input-group-prepend-custom">
-                                            <i class="fas fa-briefcase text-muted"></i>
+                                            <i class="icon-briefcase text-muted"></i>
                                         </span>
                                     </div>
                                     <input class="form-control border-left-0 pl-0 input-group-append-custom" type="text" name="business_name" id="business_name" placeholder="Enter business name" class="input-control-custom">
@@ -80,13 +80,13 @@
                                 <div class="input-group">
                                     <div class="input-group-prepend">
                                         <span class="input-group-text bg-white border-end-0 input-group-prepend-custom">
-                                            <i class="fas fa-phone text-muted"></i>
+                                            <i class="icon-phone text-muted"></i>
                                         </span>
                                     </div>
                                     <input class="form-control border-left-0 pl-0 rounded-0" type="text" name="phone_number" id="phone_number" placeholder="Enter phone number" class="input-control-with-append">
                                     <div class="input-group-append">
                                         <button type="button" class="btn btn-outline-primary input-group-append-custom" id="submit-mobile-otp" class="input-append-custom">
-                                            <i class="fas fa-paper-plane mr-1"></i>
+                                            <i class="icon-paper-plane mr-1"></i>
                                             <span>Send OTP</span>
                                         </button>
                                     </div>
@@ -99,7 +99,7 @@
                                 <div class="input-group">
                                     <div class="input-group-prepend">
                                         <span class="input-group-text bg-white border-end-0 input-group-prepend-custom">
-                                            <i class="fas fa-key text-muted"></i>
+                                            <i class="icon-key text-muted"></i>
                                         </span>
                                     </div>
                                     <input class="form-control border-left-0 pl-0 input-group-append-custom" type="text" name="mobile_otp" id="mobile_otp" placeholder="Enter mobile OTP" class="input-control-custom">
@@ -116,13 +116,13 @@
                                     <div class="input-group">
                                         <div class="input-group-prepend">
                                             <span class="input-group-text bg-white border-end-0 input-group-prepend-custom">
-                                                <i class="fas fa-envelope text-muted"></i>
+                                                <i class="icon-envelope text-muted"></i>
                                             </span>
                                         </div>
                                         <input class="form-control border-left-0 pl-0 rounded-0" type="email" name="email" id="email" placeholder="Enter email address" required class="input-control-with-append">
                                         <div class="input-group-append input-group-append-custom">
                                             <button type="button" class="btn btn-outline-primary input-group-append-custom" id="submit-email-otp" class="input-append-custom">
-                                                <i class="fas fa-paper-plane mr-1"></i>
+                                                <i class="icon-paper-plane mr-1"></i>
                                                 <span>Send OTP</span>
                                             </button>
                                         </div>
@@ -135,7 +135,7 @@
                                     <div class="input-group">
                                         <div class="input-group-prepend">
                                             <span class="input-group-text bg-white border-end-0 input-group-prepend-custom">
-                                                <i class="fas fa-shield-alt text-muted"></i>
+                                                <i class="icon-shield-alt text-muted"></i>
                                             </span>
                                         </div>
                                         <input type="text" class="form-control border-left-0 pl-0 input-group-append-custom" name="otp" id="otp" placeholder="Enter OTP received to your email" required class="input-control-custom">
@@ -149,7 +149,7 @@
 
                     <div class="form-group mb-3">
                         <label for="message" class="form-label mb-1 fw-semibold text-secondary form-label-custom">
-                            <i class="fas fa-comment-dots text-muted mr-1"></i>
+                            <i class="icon-comment-dots text-muted mr-1"></i>
                             Your Message *
                         </label>
                         <textarea class="form-control" name="message" id="message" rows="3" placeholder="Tell us about your product requirements..." required class="textarea-custom"></textarea>
@@ -157,7 +157,7 @@
 
                     <div class="form-group mb-3">
                         <label for="image" class="form-label mb-1 fw-semibold text-secondary form-label-custom">
-                            <i class="fas fa-image mr-1"></i>
+                            <i class="icon-image mr-1"></i>
                             Upload Image (optional)
                         </label>
                         <div class="custom-file">
@@ -174,7 +174,7 @@
 
                     <div class="alert alert-light border-0 bg-soft-warning rounded-lg mb-3 alert-custom">
                         <div class="d-flex align-items-center">
-                            <i class="fas fa-info-circle mr-2 text-primary"></i>
+                            <i class="icon-info-circle mr-2 text-primary"></i>
                             <small class="mb-0 text-secondary">
                                 By submitting this form, you agree to Cancard's
                                 <a target="_blank" href="{{ route('privacypolicy') }}" class="fw-semibold text-primary text-decoration-none">Privacy Policy</a>
@@ -218,7 +218,7 @@
             }
 
             const $btn = $(this);
-            $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i>Sending...');
+            $btn.prop('disabled', true).html('<i class="icon-spinner fa-spin mr-1"></i>Sending...');
 
             // Send OTP via AJAX
             $.ajax({
@@ -242,7 +242,7 @@
                     toastr.error(errorMsg);
                 },
                 complete: function() {
-                    $btn.prop('disabled', false).html('<i class="fas fa-paper-plane mr-1"></i><span>Send OTP</span>');
+                    $btn.prop('disabled', false).html('<i class="icon-paper-plane mr-1"></i><span>Send OTP</span>');
                 }
             });
         });
@@ -257,7 +257,7 @@
             }
 
             const $btn = $(this);
-            $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i>Sending...');
+            $btn.prop('disabled', true).html('<i class="icon-spinner fa-spin mr-1"></i>Sending...');
 
             // Send OTP via AJAX
             $.ajax({
@@ -281,7 +281,7 @@
                     toastr.error(errorMsg);
                 },
                 complete: function() {
-                    $btn.prop('disabled', false).html('<i class="fas fa-paper-plane mr-1"></i><span>Send OTP</span>');
+                    $btn.prop('disabled', false).html('<i class="icon-paper-plane mr-1"></i><span>Send OTP</span>');
                 }
             });
         });

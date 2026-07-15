@@ -16,8 +16,8 @@
                 <div class="bg-primary benefits-card px-5 pt-4 pb-5 d-flex flex-column mt-5" style="border-radius: 40px">
                     <div class="text-center mb-4">
                         <span class="fa-stack fa-lg fa-3x h1" style="margin-top: -104px">
-                            <i class="fa fa-circle fa-stack-2x fa-inverse" style="text-shadow: 2px 2px 8px #00000047;"></i>
-                            <i class="fas fa-shopping-cart fa-stack-1x text-primary mt-3"></i>
+                            <i class="icon-circle fa-stack-2x fa-inverse" style="text-shadow: 2px 2px 8px #00000047;"></i>
+                            <i class="icon-shopping-cart fa-stack-1x text-primary mt-3"></i>
                         </span>
                         <h3 class="fw-bold text-white">Register with us for all these great benefits!</h3>
                         <img class="mb-2" width="800" height="1"
@@ -28,7 +28,7 @@
                     <!-- Benefit Items -->
                     <div class="benefit-item d-flex align-items-center mb-3">
                         <div class="bg-white rounded-circle d-flex align-items-center justify-content-center mr-3" style="width: 46px; height: 46px;">
-                            <i class="fas fa-tags text-primary"></i>
+                            <i class="icon-tags text-primary"></i>
                         </div>
                         <div>
                             <h5 class="text-white mb-0">Exclusive Discounts</h5>
@@ -38,7 +38,7 @@
 
                     <div class="benefit-item d-flex align-items-center mb-3">
                         <div class="bg-white rounded-circle d-flex align-items-center justify-content-center mr-3" style="width: 46px; height: 46px;">
-                            <i class="fas fa-bolt text-primary"></i>
+                            <i class="icon-bolt text-primary"></i>
                         </div>
                         <div>
                             <h5 class="text-white mb-0">Fast Checkout</h5>
@@ -48,7 +48,7 @@
 
                     <div class="benefit-item d-flex align-items-center mb-3">
                         <div class="bg-white rounded-circle d-flex align-items-center justify-content-center mr-3" style="width: 46px; height: 46px;">
-                            <i class="fas fa-history text-primary"></i>
+                            <i class="icon-history text-primary"></i>
                         </div>
                         <div>
                             <h5 class="text-white mb-0">Order Tracking</h5>
@@ -58,7 +58,7 @@
 
                     <div class="benefit-item d-flex align-items-center">
                         <div class="bg-white rounded-circle d-flex align-items-center justify-content-center mr-3" style="width: 46px; height: 46px;">
-                            <i class="fas fa-file-invoice text-primary"></i>
+                            <i class="icon-file-invoice text-primary"></i>
                         </div>
                         <div>
                             <h5 class="text-white mb-0">Document Access</h5>
@@ -172,7 +172,7 @@
                             <div class="input-group">
                                 <input type="password" class="form-control form-control-sm" name="password">
                                 <div class="input-group-append password-eye">
-                                    <span class="input-group-text"><i class="fa fa-eye-slash"></i></span>
+                                    <span class="input-group-text"><i class="icon-eye-slash"></i></span>
                                 </div>
                             </div>
                         </div>
@@ -185,7 +185,7 @@
                             <div class="input-group">
                                 <input type="password" class="form-control form-control-sm" name="password_confirmation">
                                 <div class="input-group-append password-eye">
-                                    <span class="input-group-text"><i class="fa fa-eye-slash"></i></span>
+                                    <span class="input-group-text"><i class="icon-eye-slash"></i></span>
                                 </div>
                             </div>
                         </div>
@@ -438,10 +438,10 @@ $(function () {
         const icon = $(this).find('i');
         if (input.attr('type') === 'password') {
             input.attr('type', 'text');
-            icon.removeClass('fa-eye-slash').addClass('fa-eye');
+            icon.removeClass('icon-eye-slash').addClass('icon-eye');
         } else {
             input.attr('type', 'password');
-            icon.removeClass('fa-eye').addClass('fa-eye-slash');
+            icon.removeClass('icon-eye').addClass('icon-eye-slash');
         }
     });
 

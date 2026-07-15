@@ -60,8 +60,8 @@ class TestimonialController extends Controller
                 $stars = '';
                 for ($i = 1; $i <= 5; $i++) {
                     $stars .= $i <= $t->rating
-                        ? '<i class="mdi mdi-star text-warning"></i>'
-                        : '<i class="mdi mdi-star-outline text-muted"></i>';
+                        ? '<i class="icon-mdi-star text-warning"></i>'
+                        : '<i class="icon-mdi-star-outline text-muted"></i>';
                 }
 
                 $image = $t->customer_image
@@ -83,7 +83,7 @@ class TestimonialController extends Controller
                         data-status="'       . $t->status . '"
                         data-order="'        . $t->order . '"
                         data-image="'        . ($t->customer_image ? asset('storage/' . $t->customer_image) : '') . '">
-                        <i class="mdi mdi-pencil"></i>
+                        <i class="icon-mdi-pencil"></i>
                     </a>';
                 }
 
@@ -91,7 +91,7 @@ class TestimonialController extends Controller
                     $actions .= '<button type="button"
                         class="btn btn-danger btn-sm delete-testimonial"
                         data-id="' . $t->id . '">
-                        <i class="mdi mdi-delete"></i>
+                        <i class="icon-mdi-delete"></i>
                     </button>';
                 }
 

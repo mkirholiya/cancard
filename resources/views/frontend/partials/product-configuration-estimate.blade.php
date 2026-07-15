@@ -5,7 +5,7 @@
         <div class="card-body p-4">
             <div class="d-flex align-items-start mb-3">
                 <div class="product-configuration-estimate__icon flex-shrink-0 rounded-circle d-flex align-items-center justify-content-center text-white">
-                    <i class="mdi mdi-tag-multiple-outline" aria-hidden="true"></i>
+                    <i class="icon-mdi-tag-multiple-outline" aria-hidden="true"></i>
                 </div>
                 <div class="pl-3 min-width-0 flex-grow-1">
                     <div class="text-uppercase text-muted small font-weight-bold product-configuration-estimate__eyebrow">Your configuration</div>
@@ -18,7 +18,7 @@
             <p class="text-muted small mb-3 product-configuration-estimate__meta" id="cfg-base-options-meta"></p>
             <div class="product-configuration-estimate__lines rounded p-3 mb-0">
                 <div class="d-flex align-items-center mb-2 text-muted small font-weight-bold">
-                    <i class="mdi mdi-format-list-bulleted mr-2" aria-hidden="true"></i>
+                    <i class="icon-mdi-format-list-bulleted mr-2" aria-hidden="true"></i>
                     <span>What&rsquo;s included in this total</span>
                 </div>
                 <ul class="list-unstyled mb-0 text-secondary small" id="cfg-accessory-lines"></ul>

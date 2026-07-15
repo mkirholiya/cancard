@@ -153,7 +153,7 @@
                                             aria-controls="faqCollapse{{ $index }}">
                                         <span class="faq-number mr-2 text-primary font-weight-bold">Q{{ $index + 1 }}</span>
                                         {{ $faq->question }}
-                                        <i class="fas fa-plus float-right faq-toggle-icon"></i>
+                                        <i class="icon-plus float-right faq-toggle-icon"></i>
                                     </button>
                                 </h5>
                             </div>
@@ -258,13 +258,13 @@ $(document).ready(function() {
     $(document).on('show.bs.collapse', '[data-parent="#faqAccordion"]', function() {
         var $button = $('[data-target="#' + $(this).attr('id') + '"]');
         var $icon = $button.find('.faq-toggle-icon');
-        $icon.removeClass('fa-plus').addClass('fa-minus');
+        $icon.removeClass('icon-plus').addClass('icon-minus');
     });
 
     $(document).on('hide.bs.collapse', '[data-parent="#faqAccordion"]', function() {
         var $button = $('[data-target="#' + $(this).attr('id') + '"]');
         var $icon = $button.find('.faq-toggle-icon');
-        $icon.removeClass('fa-minus').addClass('fa-plus');
+        $icon.removeClass('icon-minus').addClass('icon-plus');
     });
 });
 </script>

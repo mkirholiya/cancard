@@ -108,20 +108,20 @@
                                                                     data-bs-toggle="modal"
                                                                     data-bs-target="#settingModal"
                                                                     data-setting-payload="{{ $editPayloadB64 }}">
-                                                                <i class="mdi mdi-pencil"></i>
+                                                                <i class="icon-mdi-pencil"></i>
                                                             </button>
                                                         @endcan
                                                         @can('admin.settings.delete')
                                                             @if($setting->is_default)
                                                                 <button type="button" class="btn btn-sm btn-danger" disabled title="Built-in settings cannot be deleted">
-                                                                    <i class="mdi mdi-delete"></i>
+                                                                    <i class="icon-mdi-delete"></i>
                                                                 </button>
                                                             @else
                                                                 <button type="button"
                                                                         class="btn btn-sm btn-danger setting-delete-btn"
                                                                         title="Delete"
                                                                         data-id="{{ (int) $setting->id }}">
-                                                                    <i class="mdi mdi-delete"></i>
+                                                                    <i class="icon-mdi-delete"></i>
                                                                 </button>
                                                             @endif
                                                         @endcan

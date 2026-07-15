@@ -9,7 +9,7 @@
             <div class="card">
                 <div class="card-header bg-primary text-white">
                     <h4 class="mb-0">
-                        <i class="fas fa-mobile-alt mr-2"></i>Two-Factor Authentication Setup
+                        <i class="icon-mobile-alt mr-2"></i>Two-Factor Authentication Setup
                     </h4>
                 </div>
                 <div class="card-body">
@@ -21,7 +21,7 @@
 
                     @if ($enabled)
                         <div class="text-center mb-4">
-                            <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                            <i class="icon-check-circle fa-3x text-success mb-3"></i>
                             <h5 class="text-success">2FA is Enabled</h5>
                             <p class="text-muted">Your admin account is protected with two-factor authentication</p>
                         </div>
@@ -37,20 +37,20 @@
                                     @enderror
                                 </div>
                                 <button type="submit" class="btn btn-danger">
-                                    <i class="fas fa-times mr-2"></i>Disable 2FA
+                                    <i class="icon-times mr-2"></i>Disable 2FA
                                 </button>
                             </form>
                         </div>
                     @else
                         <div class="text-center mb-4">
-                            <i class="fas fa-shield-alt fa-3x text-warning mb-3"></i>
+                            <i class="icon-shield-alt fa-3x text-warning mb-3"></i>
                             <h5 class="text-warning">2FA is Disabled</h5>
                             <p class="text-muted">Enable two-factor authentication for extra security</p>
                         </div>
 
                         <div class="text-center">
                             <button type="button" class="btn btn-primary" onclick="setup2FA()">
-                                <i class="fas fa-plus mr-2"></i>Enable 2FA
+                                <i class="icon-plus mr-2"></i>Enable 2FA
                             </button>
                         </div>
 
@@ -64,7 +64,7 @@
                                 <div id="qrCode" class="mb-3"></div>
                                 <div id="secretKey" class="alert alert-info small" style="display: none;"></div>
                                 <button type="button" class="btn btn-outline-secondary btn-sm" onclick="showSecretKey()">
-                                    <i class="fas fa-eye mr-1"></i>Show Secret Key
+                                    <i class="icon-eye mr-1"></i>Show Secret Key
                                 </button>
                             </div>
 

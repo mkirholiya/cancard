@@ -40,9 +40,9 @@
                     </div>
 
                     <div class="col-sm-auto">
-                        <button type="submit" class="btn btn-primary"><i class="mdi mdi-magnify mr-1"></i> Filter</button>
+                        <button type="submit" class="btn btn-primary"><i class="icon-mdi-magnify mr-1"></i> Filter</button>
                         @if(request('search') || request('status'))
-                            <a href="{{ route('admin.service-tickets.index') }}" class="btn btn-secondary"><i class="mdi mdi-close mr-1"></i> Clear</a>
+                            <a href="{{ route('admin.service-tickets.index') }}" class="btn btn-secondary"><i class="icon-mdi-close mr-1"></i> Clear</a>
                         @endif
                     </div>
                 </form>
@@ -51,7 +51,7 @@
             <div class="card-body">
                 @if(session('success'))
                     <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        <i class="mdi mdi-check-all me-2"></i> {{ session('success') }}
+                        <i class="icon-mdi-check-all me-2"></i> {{ session('success') }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                 @endif
@@ -110,7 +110,7 @@
                             @empty
                                 <tr>
                                     <td colspan="10" class="text-center py-5 text-muted">
-                                        <i class="mdi mdi-tools d-block mb-3 font-size-28 text-muted"></i>
+                                        <i class="icon-mdi-tools d-block mb-3 font-size-28 text-muted"></i>
                                         Create your first ticket.
                                     </td>
                                 </tr>

@@ -66,10 +66,10 @@ class SubscriberController extends Controller
 
                 $actionButtons = '<div class="d-flex gap-2">';
                 if (auth()->guard('admin')->user()->can('admin.subscribers.edit')) {
-                    $actionButtons .= '<button type="button" data-id="'.$subscriber->id.'" data-email="'.$subscriber->email.'" data-status="'.$subscriber->status.'" data-bs-toggle="modal" data-bs-target="#subscriberModal" class="btn btn-sm btn-success"><i class="mdi mdi-pencil"></i></button>';
+                    $actionButtons .= '<button type="button" data-id="'.$subscriber->id.'" data-email="'.$subscriber->email.'" data-status="'.$subscriber->status.'" data-bs-toggle="modal" data-bs-target="#subscriberModal" class="btn btn-sm btn-success"><i class="icon-mdi-pencil"></i></button>';
                 }
                 if (auth()->guard('admin')->user()->can('admin.subscribers.delete')) {
-                    $actionButtons .= '<button type="button" data-id="'.$subscriber->id.'" class="btn btn-sm btn-danger delete-btn"><i class="mdi mdi-delete"></i></button>';
+                    $actionButtons .= '<button type="button" data-id="'.$subscriber->id.'" class="btn btn-sm btn-danger delete-btn"><i class="icon-mdi-delete"></i></button>';
                 }
                 $actionButtons .= '</div>';
                 $row['actions'] = $actionButtons;

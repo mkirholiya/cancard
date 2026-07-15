@@ -207,15 +207,15 @@
 
                                                 <div class="show_rating mb-3" role="button" tabindex="0" aria-label="View ratings and reviews" style="font-size: 24px !important;">
                                                     @if (empty($product_rating))
-                                                        {{-- <i class="mdi mdi-star-outline text-secondary"></i> ... --}}
+                                                        {{-- <i class="icon-mdi-star-outline text-secondary"></i> ... --}}
                                                     @else
                                                         @for ($i = 1; $i <= 5; $i++)
                                                             @if (round($product_rating - 0.25) >= $i)
-                                                                <i class="mdi mdi-star text-warning" aria-hidden="true"></i>
+                                                                <i class="icon-mdi-star text-warning" aria-hidden="true"></i>
                                                             @elseif(round($product_rating + 0.25) >= $i)
-                                                                <i class="mdi mdi-star-half-full text-warning" aria-hidden="true"></i>
+                                                                <i class="icon-mdi-star-half-full text-warning" aria-hidden="true"></i>
                                                             @else
-                                                                <i class="mdi mdi-star-outline text-secondary" aria-hidden="true"></i>
+                                                                <i class="icon-mdi-star-outline text-secondary" aria-hidden="true"></i>
                                                             @endif
                                                         @endfor
                                                     @endif
@@ -360,12 +360,12 @@
 
                                                         @if ($isLowStock)
                                                             <p class="small text-muted mb-2 product-stock-note" role="status">
-                                                                <i class="mdi mdi-information-outline mr-1 text-secondary" aria-hidden="true"></i>
+                                                                <i class="icon-mdi-information-outline mr-1 text-secondary" aria-hidden="true"></i>
                                                                 Low inventory: only {{ (int) $productdetails->stock_quantity }} left in stock.
                                                             </p>
                                                         @elseif ($backorderStockMessage !== null)
                                                             <p class="small text-muted mb-2 product-stock-note" role="status">
-                                                                <i class="mdi mdi-information-outline mr-1 text-info" aria-hidden="true"></i>
+                                                                <i class="icon-mdi-information-outline mr-1 text-info" aria-hidden="true"></i>
                                                                 {{ $backorderStockMessage }}
                                                             </p>
                                                         @endif
@@ -384,12 +384,12 @@
                                                                 @if (!$productdetails->hideprice)
                                                                     @if ($isOOS)
                                                                         <button type="button" class="btn btn-secondary rounded-pill px-3 mr-2" disabled>
-                                                                            <i class="mdi mdi-shopping-outline me-1" aria-hidden="true"></i> Out of Stock
+                                                                            <i class="icon-mdi-shopping-outline me-1" aria-hidden="true"></i> Out of Stock
                                                                         </button>
                                                                     @else
                                                                         <button type="button" class="btn btn-primary rounded-pill px-3 mr-2"
                                                                             onclick="addToCart({{ $productdetails->id }}, $('#qty').val() || 1)">
-                                                                            <i class="mdi mdi-shopping-outline me-1" aria-hidden="true"></i> Add to Cart
+                                                                            <i class="icon-mdi-shopping-outline me-1" aria-hidden="true"></i> Add to Cart
                                                                         </button>
                                                                     @endif
                                                                 @endif
@@ -398,12 +398,12 @@
                                                                 @if (!$productdetails->hideprice)
                                                                     @if ($isOOS)
                                                                         <button type="button" class="btn btn-secondary rounded-pill px-3 mr-2" disabled>
-                                                                            <i class="mdi mdi-shopping-outline me-1" aria-hidden="true"></i> Out of Stock
+                                                                            <i class="icon-mdi-shopping-outline me-1" aria-hidden="true"></i> Out of Stock
                                                                         </button>
                                                                     @else
                                                                         <button type="button" class="btn btn-primary rounded-pill px-3 mr-2"
                                                                             onclick="addToCart({{ $productdetails->id }}, $('#qty').val() || 1)">
-                                                                            <i class="mdi mdi-shopping-outline me-1" aria-hidden="true"></i> Add to Cart
+                                                                            <i class="icon-mdi-shopping-outline me-1" aria-hidden="true"></i> Add to Cart
                                                                         </button>
                                                                     @endif
                                                                 @endif
@@ -411,14 +411,14 @@
 
                                                             <button type="button" class="btn btn-primary rounded-pill px-3"
                                                                 onclick="addToQuote()">
-                                                                <i class="mdi mdi-comment-question-outline me-1" aria-hidden="true"></i> Get a Quote
+                                                                <i class="icon-mdi-comment-question-outline me-1" aria-hidden="true"></i> Get a Quote
                                                             </button>
                                                             <button type="button"
                                                                 class="btn btn-outline-secondary toggle-favorite ml-2 rounded-pill"
                                                                 data-product="{{ $productdetails->id }}"
                                                                 title="{{ auth()->check() ? ($productdetails->favorite ? 'Remove from favorites' : 'Add to favorites') : 'Add to favorites' }}"
                                                                 aria-label="{{ auth()->check() ? ($productdetails->favorite ? 'Remove from favorites' : 'Add to favorites') : 'Add to favorites' }}">
-                                                                <i class="favorite-icon mdi small {{ auth()->check() && $productdetails->favorite ? 'mdi-heart text-danger' : 'mdi-heart-outline' }}" aria-hidden="true"></i>
+                                                                <i class="favorite-icon mdi small {{ auth()->check() && $productdetails->favorite ? 'icon-mdi-heart text-danger' : 'icon-mdi-heart-outline' }}" aria-hidden="true"></i>
                                                             </button>
                                                         </div>
 
@@ -432,11 +432,11 @@
                                                                 @if ($exists && $productdetails->englishbrochure != null)
                                                                     @if($leadCapture)
                                                                         <button type="button" class="btn btn-primary rounded-pill px-3 btn-request-brochure" data-product-id="{{ $productdetails->id }}" data-lang="en">
-                                                                            <i class="mdi mdi-file-pdf-box me-2" aria-hidden="true"></i> English Brochure
+                                                                            <i class="icon-mdi-file-pdf-box me-2" aria-hidden="true"></i> English Brochure
                                                                         </button>
                                                                     @else
                                                                         <a href="{{ Storage::disk()->url('uploads/product/brochure/en/' . $productdetails->englishbrochure) }}" target="_blank" class="btn btn-primary rounded-pill px-3">
-                                                                            <i class="mdi mdi-file-pdf-box me-2" aria-hidden="true"></i> English Brochure
+                                                                            <i class="icon-mdi-file-pdf-box me-2" aria-hidden="true"></i> English Brochure
                                                                         </a>
                                                                     @endif
                                                                 @endif
@@ -445,11 +445,11 @@
                                                                 @if ($exists && $productdetails->frenchbrochure != null)
                                                                     @if($leadCapture)
                                                                         <button type="button" class="btn btn-primary rounded-pill px-3 btn-request-brochure" data-product-id="{{ $productdetails->id }}" data-lang="fr">
-                                                                            <i class="mdi mdi-file-pdf-box me-1" aria-hidden="true"></i> French Brochure
+                                                                            <i class="icon-mdi-file-pdf-box me-1" aria-hidden="true"></i> French Brochure
                                                                         </button>
                                                                     @else
                                                                         <a href="{{ Storage::disk()->url('uploads/product/brochure/fr/' . $productdetails->frenchbrochure) }}" target="_blank" class="btn btn-primary rounded-pill px-3">
-                                                                            <i class="mdi mdi-file-pdf-box me-1" aria-hidden="true"></i> French Brochure
+                                                                            <i class="icon-mdi-file-pdf-box me-1" aria-hidden="true"></i> French Brochure
                                                                         </a>
                                                                     @endif
                                                                 @endif
@@ -500,28 +500,28 @@
                                                         <a class="product-detail-share-link facebook"
                                                             href="http://www.facebook.com/sharer.php?u=<?= $site_url ?>"
                                                             target="_blank" title="Facebook" aria-label="Share on Facebook">
-                                                            <i class="mdi mdi-facebook" aria-hidden="true"></i>
+                                                            <i class="icon-mdi-facebook" aria-hidden="true"></i>
                                                         </a>
                                                     </li>
                                                     <li>
                                                         <a class="product-detail-share-link linkedin"
                                                             href="http://www.linkedin.com/shareArticle?mini=true&amp;url=<?= $site_url ?>"
                                                             target="_blank" title="LinkedIn" aria-label="Share on LinkedIn">
-                                                            <i class="mdi mdi-linkedin" aria-hidden="true"></i>
+                                                            <i class="icon-mdi-linkedin" aria-hidden="true"></i>
                                                         </a>
                                                     </li>
                                                     <li>
                                                         <a class="product-detail-share-link twitter"
                                                             href="https://twitter.com/share?url=<?= $site_url ?>&amp;text=<?= $sharemetadescription ?>;hashtags=Cancard"
                                                             title="X (Twitter)" aria-label="Share on X">
-                                                            <i class="mdi mdi-twitter" aria-hidden="true"></i>
+                                                            <i class="icon-mdi-twitter" aria-hidden="true"></i>
                                                         </a>
                                                     </li>
                                                     <li>
                                                         <a class="product-detail-share-link envelope"
                                                             href="mailto:?Subject=<?= $site_title ?>&amp;Body=I%20saw%20this%20and%20thought%20of%20you!%20 <?= $site_url ?>"
                                                             title="Email" aria-label="Share by email">
-                                                            <i class="mdi mdi-email-outline" aria-hidden="true"></i>
+                                                            <i class="icon-mdi-email-outline" aria-hidden="true"></i>
                                                         </a>
                                                     </li>
                                                 </ul>
@@ -536,7 +536,7 @@
                                                 <a class="nav-link active mr-2" id="description-tab"
                                                     data-toggle="tab" href="#description-content" role="tab"
                                                     aria-controls="description-content" aria-selected="true">
-                                                    <i class="mdi mdi-format-align-left me-2" aria-hidden="true"></i> Description
+                                                    <i class="icon-mdi-format-align-left me-2" aria-hidden="true"></i> Description
                                                 </a>
                                             </li>
 
@@ -544,7 +544,7 @@
                                                 <a class="nav-link" id="review-tab" data-toggle="tab"
                                                     href="#review-content" role="tab" aria-controls="review-content"
                                                     aria-selected="false">
-                                                    <i class="mdi mdi-star-outline me-2" aria-hidden="true"></i> Ratings & Reviews
+                                                    <i class="icon-mdi-star-outline me-2" aria-hidden="true"></i> Ratings & Reviews
                                                 </a>
                                             </li>
                                         </ul>
@@ -558,7 +558,7 @@
                                                                 @if ($productdetails->longdescription != '')
                                                                     {!! $productdetails->longdescription !!}
                                                                 @else
-                                                                    <p class="text-muted small mb-0"><i class="mdi mdi-information-outline mr-1" aria-hidden="true"></i>This product has no description yet.</p>
+                                                                    <p class="text-muted small mb-0"><i class="icon-mdi-information-outline mr-1" aria-hidden="true"></i>This product has no description yet.</p>
                                                                 @endif
                                                             </div>
                                                         </div>
@@ -576,9 +576,9 @@
                                                                 </div>
                                                                 @for ($i = 1; $i <= 5; $i++)
                                                                     @if ($review->star_rating >= $i)
-                                                                        <i class="mdi mdi-star text-warning" style="font-size: 20px;" aria-hidden="true"></i>
+                                                                        <i class="icon-mdi-star text-warning" style="font-size: 20px;" aria-hidden="true"></i>
                                                                     @else
-                                                                        <i class="mdi mdi-star-outline text-secondary" style="font-size: 20px;" aria-hidden="true"></i>
+                                                                        <i class="icon-mdi-star-outline text-secondary" style="font-size: 20px;" aria-hidden="true"></i>
                                                                     @endif
                                                                 @endfor
                                                                 <div class="text-muted">{{ $review->comments }}</div>
@@ -588,7 +588,7 @@
                                                             </div>
                                                         @endforeach
                                                     @else
-                                                        <p class="text-muted small mb-0"><i class="mdi mdi-information-outline mr-1" aria-hidden="true"></i>This product has no reviews yet.</p>
+                                                        <p class="text-muted small mb-0"><i class="icon-mdi-information-outline mr-1" aria-hidden="true"></i>This product has no reviews yet.</p>
                                                     @endif
 
                                                     <!-- </div> -->
@@ -897,8 +897,8 @@
                         variableWidth: true,
                         infinite: false,
                         arrows: true,
-                        prevArrow: '<button type="button" class="slick-prev product-accessory-slider-btn product-accessory-slider-btn--prev" aria-label="Previous accessories"><i class="mdi mdi-chevron-left" aria-hidden="true"></i></button>',
-                        nextArrow: '<button type="button" class="slick-next product-accessory-slider-btn product-accessory-slider-btn--next" aria-label="Next accessories"><i class="mdi mdi-chevron-right" aria-hidden="true"></i></button>',
+                        prevArrow: '<button type="button" class="slick-prev product-accessory-slider-btn product-accessory-slider-btn--prev" aria-label="Previous accessories"><span class="icon-mdi-chevron-left" style="font-size: 1rem; color: #000; line-height: 1; display: block;"></span></button>',
+                        nextArrow: '<button type="button" class="slick-next product-accessory-slider-btn product-accessory-slider-btn--next" aria-label="Next accessories"><span class="icon-mdi-chevron-right" style="font-size: 1rem; color: #000; line-height: 1; display: block;"></span></button>',
                         dots: false,
                     });
                     setTimeout(function () {
@@ -1137,8 +1137,8 @@
                         slidesToScroll: 1,
                         arrows: true,
                         fade: true,
-                        prevArrow: '<button type="button" class="arrow-prev"><i class="mdi mdi-chevron-left" aria-hidden="true"></i></button>',
-                        nextArrow: '<button type="button" class="arrow-next"><i class="mdi mdi-chevron-right" aria-hidden="true"></i></button>',
+                        prevArrow: '<button type="button" class="arrow-prev"><i class="icon-mdi-chevron-left" aria-hidden="true"></i></button>',
+                        nextArrow: '<button type="button" class="arrow-next"><i class="icon-mdi-chevron-right" aria-hidden="true"></i></button>',
                         responsive: [
                             {
                                 breakpoint: 768,
@@ -1251,7 +1251,7 @@
             const $button = $(this);
             const $icon = $button.find('.favorite-icon');
             const productId = $button.data('product');
-            const isAdding = $icon.hasClass('mdi-heart-outline');
+            const isAdding = $icon.hasClass('icon-mdi-heart-outline');
 
             const url = (
                 isAdding
@@ -1268,9 +1268,9 @@
                         return;
                     }
                     if (isAdding) {
-                        $icon.removeClass('mdi-heart-outline').addClass('mdi-heart text-danger');
+                        $icon.removeClass('icon-mdi-heart-outline').addClass('icon-mdi-heart text-danger');
                     } else {
-                        $icon.removeClass('mdi-heart text-danger').addClass('mdi-heart-outline');
+                        $icon.removeClass('icon-mdi-heart text-danger').addClass('icon-mdi-heart-outline');
                     }
                     $button.attr('title', isAdding ? 'Remove from favorites' : 'Add to favorites');
                     toastr.success(isAdding ? 'Product added to favorites' : 'Product removed from favorites');
@@ -1292,8 +1292,8 @@
                 slidesToScroll: 1,
                 autoplay: true,
                 autoplaySpeed: 3000,
-                prevArrow: '<button type="button" class="arrow-prev"><i class="mdi mdi-chevron-left" aria-hidden="true"></i></button>',
-                nextArrow: '<button type="button" class="arrow-next"><i class="mdi mdi-chevron-right" aria-hidden="true"></i></button>',
+                prevArrow: '<button type="button" class="arrow-prev"><i class="icon-mdi-chevron-left" aria-hidden="true"></i></button>',
+                nextArrow: '<button type="button" class="arrow-next"><i class="icon-mdi-chevron-right" aria-hidden="true"></i></button>',
                 responsive: [
                     {
                         breakpoint: 1200,
@@ -1441,11 +1441,52 @@
 
 
 @push('styles')
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick-theme.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/magnific-popup.js/1.1.0/magnific-popup.min.css" />
     <style>
+        /* Accessory Slider Buttons Override */
+        .slick-arrow.product-accessory-slider-btn {
+            width: 2rem !important;
+            height: 2rem !important;
+            border-radius: 50% !important;
+            padding: 0 !important;
+            border: 1px solid #e2e8f0 !important;
+            background: #fff !important;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08) !important;
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+        .slick-arrow.product-accessory-slider-btn:before {
+            content: "" !important;
+        }
+        .product-accessory-slider-btn--prev.slick-prev {
+            left: -0.5rem !important;
+            opacity: .9 !important;
+        }
+        .product-accessory-slider-btn--next.slick-next {
+            right: -0.5rem !important;
+            opacity: .9 !important;
+        }
+        .slick-arrow.product-accessory-slider-btn.slick-disabled {
+            display: none !important;
+        }
+        .slick-arrow.product-accessory-slider-btn .icon-mdi-chevron-left,
+        .slick-arrow.product-accessory-slider-btn .icon-mdi-chevron-right {
+            color: #000 !important;
+        }
+        .slick-arrow.product-accessory-slider-btn:hover {
+            background: #045fac !important;
+            border-color: #045fac !important;
+            opacity: 1 !important;
+        }
+        .slick-arrow.product-accessory-slider-btn:hover .icon-mdi-chevron-left,
+        .slick-arrow.product-accessory-slider-btn:hover .icon-mdi-chevron-right {
+            color: #fff !important;
+        }
+
         /* Sticky gallery needs a tall left column (row align-items: stretch) */
         .product-detail-main-row {
             align-items: stretch;
@@ -1578,8 +1619,6 @@
             z-index: 1;
             background: rgba(255, 255, 255, 0.8);
             border: none;
-            width: 30px;
-            height: 30px;
             border-radius: 50%;
             color: #333;
             font-size: 16px;

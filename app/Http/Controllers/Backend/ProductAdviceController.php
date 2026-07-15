@@ -81,14 +81,14 @@ class ProductAdviceController extends Controller
                             data-message="' . e($advice->message) . '"
                             data-image="' . e($advice->image ? asset('storage/' . $advice->image) : null) . '"
                             data-status="' . e($advice->status) . '">
-                            <i class="mdi mdi-pencil"></i>
+                            <i class="icon-mdi-pencil"></i>
                             </a>' : '') .
 
                         (auth()->user()->can('admin.productadvice.delete') ?
                             '<button type="button"
                                     class="btn btn-danger btn-sm deleteproductadvice"
                                     data-id="' . $advice->id . '">
-                                <i class="mdi mdi-delete"></i>
+                                <i class="icon-mdi-delete"></i>
                             </button>' : '') .
                         '</div>',
                 ];

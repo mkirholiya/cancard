@@ -110,19 +110,19 @@
 
                                             <div class="show_rating" style="font-size: 24px !important;">
                                                 @if(empty($product_rating))
-                                                    <i class="fa fa-star-o text-secondary"></i>
-                                                    <i class="fa fa-star-o text-secondary"></i>
-                                                    <i class="fa fa-star-o text-secondary"></i>
-                                                    <i class="fa fa-star-o text-secondary"></i>
-                                                    <i class="fa fa-star-o text-secondary"></i>
+                                                    <i class="icon-star-o text-secondary"></i>
+                                                    <i class="icon-star-o text-secondary"></i>
+                                                    <i class="icon-star-o text-secondary"></i>
+                                                    <i class="icon-star-o text-secondary"></i>
+                                                    <i class="icon-star-o text-secondary"></i>
                                                 @else
                                                     @for($i=1;$i <=5;$i++)
                                                         @if(round($product_rating - .25) >= $i)
-                                                            <i class="fa fa-star text-warning"></i>
+                                                            <i class="icon-star text-warning"></i>
                                                         @elseif(round($product_rating + .25) >= $i)
-                                                            <i class="fa fa-star-half-o text-warning"></i>
+                                                            <i class="icon-star-half-o text-warning"></i>
                                                         @else
-                                                            <i class="fa fa-star-o text-secondary"></i>
+                                                            <i class="icon-star-o text-secondary"></i>
                                                         @endif
                                                     @endfor
                                                 @endif
@@ -232,10 +232,10 @@
                                                 @endphp
                                                 <ul class="ps-social ps-social--color">
                                                     <!-- Facebook Social Media -->
-                                                    <li><a class="ps-social__link facebook" href="http://www.facebook.com/sharer.php?u=<?=$site_url?>" target="_blank"><i class="fa fa-facebook"> </i><span class="ps-tooltip">Facebook</span></a></li>
-                                                    <li class="ps-social__linkedin"><a class="ps-social__link linkedin" href="http://www.linkedin.com/shareArticle?mini=true&amp;url=<?=$site_url?>" target="_blank"><i class="fa fa-linkedin"></i><span class="ps-tooltip">Linkedin</span></a></li>
-                                                    <li><a class="ps-social__link twitter" href="https://twitter.com/share?url=<?=$site_url?>&amp;text=<?=$sharemetadescription?>;hashtags=Cancard"><i class="fa fa-x-twitter"></i><span class="ps-tooltip">Twitter</span></a></li>
-                                                    <li class="ps-social__email"><a class="ps-social__link envelope" href="href="mailto:?Subject=<?=$site_title?>&amp;Body=I%20saw%20this%20and%20thought%20of%20you!%20 <?=$site_url?>""><i class="fa fa-envelope-o"></i><span class="ps-tooltip">Email</span></a></li>
+                                                    <li><a class="ps-social__link facebook" href="http://www.facebook.com/sharer.php?u=<?=$site_url?>" target="_blank"><i class="icon-facebook"> </i><span class="ps-tooltip">Facebook</span></a></li>
+                                                    <li class="ps-social__linkedin"><a class="ps-social__link linkedin" href="http://www.linkedin.com/shareArticle?mini=true&amp;url=<?=$site_url?>" target="_blank"><i class="icon-linkedin"></i><span class="ps-tooltip">Linkedin</span></a></li>
+                                                    <li><a class="ps-social__link twitter" href="https://twitter.com/share?url=<?=$site_url?>&amp;text=<?=$sharemetadescription?>;hashtags=Cancard"><i class="icon-x-twitter"></i><span class="ps-tooltip">Twitter</span></a></li>
+                                                    <li class="ps-social__email"><a class="ps-social__link envelope" href="href="mailto:?Subject=<?=$site_title?>&amp;Body=I%20saw%20this%20and%20thought%20of%20you!%20 <?=$site_url?>""><i class="icon-envelope-o"></i><span class="ps-tooltip">Email</span></a></li>
                                                 </ul>
                                             </div>
                                     </div>
@@ -264,9 +264,9 @@
                                                       <div><b>{{ucwords($review->name.$review->lname)}}</b></div>
                                                       @for($i=1;$i<=5;$i++)
                                                           @if($review->star_rating >=$i)
-                                                          <i class="fa fa-star text-warning" style="font-size: 20px;"></i>
+                                                          <i class="icon-star text-warning" style="font-size: 20px;"></i>
                                                           @else
-                                                          <i class="fa fa-star-o text-secondary" style="font-size: 20px;"></i>
+                                                          <i class="icon-star-o text-secondary" style="font-size: 20px;"></i>
                                                           @endif
                                                       @endfor
                                                       <div class="text-muted">{{ $review->comments}}</div>

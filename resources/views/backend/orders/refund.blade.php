@@ -141,11 +141,11 @@
                             Refund&nbsp;<span class="text-primary">&mdash;&nbsp;{{ $order->orderno }}</span>
                         </h4>
                         <p class="text-muted mb-0 mt-1" style="font-size:12px;">
-                            <i class="bx bx-calendar mr-1"></i>
+                            <i class="icon-bx-calendar mr-1"></i>
                             Order placed {{ formatDate($order->created_at) }}
                             @if($order->bfirstname)
                                 &nbsp;&bull;&nbsp;
-                                <i class="bx bx-user mr-1"></i>
+                                <i class="icon-bx-user mr-1"></i>
                                 {{ $order->bfirstname }} {{ $order->blastname }}
                             @endif
                         </p>
@@ -159,11 +159,11 @@
                 <div class="page-title-right d-flex align-items-center" style="gap:8px;">
                     <a href="{{ route('admin.refunds.index') }}"
                        class="btn btn-light btn-sm waves-effect">
-                        <i class="bx bx-list-ul mr-1"></i> All Refunds
+                        <i class="icon-bx-list-ul mr-1"></i> All Refunds
                     </a>
                     <a href="{{ route('adminorderdetail', $order->id) }}"
                        class="btn btn-light btn-sm waves-effect">
-                        <i class="bx bx-arrow-back mr-1"></i> Back to Order
+                        <i class="icon-bx-arrow-back mr-1"></i> Back to Order
                     </a>
                 </div>
 
@@ -174,13 +174,13 @@
     {{-- ─── Flash Messages ──────────────────────────────────── --}}
     @if(session('alertsuccess'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="mdi mdi-check-circle mr-2"></i>{{ session('alertsuccess') }}
+            <i class="icon-mdi-check-circle mr-2"></i>{{ session('alertsuccess') }}
             <button type="button" class="close" data-dismiss="alert">&times;</button>
         </div>
     @endif
     @if(session('alerterror'))
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="mdi mdi-alert-circle mr-2"></i>{{ session('alerterror') }}
+            <i class="icon-mdi-alert-circle mr-2"></i>{{ session('alerterror') }}
             <button type="button" class="close" data-dismiss="alert">&times;</button>
         </div>
     @endif
@@ -195,7 +195,7 @@
                 <div class="card mb-4">
                     <div class="rf-card-header">
                         <h6 class="rf-card-header-title">
-                            <i class="bx bx-receipt"></i> Order Summary
+                            <i class="icon-bx-receipt"></i> Order Summary
                         </h6>
                         <span class="badge badge-soft-{{ $statusMeta['color'] }} font-size-11">
                             {{ ucfirst(str_replace('_', ' ', $order->status)) }}
@@ -270,7 +270,7 @@
                 <div class="card mb-4">
                     <div class="rf-card-header">
                         <h6 class="rf-card-header-title">
-                            <i class="bx bx-user"></i> Customer
+                            <i class="icon-bx-user"></i> Customer
                         </h6>
                     </div>
                     <div class="card-body">
@@ -297,7 +297,7 @@
                 <div class="card mb-4">
                     <div class="rf-card-header">
                         <h6 class="rf-card-header-title">
-                            <i class="bx bx-credit-card"></i> Payment Method
+                            <i class="icon-bx-credit-card"></i> Payment Method
                         </h6>
                         @php
                             $pStatus = $payment->stripe_status ?? $payment->txn_status ?? '';
@@ -335,7 +335,7 @@
                 <div class="card">
                     <div class="rf-card-header">
                         <h6 class="rf-card-header-title">
-                            <i class="bx bx-revision"></i> Refund History
+                            <i class="icon-bx-revision"></i> Refund History
                         </h6>
                         <span class="badge badge-soft-secondary font-size-11">
                             {{ $refunds->count() }} {{ $refunds->count() === 1 ? 'entry' : 'entries' }}
@@ -386,14 +386,14 @@
                 {{-- Fully refunded notice --}}
                 <div class="card">
                     <div class="card-body text-center py-5">
-                        <i class="bx bx-check-shield text-success" style="font-size:56px;"></i>
+                        <i class="icon-bx-check-shield text-success" style="font-size:56px;"></i>
                         <h5 class="mt-3 mb-1">Fully Refunded</h5>
                         <p class="text-muted mb-4">
                             This order has been fully refunded. No further refund actions are available.
                         </p>
                         <a href="{{ route('adminorderdetail', $order->id) }}"
                            class="btn btn-primary waves-effect waves-light">
-                            <i class="bx bx-arrow-back mr-1"></i> Back to Order
+                            <i class="icon-bx-arrow-back mr-1"></i> Back to Order
                         </a>
                     </div>
                 </div>
@@ -402,7 +402,7 @@
 
                 {{-- Offline-only notice + form --}}
                 <div class="alert alert-warning alert-dismissible fade show" role="alert">
-                    <i class="mdi mdi-alert mr-2"></i>
+                    <i class="icon-mdi-alert mr-2"></i>
                     <strong>No Stripe payment found.</strong>
                     Only offline / manual refunds are available for this order.
                     <button type="button" class="close" data-dismiss="alert">&times;</button>
@@ -411,7 +411,7 @@
                 <div class="card">
                     <div class="rf-card-header">
                         <h6 class="rf-card-header-title">
-                            <i class="bx bx-money"></i> Issue Offline Refund
+                            <i class="icon-bx-money"></i> Issue Offline Refund
                         </h6>
                     </div>
                     <div class="card-body">
@@ -454,7 +454,7 @@
                             </div>
 
                             <button type="submit" class="btn btn-warning btn-block waves-effect waves-light">
-                                <i class="mdi mdi-check mr-1"></i> Record Offline Refund
+                                <i class="icon-mdi-check mr-1"></i> Record Offline Refund
                             </button>
                         </form>
                     </div>
@@ -466,7 +466,7 @@
                 <div class="card">
                     <div class="rf-card-header">
                         <h6 class="rf-card-header-title">
-                            <i class="mdi mdi-cash-refund" style="font-size:16px; margin-right:8px; color:#556ee6;"></i>
+                            <i class="icon-mdi-cash-refund" style="font-size:16px; margin-right:8px; color:#556ee6;"></i>
                             Process Refund
                         </h6>
                         <span class="text-muted" style="font-size:12px;">
@@ -584,13 +584,13 @@
                             <hr class="rf-divider my-4">
 
                             <div class="alert alert-warning mb-4" style="font-size:13px;">
-                                <i class="mdi mdi-alert mr-1"></i>
+                                <i class="icon-mdi-alert mr-1"></i>
                                 <strong>Irreversible action.</strong>
                                 Stripe refunds cannot be undone. Please verify the amount before proceeding.
                             </div>
 
                             <button type="submit" class="btn btn-danger btn-block waves-effect waves-light" id="refund-submit">
-                                <i class="mdi mdi-cash-refund mr-1"></i> Process Refund
+                                <i class="icon-mdi-cash-refund mr-1"></i> Process Refund
                             </button>
 
                         </form>

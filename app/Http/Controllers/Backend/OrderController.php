@@ -149,12 +149,12 @@ class OrderController extends Controller
                 $actionButtons = '<div class="d-flex gap-2">';
                 if (Auth::guard('admin')->user()->can('admin.quotes.edit')) {
                     $actionButtons .= '<a href="' . route('adminmyquotedetail', $quote->id) . '" class="btn btn-sm btn-success">
-                            <i class="mdi mdi-pencil"></i>
+                            <i class="icon-mdi-pencil"></i>
                         </a>';
                 }
                 if (Auth::guard('admin')->user()->can('admin.quotes.delete')) {
                     $actionButtons .= '<a href="' . route('deletequote', $quote->id) . '" class="btn btn-sm btn-danger deleteaction">
-                            <i class="mdi mdi-delete"></i>
+                            <i class="icon-mdi-delete"></i>
                         </a>';
                 }
                 if (Auth::guard('admin')->user()->can('admin.quotes.upload')) {
@@ -164,7 +164,7 @@ class OrderController extends Controller
                             data-bs-target="#uploadQuoteModal"
                             data-quote-id="' . $quote->id . '"
                             data-quote-number="' . $quote->quoteno . '">
-                            <i class="mdi mdi-upload"></i>
+                            <i class="icon-mdi-upload"></i>
                         </a>';
                     } else {
                         // storage/app/public/quotea/$quote->quot_file
@@ -172,7 +172,7 @@ class OrderController extends Controller
 
                             $actionButtons .= '<a href="' . $fileUrl . '"
                                 class="btn btn-sm btn-secondary" download>
-                                    <i class="mdi mdi-download"></i>
+                                    <i class="icon-mdi-download"></i>
                                 </a>';
                     }
                 }
@@ -267,7 +267,7 @@ class OrderController extends Controller
                     'total' => '$' . number_format($order->totalamount, 2),
                     'actions' => '<div class="d-flex gap-3">' .
                         '<a href="' . route('adminorderdetail', $order->id) . '" class="btn btn-success waves-effect waves-light btn-sm">' .
-                        '<i class="mdi mdi-pencil"></i></a></div>'
+                        '<i class="icon-mdi-pencil"></i></a></div>'
                 ];
             }
 
@@ -460,12 +460,12 @@ class OrderController extends Controller
                 $actionButtons = '<div class="d-flex gap-2">';
                 if (Auth::guard('admin')->user()->can('admin.quotes.edit')) {
                     $actionButtons .= '<a href="' . route('adminmyquotedetail', $quote->id) . '" class="btn btn-sm btn-success">
-                            <i class="mdi mdi-pencil"></i>
+                            <i class="icon-mdi-pencil"></i>
                         </a>';
                 }
                 if (Auth::guard('admin')->user()->can('admin.quotes.delete')) {
                     $actionButtons .= '<a data-id="' . $quote->id . '" href="javascript:void(0)" class="btn btn-sm btn-danger deleteaction">
-                        <i class="mdi mdi-delete"></i>
+                        <i class="icon-mdi-delete"></i>
                     </a>';
                 }
                 if (Auth::guard('admin')->user()->can('admin.quotes.upload')) {
@@ -475,7 +475,7 @@ class OrderController extends Controller
                             data-bs-target="#uploadQuoteModal"
                             data-quote-id="' . $quote->id . '"
                             data-quote-number="' . $quote->quoteno . '">
-                            <i class="mdi mdi-upload"></i>
+                            <i class="icon-mdi-upload"></i>
                         </a>';
                     } else {
                         // storage/app/public/quotea/$quote->quot_file
@@ -483,7 +483,7 @@ class OrderController extends Controller
 
                             $actionButtons .= '<a href="' . $fileUrl . '"
                                 class="btn btn-sm btn-secondary" download>
-                                    <i class="mdi mdi-download"></i>
+                                    <i class="icon-mdi-download"></i>
                                 </a>';
                     }
                 }

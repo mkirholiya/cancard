@@ -56,7 +56,7 @@
                                     <div class="input-group">
                                         <input class="form-control" type="password" name="password" id="password">
                                         <span class="input-group-text toggle-password" style="cursor: pointer;">
-                                            <i class="fa fa-eye-slash"></i>
+                                            <i class="icon-eye-slash"></i>
                                         </span>
                                     </div>
                                     <small class="text-muted">Leave blank to keep current password</small>
@@ -69,7 +69,7 @@
                                     <div class="input-group">
                                         <input class="form-control" type="password" name="password_confirmation" id="password_confirmation">
                                         <span class="input-group-text toggle-password" style="cursor: pointer;">
-                                            <i class="fa fa-eye-slash"></i>
+                                            <i class="icon-eye-slash"></i>
                                         </span>
                                     </div>
                                 </div>
@@ -127,12 +127,12 @@
             var input = $(this).closest('.input-group').find('input');
             if (input.attr('type') == 'password') {
                 input.attr('type', 'text');
-                $(this).find('i').removeClass('fa fa-eye-slash');
-                $(this).find('i').addClass('fa fa-eye');
+                $(this).find('i').removeClass('icon-eye-slash');
+                $(this).find('i').addClass('icon-eye');
             } else {
                 input.attr('type', 'password');
-                $(this).find('i').removeClass('fa fa-eye');
-                $(this).find('i').addClass('fa fa-eye-slash');
+                $(this).find('i').removeClass('icon-eye');
+                $(this).find('i').addClass('icon-eye-slash');
             }
         });
     </script>

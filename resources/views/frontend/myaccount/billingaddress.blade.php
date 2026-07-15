@@ -1,6 +1,5 @@
 @extends('layouts.frontend')
 @section('content')
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
     <main class="main-container billingaddressarea bg-light">
         <div class="myaccount-wrap py-4">
@@ -13,12 +12,12 @@
                         <div class="card shadow-sm">
                             <div class="card-body">
                                 <div class="d-flex align-items-center mb-4">
-                                    <i class="fas fa-credit-card mr-3 text-primary fa-2x"></i>
+                                    <i class="icon-credit-card mr-3 text-primary fa-2x"></i>
                                     <h2 class="card-title mb-0 pt-0 h4">Billing Address</h2>
                                 </div>
                                 @if(session()->has('message'))
                                     <div class="alert alert-success alert-dismissible fade show" role="alert">
-                                        <i class="fas fa-check-circle mr-2"></i>{{ session()->get('message') }}
+                                        <i class="icon-check-circle mr-2"></i>{{ session()->get('message') }}
                                         <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                                             <span aria-hidden="true">&times;</span>
                                         </button>
@@ -26,7 +25,7 @@
                                 @endif
                                 @if(session()->has('error'))
                                     <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                                        <i class="fas fa-exclamation-circle mr-2"></i>{{ session()->get('error') }}
+                                        <i class="icon-exclamation-circle mr-2"></i>{{ session()->get('error') }}
                                         <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                                             <span aria-hidden="true">&times;</span>
                                         </button>
@@ -161,10 +160,10 @@
 
                                     <div class="form-group mt-4">
                                         <button type="submit" class="btn btn-primary">
-                                            <i class="fas fa-save mr-2"></i>Save Billing Address
+                                            <i class="icon-save mr-2"></i>Save Billing Address
                                         </button>
                                         <a href="{{route('addresses')}}" class="btn btn-outline-secondary ml-2">
-                                            <i class="fas fa-arrow-left mr-2"></i>Back to Addresses
+                                            <i class="icon-arrow-left mr-2"></i>Back to Addresses
                                         </a>
                                     </div>
                                 </form>

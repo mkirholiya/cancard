@@ -25,7 +25,7 @@
                     <tr>
                         <th class="text-center" style="width: 44px;" title="Reorder">
                             @can('admin.order-statuses.edit')
-                                <i class="mdi mdi-drag-vertical text-muted"></i>
+                                <i class="icon-mdi-drag-vertical text-muted"></i>
                             @endcan
                         </th>
                         <th>Label</th>
@@ -77,7 +77,7 @@
                     <div class="mb-3">
                         <label for="order-status-icon" class="form-label">Icon</label>
                         <input type="text" class="form-control" id="order-status-icon" name="icon" value="bx-circle"
-                               placeholder="bx-time-five or fa fa-clock" autocomplete="off" required>
+                               placeholder="icon-bx-time-five or icon-clock" autocomplete="off" required>
                         <small class="text-muted d-block mt-1">CSS class string (max 255). Shown on order detail header.</small>
                     </div>
                     <div class="mb-3">
@@ -146,7 +146,7 @@ const OrderStatusAdmin = {
                 searchable: false,
                 className: 'align-middle text-center',
                 visible: this.canReorder,
-                render: () => '<span class="order-status-drag-handle text-muted" title="Drag to reorder"><i class="mdi mdi-drag-vertical font-size-18"></i></span>'
+                render: () => '<span class="order-status-drag-handle text-muted" title="Drag to reorder"><i class="icon-mdi-drag-vertical font-size-18"></i></span>'
             },
             { data: 'label', name: 'label' },
             { data: 'icon', name: 'icon', orderable: false, searchable: false },

@@ -48,10 +48,10 @@
                                                 <td>
                                                     <div class="d-flex gap-2">
                                                         @can('admin.blog.edit')
-                                                        <a href="{{ route('editnews',$newsdetail->id) }}" class="btn btn-success waves-effect waves-light btn-sm"><i class="mdi mdi-pencil"></i></a>
+                                                        <a href="{{ route('editnews',$newsdetail->id) }}" class="btn btn-success waves-effect waves-light btn-sm"><i class="icon-mdi-pencil"></i></a>
                                                         @endcan
                                                         @can('admin.blog.delete')
-                                                        <a href="{{ route('deletenews',$newsdetail->id) }}" class="btn btn-danger waves-effect waves-light deleteaction btn-sm"><i class="mdi mdi-delete"></i></a>
+                                                        <a href="{{ route('deletenews',$newsdetail->id) }}" class="btn btn-danger waves-effect waves-light deleteaction btn-sm"><i class="icon-mdi-delete"></i></a>
                                                         @endcan
                                                     </div>
                                                 </td>

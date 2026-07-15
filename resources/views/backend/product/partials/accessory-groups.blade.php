@@ -6,7 +6,7 @@
     <h2 class="accordion-header" id="heading-product-accessories">
         <button class="accordion-button border-1 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-product-accessories" aria-expanded="false" aria-controls="collapse-product-accessories">
             <span class="d-flex align-items-center gap-2">
-                <i class="mdi mdi-puzzle-outline text-primary"></i>
+                <i class="icon-mdi-puzzle-outline text-primary"></i>
                 <span>Product accessories</span>
             </span>
         </button>
@@ -33,7 +33,7 @@
                                 </select>
                             </div>
                             <button type="button" class="btn btn-outline-danger btn-sm acc-remove-group mt-3 mt-sm-4">
-                                <i class="mdi mdi-delete-outline"></i> Remove group
+                                <i class="icon-mdi-delete-outline"></i> Remove group
                             </button>
                         </div>
                         <div class="acc-items-container">
@@ -67,7 +67,7 @@
                                         </div>
                                         <div class="col-md-2 text-md-end">
                                             <button type="button" class="btn btn-soft-secondary btn-sm acc-remove-item mt-3 mt-md-0">
-                                                <i class="mdi mdi-close"></i> Remove item
+                                                <i class="icon-mdi-close"></i> Remove item
                                             </button>
                                         </div>
                                     </div>
@@ -76,14 +76,14 @@
                             @endforeach
                         </div>
                         <button type="button" class="btn btn-outline-secondary btn-sm acc-add-item mt-1">
-                            <i class="mdi mdi-plus"></i> Add item
+                            <i class="icon-mdi-plus"></i> Add item
                         </button>
                     </div>
                     @php $gIdx++; @endphp
                 @endforeach
             </div>
             <button type="button" class="btn btn-outline-primary btn-sm" id="acc-add-group">
-                <i class="mdi mdi-folder-plus-outline me-1"></i> Add accessory group
+                <i class="icon-mdi-folder-plus-outline me-1"></i> Add accessory group
             </button>
         </div>
     </div>
@@ -121,7 +121,7 @@ const AdminProductAccessories = {
             '</div>' +
             '</div>' +
             '<div class="col-md-2 text-md-end">' +
-            '<button type="button" class="btn btn-soft-secondary btn-sm acc-remove-item mt-3 mt-md-0"><i class="mdi mdi-close"></i> Remove item</button>' +
+            '<button type="button" class="btn btn-soft-secondary btn-sm acc-remove-item mt-3 mt-md-0"><i class="icon-mdi-close"></i> Remove item</button>' +
             '</div>' +
             '</div>' +
             '</div>';
@@ -143,11 +143,11 @@ const AdminProductAccessories = {
             '</select>' +
             '</div>' +
             '<button type="button" class="btn btn-outline-danger btn-sm acc-remove-group mt-3 mt-sm-4">' +
-            '<i class="mdi mdi-delete-outline"></i> Remove group</button>' +
+            '<i class="icon-mdi-delete-outline"></i> Remove group</button>' +
             '</div>' +
             '<div class="acc-items-container"></div>' +
             '<button type="button" class="btn btn-outline-secondary btn-sm acc-add-item mt-1">' +
-            '<i class="mdi mdi-plus"></i> Add item</button>' +
+            '<i class="icon-mdi-plus"></i> Add item</button>' +
             '</div>';
     },
 

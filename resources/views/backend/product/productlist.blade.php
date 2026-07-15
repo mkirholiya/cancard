@@ -136,8 +136,8 @@ const RequestTable = {
 
                 language: {
                     paginate: {
-                        previous: "<i class='mdi mdi-chevron-left'>",
-                        next: "<i class='mdi mdi-chevron-right'>"
+                        previous: "<i class='icon-mdi-chevron-left'>",
+                        next: "<i class='icon-mdi-chevron-right'>"
                     }
                 },
 

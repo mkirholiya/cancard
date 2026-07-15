@@ -53,7 +53,7 @@
                                         <td>
                                             @can('admin.admins.edit')
                                             <a href="{{ route('admin.admins.edit', $admin->id) }}" class="btn btn-info btn-sm" title="Edit">
-                                                <i class="fas fa-edit"></i>
+                                                <i class="icon-edit"></i>
                                             </a>
                                             @endcan
                                             @can('admin.admins.delete')
@@ -61,7 +61,7 @@
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-danger btn-sm delete-btn" title="Delete" >
-                                                    <i class="fas fa-trash-alt"></i>
+                                                    <i class="icon-trash-alt"></i>
                                                 </button>
                                             </form>
                                             @endcan

@@ -8,7 +8,7 @@
                 <div class="col-lg-8">
                     <div class="thank-you-icon mb-4">
                         <div class="success-circle mx-auto" style="width: 100px; height: 100px; background: #28a745; border-radius: 50%; display: flex; align-items: center; justify-content: center; animation: scaleIn 0.6s ease-out;">
-                            <i class="fas fa-check text-white" style="font-size: 48px;"></i>
+                            <i class="icon-check text-white" style="font-size: 48px;"></i>
                         </div>
                     </div>
                     <h1 class="text-white mb-3" style="font-size: 3rem; font-weight: 700; animation: fadeInUp 0.8s ease-out;">Thank You!</h1>
@@ -28,11 +28,11 @@
                         <div class="col-md-6 mb-4">
                             <div class="card h-100 border-0 shadow-sm" style="border-radius: 15px; transition: transform 0.3s ease;">
                                 <div class="card-body p-4 text-center">
-                                    <i class="fas fa-shopping-cart mb-3" style="font-size: 48px; color: var(--blue-600);"></i>
+                                    <i class="icon-shopping-cart mb-3" style="font-size: 48px; color: var(--blue-600);"></i>
                                     <h4 class="mb-3" style="color: var(--blue-900);">Continue Shopping</h4>
                                     <p class="text-muted mb-4">Explore wide range healthcare & industrial solutions</p>
                                     <a href="{{ route('store') }}" class="btn btn-primary px-4" style="border-radius: 25px; background: var(--blue-600); border: none;">
-                                        Visit E-Store <i class="fas fa-arrow-right ml-2"></i>
+                                        Visit E-Store <i class="icon-arrow-right ml-2"></i>
                                     </a>
                                 </div>
                             </div>
@@ -40,11 +40,11 @@
                         <div class="col-md-6 mb-4">
                             <div class="card h-100 border-0 shadow-sm" style="border-radius: 15px; transition: transform 0.3s ease;">
                                 <div class="card-body p-4 text-center">
-                                    <i class="fas fa-headset mb-3" style="font-size: 48px; color: var(--blue-600);"></i>
+                                    <i class="icon-headset mb-3" style="font-size: 48px; color: var(--blue-600);"></i>
                                     <h4 class="mb-3" style="color: var(--blue-900);">Need Immediate Help?</h4>
                                     <p class="text-muted mb-4">Our support team is ready to assist right away.</p>
                                     <a href="{{ route('contactus') }}" class="btn btn-outline-primary px-4" style="border-radius: 25px; border: 2px solid var(--blue-600); color: var(--blue-600);">
-                                        Contact Support <i class="fas fa-phone ml-2"></i>
+                                        Contact Support <i class="icon-phone ml-2"></i>
                                     </a>
                                 </div>
                             </div>

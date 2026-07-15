@@ -36,7 +36,7 @@
                     <span
                         class="product-volume-offers__icon rounded-circle d-inline-flex align-items-center justify-content-center mr-2 text-white bg-primary"
                         aria-hidden="true">
-                        <i class="mdi mdi-percent"></i>
+                        <i class="icon-mdi-percent"></i>
                     </span>
                     Offers
                 </h2>

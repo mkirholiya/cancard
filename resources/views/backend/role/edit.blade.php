@@ -15,7 +15,7 @@
                 </div>
                 @can('admin.roles.index')
                     <a href="{{ route('admin.roles.index') }}" class="btn btn-outline-secondary align-self-start">
-                        <i class="fas fa-arrow-left me-2"></i>Back to roles
+                        <i class="icon-arrow-left me-2"></i>Back to roles
                     </a>
                 @endcan
             </div>
@@ -33,7 +33,7 @@
                 <div class="card-body p-4">
                     <div class="d-flex gap-3 align-items-start">
                         <div class="rounded-circle bg-dark text-white d-flex align-items-center justify-content-center flex-shrink-0" style="width:3rem;height:3rem;">
-                            <i class="fas fa-shield-alt"></i>
+                            <i class="icon-shield-alt"></i>
                         </div>
                         <div>
                             <h2 class="h5 fw-semibold mb-2">Superadmin is protected</h2>
@@ -52,7 +52,7 @@
 
                 <div class="card rbac-card mb-4">
                     <div class="card-header py-3">
-                        <i class="fas fa-id-badge me-2 text-primary"></i>Role details
+                        <i class="icon-id-badge me-2 text-primary"></i>Role details
                     </div>
                     <div class="card-body p-4">
                         <div class="row g-4">
@@ -88,7 +88,7 @@
                 <div class="rbac-sticky-actions d-flex flex-wrap gap-2 justify-content-between align-items-center">
                     <span class="text-muted small">Saving replaces the previous permission set for this role.</span>
                     <button type="submit" class="btn btn-primary btn-lg px-4">
-                        <i class="fas fa-save me-2"></i>Update role
+                        <i class="icon-save me-2"></i>Update role
                     </button>
                 </div>
             </form>

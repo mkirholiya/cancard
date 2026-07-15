@@ -131,10 +131,10 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                             Order&nbsp;<span class="text-primary">{{ $order->orderno }}</span>
                         </h4>
                         <p class="text-muted mb-0 mt-1" style="font-size:12px;">
-                            <i class="bx bx-calendar mr-1"></i>
+                            <i class="icon-bx-calendar mr-1"></i>
                             Placed on {{ formatDate($order->created_at) }}
                             &nbsp;&bull;&nbsp;
-                            <i class="bx bx-user mr-1"></i>
+                            <i class="icon-bx-user mr-1"></i>
                             {{ $order->bfirstname }} {{ $order->blastname }}
                         </p>
                     </div>
@@ -148,16 +148,16 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                     @if(isset($isRefundable) && $isRefundable)
                         <a href="{{ route('admin.refund.show', $order->id) }}"
                            class="btn btn-warning btn-sm waves-effect waves-light">
-                            <i class="mdi mdi-cash-refund mr-1"></i>
+                            <i class="icon-mdi-cash-refund mr-1"></i>
                             {{ (isset($refundInitiated) && $refundInitiated) ? 'Manage Refund' : 'Initiate Refund' }}
                         </a>
                     @endif
                     <a href="{{ route('admin.invoice', $order->id) }}"
                        class="btn btn-light btn-sm waves-effect">
-                        <i class="bx bx-printer mr-1"></i> Invoice
+                        <i class="icon-bx-printer mr-1"></i> Invoice
                     </a>
                     <a href="{{ route('adminorders') }}" class="btn btn-light btn-sm waves-effect">
-                        <i class="bx bx-arrow-back mr-1"></i> Orders
+                        <i class="icon-bx-arrow-back mr-1"></i> Orders
                     </a>
                 </div>
 
@@ -168,13 +168,13 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
     {{-- Flash messages --}}
     @if(session('alertsuccess'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="mdi mdi-check-circle mr-2"></i>{{ session('alertsuccess') }}
+            <i class="icon-mdi-check-circle mr-2"></i>{{ session('alertsuccess') }}
             <button type="button" class="close" data-dismiss="alert">&times;</button>
         </div>
     @endif
     @if(session('alerterror'))
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="mdi mdi-alert-circle mr-2"></i>{{ session('alerterror') }}
+            <i class="icon-mdi-alert-circle mr-2"></i>{{ session('alerterror') }}
             <button type="button" class="close" data-dismiss="alert">&times;</button>
         </div>
     @endif
@@ -190,7 +190,7 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
             <div class="card mb-4">
                 <div class="od-card-header">
                     <h6 class="od-card-header-title">
-                        <i class="bx bx-list-ul"></i> Order Items
+                        <i class="icon-bx-list-ul"></i> Order Items
                     </h6>
                     <span class="badge badge-soft-primary font-size-11">
                         {{ $orderitems->count() }} {{ $orderitems->count() === 1 ? 'item' : 'items' }}
@@ -280,7 +280,7 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                 <div class="card mb-4">
                     <div class="od-card-header">
                         <h6 class="od-card-header-title">
-                            <i class="bx bx-map-pin"></i> Addresses
+                            <i class="icon-bx-map-pin"></i> Addresses
                         </h6>
                     </div>
                     <div class="card-body px-4 py-3">
@@ -317,7 +317,7 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
             <div class="card mb-4">
                 <div class="od-card-header">
                     <h6 class="od-card-header-title">
-                        <i class="bx bx-map"></i> Tracking Details
+                        <i class="icon-bx-map"></i> Tracking Details
                     </h6>
                 </div>
                 <div class="card-body pb-0">
@@ -369,7 +369,7 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                         </div>
                         <div class="border-top pt-3 pb-3 mt-2">
                             <button class="btn btn-primary btn-sm waves-effect waves-light">
-                                <i class="bx bx-save mr-1"></i> Save Tracking
+                                <i class="icon-bx-save mr-1"></i> Save Tracking
                             </button>
                         </div>
                     </form>
@@ -381,11 +381,11 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
             <div class="card mb-4">
                 <div class="od-card-header">
                     <h6 class="od-card-header-title">
-                        <i class="bx bx-revision" style="color:#f1b44c;"></i> Refund History
+                        <i class="icon-bx-revision" style="color:#f1b44c;"></i> Refund History
                     </h6>
                     <a href="{{ route('admin.refund.show', $order->id) }}"
                        class="btn btn-warning btn-sm waves-effect waves-light">
-                        <i class="mdi mdi-plus mr-1"></i> Add / Manage
+                        <i class="icon-mdi-plus mr-1"></i> Add / Manage
                     </a>
                 </div>
                 <div class="card-body p-0">
@@ -452,7 +452,7 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                 <div class="card mb-4">
                     <div class="od-card-header">
                         <h6 class="od-card-header-title">
-                            <i class="bx bx-cog"></i> Order Actions
+                            <i class="icon-bx-cog"></i> Order Actions
                         </h6>
                     </div>
                     <div class="card-body">
@@ -490,7 +490,7 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                             </div>
 
                             <button class="btn btn-primary btn-sm btn-block waves-effect waves-light">
-                                <i class="bx bx-check mr-1"></i> Update Order
+                                <i class="icon-bx-check mr-1"></i> Update Order
                             </button>
                         </form>
                     </div>
@@ -500,7 +500,7 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                 <div class="card mb-4">
                     <div class="od-card-header">
                         <h6 class="od-card-header-title">
-                            <i class="bx bx-receipt"></i> Order Summary
+                            <i class="icon-bx-receipt"></i> Order Summary
                         </h6>
                     </div>
                     <div class="card-body px-4 py-3">
@@ -571,7 +571,7 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                                 <span class="od-meta-label">PO Document</span>
                                 <a href="{{ asset('storage/uploads/orders/'.$order->purchasedoc) }}"
                                    target="_blank" class="font-size-12">
-                                    <i class="mdi mdi-download mr-1"></i> Download
+                                    <i class="icon-mdi-download mr-1"></i> Download
                                 </a>
                             </div>
                             @endif
@@ -581,7 +581,7 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                     <div class="card-footer bg-transparent border-top" style="padding:12px 20px;">
                         <a href="{{ route('admin.invoice', $order->id) }}"
                            class="btn btn-primary btn-sm btn-block waves-effect">
-                            <i class="bx bx-printer mr-1"></i> View / Print Invoice
+                            <i class="icon-bx-printer mr-1"></i> View / Print Invoice
                         </a>
                     </div>
                 </div>
@@ -590,7 +590,7 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                 <div class="card mb-4">
                     <div class="od-card-header">
                         <h6 class="od-card-header-title">
-                            <i class="bx bx-file"></i> Invoice Type
+                            <i class="icon-bx-file"></i> Invoice Type
                         </h6>
                     </div>
                     <div class="card-body">
@@ -633,7 +633,7 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                             </div>
 
                             <button class="btn btn-primary btn-sm btn-block waves-effect waves-light">
-                                <i class="bx bx-upload mr-1"></i> Save Invoice Settings
+                                <i class="icon-bx-upload mr-1"></i> Save Invoice Settings
                             </button>
                         </form>
                     </div>

@@ -15,7 +15,7 @@
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
                                     <h2 class="h4 mb-1 text-dark font-weight-bold">
-                                        <i class="fas fa-sticky-note mr-2 text-primary"></i>My Orders
+                                        <i class="icon-sticky-note mr-2 text-primary"></i>My Orders
                                     </h2>
                                     <small class="text-muted">View and track your order history</small>
                                 </div>
@@ -27,7 +27,7 @@
                                                class="form-control search-input">
                                         <div class="input-group-append">
                                             <button class="btn btn-primary search-btn" type="submit">
-                                                <i class="fas fa-search mr-1"></i>Search
+                                                <i class="icon-search mr-1"></i>Search
                                             </button>
                                         </div>
                                     </div>
@@ -40,11 +40,11 @@
                             <div class="card-body">
                                 @if($orderlist->isEmpty())
                                     <div class="text-center py-4 bg-white rounded">
-                                        <i class="fas fa-clipboard-list fa-2x text-muted mb-3"></i>
+                                        <i class="icon-clipboard-list fa-2x text-muted mb-3"></i>
                                         <h6 class="text-muted mb-2">No orders yet</h6>
                                         <small class="text-muted mb-3 d-block">Your order history will appear here once you make a purchase</small>
                                         <a href="{{ route('store') }}" class="btn btn-primary btn-sm">
-                                            <i class="fas fa-shopping-bag mr-1"></i>Start Shopping
+                                            <i class="icon-shopping-bag mr-1"></i>Start Shopping
                                         </a>
                                     </div>
                                 @else
@@ -76,7 +76,7 @@
                                                     <td class="text-nowrap font-weight-bold text-primary">{{ formatAmount($order->totalamount) }}</td>
                                                     <td class="text-nowrap">
                                                         <a href="{{route('orderdetail',$order->id)}}" class="btn btn-sm btn-outline-primary action-btn">
-                                                            <i class="fas fa-eye mr-1"></i>Details
+                                                            <i class="icon-eye mr-1"></i>Details
                                                         </a>
                                                     </td>
                                                 </tr>
@@ -96,6 +96,7 @@
 </main>
 @endsection
 
+@push('styles')
 <style>
 .bg-light {
     background-color: #f8f9fa !important;
@@ -206,3 +207,4 @@
     }
 }
 </style>
+@endpush

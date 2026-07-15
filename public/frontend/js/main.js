@@ -20,8 +20,8 @@
                     dataItemMD = el.data('owl-item-md'),
                     dataItemLG = el.data('owl-item-lg'),
                     dataItemXL = el.data('owl-item-xl'),
-                    dataNavLeft = (el.data('owl-nav-left')) ? el.data('owl-nav-left') : "<i class='fa fa-chevron-left'></i>",
-                    dataNavRight = (el.data('owl-nav-right')) ? el.data('owl-nav-right') : "<i class='fa fa-chevron-right'></i>",
+                    dataNavLeft = (el.data('owl-nav-left')) ? el.data('owl-nav-left') : "<i class='icon-chevron-left'></i>",
+                    dataNavRight = (el.data('owl-nav-right')) ? el.data('owl-nav-right') : "<i class='icon-chevron-right'></i>",
                     duration = el.data('owl-duration'),
                     datamouseDrag = (el.data('owl-mousedrag') == 'on') ? true : false,
                     center = el.data('owl-center');
@@ -205,8 +205,8 @@
 
         $('.toogle-password').on('click', function (event) {
             event.preventDefault();
-            $(this).toggleClass('fa-eye');
-            $(this).toggleClass('fa-eye-slash');
+            $(this).toggleClass('icon-eye');
+            $(this).toggleClass('icon-eye-slash');
             var parent = $(this).parent().parent();
             var type = parent.find('input').attr('type') == 'password' ? 'text' : 'password';
             parent.find('input').attr('type', type);

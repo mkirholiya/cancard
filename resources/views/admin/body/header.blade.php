@@ -57,7 +57,7 @@
                 </div>
 
                 <button type="button" class="btn btn-sm px-3 font-size-16 header-item waves-effect" id="vertical-menu-btn">
-                    <i class="fa fa-fw fa-bars"></i>
+                    <i class="fa fa-fw icon-bars"></i>
                 </button>
 
             </div>
@@ -67,7 +67,7 @@
 
                 <div class="dropdown d-inline-block ms-1">
                     <a href="{{ route('homepage') }}" target="_blank" class="btn header-item noti-icon waves-effect admin-notif-bell-wrap" title="View website">
-                        <i class="mdi mdi-open-in-new font-size-20"></i> &nbsp; Website
+                        <i class="icon-mdi-open-in-new font-size-20"></i> &nbsp; Website
                     </a>
                 </div>
 
@@ -81,7 +81,7 @@
                         <button type="button" class="btn header-item noti-icon waves-effect admin-notif-bell-wrap" id="admin-header-notifications"
                             data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
                             title="Notifications">
-                            <i class="mdi mdi-bell-outline font-size-20"></i>
+                            <i class="icon-mdi-bell-outline font-size-20"></i>
                             @if ($_adminUnreadCount > 0)
                                 <span class="badge rounded p-0 bg-danger admin-notif-badge">{{ $_adminUnreadCount > 99 ? '99+' : $_adminUnreadCount }}</span>
                             @endif
@@ -107,11 +107,11 @@
                                         $title = $d['title'] ?? 'Notification';
                                         $body = $d['body'] ?? '';
                                         $isUnread = $n->read_at === null;
-                                        $icon = 'mdi-bell-outline';
+                                        $icon = 'icon-mdi-bell-outline';
                                         if ($type === 'customer_registered') {
-                                            $icon = 'mdi-account-plus-outline';
+                                            $icon = 'icon-mdi-account-plus-outline';
                                         } elseif ($type === 'quote_submitted') {
-                                            $icon = 'mdi-file-document-outline';
+                                            $icon = 'icon-mdi-file-document-outline';
                                         }
                                     @endphp
                                     <a href="{{ route('admin.notifications.read', ['id' => $n->id]) }}"
@@ -127,7 +127,7 @@
                                     </a>
                                 @empty
                                     <div class="py-5 px-3 text-center text-muted small">
-                                        <i class="mdi mdi-bell-off-outline d-block mb-2 font-size-24 text-muted"></i>
+                                        <i class="icon-mdi-bell-off-outline d-block mb-2 font-size-24 text-muted"></i>
                                         No notifications yet
                                     </div>
                                 @endforelse
@@ -144,30 +144,30 @@
                 <div class="dropdown d-inline-block">
                     <button type="button" class="btn header-item waves-effect" id="page-header-user-dropdown"
                         data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        <i class="mdi mdi-account-circle-outline font-size-18 align-middle me-1"></i>
+                        <i class="icon-mdi-account-circle-outline font-size-18 align-middle me-1"></i>
                         <span class="d-none d-xl-inline-block"
                             key="t-henry">{{ Str::ucfirst(auth()->user()->name) }}</span>
-                        <i class="mdi mdi-chevron-down d-none d-xl-inline-block"></i>
+                        <i class="icon-mdi-chevron-down d-none d-xl-inline-block"></i>
                     </button>
                     <div class="dropdown-menu dropdown-menu-end">
                         <!-- item-->
                         <a class="dropdown-item" href="{{ route('admin.profile') }}"><i
-                                class="mdi mdi-account-outline font-size-16 align-middle me-1"></i> <span
+                                class="icon-mdi-account-outline font-size-16 align-middle me-1"></i> <span
                                 key="t-profile">Profile</span></a>
                         <a class="dropdown-item" href="{{ route('admin.profile') }}"><i
-                                class="mdi mdi-lock-reset font-size-16 align-middle me-1"></i> <span key="t-profile">Change
+                                class="icon-mdi-lock-reset font-size-16 align-middle me-1"></i> <span key="t-profile">Change
                                 Password</span></a>
                         @can('admin.settings.index')
                             <a class="dropdown-item" href="{{ route('admin.settings.index') }}"><i
-                                    class="mdi mdi-cog-outline font-size-16 align-middle me-1"></i> <span>Settings</span></a>
+                                    class="icon-mdi-cog-outline font-size-16 align-middle me-1"></i> <span>Settings</span></a>
                         @endcan
                         @auth('admin')
                             <a class="dropdown-item" href="{{ route('admin.notifications.index') }}"><i
-                                    class="mdi mdi-bell-outline font-size-16 align-middle me-1"></i> <span>Notifications</span></a>
+                                    class="icon-mdi-bell-outline font-size-16 align-middle me-1"></i> <span>Notifications</span></a>
                         @endauth
                         <div class="dropdown-divider"></div>
                         <a class="dropdown-item text-danger" href="{{ route('admin.logout') }}"><i
-                                class="mdi mdi-logout font-size-16 align-middle me-1 text-danger"></i> <span
+                                class="icon-mdi-logout font-size-16 align-middle me-1 text-danger"></i> <span
                                 key="t-logout">Logout</span></a>
                     </div>
                 </div>
@@ -188,7 +188,7 @@
                         <li class="menu-title">Overview</li>
                         <li class="{{ $route == 'admin.dashboard' ? 'mm-active' : '' }}">
                             <a href="{{ route('admin.dashboard') }}" class="waves-effect">
-                                <i class="mdi mdi-view-dashboard-outline sidebar-menu-icon" aria-hidden="true"></i>
+                                <i class="icon-mdi-view-dashboard-outline sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Dashboard</span>
                             </a>
                         </li>
@@ -200,7 +200,7 @@
                     {{-- @can('admin.vendors.index')
                         <li class="{{ $isVendors ? 'mm-active' : '' }}">
                             <a href="{{ route('allvendors') }}" class="waves-effect">
-                                <i class="mdi mdi-domain sidebar-menu-icon" aria-hidden="true"></i>
+                                <i class="icon-mdi-domain sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Vendors</span>
                             </a>
                         </li>
@@ -208,7 +208,7 @@
                     @can('admin.products.index')
                         <li class="{{ $isCatalog ? 'mm-active' : '' }}">
                             <a href="javascript: void(0);" class="has-arrow waves-effect">
-                                <i class="mdi mdi-sitemap sidebar-menu-icon" aria-hidden="true"></i>
+                                <i class="icon-mdi-sitemap sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Products &amp; taxonomy</span>
                             </a>
                             <ul class="sub-menu" aria-expanded="{{ $isCatalog ? 'true' : 'false' }}">
@@ -239,7 +239,7 @@
                     @canany(['admin.customers.index', 'admin.customertype.index', 'admin.customers.import'])
                         <li class="{{ $isCustomers ? 'mm-active' : '' }}">
                             <a href="javascript: void(0);" class="has-arrow waves-effect">
-                                <i class="mdi mdi-account-group-outline sidebar-menu-icon" aria-hidden="true"></i>
+                                <i class="icon-mdi-account-group-outline sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Customers</span>
                             </a>
                             <ul class="sub-menu" aria-expanded="{{ $isCustomers ? 'true' : 'false' }}">
@@ -270,7 +270,7 @@
                     @canany(['admin.service-tickets.index'])
                         <li class="{{ request()->routeIs('admin.service-tickets.*') ? 'mm-active' : '' }}">
                             <a href="{{ route('admin.service-tickets.index') }}" class="waves-effect">
-                                <i class="mdi mdi-tools sidebar-menu-icon" aria-hidden="true"></i>
+                                <i class="icon-mdi-tools sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Service Tickets</span>
                             </a>
                         </li>
@@ -282,7 +282,7 @@
                     @can('admin.orders.index')
                         <li class="{{ $isSales ? 'mm-active' : '' }}">
                             <a href="javascript: void(0);" class="has-arrow waves-effect">
-                                <i class="mdi mdi-cart-outline sidebar-menu-icon" aria-hidden="true"></i>
+                                <i class="icon-mdi-cart-outline sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Orders</span>
                             </a>
                             <ul class="sub-menu" aria-expanded="{{ $isSales ? 'true' : 'false' }}">
@@ -298,7 +298,7 @@
                     @can('admin.quotes.index')
                         <li class="{{ $isQuotes ? 'mm-active' : '' }}">
                             <a href="{{ route('adminmyquotes') }}" class="waves-effect">
-                                <i class="mdi mdi-file-document-outline sidebar-menu-icon" aria-hidden="true"></i>
+                                <i class="icon-mdi-file-document-outline sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Quotes</span>
                             </a>
                         </li>
@@ -306,14 +306,14 @@
                     @can('admin.coupons.index')
                         <li class="{{ request()->routeIs('admin.coupons.*') ? 'mm-active' : '' }}">
                             <a href="{{ route('admin.coupons.index') }}" class="waves-effect">
-                                <i class="mdi mdi-ticket-percent-outline sidebar-menu-icon" aria-hidden="true"></i>
+                                <i class="icon-mdi-ticket-percent-outline sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Promo codes</span>
                             </a>
                         </li>
                     @endcan
                     <li class="{{ request()->routeIs('admin.brochure.requests') ? 'mm-active' : '' }}">
                         <a href="{{ route('admin.brochure.requests') }}" class="waves-effect">
-                            <i class="mdi mdi-file-pdf-outline sidebar-menu-icon" aria-hidden="true"></i>
+                            <i class="icon-mdi-file-pdf-outline sidebar-menu-icon" aria-hidden="true"></i>
                             <span>Brochure requests</span>
                         </a>
                     </li>
@@ -324,7 +324,7 @@
                     @canany(['admin.blog.index', 'admin.blogcategory.index'])
                         <li class="{{ $isBlog ? 'mm-active' : '' }}">
                             <a href="javascript: void(0);" class="has-arrow waves-effect">
-                                <i class="mdi mdi-newspaper-variant-outline sidebar-menu-icon" aria-hidden="true"></i>
+                                <i class="icon-mdi-newspaper-variant-outline sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Blog</span>
                             </a>
                             <ul class="sub-menu" aria-expanded="{{ $isBlog ? 'true' : 'false' }}">
@@ -344,7 +344,7 @@
                     @can('admin.productadvice.index')
                         <li class="{{ request()->routeIs('admin.productadvice.*') ? 'mm-active' : '' }}">
                             <a href="{{ route('admin.productadvice.index') }}" class="waves-effect">
-                                <i class="mdi mdi-lightbulb-on-outline sidebar-menu-icon" aria-hidden="true"></i>
+                                <i class="icon-mdi-lightbulb-on-outline sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Product requests</span>
                             </a>
                         </li>
@@ -352,7 +352,7 @@
                     @can('admin.application.index')
                         <li class="{{ in_array($route, $homepageSliderRoutes, true) ? 'mm-active' : '' }}">
                             <a href="{{ route('allhomepagesliders') }}" class="waves-effect">
-                                <i class="mdi mdi-image-multiple-outline sidebar-menu-icon" aria-hidden="true"></i>
+                                <i class="icon-mdi-image-multiple-outline sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Homepage sliders</span>
                             </a>
                         </li>
@@ -360,7 +360,7 @@
                     @can('admin.reviews.index')
                         <li class="{{ request()->routeIs('admin.reviews.*') ? 'mm-active' : '' }}">
                             <a href="{{ route('admin.reviews.index') }}" class="waves-effect">
-                                <i class="mdi mdi-star-outline sidebar-menu-icon" aria-hidden="true"></i>
+                                <i class="icon-mdi-star-outline sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Reviews</span>
                             </a>
                         </li>
@@ -368,7 +368,7 @@
                     @can('admin.testimonials.index')
                         <li class="{{ request()->routeIs('admin.testimonials.*') ? 'mm-active' : '' }}">
                             <a href="{{ route('admin.testimonials.index') }}" class="waves-effect">
-                                <i class="mdi mdi-comment-quote-outline sidebar-menu-icon" aria-hidden="true"></i>
+                                <i class="icon-mdi-comment-quote-outline sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Testimonials</span>
                             </a>
                         </li>
@@ -376,7 +376,7 @@
                     @can('admin.subscribers.index')
                         <li class="{{ request()->routeIs('admin.subscribers.*') ? 'mm-active' : '' }}">
                             <a href="{{ route('admin.subscribers.index') }}" class="waves-effect">
-                                <i class="mdi mdi-email-multiple-outline sidebar-menu-icon" aria-hidden="true"></i>
+                                <i class="icon-mdi-email-multiple-outline sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Newsletter subscribers</span>
                             </a>
                         </li>
@@ -388,7 +388,7 @@
                     @can('admin.admins.index')
                         <li class="{{ request()->routeIs('admin.admins.*') ? 'mm-active' : '' }}">
                             <a href="javascript: void(0);" class="has-arrow waves-effect">
-                                <i class="mdi mdi-account-cog-outline sidebar-menu-icon" aria-hidden="true"></i>
+                                <i class="icon-mdi-account-cog-outline sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Administrators</span>
                             </a>
                             <ul class="sub-menu" aria-expanded="{{ request()->routeIs('admin.admins.*') ? 'true' : 'false' }}">
@@ -406,7 +406,7 @@
                     @canany(['admin.roles.index', 'admin.roles.create', 'admin.permissions.index'])
                         <li class="{{ $isAccess && !request()->routeIs('admin.admins.*') ? 'mm-active' : '' }}">
                             <a href="javascript: void(0);" class="has-arrow waves-effect">
-                                <i class="mdi mdi-shield-key-outline sidebar-menu-icon" aria-hidden="true"></i>
+                                <i class="icon-mdi-shield-key-outline sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Roles &amp; permissions</span>
                             </a>
                             <ul class="sub-menu" aria-expanded="{{ $isAccess && !request()->routeIs('admin.admins.*') ? 'true' : 'false' }}">
@@ -433,7 +433,7 @@
                         <li class="menu-title">Configuration</li>
                         <li class="{{ $isSettings ? 'mm-active' : '' }}">
                             <a href="javascript: void(0);" class="has-arrow waves-effect">
-                                <i class="mdi mdi-cog-outline sidebar-menu-icon" aria-hidden="true"></i>
+                                <i class="icon-mdi-cog-outline sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Settings</span>
                             </a>
                             <ul class="sub-menu" aria-expanded="{{ $isSettings ? 'true' : 'false' }}">

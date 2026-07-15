@@ -182,7 +182,7 @@
                                                         data-provide="datepicker" data-date-format="yyyy-mm-dd"
                                                         data-date-start-date="0d" data-date-autoclose="true">
                                                     <div class="input-group-append">
-                                                        <span class="input-group-text"><i class="fa fa-calendar-alt"></i></span>
+                                                        <span class="input-group-text"><i class="icon-calendar-alt"></i></span>
                                                     </div>
                                                     @error('visit_date')
                                                         <div class="invalid-feedback">{{ $message }}</div>
@@ -278,23 +278,23 @@
                             <div class="card h-100 border-0 shadow-sm">
                                 <div class="card-body text-center p-4">
                                     <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px;">
-                                        <i class="fas fa fa-hands-holding fa-2x text-white"></i>
+                                        <i class="fas icon-hands-holding fa-2x text-white"></i>
                                     </div>
                                     <h4 class="h5 font-weight-bold mb-4">COMPREHENSIVE</h4>
                                     <ul class="list-unstyled text-left">
 
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-check-circle text-success mr-2"></i>3 Scheduled preventative maintenance inspections annually, Labour and travel costs included.
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-check-circle text-success mr-2"></i>3 Scheduled preventative maintenance inspections annually, Labour and travel costs included.
                                         </li>
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Cleaning, Lubricating and minor adjustments</li>
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Minor parts replacement if necessary (example Flex cables, springs, Screws) during
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-check-circle text-success mr-2"></i>Cleaning, Lubricating and minor adjustments</li>
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-check-circle text-success mr-2"></i>Minor parts replacement if necessary (example Flex cables, springs, Screws) during
                                             inspection visit.</li>
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Report any noticeable worn major components on work order.</li>
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Maintain a journal log of all service calls by machine. This journal is reviewed
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-check-circle text-success mr-2"></i>Report any noticeable worn major components on work order.</li>
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-check-circle text-success mr-2"></i>Maintain a journal log of all service calls by machine. This journal is reviewed
                                             periodically and significant trends will be discussed with client.</li>
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Emergency service requests will be performed on a demand basis including Labour and travel.
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-check-circle text-success mr-2"></i>Emergency service requests will be performed on a demand basis including Labour and travel.
                                         </li>
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Unlimited unscheduled emergency calls.</li>
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Unlimited Telephone support.</li>
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-check-circle text-success mr-2"></i>Unlimited unscheduled emergency calls.</li>
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-check-circle text-success mr-2"></i>Unlimited Telephone support.</li>
                                     </ul>
                                 </div>
                             </div>
@@ -305,26 +305,26 @@
                             <div class="card h-100 border-0 shadow">
                                 <div class="card-body text-center p-4">
                                     <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px;">
-                                        <i class="fas fa-check-circle fa-2x text-white"></i>
+                                        <i class="icon-check-circle fa-2x text-white"></i>
                                     </div>
                                     <h4 class="h5 font-weight-bold mb-4">LIMITED</h4>
 
                                     <ul class="list-unstyled text-left">
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-check-circle text-success mr-2"></i> 3 Scheduled preventative maintenance inspections</li>
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-check-circle text-success mr-2"></i> 3 Scheduled preventative maintenance inspections</li>
 
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-check-circle text-success mr-2"></i>3 Scheduled preventative maintenance inspections annually, Labour and travel costs included.
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-check-circle text-success mr-2"></i>3 Scheduled preventative maintenance inspections annually, Labour and travel costs included.
                                         </li>
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Cleaning, Lubricating and minor adjustments</li>
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Minor parts replacement if necessary (example Flex cables, springs, Screws) during
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-check-circle text-success mr-2"></i>Cleaning, Lubricating and minor adjustments</li>
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-check-circle text-success mr-2"></i>Minor parts replacement if necessary (example Flex cables, springs, Screws) during
                                             inspection visit.</li>
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Report any noticeable worn major components on work order.</li>
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Maintain a journal log of all service calls by machine. This journal is reviewed
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-check-circle text-success mr-2"></i>Report any noticeable worn major components on work order.</li>
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-check-circle text-success mr-2"></i>Maintain a journal log of all service calls by machine. This journal is reviewed
                                             periodically and significant trends will be discussed with client.</li>
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Emergency service requests will be performed on a demand basis including Labour and travel.
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-check-circle text-success mr-2"></i>Emergency service requests will be performed on a demand basis including Labour and travel.
                                         </li>
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Limited to one unscheduled emergency call between pm inspections visits.</li>
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Additional emergency requests will be billed at our current published rate.</li>
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Unlimited Telephone support.</li>
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-check-circle text-success mr-2"></i>Limited to one unscheduled emergency call between pm inspections visits.</li>
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-check-circle text-success mr-2"></i>Additional emergency requests will be billed at our current published rate.</li>
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-check-circle text-success mr-2"></i>Unlimited Telephone support.</li>
                                     </ul>
                                 </div>
                             </div>
@@ -335,25 +335,25 @@
                             <div class="card h-100 border-0 shadow-sm">
                                 <div class="card-body text-center p-4">
                                     <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px;">
-                                        <i class="fas fa-glasses fa-2x text-white"></i>
+                                        <i class="icon-glasses fa-2x text-white"></i>
                                     </div>
                                     <h4 class="h5 font-weight-bold mb-4">INSPECTION ONLY</h4>
                                     <ul class="list-unstyled text-left">
-                                        <li class="mb-3"><i class="fas fa-check-circle text-success mr-2"></i> 3 Scheduled inspections annually</li>
+                                        <li class="mb-3"><i class="icon-check-circle text-success mr-2"></i> 3 Scheduled inspections annually</li>
 
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-check-circle text-success mr-2"></i>3 Scheduled preventative maintenance inspections annually, Labour and travel costs included.
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-check-circle text-success mr-2"></i>3 Scheduled preventative maintenance inspections annually, Labour and travel costs included.
                                         </li>
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Cleaning, Lubricating and minor adjustments</li>
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Minor parts replacement if necessary (example Flex cables, springs, Screws) during
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-check-circle text-success mr-2"></i>Cleaning, Lubricating and minor adjustments</li>
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-check-circle text-success mr-2"></i>Minor parts replacement if necessary (example Flex cables, springs, Screws) during
                                             inspection visit.</li>
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Report any noticeable worn major components on work order.</li>
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Maintain a journal log of all service calls by machine. This journal is reviewed
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-check-circle text-success mr-2"></i>Report any noticeable worn major components on work order.</li>
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-check-circle text-success mr-2"></i>Maintain a journal log of all service calls by machine. This journal is reviewed
                                             periodically and significant trends will be discussed with client.</li>
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-times-circle text-muted mr-2"></i>Major components such as Main logic boards, control boards, motors are not covered under
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-times-circle text-muted mr-2"></i>Major components such as Main logic boards, control boards, motors are not covered under
                                             this agreement.
                                         </li>
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Emergency service calls will be billed at our current published rates.</li>
-                                        <li class="d-flex align-items-baseline mb-2"><i class="fas fa-times-circle text-muted mr-2"></i>Our agreement will not cover damage due to neglect or abuse.</li>
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-check-circle text-success mr-2"></i>Emergency service calls will be billed at our current published rates.</li>
+                                        <li class="d-flex align-items-baseline mb-2"><i class="icon-times-circle text-muted mr-2"></i>Our agreement will not cover damage due to neglect or abuse.</li>
                                     </ul>
                                 </div>
                             </div>

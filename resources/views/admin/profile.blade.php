@@ -108,16 +108,16 @@
                                 <div class="card">
                                     <div class="card-body">
                                         <h4 class="card-title mb-4">
-                                            <i class="fas fa-shield-alt me-2"></i>Two-Factor Authentication
+                                            <i class="icon-shield-alt me-2"></i>Two-Factor Authentication
                                         </h4>
 
                                         <div class="text-center mb-3">
                                             @if(Auth::user()->two_factor_secret)
-                                                <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                                                <i class="icon-check-circle fa-2x text-success mb-2"></i>
                                                 <p class="text-success mb-0">2FA is Enabled</p>
                                                 <small class="text-muted">Your account is protected</small>
                                             @else
-                                                <i class="fas fa-exclamation-triangle fa-2x text-warning mb-2"></i>
+                                                <i class="icon-exclamation-triangle fa-2x text-warning mb-2"></i>
                                                 <p class="text-warning mb-0">2FA is Disabled</p>
                                                 <small class="text-muted">Enable for extra security</small>
                                             @endif
@@ -125,7 +125,7 @@
 
                                         <div class="d-grid">
                                             <button type="button" class="btn btn-primary" onclick="open2FAModal()">
-                                                <i class="fas fa-cog me-2"></i>
+                                                <i class="icon-cog me-2"></i>
                                                 {{ Auth::user()->two_factor_secret ? 'Manage 2FA' : 'Enable 2FA' }}
                                             </button>
                                         </div>
@@ -133,7 +133,7 @@
                                         @if(Auth::user()->two_factor_secret)
                                             <div class="mt-3 text-center">
                                                 <small class="text-muted">
-                                                    <i class="fas fa-info-circle me-1"></i>
+                                                    <i class="icon-info-circle me-1"></i>
                                                     Use authenticator app to login
                                                 </small>
                                             </div>
@@ -156,7 +156,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">
-                    <i class="fas fa-mobile-alt me-2"></i>Two-Factor Authentication
+                    <i class="icon-mobile-alt me-2"></i>Two-Factor Authentication
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
@@ -165,28 +165,28 @@
                 <div id="twoFactorInitial">
                     @if(Auth::user()->two_factor_secret)
                         <div class="text-center mb-4">
-                            <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                            <i class="icon-check-circle fa-3x text-success mb-3"></i>
                             <h6 class="text-success">2FA is Enabled</h6>
                             <p class="text-muted small">Your admin account is protected with two-factor authentication</p>
                         </div>
 
                         <div class="d-flex justify-content-between">
                             <button type="button" class="btn btn-outline-danger btn-sm" onclick="showDisable2FAModal()">
-                                <i class="fas fa-times me-1"></i>Disable 2FA
+                                <i class="icon-times me-1"></i>Disable 2FA
                             </button>
                             <button type="button" class="btn btn-outline-info btn-sm" onclick="showRecoveryCodesModal()">
-                                <i class="fas fa-key me-1"></i>Recovery Codes
+                                <i class="icon-key me-1"></i>Recovery Codes
                             </button>
                         </div>
                     @else
                         <div class="text-center mb-4">
-                            <i class="fas fa-shield-alt fa-3x text-warning mb-3"></i>
+                            <i class="icon-shield-alt fa-3x text-warning mb-3"></i>
                             <h6 class="text-warning">2FA is Disabled</h6>
                             <p class="text-muted small">Enable two-factor authentication for extra security</p>
                         </div>
 
                         <button type="button" class="btn btn-primary btn-block" onclick="setup2FA()">
-                            <i class="fas fa-plus me-1"></i>Enable 2FA
+                            <i class="icon-plus me-1"></i>Enable 2FA
                         </button>
                     @endif
                 </div>
@@ -202,7 +202,7 @@
                         <div id="qrCode" class="mb-3"></div>
                         <div id="secretKey" class="alert alert-info small" style="display: none;"></div>
                         <button type="button" class="btn btn-outline-secondary btn-sm" onclick="showSecretKey()">
-                            <i class="fas fa-eye me-1"></i>Show Secret Key
+                            <i class="icon-eye me-1"></i>Show Secret Key
                         </button>
                     </div>
 
@@ -245,7 +245,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">
-                    <i class="fas fa-exclamation-triangle me-2 text-warning"></i>Disable 2FA
+                    <i class="icon-exclamation-triangle me-2 text-warning"></i>Disable 2FA
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
@@ -274,7 +274,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">
-                    <i class="fas fa-key me-2"></i>View Recovery Codes
+                    <i class="icon-key me-2"></i>View Recovery Codes
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
@@ -303,7 +303,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">
-                    <i class="fas fa-sync me-2 text-warning"></i>Regenerate Recovery Codes
+                    <i class="icon-sync me-2 text-warning"></i>Regenerate Recovery Codes
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
@@ -311,7 +311,7 @@
                 @csrf
                 <div class="modal-body">
                     <div class="alert alert-warning">
-                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <i class="icon-exclamation-triangle me-2"></i>
                         <strong>Warning:</strong> Are you sure you want to regenerate recovery codes? Old codes will be invalid.
                     </div>
 

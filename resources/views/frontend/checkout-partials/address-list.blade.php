@@ -35,7 +35,7 @@
     </div>
 @empty
     <div class="alert alert-info">
-        <i class="fas fa-info-circle mr-2"></i>
+        <i class="icon-info-circle mr-2"></i>
         <strong>{{ $emptyMessage ?? 'No saved addresses.' }}</strong>
     </div>
 @endforelse

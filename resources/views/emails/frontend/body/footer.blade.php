@@ -52,10 +52,10 @@
                                         <p>90 Nolan Court, Unit 14,<br>Markham, ON L3R4L9</p>
                                         <p><a target="_blank" href="https://goo.gl/maps/LW9w8jaoPPzdJaRd6" target="_blank">Show on map</a></p>
                                         <ul class="ps-social">
-                                           <!-- <li><a class="ps-social__link facebook" href="#"><i class="fa fa-facebook" target="_blank"> </i><span class="ps-tooltip">Facebook</span></a></li>
-                                            <li><a class="ps-social__link instagram" href="#"><i class="fa fa-instagram" target="_blank"></i><span class="ps-tooltip">Instagram</span></a></li>-->
-                                            <li><a class="ps-social__link facebook" href="https://www.facebook.com/Cancard-Inc-109653311606794" target="_blank"><i class="fa fa-facebook"></i><span class="ps-tooltip">Facebook</span></a></li>
-                                            <li><a class="ps-social__link linkedin" href="https://www.linkedin.com/company/cancard-inc-" target="_blank"><i class="fa fa-linkedin"></i><span class="ps-tooltip">Linkedin</span></a></li>
+                                           <!-- <li><a class="ps-social__link facebook" href="#"><i class="icon-facebook" target="_blank"> </i><span class="ps-tooltip">Facebook</span></a></li>
+                                            <li><a class="ps-social__link instagram" href="#"><i class="icon-instagram" target="_blank"></i><span class="ps-tooltip">Instagram</span></a></li>-->
+                                            <li><a class="ps-social__link facebook" href="https://www.facebook.com/Cancard-Inc-109653311606794" target="_blank"><i class="icon-facebook"></i><span class="ps-tooltip">Facebook</span></a></li>
+                                            <li><a class="ps-social__link linkedin" href="https://www.linkedin.com/company/cancard-inc-" target="_blank"><i class="icon-linkedin"></i><span class="ps-tooltip">Linkedin</span></a></li>
                                         </ul>
                                     </div>
                                 </div>

@@ -15,26 +15,26 @@
             <div class="row align-items-center">
                 <div class="col-lg-8">
                     <div class="text-white">
-                        <h1 class="mb-1 font-weight-bold text-white h4"><i class="fas fa-gift mr-2 text-warning"></i>Register to access these great benefits!</h1>
+                        <h1 class="mb-1 font-weight-bold text-white h4"><i class="icon-gift mr-2 text-warning"></i>Register to access these great benefits!</h1>
                         <p class="text-white small mb-2">Cancard offers collaborative solutions to an unique and diverse markets it serves, focusing attention on the specific needs and requirements of each client.</p>
                         <div class="row">
                             <div class="col-6">
                                 <div class="d-flex align-items-center mb-1">
-                                    <i class="fas fa-check-circle mr-2 text-success small"></i>
+                                    <i class="icon-check-circle mr-2 text-success small"></i>
                                     <span class="small">Discount pricing</span>
                                 </div>
                                 <div class="d-flex align-items-center mb-1">
-                                    <i class="fas fa-check-circle mr-2 text-success small"></i>
+                                    <i class="icon-check-circle mr-2 text-success small"></i>
                                     <span class="small">Quick quotes and ordering</span>
                                 </div>
                             </div>
                             <div class="col-6">
                                 <div class="d-flex align-items-center mb-1">
-                                    <i class="fas fa-check-circle mr-2 text-success small"></i>
+                                    <i class="icon-check-circle mr-2 text-success small"></i>
                                     <span class="small">Track your orders</span>
                                 </div>
                                 <div class="d-flex align-items-center mb-1">
-                                    <i class="fas fa-check-circle mr-2 text-success small"></i>
+                                    <i class="icon-check-circle mr-2 text-success small"></i>
                                     <span class="small">and more...</span>
                                 </div>
                             </div>
@@ -44,14 +44,14 @@
                 <div class="col-lg-4 text-center">
                     <div class="d-flex flex-column align-items-center gap-1">
                         <a href="{{ route('register') }}" class="btn btn-warning btn-sm px-3 mb-3">
-                            <i class="fas fa-user-plus mr-1"></i>Register Now
+                            <i class="icon-user-plus mr-1"></i>Register Now
                         </a>
                         <a href="{{ route('login') }}" class="btn btn-outline-light btn-sm px-3 mb-1">
-                            <i class="fas fa-sign-in-alt mr-1"></i>Login
+                            <i class="icon-sign-in-alt mr-1"></i>Login
                         </a>
 
                         <a href="{{ route('register') }}" class="text-white text-decoration-none small learn-more-link">
-                            Learn More <i class="fas fa-arrow-right ml-1"></i>
+                            Learn More <i class="icon-arrow-right ml-1"></i>
                         </a>
                     </div>
                 </div>
@@ -69,7 +69,7 @@
                         {{-- <div class="d-flex justify-content-between align-items-center mb-4">
                             <div>
                                 <span class="results-count">
-                                    <i class="fa fa-th-large mr-2"></i>{{ count($allcategories) }} Categories Found
+                                    <i class="icon-th-large mr-2"></i>{{ count($allcategories) }} Categories Found
                                 </span>
                             </div>
                         </div> --}}
@@ -162,12 +162,12 @@
             border-radius: 1rem !important;
         }
 
-        .learn-more-link .fa-arrow-right{
+        .learn-more-link .icon-arrow-right{
             transition: all 0.25s ease;
 
         }
         /* Learn More link hover effect */
-        .learn-more-link:hover .fa-arrow-right {
+        .learn-more-link:hover .icon-arrow-right {
             transform: translateX(3px);
         }
     </style>

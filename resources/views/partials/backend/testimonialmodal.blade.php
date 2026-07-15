@@ -5,7 +5,7 @@
 
             <div class="modal-header">
                 <h5 class="modal-title" id="addTestimonialModalLabel">
-                    <i class="bx bx-plus-circle me-1 text-primary"></i> Add New Testimonial
+                    <i class="icon-bx-plus-circle me-1 text-primary"></i> Add New Testimonial
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -28,7 +28,7 @@
                             <label class="form-label">Rating <span class="text-danger">*</span></label>
                             <div class="star-rating mt-1">
                                 @for($i = 1; $i <= 5; $i++)
-                                    <i class="mdi {{ $i <= 5 ? 'mdi-star' : 'mdi-star-outline' }} star fs-4" data-rating="{{ $i }}"></i>
+                                    <i class="mdi {{ $i <= 5 ? 'icon-mdi-star' : 'icon-mdi-star-outline' }} star fs-4" data-rating="{{ $i }}"></i>
                                 @endfor
                             </div>
                         </div>
@@ -69,7 +69,7 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn btn-primary">
-                        <i class="bx bx-save me-1"></i> Save Testimonial
+                        <i class="icon-bx-save me-1"></i> Save Testimonial
                     </button>
                 </div>
 
@@ -85,7 +85,7 @@
 
             <div class="modal-header">
                 <h5 class="modal-title" id="editTestimonialModalLabel">
-                    <i class="bx bx-edit me-1 text-primary"></i> Edit Testimonial
+                    <i class="icon-bx-edit me-1 text-primary"></i> Edit Testimonial
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -110,7 +110,7 @@
                             <label class="form-label">Rating <span class="text-danger">*</span></label>
                             <div class="star-rating mt-1">
                                 @for($i = 1; $i <= 5; $i++)
-                                    <i class="mdi mdi-star-outline star fs-4" data-rating="{{ $i }}"></i>
+                                    <i class="icon-mdi-star-outline star fs-4" data-rating="{{ $i }}"></i>
                                 @endfor
                             </div>
                         </div>
@@ -151,7 +151,7 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn btn-primary">
-                        <i class="bx bx-save me-1"></i> Update Testimonial
+                        <i class="icon-bx-save me-1"></i> Update Testimonial
                     </button>
                 </div>
 
@@ -166,10 +166,10 @@
         color: #ffc107;
         cursor: pointer;
     }
-    .star-rating .mdi-star {
+    .star-rating .icon-mdi-star {
         color: #ffc107;
     }
-    .star-rating .mdi-star-outline {
+    .star-rating .icon-mdi-star-outline {
         color: #c8c8c8;
     }
     .star-rating .star:hover,

@@ -38,7 +38,7 @@
         <div class="col-lg-8 order-2 order-lg-1">
             <div class="card rbac-card">
                 <div class="card-header py-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
-                    <span><i class="fas fa-key me-2 text-primary"></i>Directory</span>
+                    <span><i class="icon-key me-2 text-primary"></i>Directory</span>
                     <span class="text-muted small fw-normal">{{ $permissions->count() }} permission keys</span>
                 </div>
                 <div class="card-body p-0">
@@ -76,7 +76,7 @@
                                                     data-name="{{ $permission->name }}"
                                                     class="btn btn-outline-primary permission-edit"
                                                     title="Rename">
-                                                <i class="fas fa-edit"></i>
+                                                <i class="icon-edit"></i>
                                             </button>
                                             @endcan
                                             @can('admin.permissions.delete')
@@ -84,7 +84,7 @@
                                                     class="btn btn-outline-danger delete-permission"
                                                     data-id="{{ $permission->id }}"
                                                     title="Delete">
-                                                <i class="fas fa-trash-alt"></i>
+                                                <i class="icon-trash-alt"></i>
                                             </button>
                                             @endcan
                                         </div>
@@ -102,7 +102,7 @@
         <div class="col-lg-4 order-1 order-lg-2">
             <div class="card rbac-card border-primary border-opacity-25">
                 <div class="card-header py-3 bg-white">
-                    <i class="fas fa-plus-circle me-2 text-primary"></i>Add permission
+                    <i class="icon-plus-circle me-2 text-primary"></i>Add permission
                 </div>
                 <div class="card-body p-4">
                     <p class="text-muted small mb-3">Use dot notation: <strong>admin.area.action</strong>. Hyphens are allowed in the middle segments (e.g. <code>admin.order-statuses.edit</code>).</p>
@@ -121,7 +121,7 @@
                             <input type="text" name="guard_name" id="add_permission_guard_name" class="form-control bg-light" value="admin" readonly>
                         </div>
                         <button type="submit" class="btn btn-primary w-100">
-                            <i class="fas fa-check me-2"></i>Create permission
+                            <i class="icon-check me-2"></i>Create permission
                         </button>
                     </form>
                 </div>
@@ -158,7 +158,7 @@
                 <div class="modal-footer border-top-0 pt-0">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save me-2"></i>Save changes
+                        <i class="icon-save me-2"></i>Save changes
                     </button>
                 </div>
             </form>

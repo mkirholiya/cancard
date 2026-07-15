@@ -29,7 +29,7 @@
                                 <div class="ps-search-table">
                                     <div class="input-group">
                                         <input class="form-control ps-input" type="text" placeholder="Search for products" name="search" id="searchinput" value="{!! !empty($searchterm) ? $searchterm : '' !!}">
-                                        <div class="input-group-append"><button type="submit"><i class="fa fa-search"></i></button></div>
+                                        <div class="input-group-append"><button type="submit"><i class="icon-search"></i></button></div>
                                     </div>
                                 </div>
                             </form>

@@ -83,12 +83,12 @@ class CurrencyController extends Controller
                 if (auth()->guard('admin')->user()->can('admin.currencies.edit')) {
                     $disabled = $currency->code === 'USD' ? 'disabled' : '';
                     $title = $currency->code === 'USD' ? 'title="Cannot edit base currency (USD)"' : '';
-                    $actionButtons .= '<button type="button" data-id="'.$currency->id.'" data-currency_name="'.$currency->currency_name.'" data-code="'.$currency->code.'" data-status="'.$currency->status.'" data-currency_symbol="'.$currency->currency_symbol.'" data-exchange_rate="'.$currency->exchange_rate.'" data-decimal_numbers="'.$currency->decimal_numbers.'" data-default="'.$currency->is_default.'" data-bs-toggle="modal" data-bs-target="#currencyModal" class="btn btn-sm btn-success '.$disabled.'" '.$title.'><i class="mdi mdi-pencil"></i></button>';
+                    $actionButtons .= '<button type="button" data-id="'.$currency->id.'" data-currency_name="'.$currency->currency_name.'" data-code="'.$currency->code.'" data-status="'.$currency->status.'" data-currency_symbol="'.$currency->currency_symbol.'" data-exchange_rate="'.$currency->exchange_rate.'" data-decimal_numbers="'.$currency->decimal_numbers.'" data-default="'.$currency->is_default.'" data-bs-toggle="modal" data-bs-target="#currencyModal" class="btn btn-sm btn-success '.$disabled.'" '.$title.'><i class="icon-mdi-pencil"></i></button>';
                 }
                 if (auth()->guard('admin')->user()->can('admin.currencies.delete')) {
                     $disabled = $currency->code === 'USD' ? 'disabled' : '';
                     $title = $currency->code === 'USD' ? 'title="Cannot delete base currency (USD)"' : '';
-                    $actionButtons .= '<button type="button" data-id="'.$currency->id.'" class="btn btn-sm btn-danger delete-btn '.$disabled.'" '.$title.'><i class="mdi mdi-delete"></i></button>';
+                    $actionButtons .= '<button type="button" data-id="'.$currency->id.'" class="btn btn-sm btn-danger delete-btn '.$disabled.'" '.$title.'><i class="icon-mdi-delete"></i></button>';
                 }
                 $actionButtons .= '</div>';
                 $row['actions'] = $actionButtons;

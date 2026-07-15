@@ -76,14 +76,14 @@ class ReviewController extends Controller
                         data-product="' . e(optional($review->product)->productname) . '"
                         data-user="' . e(optional($review->user)->email) . '"
                         data-created="' . $review->created_at->format('d M Y') . '">
-                        <i class="mdi mdi-pencil"></i>
+                        <i class="icon-mdi-pencil"></i>
                         </a>' : '') .
 
                         (auth()->user()->can('admin.reviews.delete') ?
                             '<button type="button"
                                     class="btn btn-danger btn-sm deletereview"
                                     data-id="' . $review->id . '">
-                                <i class="mdi mdi-delete"></i>
+                                <i class="icon-mdi-delete"></i>
                             </button>' : '') .
                         '</div>',
                 ];

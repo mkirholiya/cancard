@@ -170,7 +170,7 @@
                 <div class="row align-items-center">
                     <div class="col-md-6">
                         <div id="resultCount" class="text-dark mb-2 mb-md-0">
-                            <i class="fas fa-th-large mr-2 text-secondary"></i><strong>{{ $products->total() }}</strong>
+                            <i class="icon-th-large mr-2 text-secondary"></i><strong>{{ $products->total() }}</strong>
                             <span class="text-muted font-weight-normal">products</span>
                         </div>
                     </div>
@@ -300,13 +300,13 @@
                                             @else
                                                 <button type="button" class="btn btn-sm btn-primary rounded-sm add-cart mr-2 mb-1"
                                                     data-id="{{ $product->id }}" onclick="addToCart({{ $product->id }}, 1)">
-                                                    <i class="fas fa-shopping-cart mr-1"></i>Add to cart
+                                                    <i class="icon-shopping-cart mr-1"></i>Add to cart
                                                 </button>
                                             @endif
                                         @endif
 
                                         <button type="button" class="btn btn-sm btn-outline-secondary rounded-sm toggle-favorite mb-1" data-product="{{ $product->id }}">
-                                            <i class="{{ $product->favorite ? 'fas text-danger' : 'far' }} fa-heart favorite-icon"></i>
+                                            <i class="{{ $product->favorite ? 'fas text-danger' : 'far' }} icon-heart favorite-icon"></i>
                                         </button>
                                     </div>
                                 </div>

@@ -203,23 +203,23 @@
 
             <div class="error-404-actions">
                 <a href="{{ route('homepage') }}" class="btn btn-primary">
-                    <i class="fas fa-home mr-2"></i>Go to Homepage
+                    <i class="icon-home mr-2"></i>Go to Homepage
                 </a>
                 <a href="{{ route('store') }}" class="btn btn-outline-primary">
-                    <i class="fas fa-shopping-cart mr-2"></i>Browse Products
+                    <i class="icon-shopping-cart mr-2"></i>Browse Products
                 </a>
             </div>
 
             <div class="error-404-links">
                 <p>Need help? Try these links:</p>
                 <a href="{{ route('servicesupport') }}">
-                    <i class="fas fa-life-ring mr-2"></i>Service & Support
+                    <i class="icon-life-ring mr-2"></i>Service & Support
                 </a>
                 <a href="{{ route('contactus') }}">
-                    <i class="fas fa-envelope mr-2"></i>Contact Us
+                    <i class="icon-envelope mr-2"></i>Contact Us
                 </a>
                 <button type="button" class="btn btn-link text-decoration-none p-0" onclick="history.back()" style="color: #2f5cbe; font-weight: 600; margin: 0 12px;">
-                    <i class="fas fa-arrow-left mr-2"></i>Go Back
+                    <i class="icon-arrow-left mr-2"></i>Go Back
                 </button>
             </div>
         </div>

@@ -5,16 +5,16 @@
 use Illuminate\Support\Facades\Storage;
 
 $statusConfig = [
-    'pending'          => ['color' => 'warning',   'icon' => 'fa-clock',         'label' => 'Pending'],
-    'processing'       => ['color' => 'info',       'icon' => 'fa-cog',           'label' => 'Processing'],
-    'awaiting_payment' => ['color' => 'secondary',  'icon' => 'fa-credit-card',   'label' => 'Awaiting Payment'],
-    'shipped'          => ['color' => 'primary',    'icon' => 'fa-shipping-fast', 'label' => 'Shipped'],
-    'delivered'        => ['color' => 'success',    'icon' => 'fa-box',           'label' => 'Delivered'],
-    'completed'        => ['color' => 'success',    'icon' => 'fa-check-circle',  'label' => 'Completed'],
-    'cancelled'        => ['color' => 'danger',     'icon' => 'fa-times-circle',  'label' => 'Cancelled'],
-    'refunded'         => ['color' => 'dark',       'icon' => 'fa-undo',          'label' => 'Refunded'],
+    'pending'          => ['color' => 'warning',   'icon' => 'icon-clock',         'label' => 'Pending'],
+    'processing'       => ['color' => 'info',       'icon' => 'icon-cog',           'label' => 'Processing'],
+    'awaiting_payment' => ['color' => 'secondary',  'icon' => 'icon-credit-card',   'label' => 'Awaiting Payment'],
+    'shipped'          => ['color' => 'primary',    'icon' => 'icon-shipping-fast', 'label' => 'Shipped'],
+    'delivered'        => ['color' => 'success',    'icon' => 'icon-box',           'label' => 'Delivered'],
+    'completed'        => ['color' => 'success',    'icon' => 'icon-check-circle',  'label' => 'Completed'],
+    'cancelled'        => ['color' => 'danger',     'icon' => 'icon-times-circle',  'label' => 'Cancelled'],
+    'refunded'         => ['color' => 'dark',       'icon' => 'icon-undo',          'label' => 'Refunded'],
 ];
-$sc = $statusConfig[strtolower($order->status)] ?? ['color' => 'secondary', 'icon' => 'fa-circle', 'label' => ucfirst($order->status)];
+$sc = $statusConfig[strtolower($order->status)] ?? ['color' => 'secondary', 'icon' => 'icon-circle', 'label' => ucfirst($order->status)];
 
 $hasInvoice      = $order->invoice_type == 1 && !empty($order->invoice_uploaded_file);
 $hasSystemInvoice = $order->invoice_type == 2;
@@ -46,11 +46,11 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                                     Order <span>{{ $order->orderno }}</span>
                                 </h1>
                                 <p class="od-order-meta">
-                                    <i class="fas fa-calendar-alt"></i>
+                                    <i class="icon-calendar-alt"></i>
                                     Placed on {{ formatDate($order->order_date) }}
                                     &nbsp;&bull;&nbsp;
                                     <span class="od-status-pill badge-{{ $sc['color'] }}" style="display:inline-flex; vertical-align:middle;">
-                                        <i class="fas {{ $sc['icon'] }}"></i>
+                                        <i class="icon {{ $sc['icon'] }}"></i>
                                         {{ $sc['label'] }}
                                     </span>
                                 </p>
@@ -59,24 +59,24 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                                 @if($hasTracking)
                                     <a href="{{ $order->trackingurl }}" target="_blank"
                                        class="od-action-btn btn btn-outline-info btn-sm">
-                                        <i class="fas fa-truck"></i> Track Package
+                                        <i class="icon-truck"></i> Track Package
                                     </a>
                                 @endif
                                 @if($hasInvoice)
                                     <a href="{{ Storage::disk()->url('uploads/invoice_file/' . $order->invoice_uploaded_file) }}"
                                        target="_blank"
                                        class="od-action-btn btn btn-outline-success btn-sm">
-                                        <i class="fas fa-file-invoice"></i> Invoice
+                                        <i class="icon-file-invoice"></i> Invoice
                                     </a>
                                 @elseif($hasSystemInvoice)
                                     <a href="{{ route('invoice', $order->id) }}"
                                        class="od-action-btn btn btn-outline-success btn-sm">
-                                        <i class="fas fa-file-invoice"></i> Invoice
+                                        <i class="icon-file-invoice"></i> Invoice
                                     </a>
                                 @endif
                                 <a href="{{ route('orders') }}"
                                    class="od-action-btn btn btn-outline-secondary btn-sm">
-                                    <i class="fas fa-arrow-left"></i> My Orders
+                                    <i class="icon-arrow-left"></i> My Orders
                                 </a>
                             </div>
                         </div>
@@ -85,13 +85,13 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                     {{-- ── Flash messages ── --}}
                     @if(session('success'))
                         <div class="alert alert-success alert-dismissible fade show" role="alert">
-                            <i class="fas fa-check-circle mr-2"></i>{{ session('success') }}
+                            <i class="icon-check-circle mr-2"></i>{{ session('success') }}
                             <button type="button" class="close" data-dismiss="alert">&times;</button>
                         </div>
                     @endif
                     @if(session('error'))
                         <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                            <i class="fas fa-exclamation-circle mr-2"></i>{{ session('error') }}
+                            <i class="icon-exclamation-circle mr-2"></i>{{ session('error') }}
                             <button type="button" class="close" data-dismiss="alert">&times;</button>
                         </div>
                     @endif
@@ -105,7 +105,7 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                             <div class="od-card">
                                 <div class="od-card-header">
                                     <h6 class="od-card-header-title">
-                                        <i class="fas fa-shopping-cart"></i> Order Items
+                                        <i class="icon-shopping-cart"></i> Order Items
                                     </h6>
                                     <span class="badge badge-light border"
                                           style="font-size:12px; font-weight:600; color:#495057;">
@@ -163,7 +163,7 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                                                     </div>
                                                     @if(!empty($item->optionname))
                                                         <div class="od-product-option">
-                                                            <i class="fas fa-tag" style="font-size:10px;"></i>
+                                                            <i class="icon-tag" style="font-size:10px;"></i>
                                                             {{ $item->optionname }}
                                                         </div>
                                                     @endif
@@ -174,7 +174,7 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                                                                 @foreach ($accFe as $ar)
                                                                     @if (is_array($ar))
                                                                         @php $arP = isset($ar['price']) ? (float) $ar['price'] : 0; @endphp
-                                                                        <div><i class="fas fa-puzzle-piece" style="font-size:10px;"></i> {{ ($ar['group_name'] ?? '') !== '' ? ($ar['group_name'] ?? '').' — ' : '' }}{{ $ar['item_name'] ?? '' }}@if($arP > 0) <span class="text-nowrap">(+{{ formatAmount($arP) }})</span>@endif</div>
+                                                                        <div><i class="icon-puzzle-piece" style="font-size:10px;"></i> {{ ($ar['group_name'] ?? '') !== '' ? ($ar['group_name'] ?? '').' - ' : '' }}{{ $ar['item_name'] ?? '' }}@if($arP > 0) <span class="text-nowrap">(+{{ formatAmount($arP) }})</span>@endif</div>
                                                                     @endif
                                                                 @endforeach
                                                             </div>
@@ -186,7 +186,7 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                                                                 data-toggle="modal"
                                                                 data-target="#reviewModal"
                                                                 data-product-id="{{ $item->product_id }}">
-                                                            <i class="fas fa-star"></i> Write a Review
+                                                            <i class="icon-star"></i> Write a Review
                                                         </button>
                                                     @endif
                                                 </td>
@@ -213,7 +213,7 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                                             @empty
                                             <tr>
                                                 <td colspan="5" class="text-center text-muted py-4">
-                                                    <i class="fas fa-box-open fa-2x mb-2 d-block"></i>
+                                                    <i class="icon-box-open fa-2x mb-2 d-block"></i>
                                                     No items found for this order.
                                                 </td>
                                             </tr>
@@ -227,7 +227,7 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                             <div class="od-card">
                                 <div class="od-card-header">
                                     <h6 class="od-card-header-title">
-                                        <i class="fas fa-map-marker-alt"></i> Shipping &amp; Billing
+                                        <i class="icon-map-marker-alt"></i> Shipping &amp; Billing
                                     </h6>
                                 </div>
                                 <div class="od-card-body">
@@ -243,7 +243,7 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                                                 <br>{{ $order->bcity }}@if(!empty($order->bpostcode)), {{ $order->bpostcode }}@endif
                                                 <br>{{ $order->bcountry }}
                                                 @if(!empty($order->email))
-                                                    <br><i class="fas fa-envelope" style="font-size:11px; color:#74788d;"></i>
+                                                    <br><i class="icon-envelope" style="font-size:11px; color:#74788d;"></i>
                                                     <span style="font-size:13px;">{{ $order->email }}</span>
                                                 @endif
                                             </address>
@@ -266,14 +266,14 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
 
                         </div>{{-- /col-lg-8 --}}
 
-                        {{-- ── Right column — Summary ── --}}
+                        {{-- ── Right column - Summary ── --}}
                         <div class="col-lg-4">
 
                             {{-- ── Order Summary ── --}}
                             <div class="od-card">
                                 <div class="od-card-header">
                                     <h6 class="od-card-header-title">
-                                        <i class="fas fa-receipt"></i> Order Summary
+                                        <i class="icon-receipt"></i> Order Summary
                                     </h6>
                                 </div>
                                 <div class="od-card-body">
@@ -318,13 +318,13 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                             <div class="od-card">
                                 <div class="od-card-header">
                                     <h6 class="od-card-header-title">
-                                        <i class="fas fa-credit-card"></i> Payment
+                                        <i class="icon-credit-card"></i> Payment
                                     </h6>
                                 </div>
                                 <div class="od-card-body">
                                     <div class="od-info-row">
                                         <span class="od-info-label">Type</span>
-                                        <span class="od-info-value">{{ $order->payment_type ?? '—' }}</span>
+                                        <span class="od-info-value">{{ $order->payment_type ?? '-' }}</span>
                                     </div>
 
                                     @if($isPO && !empty($order->purchaseno))
@@ -341,7 +341,7 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                                            target="_blank"
                                            class="btn btn-outline-primary btn-sm od-action-btn"
                                            style="font-size:12px; padding:4px 12px;">
-                                            <i class="fas fa-file-pdf"></i> View
+                                            <i class="icon-file-pdf"></i> View
                                         </a>
                                     </div>
                                     @endif
@@ -378,14 +378,14 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                             {{-- ── Need help? ── --}}
                             <div class="od-card">
                                 <div class="od-card-body" style="text-align:center; padding:20px;">
-                                    <i class="fas fa-headset" style="font-size:28px; color:#005dab; margin-bottom:8px;"></i>
+                                    <i class="icon-headset" style="font-size:28px; color:#005dab; margin-bottom:8px;"></i>
                                     <p class="mb-2" style="font-size:14px; font-weight:600; color:#1a2332;">Need help with this order?</p>
                                     <p class="mb-3" style="font-size:13px; color:#74788d; line-height:1.5;">
                                         Contact our support team and we'll be happy to assist you.
                                     </p>
                                     <a href="{{ route('contactus') }}"
                                        class="btn btn-outline-primary btn-sm od-action-btn" style="justify-content:center; width:100%;">
-                                        <i class="fas fa-envelope"></i> Contact Support
+                                        <i class="icon-envelope"></i> Contact Support
                                     </a>
                                 </div>
                             </div>
@@ -405,7 +405,7 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
         <div class="modal-content" style="border-radius:12px; border:none; overflow:hidden;">
             <div class="modal-header" style="background:#005dab; color:#fff; border:none;">
                 <h5 class="modal-title" id="reviewModalLabel" style="font-weight:700; font-size:15px;">
-                    <i class="fas fa-star mr-2"></i> Write a Review
+                    <i class="icon-star mr-2"></i> Write a Review
                 </h5>
                 <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity:.8;">
                     <span aria-hidden="true">&times;</span>
@@ -428,7 +428,7 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                                     class="btn btn-outline-warning star-btn"
                                     data-value="{{ $s }}"
                                     style="width:44px; height:44px; padding:0; border-radius:8px; font-size:18px;">
-                                <i class="far fa-star"></i>
+                                <i class="icon-star"></i>
                             </button>
                             @endfor
                         </div>
@@ -445,10 +445,10 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                 </div>
                 <div class="modal-footer" style="padding:16px 24px; border-top:1px solid #f0f2f5;">
                     <button type="button" class="btn btn-light od-action-btn" data-dismiss="modal">
-                        <i class="fas fa-times"></i> Cancel
+                        <i class="icon-times"></i> Cancel
                     </button>
                     <button type="submit" class="btn btn-primary od-action-btn">
-                        <i class="fas fa-paper-plane"></i> Submit Review
+                        <i class="icon-paper-plane"></i> Submit Review
                     </button>
                 </div>
             </form>
@@ -492,7 +492,7 @@ $(function () {
             return;
         }
         const $btn = $(this).find('button[type="submit"]');
-        $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Submitting…');
+        $btn.prop('disabled', true).html('<i class="icon-spinner fa-spin mr-1"></i> Submitting…');
 
         $.ajax({
             type: 'POST',
@@ -517,7 +517,7 @@ $(function () {
                 toastr.error(xhr.responseJSON?.message || 'Something went wrong.');
             },
             complete: function () {
-                $btn.prop('disabled', false).html('<i class="fas fa-paper-plane mr-1"></i> Submit Review');
+                $btn.prop('disabled', false).html('<i class="icon-paper-plane mr-1"></i> Submit Review');
             }
         });
     });

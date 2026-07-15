@@ -27,10 +27,10 @@
                 <label class="form-label mb-1 d-none d-lg-block">&nbsp;</label>
                 <div class="d-flex flex-wrap align-items-center gap-2 justify-content-lg-end">
                     <button type="button" class="btn btn-sm btn-outline-primary" id="permission-select-all">
-                        <i class="fas fa-check-double me-1"></i> Select all
+                        <i class="icon-check-double me-1"></i> Select all
                     </button>
                     <button type="button" class="btn btn-sm btn-outline-secondary" id="permission-clear-all">
-                        <i class="fas fa-times me-1"></i> Clear all
+                        <i class="icon-times me-1"></i> Clear all
                     </button>
                     <span class="rbac-picker-count ms-lg-2">
                         <strong id="permission-selected-count">0</strong> of {{ (int) $totalPermissions }} selected

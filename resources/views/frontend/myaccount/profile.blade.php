@@ -14,7 +14,7 @@
                                 <div class="d-flex justify-content-between align-items-center">
                                     <div>
                                         <h2 class="h4 mb-1 text-dark font-weight-bold">
-                                            <i class="fas fa-user-circle mr-2 text-primary"></i>My Profile
+                                            <i class="icon-user-circle mr-2 text-primary"></i>My Profile
                                         </h2>
                                         <small class="text-muted">Manage your personal information</small>
                                     </div>
@@ -98,7 +98,7 @@
 
                                         <div class="submit-savechanges p-0 mt-4">
                                             <button class="btn btn-primary update-profile-btn">
-                                                <i class="fas fa-save mr-2"></i>Update Profile
+                                                <i class="icon-save mr-2"></i>Update Profile
                                             </button>
                                         </div>
                                     </form>

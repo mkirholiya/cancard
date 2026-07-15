@@ -15,7 +15,7 @@
                 <span
                     class="product-delivery-options-card__title-icon rounded-circle d-inline-flex align-items-center justify-content-center mr-2 text-white bg-primary"
                     aria-hidden="true">
-                    <i class="mdi mdi-truck-outline"></i>
+                    <i class="icon-mdi-truck-outline"></i>
                 </span>
                 Delivery options
             </h2>
@@ -26,7 +26,7 @@
                 <li class="list-group-item d-flex align-items-start py-2 px-3">
                     <span class="product-delivery-options-card__row-icon text-secondary mr-3 flex-shrink-0"
                         aria-hidden="true">
-                        <i class="mdi mdi-truck-delivery-outline"></i>
+                        <i class="icon-mdi-truck-delivery-outline"></i>
                     </span>
                     <span class="small text-muted">{{ $deliveryLine }}</span>
                 </li>
@@ -35,7 +35,7 @@
                 <li class="list-group-item d-flex align-items-start py-2 px-3">
                     <span class="product-delivery-options-card__row-icon text-secondary mr-3 flex-shrink-0"
                         aria-hidden="true">
-                        <i class="mdi mdi-lock-outline"></i>
+                        <i class="icon-mdi-lock-outline"></i>
                     </span>
                     <span class="small text-muted">{{ $secureLine }}</span>
                 </li>
@@ -44,7 +44,7 @@
                 class="list-group-item d-flex align-items-start py-2 px-3 product-delivery-options-card__row product-delivery-options-card__row--stock">
                 <span class="product-delivery-options-card__row-icon text-secondary mr-3 flex-shrink-0"
                     aria-hidden="true">
-                    <i class="mdi mdi-package-variant"></i>
+                    <i class="icon-mdi-package-variant"></i>
                 </span>
                 <span class="small text-muted">
                     @if ($productdetails->isOutOfStock())
@@ -60,7 +60,7 @@
                 <li class="list-group-item d-flex align-items-start py-2 px-3">
                     <span class="product-delivery-options-card__row-icon text-secondary mr-3 flex-shrink-0"
                         aria-hidden="true">
-                        <i class="mdi mdi-shield-check-outline"></i>
+                        <i class="icon-mdi-shield-check-outline"></i>
                     </span>
                     <span class="small text-muted">{{ $warrantyLine }}</span>
                 </li>

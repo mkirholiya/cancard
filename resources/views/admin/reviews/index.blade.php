@@ -114,8 +114,8 @@ const ReviewTable = {
             responsive: true,
             language: {
                 paginate: {
-                    previous: "<i class='mdi mdi-chevron-left'>",
-                    next: "<i class='mdi mdi-chevron-right'>"
+                    previous: "<i class='icon-mdi-chevron-left'>",
+                    next: "<i class='icon-mdi-chevron-right'>"
                 }
             },
             drawCallback() {
@@ -155,11 +155,11 @@ const ReviewTable = {
             $('#edit-created').val(created);
 
             // ⭐ set stars
-            $('.star').removeClass('mdi-star').addClass('mdi-star-outline');
+            $('.star').removeClass('icon-mdi-star').addClass('icon-mdi-star-outline');
             for (let i = 1; i <= rating; i++) {
                 $(`.star[data-rating="${i}"]`)
-                    .removeClass('mdi-star-outline')
-                    .addClass('mdi-star');
+                    .removeClass('icon-mdi-star-outline')
+                    .addClass('icon-mdi-star');
             }
 
             $('#editreviewModal').modal('show');
@@ -201,10 +201,10 @@ const ReviewTable = {
         $('.star').on('click', function() {
             const rating = $(this).data('rating');
             $('#edit-star_rating').val(rating);
-            $('.star').removeClass('mdi-star').addClass('mdi-star-outline');
+            $('.star').removeClass('icon-mdi-star').addClass('icon-mdi-star-outline');
 
             for (let i = 1; i <= rating; i++) {
-                $(`.star[data-rating="${i}"]`).removeClass('mdi-star-outline').addClass('mdi-star');
+                $(`.star[data-rating="${i}"]`).removeClass('icon-mdi-star-outline').addClass('icon-mdi-star');
             }
         });
 
@@ -244,8 +244,8 @@ const ReviewTable = {
 
         $('#editreviewModal').on('hidden.bs.modal', function() {
             $('#edit-review-form').trigger('reset');
-            $('.star').removeClass('mdi-star').addClass('mdi-star-outline');
-            $('.star[data-rating="5"]').removeClass('mdi-star-outline').addClass('mdi-star');
+            $('.star').removeClass('icon-mdi-star').addClass('icon-mdi-star-outline');
+            $('.star[data-rating="5"]').removeClass('icon-mdi-star-outline').addClass('icon-mdi-star');
             $('#edit-star_rating').val(5);
         });
     },

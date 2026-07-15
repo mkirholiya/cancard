@@ -21,7 +21,7 @@
             <div class="ps-header__middle">
                 <div class="head-container">
 
-                    <div class="ps-logo w-auto"><a href="{{ url('/') }}"> <img class="w-100" src="{{ URL::asset('frontend/img/cancard-logo.png') }}" alt="Cancard Logo"><img class="sticky-logo w-100" src="{{ URL::asset('frontend/img/cancard-logo.png') }}" alt></a></div><a class="ps-menu--sticky" href="#"><i class="fa fa-bars"></i></a>
+                    <div class="ps-logo w-auto"><a href="{{ url('/') }}"> <img class="w-100" src="{{ URL::asset('frontend/img/cancard-logo.png') }}" alt="Cancard Logo"><img class="sticky-logo w-100" src="{{ URL::asset('frontend/img/cancard-logo.png') }}" alt></a></div><a class="ps-menu--sticky" href="#"><i class="icon-bars"></i></a>
                     <div class="ps-header__right w-100">
                         <ul class="ps-header__icons">
                             <li class="languages">
@@ -78,17 +78,17 @@
                                 </a> -->
                                 <div class="dropdown">
                                     <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                                        <i class="fas fa-user-circle profile-icon-hover"></i>
+                                        <i class="icon-user-circle profile-icon-hover"></i>
                                         <span class="ml-2">{{ Auth::user()->name }}</span>
                                     </a>
                                     <div class="dropdown-menu" style="position: absolute; transform: translate3d(0px, 23px, 0px); top: 0px; left: 0px; will-change: transform;font-size: 15px;color:#5f74a1;box-shadow:  0 1rem 3rem rgba(0,0,0,0.275);border: 1px solid rgb(118 118 118 / 52%);border-radius: 8px 10px;">
-                                        <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('profile')}}"> <i class="fas fa-user"></i> My Profile</a>
-                                        <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('addresses')}}"> <i class="fas fa-map-marker-alt"></i> Addresses</a>
-                                        <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('orders')}}"> <i class="fas fa-sticky-note"></i> Orders</a>
-                                        <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('myquotes')}}"> <i class="fas fa-quote-right"></i> Quotes</a>
-                                        <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('paymentsetting')}}"> <i class="fas fa-money"></i> Payment Settings</a>
-                                        <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('security')}}"> <i class="fas fa-shield-alt"></i> Security</a>
-                                        <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('user.logout')}}"> <i class="fas fa-sign-out-alt"></i> Sign Out</a>
+                                        <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('profile')}}"> <i class="icon-user"></i> My Profile</a>
+                                        <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('addresses')}}"> <i class="icon-map-marker-alt"></i> Addresses</a>
+                                        <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('orders')}}"> <i class="icon-sticky-note"></i> Orders</a>
+                                        <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('myquotes')}}"> <i class="icon-quote-right"></i> Quotes</a>
+                                        <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('paymentsetting')}}"> <i class="icon-money"></i> Payment Settings</a>
+                                        <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('security')}}"> <i class="icon-shield-alt"></i> Security</a>
+                                        <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('user.logout')}}"> <i class="icon-sign-out-alt"></i> Sign Out</a>
                                     </div>
                                 </div>
                             </li>
@@ -103,7 +103,7 @@
                                 <div class="ps-search-table  w-75 rounded-3" style="border-radius: 10px;">
                                     <div class="input-group">
                                         <input class="form-control ps-input col-12" type="text" placeholder="Search for products" name="search" id="searchinput" value="{!! !empty($searchterm) ? $searchterm : '' !!}" size="77">
-                                        <div class="input-group-append"><button type="submit"><i class="fa fa-search"></i></div>
+                                        <div class="input-group-append"><button type="submit"><i class="icon-search"></i></div>
                                     </div>
                                 </div>
                                 <div class="ps-middle__text" style="display: contents;"><a href="tel:+18559491110">Need help? 855-949-1110</a></div>
@@ -221,7 +221,7 @@
             <div class="ps-logo"><a href="{{ url('/') }}"> <img src="{{ URL::asset('frontend/img/mobile-logo.png') }}" alt="Mobile Cancard logo"></a></div>
             <div class="ps-header__right w-100">
                 <ul class="ps-header__icons mr-5">
-                    <li><a class="ps-header__item open-search" href="#"><i class="fa fa-search"></i></a></li>
+                    <li><a class="ps-header__item open-search" href="#"><i class="icon-search"></i></a></li>
                 </ul>
                 <div class="wsmobileheader clearfix ">
                     <a id="wsnavtoggle" class="wsanimated-arrow"><span></span></a>

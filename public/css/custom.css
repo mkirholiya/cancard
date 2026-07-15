@@ -210,7 +210,7 @@
   height: 70px;
 }
 
-.service-program-con .fas {
+.service-program-con .icon {
   width: 100%;
   font-size: 50px;
 }
@@ -965,12 +965,16 @@ input.input-checkbox {
   border: 1px solid #fcfcfc;
 }
 
-.has-children>.acnav__label::before {
-  content: "\f067";
+.has-children > .acnav__label::before {
+  content: "\e9d1";
   display: inline-block;
-  font: normal normal normal 14px/1 FontAwesome;
+  font-family: 'icomoon';
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
   font-size: inherit;
-  text-rendering: auto;
+  -webkit-font-smoothing: antialiased;
   margin-right: 1em;
   transition: transform 0.3s;
 }
@@ -1466,7 +1470,7 @@ input.input-checkbox {
   height: 100%;
   max-width: inherit;
   -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
 }
 
 .newsinner-title {
@@ -1809,8 +1813,9 @@ button[data-lang].locale.active {
 /* Slick adds .slick-arrow — override gallery/global slick button styles */
 .product-accessory-pill-slider .slick-arrow.product-accessory-slider-btn,
 .metal-tag-detail-page .product-accessory-pill-slider .slick-arrow.product-accessory-slider-btn {
-  width: 1.75rem !important;
-  height: 1.75rem !important;
+  width: 2rem !important;
+  height: 2rem !important;
+  border-radius: 50% !important;
   padding: 0 !important;
   border: 1px solid #e2e8f0 !important;
   background: #fff !important;
@@ -1818,22 +1823,28 @@ button[data-lang].locale.active {
   font-size: 0 !important;
   line-height: 0 !important;
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08) !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
 }
 
-.product-accessory-pill-slider .slick-arrow.product-accessory-slider-btn .mdi,
-.metal-tag-detail-page .product-accessory-pill-slider .slick-arrow.product-accessory-slider-btn .mdi {
-  font-size: 0.65rem !important;
-  line-height: 1 !important;
-}
+
 
 .product-accessory-pill-slider .product-accessory-slider-btn--prev.slick-prev,
 .metal-tag-detail-page .product-accessory-pill-slider .product-accessory-slider-btn--prev.slick-prev {
-  left: 0 !important;
+  left: -0.5rem !important;
+  background: #fff !important;
+  color: #045fac !important;
+  opacity: .9;
 }
 
 .product-accessory-pill-slider .product-accessory-slider-btn--next.slick-next,
 .metal-tag-detail-page .product-accessory-pill-slider .product-accessory-slider-btn--next.slick-next {
-  right: 0 !important;
+  right: -0.5rem !important;
+  background: #fff !important;
+  color: #045fac !important;
+  opacity: .9;
 }
 
 .product-accessory-pill-slider .slick-arrow.product-accessory-slider-btn:hover,
@@ -1841,6 +1852,7 @@ button[data-lang].locale.active {
   background: #045fac !important;
   color: #fff !important;
   border-color: #045fac !important;
+  opacity: 1;
 }
 
 .product-accessory-pill-slide {
@@ -1877,6 +1889,48 @@ button[data-lang].locale.active {
   box-shadow: 0 6px 20px rgba(4, 95, 172, 0.14);
 }
 
+/* Checkbox (multi-select) pill — same base layout as radio */
+.product-accessory-pill--checkbox {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  max-width: 16rem;
+  min-height: 3.35rem;
+  cursor: pointer;
+  border: 2px solid #e2e8f0;
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.5rem;
+  background: #fff;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  box-sizing: border-box;
+  height: 100%;
+  position: relative;
+}
+
+.product-accessory-pill--checkbox:hover {
+  border-color: #b8d4ea;
+  background: #fbfdff;
+  box-shadow: 0 4px 14px rgba(4, 95, 172, 0.08);
+}
+
+.product-accessory-pill--checkbox.product-accessory-pill--active {
+  border-color: #045fac;
+  background: linear-gradient(180deg, #f0f7fc 0%, #fff 55%);
+  box-shadow: 0 6px 20px rgba(4, 95, 172, 0.14);
+}
+
+/* Blue checkmark badge for active checkbox pills */
+.product-accessory-pill--checkbox.product-accessory-pill--active::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 18px;
+  height: 18px;
+  background: #045fac url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-5' stroke='%23fff' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;
+  border-radius: 0 0.45rem 0 0.45rem;
+}
+
 .product-accessory-pill__inner {
   gap: 0;
   align-items: center;
@@ -1907,7 +1961,7 @@ button[data-lang].locale.active {
   width: auto;
   height: auto;
   -o-object-fit: contain;
-     object-fit: contain;
+  object-fit: contain;
   cursor: zoom-in;
 }
 
@@ -1973,9 +2027,9 @@ button[data-lang].locale.active {
 .product-feature-gallery--accessory-locked .product-slider.slick-initialized .slick-list {
   cursor: default;
   -webkit-user-select: none;
-     -moz-user-select: none;
-      -ms-user-select: none;
-          user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
 }
 
 /* Product detail — delivery options card (matches volume Offers card) */
@@ -2055,4 +2109,63 @@ button[data-lang].locale.active {
 .metal-tag-detail-page .product-detail-share-link .mdi {
   font-size: 1.1rem;
   line-height: 1;
+}
+
+/* Footer social icons — fixed circle so all icons are same size */
+.footer-social-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff;
+  color: #1a1a1a;
+  font-size: 14px;
+  text-decoration: none;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease;
+  flex-shrink: 0;
+}
+
+.footer-social-icon:hover {
+  background: #045fac;
+  color: #fff;
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+
+/* FontAwesome Stack CSS for Icomoon icons */
+.fa-stack {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2em;
+  height: 2em;
+  vertical-align: middle;
+}
+
+.fa-stack-1x,
+.fa-stack-2x {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fa-stack-1x {
+  line-height: inherit;
+  height: 100%;
+}
+
+.fa-stack-2x {
+  font-size: 2em;
+  height: 100%;
+}
+
+.fa-inverse {
+  color: #fff;
 }

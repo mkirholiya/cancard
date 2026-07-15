@@ -13,17 +13,17 @@ class OrderStatusesSeeder extends Seeder
     public function run(): void
     {
         $rows = [
-            ['pending', 'Pending', 'warning', 'bx-time-five', 1],
+            ['pending', 'Pending', 'warning', 'icon-bx-time-five', 1],
             ['received', 'Received', 'info', null, 2],
             ['under_review', 'Under review', 'primary', null, 3],
-            ['processing', 'processing', 'success', 'bx-loader-circle', 4],
-            ['shipped', 'Shipped', 'primary', 'bx-trip', 5],
-            ['delivered', 'Delivered', 'success', 'bx-package', 6],
-            ['not_delivered', 'Not delivered', 'danger', 'bx-package', 7],
-            ['requested_return', 'Requested Return', 'warning', 'bx-undo', 8],
-            ['returned', 'Returned', 'secondary', 'bx-undo', 9],
-            ['refunded', 'Refunded', 'dark', 'bx-revision', 10],
-            ['cancelled', 'Cancelled', 'danger', 'bx-x-circle', 11],
+            ['processing', 'processing', 'success', 'icon-bx-loader-circle', 4],
+            ['shipped', 'Shipped', 'primary', 'icon-bx-trip', 5],
+            ['delivered', 'Delivered', 'success', 'icon-bx-package', 6],
+            ['not_delivered', 'Not delivered', 'danger', 'icon-bx-package', 7],
+            ['requested_return', 'Requested Return', 'warning', 'icon-bx-undo', 8],
+            ['returned', 'Returned', 'secondary', 'icon-bx-undo', 9],
+            ['refunded', 'Refunded', 'dark', 'icon-bx-revision', 10],
+            ['cancelled', 'Cancelled', 'danger', 'icon-bx-x-circle', 11],
         ];
 
         foreach ($rows as [$code, $label, $badge, $icon, $sort]) {

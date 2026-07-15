@@ -37,12 +37,12 @@
                                                 @can('admin.customertype.edit')
                                                 <a href="{{ route('editcustomertype', $customertype->id) }}"
                                                     class="btn btn-success waves-effect waves-light"><i
-                                                        class="mdi mdi-pencil font-size-18"></i></a>
+                                                        class="icon-mdi-pencil font-size-18"></i></a>
                                                 @endcan
                                                 @can('admin.customertype.delete')
                                                 <a href="{{ route('deletecustomertype', $customertype->id) }}"
                                                     class="btn btn-danger waves-effect waves-light deleteaction"><i
-                                                        class="mdi mdi-delete font-size-18"></i></a>
+                                                        class="icon-mdi-delete font-size-18"></i></a>
                                                 @endcan
                                             </div>
                                         </td>

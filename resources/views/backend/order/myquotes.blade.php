@@ -108,8 +108,8 @@ const quoteTable = {
             responsive: true,
             language: {
                 paginate: {
-                    previous: "<i class='mdi mdi-chevron-left'>",
-                    next: "<i class='mdi mdi-chevron-right'>"
+                    previous: "<i class='icon-mdi-chevron-left'>",
+                    next: "<i class='icon-mdi-chevron-right'>"
                 }
             },
             drawCallback() {
@@ -186,7 +186,7 @@ $(function () {
             contentType: false,
             beforeSend() {
                 submitBtn.prop('disabled', true)
-                    .html('<i class="fa fa-spinner fa-spin me-1"></i> Sending...');
+                    .html('<i class="icon-spinner fa-spin me-1"></i> Sending...');
             },
             success(res) {
                 if (res.success) {

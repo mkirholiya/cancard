@@ -4,8 +4,7 @@
 <html>
 <head>
     <title>Order Invoice </title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-    <link rel="stylesheet" href="{{ URL::asset('frontend/plugins/font-awesome/css/font-awesome.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/icomoon/style.css') }}">
     <link rel="stylesheet" href="{{ URL::asset('frontend/plugins/bootstrap4/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('frontend/css/custom.css') }}">
     <style>
@@ -40,7 +39,7 @@
             <a href="{{route('orderdetail',$order['id'])}}" class="btn btn-outline-danger shadow-lg noprint">Go Back</a>
         </div>
         <div class="float-right">
-            <button onclick="window.print()" class="btn btn-primary noprint shadow-lg">Print Invoice <i class="fas fa-print" aria-hidden="true"></i></button>
+            <button onclick="window.print()" class="btn btn-primary noprint shadow-lg">Print Invoice <i class="icon-print" aria-hidden="true"></i></button>
         </div>
     </div>
 

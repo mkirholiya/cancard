@@ -117,10 +117,10 @@
                                             </div>
                                             <div class="cart-line-actions text-md-right">
                                                 <a href="javascript:void(0)" data-id="{{ $cartitem->id }}" class="cart-line-link cart-line-link--pill save-for-later-btn" title="Save for later">
-                                                    <i class="far fa-bookmark" aria-hidden="true"></i> <span class="cart-line-link__text"><span class="d-md-none">Save</span><span class="d-none d-md-inline">Save for later</span></span>
+                                                    <i class="icon-bookmark" aria-hidden="true"></i> <span class="cart-line-link__text"><span class="d-md-none">Save</span><span class="d-none d-md-inline">Save for later</span></span>
                                                 </a>
                                                 <a href="javascript:void(0)" data-id="{{ $cartitem->id }}" class="cart-line-link cart-line-link--pill cart-line-link--danger remove-cart-item-btn" title="Remove">
-                                                    <i class="fa fa-trash-alt" aria-hidden="true"></i> <span class="cart-line-link__text">Remove</span>
+                                                    <i class="icon-trash-alt" aria-hidden="true"></i> <span class="cart-line-link__text">Remove</span>
                                                 </a>
                                             </div>
                                         </div>
@@ -184,7 +184,7 @@
                                     <label class="cart-toolbar__label d-block mb-2" for="coupon_name">Promo code</label>
                                     <div id="removecoupondiv" class="cart-coupon-applied mb-0" style="{{ Session::has('coupon') ? '' : 'display:none' }}">
                                         <div class="d-flex flex-wrap align-items-center justify-content-between cart-coupon-applied__inner">
-                                            <span class="small text-success mb-0 mr-2"><i class="fa fa-check-circle mr-1"></i>Coupon applied</span>
+                                            <span class="small text-success mb-0 mr-2"><i class="icon-check-circle mr-1"></i>Coupon applied</span>
                                             <button class="btn btn-sm btn-outline-danger rounded-pill flex-shrink-0" type="button" id="remove-coupon-btn">Remove coupon</button>
                                         </div>
                                     </div>
@@ -196,7 +196,7 @@
                                 <div class="cart-toolbar__actions">
                                     <span class="cart-toolbar__label d-block mb-2">Cart</span>
                                     <button type="button" class="btn btn-outline-secondary btn-block cart-toolbar__clear js-clear-cart-btn" id="clear-cart-btn">
-                                        <i class="fa fa-trash-alt mr-2"></i>Clear cart
+                                        <i class="icon-trash-alt mr-2"></i>Clear cart
                                     </button>
                                 </div>
                             </div>
@@ -247,7 +247,7 @@
 
                                 @if($totalamount <= 0)
                                     <div class="text-muted small mt-1">
-                                        <i class="fa fa-info-circle mr-1"></i>
+                                        <i class="icon-info-circle mr-1"></i>
                                         Products are free. Shipping will be added at checkout.
                                     </div>
                                 @endif
@@ -270,13 +270,13 @@
                     <div class="cart-empty-state mx-auto mb-4">
                         <div class="cart-empty-state__visual">
                             <span class="cart-empty-state__ring"></span>
-                            <i class="fa fa-shopping-bag cart-empty-state__icon" aria-hidden="true"></i>
+                            <i class="icon-shopping-bag cart-empty-state__icon" aria-hidden="true"></i>
                         </div>
                         <h2 class="cart-empty-state__title">Your cart is empty</h2>
                         <p class="cart-empty-state__lead text-muted">When you add products, they will show up here. Browse the store to find what you need.</p>
                         <div class="cart-empty-state__actions">
                             <a class="btn btn-primary btn-lg rounded-pill px-5 shadow-sm" href="{{ route('store') }}">
-                                <i class="fa fa-store mr-2"></i>Browse the store
+                                <i class="icon-store mr-2"></i>Browse the store
                             </a>
                             <a class="btn btn-link text-secondary mt-2" href="{{ route('homepage') }}">Back to home</a>
                         </div>
@@ -335,7 +335,7 @@
                                 <div class="pc {{ $isOOS ? 'pc--oos' : '' }}">
                                     <button type="button" class="pc__wish toggle-favorite" data-product="{{ $savedItem->pid }}"
                                             title="{{ !empty($savedItem->favorited) ? 'Remove from wishlist' : 'Add to wishlist' }}">
-                                        <i class="{{ !empty($savedItem->favorited) ? 'fas text-danger' : 'far' }} fa-heart favorite-icon"></i>
+                                        <i class="{{ !empty($savedItem->favorited) ? 'fas text-danger' : 'far' }} icon-heart favorite-icon"></i>
                                     </button>
                                     <a href="{{ route('productdetail', $savedItem->slug) }}" class="pc__media">
                                         @if($isOOS)
@@ -387,7 +387,7 @@
                                             <span class="pc__btn-oos">Out of Stock</span>
                                         @else
                                             <button type="button" class="pc__btn-cart move-to-cart-btn" data-id="{{ $savedItem->id }}">
-                                                <i class="fas fa-cart-plus mr-2"></i>Move to cart
+                                                <i class="icon-cart-plus mr-2"></i>Move to cart
                                             </button>
                                         @endif
                                         <button type="button" class="btn btn-sm btn-link text-danger mt-2 w-100 remove-saved-btn p-0" data-id="{{ $savedItem->id }}">Remove from saved</button>
@@ -403,7 +403,7 @@
                         @endif
                         @else
                         <div class="cart-aux-empty text-center py-5 px-3">
-                            <i class="fa fa-bookmark text-muted mb-3" style="font-size:2rem;opacity:.5;"></i>
+                            <i class="icon-bookmark text-muted mb-3" style="font-size:2rem;opacity:.5;"></i>
                             <p class="text-muted mb-0">Nothing saved yet. Use <strong>Save for later</strong> on a cart line to keep items here.</p>
                         </div>
                         @endif
@@ -428,7 +428,7 @@
                                 <div class="pc {{ $isOOS ? 'pc--oos' : '' }}">
                                     <button type="button" class="pc__wish toggle-favorite" data-product="{{ $buyProduct->id }}"
                                             title="{{ $buyProduct->favorite ? 'Remove from wishlist' : 'Add to wishlist' }}">
-                                        <i class="{{ $buyProduct->favorite ? 'fas text-danger' : 'far' }} fa-heart favorite-icon"></i>
+                                        <i class="{{ $buyProduct->favorite ? 'fas text-danger' : 'far' }} icon-heart favorite-icon"></i>
                                     </button>
                                     <a href="{{ route('productdetail', $buyProduct->slug) }}" class="pc__media">
                                         @if($isOOS)
@@ -442,7 +442,7 @@
                                     <div class="pc__body">
                                         <a href="{{ route('productdetail', $buyProduct->slug) }}" class="pc__name">{{ $buyProduct->productname }}</a>
                                         <small class="text-muted d-block mt-1 pc__order-meta">
-                                            <i class="fa fa-receipt mr-1"></i>Order {{ $meta->orderno ?? '#' . $meta->order_id }}
+                                            <i class="icon-receipt mr-1"></i>Order {{ $meta->orderno ?? '#' . $meta->order_id }}
                                             @if($ordDate)<span class="d-block d-sm-inline"> · {{ $ordDate }}</span>@endif
                                         </small>
                                         <small class="text-muted d-block">Last qty: {{ $meta->last_qty }}</small>
@@ -476,7 +476,7 @@
                                             <span class="pc__btn-oos">Out of Stock</span>
                                         @else
                                             <button type="button" class="pc__btn-cart buy-again-add-cart" data-product-id="{{ $buyProduct->id }}" data-qty="{{ $meta->last_qty }}">
-                                                <i class="fas fa-cart-plus mr-2"></i>Add to cart
+                                                <i class="icon-cart-plus mr-2"></i>Add to cart
                                             </button>
                                         @endif
                                     </div>
@@ -491,7 +491,7 @@
                         @endif
                         @else
                         <div class="cart-aux-empty text-center py-5 px-3">
-                            <i class="fa fa-history text-muted mb-3" style="font-size:2rem;opacity:.5;"></i>
+                            <i class="icon-history text-muted mb-3" style="font-size:2rem;opacity:.5;"></i>
                             <p class="text-muted mb-0">No order history yet. After you place an order, products you have purchased will appear here for quick reorder.</p>
                         </div>
                         @endif
@@ -1788,7 +1788,7 @@ $(document).ready(function() {
                 _token: '{{ csrf_token() }}'
             },
             beforeSend: function() {
-                btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> <span class="cart-line-link__text d-none d-md-inline">Removing…</span>');
+                btn.prop('disabled', true).html('<i class="icon-spinner fa-spin"></i> <span class="cart-line-link__text d-none d-md-inline">Removing…</span>');
             },
             success: function(response) {
                 if(response.success) {
@@ -1809,12 +1809,12 @@ $(document).ready(function() {
                     });
                 } else {
                     toastr.error('Error removing item from cart');
-                    btn.prop('disabled', false).html('<i class="fa fa-trash-alt" aria-hidden="true"></i> <span class="cart-line-link__text">Remove</span>');
+                    btn.prop('disabled', false).html('<i class="icon-trash-alt" aria-hidden="true"></i> <span class="cart-line-link__text">Remove</span>');
                 }
             },
             error: function() {
                 toastr.error('Error occurred while removing item');
-                btn.prop('disabled', false).html('<i class="fa fa-trash-alt" aria-hidden="true"></i> <span class="cart-line-link__text">Remove</span>');
+                btn.prop('disabled', false).html('<i class="icon-trash-alt" aria-hidden="true"></i> <span class="cart-line-link__text">Remove</span>');
             }
         });
     });

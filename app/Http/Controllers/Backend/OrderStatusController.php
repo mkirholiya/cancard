@@ -49,11 +49,11 @@ class OrderStatusController extends Controller
                         'is_active' => $status->is_active ? 1 : 0,
                     ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
 
-                    $actions .= '<button type="button" class="btn btn-sm btn-success order-status-edit-btn me-1" data-bs-toggle="modal" data-bs-target="#orderStatusModal" data-edit="' . htmlspecialchars($editPayload, ENT_QUOTES, 'UTF-8') . '"><i class="mdi mdi-pencil"></i></button>';
+                    $actions .= '<button type="button" class="btn btn-sm btn-success order-status-edit-btn me-1" data-bs-toggle="modal" data-bs-target="#orderStatusModal" data-edit="' . htmlspecialchars($editPayload, ENT_QUOTES, 'UTF-8') . '"><i class="icon-mdi-pencil"></i></button>';
                 }
 
                 if ($admin instanceof Admin && $admin->can('admin.order-statuses.delete')) {
-                    $actions .= '<button type="button" class="btn btn-sm btn-danger order-status-delete-btn" data-id="' . (int) $status->id . '"><i class="mdi mdi-delete"></i></button>';
+                    $actions .= '<button type="button" class="btn btn-sm btn-danger order-status-delete-btn" data-id="' . (int) $status->id . '"><i class="icon-mdi-delete"></i></button>';
                 }
 
                 $actions .= '</div>';

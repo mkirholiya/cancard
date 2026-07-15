@@ -9,7 +9,7 @@
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h4 class="mb-0">Promo Codes</h4>
             <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#promoCodeModal">
-                <i class="mdi mdi-plus"></i> Add New
+                <i class="icon-mdi-plus"></i> Add New
             </button>
         </div>
 
@@ -43,10 +43,10 @@
 
                 <div class="col-md-3 d-flex gap-2">
                     <button class="btn btn-primary">
-                        <i class="mdi mdi-filter"></i> Apply
+                        <i class="icon-mdi-filter"></i> Apply
                     </button>
                     <button type="button" class="btn btn-secondary" id="cancel-filters">
-                        <i class="mdi mdi-refresh"></i> Reset
+                        <i class="icon-mdi-refresh"></i> Reset
                     </button>
                 </div>
             </div>
@@ -298,8 +298,8 @@
 
                     language: {
                         paginate: {
-                            previous: "<i class='mdi mdi-chevron-left'>",
-                            next: "<i class='mdi mdi-chevron-right'>"
+                            previous: "<i class='icon-mdi-chevron-left'>",
+                            next: "<i class='icon-mdi-chevron-right'>"
                         }
                     },
 

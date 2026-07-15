@@ -1446,7 +1446,7 @@
                     <p class="rhtp-text font-weight-bold" style="color: #0a2540;">
                         Advaa Health helps teams stay connected with patients and manage care more consistently through:
                     </p>
-                    <a href="#request-demo-anchor" class="btn-rhtp-primary mt-3">Request a Demo <i class="fa fa-arrow-right ml-2"></i></a>
+                    <a href="#request-demo-anchor" class="btn-rhtp-primary mt-3">Request a Demo <i class="icon-arrow-right ml-2"></i></a>
                 </div>
                 <div class="col-lg-6">
                     <div class="feature-grid">
@@ -1629,77 +1629,77 @@
                 
                 <div class="comp-row">
                     <p class="comp-cell-left hero-subtitle mb-0">
-                        <span class="icon-circle-x"><i class="fa fa-times"></i></span>
+                        <span class="icon-circle-x"><i class="icon-times"></i></span>
                         Not enough staff to manage growing patient load
                     </p>
                     <p class="comp-cell-right hero-subtitle mb-0">
-                        <span class="icon-circle-check"><i class="fa fa-check"></i></span>
+                        <span class="icon-circle-check"><i class="icon-check"></i></span>
                         Extend care capacity with RPM and virtual support
                     </p>
                 </div>
 
                 <div class="comp-row">
                     <p class="comp-cell-left hero-subtitle mb-0">
-                        <span class="icon-circle-x"><i class="fa fa-times"></i></span>
+                        <span class="icon-circle-x"><i class="icon-times"></i></span>
                         Patients with chronic conditions need constant follow-up
                     </p>
                     <p class="comp-cell-right hero-subtitle mb-0">
-                        <span class="icon-circle-check"><i class="fa fa-check"></i></span>
+                        <span class="icon-circle-check"><i class="icon-check"></i></span>
                         Run structured RPM, CCM, and care programs
                     </p>
                 </div>
 
                 <div class="comp-row">
                     <p class="comp-cell-left hero-subtitle mb-0">
-                        <span class="icon-circle-x"><i class="fa fa-times"></i></span>
+                        <span class="icon-circle-x"><i class="icon-times"></i></span>
                         Care teams use disconnected systems
                     </p>
                     <p class="comp-cell-right hero-subtitle mb-0">
-                        <span class="icon-circle-check"><i class="fa fa-check"></i></span>
+                        <span class="icon-circle-check"><i class="icon-check"></i></span>
                         Bring care coordination into one platform
                     </p>
                 </div>
 
                 <div class="comp-row">
                     <p class="comp-cell-left hero-subtitle mb-0">
-                        <span class="icon-circle-x"><i class="fa fa-times"></i></span>
+                        <span class="icon-circle-x"><i class="icon-times"></i></span>
                         Long travel distance for patients
                     </p>
                     <p class="comp-cell-right hero-subtitle mb-0">
-                        <span class="icon-circle-check"><i class="fa fa-check"></i></span>
+                        <span class="icon-circle-check"><i class="icon-check"></i></span>
                         Support care beyond clinic visits
                     </p>
                 </div>
 
                 <div class="comp-row">
                     <p class="comp-cell-left hero-subtitle mb-0">
-                        <span class="icon-circle-x"><i class="fa fa-times"></i></span>
+                        <span class="icon-circle-x"><i class="icon-times"></i></span>
                         Missed reimbursement opportunities
                     </p>
                     <p class="comp-cell-right hero-subtitle mb-0">
-                        <span class="icon-circle-check"><i class="fa fa-check"></i></span>
+                        <span class="icon-circle-check"><i class="icon-check"></i></span>
                         Improve RPM and CCM billing capture
                     </p>
                 </div>
 
                 <div class="comp-row">
                     <p class="comp-cell-left hero-subtitle mb-0">
-                        <span class="icon-circle-x"><i class="fa fa-times"></i></span>
+                        <span class="icon-circle-x"><i class="icon-times"></i></span>
                         Low patient follow-up between visits
                     </p>
                     <p class="comp-cell-right hero-subtitle mb-0">
-                        <span class="icon-circle-check"><i class="fa fa-check"></i></span>
+                        <span class="icon-circle-check"><i class="icon-check"></i></span>
                         Automate reminders and engagement
                     </p>
                 </div>
 
                 <div class="comp-row">
                     <p class="comp-cell-left hero-subtitle mb-0">
-                        <span class="icon-circle-x"><i class="fa fa-times"></i></span>
+                        <span class="icon-circle-x"><i class="icon-times"></i></span>
                         Manual work slows down care teams
                     </p>
                     <p class="comp-cell-right hero-subtitle mb-0">
-                        <span class="icon-circle-check"><i class="fa fa-check"></i></span>
+                        <span class="icon-circle-check"><i class="icon-check"></i></span>
                         Automate workflows and care tracking
                     </p>
                 </div>
@@ -1754,18 +1754,18 @@
                     <p class="rhtp-text mt-3 mb-4">Stay connected with patients even after they leave the clinic. Track patient health at home and act early when something changes.</p>
                     
                     <div class="alert-box-heart">
-                        <i class="fa fa-heartbeat" style="color: #005dab; font-size: 22px; margin-right: 15px; margin-top: 3px;"></i>
+                        <i class="icon-heartbeat" style="color: #005dab; font-size: 22px; margin-right: 15px; margin-top: 3px;"></i>
                         <p>RPM helps care teams spot risks early and keep patients more stable over time.</p>
                     </div>
 
                     <div class="action-box-light-new">
                         <div class="action-left">
-                            <span class="action-circle-icon"><i class="fa fa-desktop lead"></i></span>
+                            <span class="action-circle-icon"><i class="icon-desktop lead"></i></span>
                             <div class="action-right">
                                 <div>
                                     <div class="action-title pb-2">Want to see RPM in action?</div>
-                                    <a href="#request-demo-anchor" class="btn-action-primary">See RPM Demo <i class="fa fa-arrow-right ml-1"></i></a>
-                                    <a href="{{ route('contactus') }}" class="btn-action-outline">Talk to Expert <i class="fa fa-arrow-right ml-1"></i></a>
+                                    <a href="#request-demo-anchor" class="btn-action-primary">See RPM Demo <i class="icon-arrow-right ml-1"></i></a>
+                                    <a href="{{ route('contactus') }}" class="btn-action-outline">Talk to Expert <i class="icon-arrow-right ml-1"></i></a>
                                 </div>
                             </div>
                         </div>
@@ -1868,15 +1868,15 @@
                     <div class="outcome-column-card green-border">
                         <div class="outcome-header-flex">
                             <span class="outcome-circle-icon">
-                                <i class="fa fa-heartbeat fa-2x"></i>
+                                <i class="icon-heartbeat fa-2x"></i>
                             </span>
                             <h4>Better <br>patient care</h4>
                         </div>
                         <ul>
-                            <li><span class="fa-stack outcome-list-icon"><i class="far fa-circle fa-stack-2x"></i><i class="fas fa-check fa-stack-1x"></i></span> More consistent monitoring of chronic patients</li>
-                            <li><span class="fa-stack outcome-list-icon"><i class="far fa-circle fa-stack-2x"></i><i class="fas fa-check fa-stack-1x"></i></span> Earlier detection of health risks</li>
-                            <li><span class="fa-stack outcome-list-icon"><i class="far fa-circle fa-stack-2x"></i><i class="fas fa-check fa-stack-1x"></i></span> Better follow-up after visits</li>
-                            <li><span class="fa-stack outcome-list-icon"><i class="far fa-circle fa-stack-2x"></i><i class="fas fa-check fa-stack-1x"></i></span> More preventive care participation</li>
+                            <li><span class="fa-stack outcome-list-icon"><i class="icon-circle fa-stack-2x"></i><i class="icon-check fa-stack-1x text-light"></i></span> More consistent monitoring of chronic patients</li>
+                            <li><span class="fa-stack outcome-list-icon"><i class="icon-circle fa-stack-2x"></i><i class="icon-check fa-stack-1x text-light"></i></span> Earlier detection of health risks</li>
+                            <li><span class="fa-stack outcome-list-icon"><i class="icon-circle fa-stack-2x"></i><i class="icon-check fa-stack-1x text-light"></i></span> Better follow-up after visits</li>
+                            <li><span class="fa-stack outcome-list-icon"><i class="icon-circle fa-stack-2x"></i><i class="icon-check fa-stack-1x text-light"></i></span> More preventive care participation</li>
                         </ul>
                     </div>
                 </div>
@@ -1884,15 +1884,15 @@
                     <div class="outcome-column-card blue-border">
                         <div class="outcome-header-flex">
                             <span class="outcome-circle-icon">
-                                <i class="fa fa-users fa-2x"></i>
+                                <i class="icon-users fa-2x"></i>
                             </span>
                             <h4>Easier <br>operations</h4>
                         </div>
                         <ul>
-                            <li><span class="fa-stack outcome-list-icon"><i class="far fa-circle fa-stack-2x"></i><i class="fas fa-check fa-stack-1x"></i></span> Less manual work for care teams</li>
-                            <li><span class="fa-stack outcome-list-icon"><i class="far fa-circle fa-stack-2x"></i><i class="fas fa-check fa-stack-1x"></i></span> Better coordination across staff</li>
-                            <li><span class="fa-stack outcome-list-icon"><i class="far fa-circle fa-stack-2x"></i><i class="fas fa-check fa-stack-1x"></i></span> Simple enrollment into care programs</li>
-                            <li><span class="fa-stack outcome-list-icon"><i class="far fa-circle fa-stack-2x"></i><i class="fas fa-check fa-stack-1x"></i></span> Clear visibility into patient activity</li>
+                            <li><span class="fa-stack outcome-list-icon"><i class="icon-circle fa-stack-2x"></i><i class="icon-check fa-stack-1x text-light"></i></span> Less manual work for care teams</li>
+                            <li><span class="fa-stack outcome-list-icon"><i class="icon-circle fa-stack-2x"></i><i class="icon-check fa-stack-1x text-light"></i></span> Better coordination across staff</li>
+                            <li><span class="fa-stack outcome-list-icon"><i class="icon-circle fa-stack-2x"></i><i class="icon-check fa-stack-1x text-light"></i></span> Simple enrollment into care programs</li>
+                            <li><span class="fa-stack outcome-list-icon"><i class="icon-circle fa-stack-2x"></i><i class="icon-check fa-stack-1x text-light"></i></span> Clear visibility into patient activity</li>
                         </ul>
                     </div>
                 </div>
@@ -1900,15 +1900,15 @@
                     <div class="outcome-column-card purple-border">
                         <div class="outcome-header-flex">
                             <span class="outcome-circle-icon">
-                                <i class="fa fa-line-chart fa-2x"></i>
+                                <i class="icon-line-chart fa-2x"></i>
                             </span>
                             <h4>Financial <br>improvement</h4>
                         </div>
                         <ul>
-                            <li><span class="fa-stack outcome-list-icon"><i class="far fa-circle fa-stack-2x"></i><i class="fas fa-check fa-stack-1x"></i></span> Higher RPM and CCM reimbursement capture</li>
-                            <li><span class="fa-stack outcome-list-icon"><i class="far fa-circle fa-stack-2x"></i><i class="fas fa-check fa-stack-1x"></i></span> Fewer avoidable hospital visits</li>
-                            <li><span class="fa-stack outcome-list-icon"><i class="far fa-circle fa-stack-2x"></i><i class="fas fa-check fa-stack-1x"></i></span> More patients enrolled in care programs</li>
-                            <li><span class="fa-stack outcome-list-icon"><i class="far fa-circle fa-stack-2x"></i><i class="fas fa-check fa-stack-1x"></i></span> More stable long-term revenue</li>
+                            <li><span class="fa-stack outcome-list-icon"><i class="icon-circle fa-stack-2x"></i><i class="icon-check fa-stack-1x text-light"></i></span> Higher RPM and CCM reimbursement capture</li>
+                            <li><span class="fa-stack outcome-list-icon"><i class="icon-circle fa-stack-2x"></i><i class="icon-check fa-stack-1x text-light"></i></span> Fewer avoidable hospital visits</li>
+                            <li><span class="fa-stack outcome-list-icon"><i class="icon-circle fa-stack-2x"></i><i class="icon-check fa-stack-1x text-light"></i></span> More patients enrolled in care programs</li>
+                            <li><span class="fa-stack outcome-list-icon"><i class="icon-circle fa-stack-2x"></i><i class="icon-check fa-stack-1x text-light"></i></span> More stable long-term revenue</li>
                         </ul>
                     </div>
                 </div>
@@ -1945,20 +1945,20 @@
                         <a href="#request-demo-anchor" class="btn-card-stacked">
                             <span class="btn-card-left">
                                 <span class="btn-card-circle-icon">
-                                    <i class="fa fa-dollar text-white"></i>
+                                    <i class="icon-dollar text-white"></i>
                                 </span>
                                 <span class="btn-card-text">Request Revenue Assessment</span>
                             </span>
-                            <i class="fa fa-angle-right arrow-right"></i>
+                            <i class="icon-angle-right arrow-right"></i>
                         </a>
                         <a href="#request-demo-anchor" class="btn-card-stacked mb-0">
                             <span class="btn-card-left">
                                 <span class="btn-card-circle-icon">
-                                    <i class="fa fa-calendar-alt text-white"></i>
+                                    <i class="icon-calendar-alt text-white"></i>
                                 </span>
                                 <span class="btn-card-text">Schedule Consultation</span>
                             </span>
-                            <i class="fa fa-angle-right arrow-right"></i>
+                            <i class="icon-angle-right arrow-right"></i>
                         </a>
                     </div>
                 </div>
@@ -1976,16 +1976,16 @@
                     <p class="rhtp-text mt-2 mb-3">Advaa Health fits into your current system without replacing it.</p>
                     
                     <ul class="ehr-checklist mb-3">
-                        <li><i class="fa fa-check-circle"></i> Works alongside your EHR</li>
-                        <li><i class="fa fa-check-circle"></i> No duplicate data entry</li>
-                        <li><i class="fa fa-check-circle"></i> One place to manage care programs</li>
-                        <li><i class="fa fa-check-circle"></i> Easy for care teams to adopt</li>
-                        <li><i class="fa fa-check-circle"></i> Minimal workflow changes</li>
+                        <li><i class="icon-check-circle"></i> Works alongside your EHR</li>
+                        <li><i class="icon-check-circle"></i> No duplicate data entry</li>
+                        <li><i class="icon-check-circle"></i> One place to manage care programs</li>
+                        <li><i class="icon-check-circle"></i> Easy for care teams to adopt</li>
+                        <li><i class="icon-check-circle"></i> Minimal workflow changes</li>
                     </ul>
                     
                     <div class="d-flex flex-column gap-2 mt-3 ehr-btn-container" style="max-width: 420px;">
-                        <a href="#request-demo-anchor" class="btn-rhtp-primary w-100 mb-1" style="padding: 10px 20px; font-size: 14px;">See Integration in Your Workflow <i class="fa fa-angle-right ml-auto"></i></a>
-                        <a href="#request-demo-anchor" class="text-left btn-rhtp-outline w-100" style="text-align:left; border-width: 2px; padding: 10px 20px; font-size: 14px;"><i class="fa fa-calendar-check-o mr-2"></i> Integration Demo / Technical Overview Call</a>
+                        <a href="#request-demo-anchor" class="btn-rhtp-primary w-100 mb-1" style="padding: 10px 20px; font-size: 14px;">See Integration in Your Workflow <i class="icon-angle-right ml-auto"></i></a>
+                        <a href="#request-demo-anchor" class="text-left btn-rhtp-outline w-100" style="text-align:left; border-width: 2px; padding: 10px 20px; font-size: 14px;"><i class="icon-calendar-check-o mr-2"></i> Integration Demo / Technical Overview Call</a>
                     </div>
                 </div>
                 <div class="col-lg-5 text-center">
@@ -2068,11 +2068,11 @@
                     <p class="mt-3" style="color: #cbd5e1; font-size:16px;">Rural healthcare organizations need predictable and efficient care models.</p>
                     <p style="color: #cbd5e1; font-size:15px; line-height: 1.6;">Advaa Health helps you:</p>
                     <ul class="dashboard-checklist">
-                        <li><i class="fa fa-check-circle"></i> Run Medicare care management programs</li>
-                        <li><i class="fa fa-check-circle"></i> Reduce administrative burden</li>
-                        <li><i class="fa fa-check-circle"></i> Improve staff efficiency</li>
-                        <li><i class="fa fa-check-circle"></i> Scale care programs across patients</li>
-                        <li><i class="fa fa-check-circle"></i> Build steady revenue from care programs</li>
+                        <li><i class="icon-check-circle"></i> Run Medicare care management programs</li>
+                        <li><i class="icon-check-circle"></i> Reduce administrative burden</li>
+                        <li><i class="icon-check-circle"></i> Improve staff efficiency</li>
+                        <li><i class="icon-check-circle"></i> Scale care programs across patients</li>
+                        <li><i class="icon-check-circle"></i> Build steady revenue from care programs</li>
                     </ul>
                 </div>
                 <div class="col-lg-7">
@@ -2081,17 +2081,17 @@
                             <div class="dashboard-metric-box">
                                 <div class="dashboard-metric-label">RPM Revenue</div>
                                 <div class="dashboard-metric-value green-val">$246,540</div>
-                                <span class="dashboard-metric-sublabel"><i class="fa fa-caret-up"></i> 18% vs prior year</span>
+                                <span class="dashboard-metric-sublabel"><i class="icon-caret-up"></i> 18% vs prior year</span>
                             </div>
                             <div class="dashboard-metric-box">
                                 <div class="dashboard-metric-label">CCM Revenue</div>
                                 <div class="dashboard-metric-value green-val">$184,320</div>
-                                <span class="dashboard-metric-sublabel"><i class="fa fa-caret-up"></i> 14% vs prior year</span>
+                                <span class="dashboard-metric-sublabel"><i class="icon-caret-up"></i> 14% vs prior year</span>
                             </div>
                             <div class="dashboard-metric-box">
                                 <div class="dashboard-metric-label">Total Patients</div>
                                 <div class="dashboard-metric-value green-val">1,248</div>
-                                <span class="dashboard-metric-sublabel"><i class="fa fa-caret-up"></i> 23% vs prior year</span>
+                                <span class="dashboard-metric-sublabel"><i class="icon-caret-up"></i> 23% vs prior year</span>
                             </div>
                             <div class="dashboard-metric-box">
                                 <div class="dashboard-metric-label">Care Programs</div>
@@ -2312,17 +2312,17 @@
                         <div class="ready-action-card-stacked">
                             <a href="#request-demo-anchor" class="btn-ready-white">
                                 <span class="d-flex align-items-center">
-                                    <span class="ready-circle-icon"><i class="fa fa-calendar"></i></span>
+                                    <span class="ready-circle-icon"><i class="icon-calendar"></i></span>
                                     <span>Request Demo</span>
                                 </span>
-                                <i class="fa fa-angle-right" style="font-size: 18px;"></i>
+                                <i class="icon-angle-right" style="font-size: 18px;"></i>
                             </a>
                             <a href="{{ route('contactus') }}" class="btn-ready-outline">
                                 <span class="d-flex align-items-center">
-                                    <span class="ready-circle-icon"><i class="fa fa-user"></i></span>
+                                    <span class="ready-circle-icon"><i class="icon-user"></i></span>
                                     <span>Speak with Expert</span>
                                 </span>
-                                <i class="fa fa-angle-right" style="font-size: 18px;"></i>
+                                <i class="icon-angle-right" style="font-size: 18px;"></i>
                             </a>
                         </div>
                     </div>

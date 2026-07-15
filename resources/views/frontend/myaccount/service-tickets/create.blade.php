@@ -234,7 +234,7 @@
                             @csrf
                             <!-- Ticket Core Details Section -->
                             <h3 class="form-section-title mt-2">
-                                <i class="fas fa-tools mr-2"></i> New Serivce Ticket
+                                <i class="icon-tools mr-2"></i> New Serivce Ticket
                             </h3>
                             
                             <div class="row">
@@ -289,7 +289,7 @@
                                     <div class="custom-file">
                                         <input type="file" name="file_attachment" id="file_attachment" class="custom-file-input @error('file_attachment') is-invalid @enderror" accept="image/*,video/*,application/pdf,application/zip">
                                         <label class="custom-file-label" id="file_label" for="file_attachment">
-                                            <i class="fas fa-cloud-upload-alt mr-2 text-primary"></i> Choose image, video, PDF or zip (Max 5MB)
+                                            <i class="icon-cloud-upload-alt mr-2 text-primary"></i> Choose image, video, PDF or zip (Max 5MB)
                                         </label>
                                         @error('file_attachment')
                                             <div class="invalid-feedback d-block">{{ $message }}</div>
@@ -300,7 +300,7 @@
                                 <!-- Action Button -->
                                 <div class="col-12 text-center mt-3">
                                     <button type="submit" class="btn btn-primary px-5" style="width: auto;">
-                                        <i class="fas fa-check-circle mr-2"></i> Submit Service Request
+                                        <i class="icon-check-circle mr-2"></i> Submit Service Request
                                     </button>
                                 </div>
                             </div>
@@ -373,9 +373,9 @@
         $('#file_attachment').on('change', function() {
             let file = $(this).val().split('\\').pop();
             if (file) {
-                $('#file_label').html('<i class="fas fa-file-alt mr-2 text-success"></i> ' + file);
+                $('#file_label').html('<i class="icon-file-alt mr-2 text-success"></i> ' + file);
             } else {
-                $('#file_label').html('<i class="fas fa-cloud-upload-alt mr-2 text-primary"></i> Choose image, video, PDF or zip (Max 5MB)');
+                $('#file_label').html('<i class="icon-cloud-upload-alt mr-2 text-primary"></i> Choose image, video, PDF or zip (Max 5MB)');
             }
         });
     });

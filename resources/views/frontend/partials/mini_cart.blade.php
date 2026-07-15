@@ -16,7 +16,7 @@
                 </a>
                 <p class="ps-product__meta">
                     <span class="ps-product__price">{{ formatAmount($item->unit_price_effective ?? 0) }}</span>
-                    <span> <i class="fa fa-times"></i> {{ $item->qty }}</span>
+                    <span> <i class="icon-times"></i> {{ $item->qty }}</span>
                     @if((float)($item->qty_discount_percent_applied ?? 0) > 0)
                         <span class="d-block small text-success" style="font-size:0.75rem;">Volume off · {{ formatAmount($item->line_subtotal_usd ?? 0) }}</span>
                     @endif
@@ -25,7 +25,7 @@
             <div class="d-flex flex-column align-items-end ml-1">
                 @auth
                 <a href="#" class="save-for-later-btn text-muted mb-1" data-id="{{ $item->id }}" title="Save for later" style="font-size:0.85rem;line-height:1;">
-                    <i class="far fa-heart"></i>
+                    <i class="icon-heart"></i>
                 </a>
                 @endauth
                 <a class="ps-product__remove remove-cart-item" data-id="{{ $item->id }}">

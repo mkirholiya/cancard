@@ -15,8 +15,7 @@
 
     <title>{{trim(View::yieldContent('title'))}}</title>
     <meta name="description" content="@yield('description')">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-    <link rel="stylesheet" href="{{ URL::asset('frontend/plugins/font-awesome/css/font-awesome.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/icomoon/style.css') }}">
     <link rel="stylesheet" href="{{ URL::asset('frontend/fonts/Linearicons/Font/demo-files/demo.css') }}">
     <link rel="preconnect" href="https://fonts.gstatic.com/">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Jost:400,500,600,700&amp;display=swap&amp;ver=1607580870">
@@ -102,7 +101,7 @@
                 <div class="ps-search-table">
                     <div class="input-group">
                         <input class="form-control ps-input" type="text" placeholder="Search for products" name="search" id="searchinput" value="{!! !empty($searchterm) ? $searchterm : '' !!}">
-                        <div class="input-group-append"><button type="submit"><i class="fa fa-search"></i></a></button></div>
+                        <div class="input-group-append"><button type="submit"><i class="icon-search"></i></a></button></div>
                     </div>
                 </div>
             </form>
@@ -117,11 +116,11 @@
         <div class="ps-nav__item"><a href="#" id="open-menu"><i class="icon-menu"></i></a><a href="#" id="close-menu"><i class="icon-cross"></i></a></div>
         <div class="ps-nav__item"><a href="index.html"><i class="icon-home2"></i></a></div>
         <div class="ps-nav__item"><a href="my-account.html"><i class="icon-user"></i></a></div>
-        <div class="ps-nav__item"><a href="wishlist.html"><i class="fa fa-heart-o"></i><span class="badge">3</span></a></div>
+        <div class="ps-nav__item"><a href="wishlist.html"><i class="icon-heart-o"></i><span class="badge">3</span></a></div>
         <div class="ps-nav__item"><a href="shopping-cart.html"><i class="icon-cart-empty"></i><span class="badge">2</span></a></div>
     </div>-->
 
-    <button class="btn scroll-top"><i class="fa fa-angle-double-up"></i></button>
+    <button class="btn scroll-top"><i class="icon-angle-double-up"></i></button>
     <!-- <div class="ps-preloader" id="preloader">
        <div class="ps-preloader-section ps-preloader-left"></div>
         <div class="ps-preloader-section ps-preloader-right"></div>
@@ -257,7 +256,7 @@
             </div>
         </div>
     </div>
-<div class="homeinquirybtn"><a href="#" class="btn btn-secondary" data-toggle="modal" data-target="#contactuspopup"><i class="fa fa-envelope"></i> Contact Us</a></div>
+<div class="homeinquirybtn"><a href="#" class="btn btn-secondary" data-toggle="modal" data-target="#contactuspopup"><i class="icon-envelope"></i> Contact Us</a></div>
 
 
     <input type="hidden" value="{{url('/')}}" id="getbaseurlpath" name="getbaseurlpath">

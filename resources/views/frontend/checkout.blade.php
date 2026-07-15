@@ -39,7 +39,7 @@
                         <!-- BILLING ADDRESS -->
                         <div class="cart-item-card shadow-sm mb-4">
                             <div class="card-header bg-light border font-weight-bold px-4 py-3">
-                                <h5 class="mb-0"><i class="fa fa-user mr-2"></i>Billing Address</h5>
+                                <h5 class="mb-0"><i class="icon-user mr-2"></i>Billing Address</h5>
                             </div>
                             <div class="card-body border">
                                 @auth
@@ -55,12 +55,12 @@
                                                    id="lbl-billing-select">
                                                 <input type="radio" name="billing_address_type"
                                                        value="select" {{ !$billingAddresses->isEmpty() ? 'checked' : '' }}>
-                                                <i class="fa fa-check-circle mr-1"></i>Saved Address
+                                                <i class="icon-check-circle mr-1"></i>Saved Address
                                             </label>
                                             <label class="btn btn-sm rounded-pill btn-outline-primary"
                                                    id="lbl-billing-new">
                                                 <input type="radio" name="billing_address_type" value="new">
-                                                <i class="fa fa-plus mr-1"></i>Add New
+                                                <i class="icon-plus mr-1"></i>Add New
                                             </label>
                                         </div>
 
@@ -100,7 +100,7 @@
                         <!-- SHIPPING ADDRESS -->
                         <div id="shipping-address-card" class="cart-item-card shadow-sm mb-4" style="display:none;">
                             <div class="card-header bg-light border font-weight-bold px-4 py-3">
-                                <h5 class="mb-0"><i class="fa fa-truck mr-2"></i>Shipping Address</h5>
+                                <h5 class="mb-0"><i class="icon-truck mr-2"></i>Shipping Address</h5>
                             </div>
                             <div class="card-body border">
                                 @auth
@@ -116,12 +116,12 @@
                                                    id="lbl-shipping-select">
                                                 <input type="radio" name="shipping_address_type"
                                                        value="select" checked>
-                                                <i class="fa fa-check-circle mr-1"></i>Saved Address
+                                                <i class="icon-check-circle mr-1"></i>Saved Address
                                             </label>
                                             <label class="btn btn-sm rounded-pill btn-outline-primary"
                                                    id="lbl-shipping-new">
                                                 <input type="radio" name="shipping_address_type" value="new">
-                                                <i class="fa fa-plus mr-1"></i>Add New
+                                                <i class="icon-plus mr-1"></i>Add New
                                             </label>
                                         </div>
 
@@ -161,7 +161,7 @@
                         <!-- ADDITIONAL INFORMATION -->
                         <div class="cart-item-card shadow-sm mb-4">
                             <div class="card-header bg-light border font-weight-bold px-4 py-3">
-                                <h5 class="mb-0"><i class="fa fa-comment mr-2"></i>Additional Information</h5>
+                                <h5 class="mb-0"><i class="icon-comment mr-2"></i>Additional Information</h5>
                             </div>
                             <div class="card-body border">
                                 <textarea class="form-control" name="ordernotes" rows="3"
@@ -178,7 +178,7 @@
                         <div class="card shadow-sm" style="top:130px; position:sticky;">
                             <div class="card-header bg-primary border font-weight-bold px-4 py-3">
                                 <h5 class="mb-0 text-white">
-                                    <i class="fa fa-shopping-cart mr-2"></i>Your Order
+                                    <i class="icon-shopping-cart mr-2"></i>Your Order
                                 </h5>
                             </div>
                             <div class="card-body border">
@@ -236,7 +236,7 @@
                                 {{-- Tax status note (shown when fallback rate is applied) --}}
                                 <div id="tax-info" class="mb-1" style="display:none;">
                                     <small id="tax-info-text" class="text-muted">
-                                        <i class="fa fa-info-circle mr-1"></i>
+                                        <i class="icon-info-circle mr-1"></i>
                                     </small>
                                 </div>
 
@@ -263,7 +263,7 @@
                                         class="btn btn-primary btn-block mt-3 py-3"
                                         style="border-radius:8px; font-weight:600; font-size:1rem;">
                                     <span id="proceed-btn-text">
-                                        <i class="fa fa-arrow-right mr-2"></i>Proceed to Payment
+                                        <i class="icon-arrow-right mr-2"></i>Proceed to Payment
                                     </span>
                                     <span id="proceed-btn-spinner" style="display:none;">
                                         <span class="spinner-border spinner-border-sm mr-2"></span>
@@ -272,7 +272,7 @@
                                 </button>
 
                                 <p class="text-center text-muted small mt-2 mb-0">
-                                    <i class="fa fa-lock mr-1"></i>Secure checkout
+                                    <i class="icon-lock mr-1"></i>Secure checkout
                                 </p>
 
                             </div>
@@ -461,7 +461,7 @@
                     if (source === 'fallback' && apiTax > 0) {
                         const pct = res.tax_rate ? Math.round(parseFloat(String(res.tax_rate), 10) * 100) : null;
                         const pctLabel = pct != null ? pct + '%' : 'regional';
-                        $('#tax-info-text').html('<i class="fa fa-info-circle mr-1"></i>Estimated tax (' + pctLabel + ') — no TaxJar nexus match for this address.');
+                        $('#tax-info-text').html('<i class="icon-info-circle mr-1"></i>Estimated tax (' + pctLabel + ') — no TaxJar nexus match for this address.');
                         $('#tax-info').show();
                     } else {
                         $('#tax-info').hide();
@@ -472,7 +472,7 @@
                     if (AFTER_DISCOUNT > 0 && currentTax > 0) {
                         const pct = Math.round(FALLBACK_TAX_RATE * 100);
                         var hint = (res.message ? (' ' + res.message) : '');
-                        $('#tax-info-text').html('<i class="fa fa-info-circle mr-1"></i>Standard tax rate (' + pct + '%) applied.' + hint);
+                        $('#tax-info-text').html('<i class="icon-info-circle mr-1"></i>Standard tax rate (' + pct + '%) applied.' + hint);
                         $('#tax-info').show();
                     } else {
                         $('#tax-info').hide();
@@ -485,7 +485,7 @@
                 if (AFTER_DISCOUNT > 0 && currentTax > 0) {
                     const pct = Math.round(FALLBACK_TAX_RATE * 100);
                     $('#tax-amount').text(fmt(currentTax));
-                    $('#tax-info-text').html('<i class="fa fa-info-circle mr-1"></i>Could not retrieve live tax rates. Standard tax rate (' + pct + '%) applied.');
+                    $('#tax-info-text').html('<i class="icon-info-circle mr-1"></i>Could not retrieve live tax rates. Standard tax rate (' + pct + '%) applied.');
                     $('#tax-info').show();
                 } else {
                     $('#tax-amount').text('$0.00');
@@ -522,7 +522,7 @@
         btn.prop('disabled', true);
         $('#proceed-btn-text').hide();
         $('#proceed-btn-spinner').show();
-        $('#shipping-amount').html('<span class="text-muted small"><i class="fa fa-spinner fa-spin mr-1"></i>Calculating…</span>');
+        $('#shipping-amount').html('<span class="text-muted small"><i class="icon-spinner fa-spin mr-1"></i>Calculating…</span>');
 
         const payload = {
             _token:          $('meta[name="csrf-token"]').attr('content'),
@@ -554,7 +554,7 @@
                     /* ─── FREE SHIPPING ─── */
                     $('#shipping-rates-list').html(
                         `<div class="alert alert-success py-2 mb-1 small">
-                            <i class="fa fa-gift mr-1"></i>${res.message || 'Free shipping!'}
+                            <i class="icon-gift mr-1"></i>${res.message || 'Free shipping!'}
                          </div>
                          <input type="hidden" name="shipping_rate" value="0">`
                     );
@@ -591,7 +591,7 @@
                     const rate = parseFloat(res.fallback_rate);
                     const msg  = res.message || 'Standard shipping rate applied.';
                     $('#shipping-rates-list').html(
-                        `<div class="text-muted small mb-1"><i class="fa fa-info-circle mr-1"></i>${msg}</div>
+                        `<div class="text-muted small mb-1"><i class="icon-info-circle mr-1"></i>${msg}</div>
                          <input type="hidden" name="shipping_rate" value="0">`
                     );
                     $('#shipping-options').show();
@@ -604,7 +604,7 @@
                     const fbRate = parseFloat('{{ getSetting("shipping_fallback_rate", "float", 15) }}');
                     $('#shipping-rates-list').html(
                         `<div class="text-muted small mb-1">
-                            <i class="fa fa-truck mr-1"></i>Standard shipping rate applied.
+                            <i class="icon-truck mr-1"></i>Standard shipping rate applied.
                          </div>
                          <input type="hidden" name="shipping_rate" value="0">`
                     );
@@ -621,7 +621,7 @@
                     : 'Could not retrieve shipping rates. A standard rate will be applied at checkout.';
                 const fbRate = parseFloat('{{ getSetting("shipping_fallback_rate", "float", 15) }}');
                 $('#shipping-rates-list').html(
-                    `<div class="text-warning small mb-1"><i class="fa fa-exclamation-triangle mr-1"></i>${msg}</div>
+                    `<div class="text-warning small mb-1"><i class="icon-exclamation-triangle mr-1"></i>${msg}</div>
                      <input type="hidden" name="shipping_rate" value="0">`
                 );
                 $('#shipping-options').show();

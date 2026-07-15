@@ -43,7 +43,7 @@
                                         <x-jet-label for="password" value="{{ __('Password') }}" />
                                         <x-jet-input id="password" class="block form-control mt-1 w-full" type="password" name="password" required autocomplete="current-password" />
                                         <span class="position-absolute bottom-0 right-0 p-2 translate-middle-y mr-2 password-eye mb-0" style="right:0">
-                                            <i class="fa fa-eye-slash"></i>
+                                            <i class="icon-eye-slash"></i>
                                         </span>
                                     </div>
 
@@ -94,10 +94,10 @@ const CustomerLogin = {
             const input = $(this).siblings('input');
             if (input.attr('type') === 'password') {
                 input.attr('type', 'text');
-                $(this).find('i').removeClass('fa-eye-slash').addClass('fa-eye');
+                $(this).find('i').removeClass('icon-eye-slash').addClass('icon-eye');
             } else {
                 input.attr('type', 'password');
-                $(this).find('i').removeClass('fa-eye').addClass('fa-eye-slash');
+                $(this).find('i').removeClass('icon-eye').addClass('icon-eye-slash');
             }
         });
     },

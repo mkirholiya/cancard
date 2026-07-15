@@ -7,7 +7,7 @@
                     <input type="text" name="search" class="form-control blog-serach" placeholder="Search..." aria-label="Search" aria-describedby="button-addon2" value="{{ request('search') }}">
                     <div class="input-group-append">
                         <button class="btn" type="submit" id="button-addon2">
-                            <i class="fa fa-search"></i>
+                            <i class="icon-search"></i>
                         </button>
                     </div>
                 </div>
@@ -49,7 +49,7 @@
                             <li class="list-group-item border-0 pt-0 pb-3">
                                 <a class="blog-category d-flex w-100 align-items-center {{ $blogcategory->slug == request()->slug ? 'active' : '' }}" href="{{ route('blogcategory', $blogcategory->slug) }}">
                                     <span class="mr-2">{{ $blogcategory->title }}</span>
-                                    <i class="fa fa-arrow-right blog-topic-arrow mr-2" aria-hidden="true"></i>
+                                    <i class="icon-arrow-right blog-topic-arrow mr-2" aria-hidden="true"></i>
                                 </a>
                             </li>
                         @endforeach
@@ -69,32 +69,32 @@
                     <ul class="list-inline text-center">
                         <li class="list-inline-item">
                             <a href="https://www.facebook.com/sharer/sharer.php?u={{ url()->current() }}" target="_blank">
-                                <i class="fab fa-facebook-f fa-fw h5 text-primary"></i>
+                                <i class="icon-facebook-f fa-fw h5 text-primary"></i>
                             </a>
                         </li>
                         <li class="list-inline-item">
                             <a href="https://twitter.com/intent/tweet?url={{ url()->current() }}" target="_blank">
-                                <i class="fab fa-x-twitter fa-fw h5 text-primary"></i>
+                                <i class="icon-x-twitter fa-fw h5 text-primary"></i>
                             </a>
                         </li>
                         <li class="list-inline-item">
                             <a href="https://www.linkedin.com/shareArticle?mini=true&url={{ url()->current() }}" target="_blank">
-                                <i class="fab fa-linkedin fa-fw h5 text-primary"></i>
+                                <i class="icon-linkedin fa-fw h5 text-primary"></i>
                             </a>
                         </li>
                         <li class="list-inline-item">
                             <a href="https://api.whatsapp.com/send?text={{ url()->current() }}" target="_blank">
-                                <i class="fab fa-whatsapp fa-fw h5 text-primary"></i>
+                                <i class="icon-whatsapp fa-fw h5 text-primary"></i>
                             </a>
                         </li>
                         <li class="list-inline-item">
                             <a href="mailto:?subject=Check this out&body={{ url()->current() }}" target="_blank">
-                                <i class="fas fa-envelope fa-fw h5 text-primary"></i>
+                                <i class="icon-envelope fa-fw h5 text-primary"></i>
                             </a>
                         </li>
                         <li class="list-inline-item">
                             <a href="#" class="copy-to-clipboard" data-url="{{ url()->current() }}" title="Copy Link">
-                                <i class="far fa-copy fa-fw h5 text-primary"></i>
+                                <i class="icon-copy fa-fw h5 text-primary"></i>
                             </a>
                         </li>
                     </ul>

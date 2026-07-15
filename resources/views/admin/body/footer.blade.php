@@ -360,7 +360,7 @@
                             <div class="mb-3">
                                 <label class="form-label">&nbsp;</label><br>
                                 <button type="button" class="btn btn-danger remove-lnk newoptionremovelnk" data-id="7">
-                                    <i class="mdi mdi-delete"></i>
+                                    <i class="icon-mdi-delete"></i>
                                 </button>
                             </div>
                         </div>

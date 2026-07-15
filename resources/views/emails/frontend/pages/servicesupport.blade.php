@@ -51,7 +51,7 @@
             <div class="service-agreement-cons">
                 <div class="service-agreement-con">
                     <div class="service-agreement-icon">
-                        <i class="fas fa-hands"></i>
+                        <i class="icon-hands"></i>
                     </div>
                     <h4 class="service-agreement-heading">COMPREHENSIVE</h4>
                     <ul class="service-agreement-list">
@@ -71,7 +71,7 @@
                 </div>
                 <div class="service-agreement-con">
                     <div class="service-agreement-icon">
-                        <i class="fas fa-check-circle"></i>
+                        <i class="icon-check-circle"></i>
                     </div>
                     <h4 class="service-agreement-heading">LIMITED</h4>
                     <ul class="service-agreement-list">
@@ -92,7 +92,7 @@
                 </div>
                 <div class="service-agreement-con">
                     <div class="service-agreement-icon">
-                        <i class="fas fa-glasses"></i>
+                        <i class="icon-glasses"></i>
                     </div>
                     <h4 class="service-agreement-heading">INSPECTION ONLY</h4>
                     <ul class="service-agreement-list">

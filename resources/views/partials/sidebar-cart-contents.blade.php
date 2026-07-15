@@ -47,18 +47,18 @@
                         <div class="d-flex align-items-center flex-shrink-0">
                             @auth
                             <a href="#" class="small pr-2 save-for-later-btn" data-id="{{ $item->id }}" title="Save for later">
-                                <i class="far fa-heart text-primary"></i>
+                                <i class="icon-heart text-primary"></i>
                             </a>
                             @endauth
                             <a href="#" class="small pr-3 remove-cartitem" data-row-id="{{ $item->id }}" data-removeproduct="{{ $item->product->id }}" aria-label="Remove {{ $item->product->productname }} from cart" title="Remove {{ $item->product->productname }} from cart">
-                                <i class="fa fa-trash-alt text-danger" aria-hidden="true"></i>
+                                <i class="icon-trash-alt text-danger" aria-hidden="true"></i>
                             </a>
                         </div>
                     </div>
                     <div class="d-flex align-items-center justify-content-between pb-2">
                         <div class="small text-success">
                             {{ formatAmount($item->unit_price_effective ?? 0) }}
-                            <i class="fa fa-times"></i> {{ $item->qty }}
+                            <i class="icon-times"></i> {{ $item->qty }}
                             @if($qtyPct > 0)
                                 <div class="text-muted" style="font-size:0.75rem;">Volume {{ rtrim(rtrim(number_format($qtyPct, 2, '.', ''), '0'), '.') }}% off</div>
                             @endif
@@ -100,7 +100,7 @@
 @else
     <!-- EMPTY CART -->
     <div class="text-center my-auto p-5">
-        <i class="fa fa-shopping-cart text-muted mb-3" style="font-size:4rem; color: #bababa !important;"></i>
+        <i class="icon-shopping-cart text-muted mb-3" style="font-size:4rem; color: #bababa !important;"></i>
         <p class="mb-3">Your cart is empty!</p>
         <a href="{{ route('store') }}" class="btn btn-primary rounded-pill">Shop now</a>
     </div>

@@ -11,7 +11,7 @@
                 <div class="page-title-right">
                     @can('admin.testimonials.create')
                         <button type="button" class="btn btn-primary waves-effect waves-light" id="addTestimonialBtn">
-                            <i class="bx bx-plus me-1"></i> Add New Testimonial
+                            <i class="icon-bx-plus me-1"></i> Add New Testimonial
                         </button>
                     @endcan
                 </div>
@@ -56,10 +56,10 @@
 
                         <div class="col-md-3 d-flex align-items-end gap-2">
                             <button type="button" class="btn btn-primary px-4" id="filter-btn">
-                                <i class="bx bx-filter me-1"></i>Filter
+                                <i class="icon-bx-filter me-1"></i>Filter
                             </button>
                             <button type="button" class="btn btn-secondary px-4" id="reset-filters">
-                                <i class="bx bx-reset me-1"></i>Reset
+                                <i class="icon-bx-reset me-1"></i>Reset
                             </button>
                         </div>
                     </div>
@@ -148,8 +148,8 @@ const TestimonialTable = {
             responsive: true,
             language: {
                 paginate: {
-                    previous: "<i class='mdi mdi-chevron-left'>",
-                    next: "<i class='mdi mdi-chevron-right'>"
+                    previous: "<i class='icon-mdi-chevron-left'>",
+                    next: "<i class='icon-mdi-chevron-right'>"
                 }
             },
             drawCallback() {
@@ -315,9 +315,9 @@ const TestimonialTable = {
         $(selector).each(function () {
             const r = parseInt($(this).data('rating'));
             if (r <= rating) {
-                $(this).removeClass('mdi-star-outline').addClass('mdi-star');
+                $(this).removeClass('icon-mdi-star-outline').addClass('icon-mdi-star');
             } else {
-                $(this).removeClass('mdi-star').addClass('mdi-star-outline');
+                $(this).removeClass('icon-mdi-star').addClass('icon-mdi-star-outline');
             }
         });
     },

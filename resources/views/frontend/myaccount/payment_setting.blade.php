@@ -15,12 +15,12 @@
                                 <div class="d-flex justify-content-between align-items-center">
                                     <div>
                                         <h2 class="h4 mb-1 text-dark font-weight-bold">
-                                            <i class="fas fa-money-bill-1 mr-2 text-primary"></i>Payment Settings
+                                            <i class="icon-money-bill-1 mr-2 text-primary"></i>Payment Settings
                                         </h2>
                                         <small class="text-muted">Manage your saved payment methods</small>
                                     </div>
                                     <button type="button" class="btn btn-primary add-payment-method" data-toggle="modal" data-target="#myModal">
-                                        <i class="fas fa-plus-circle mr-1"></i>Add Payment Method
+                                        <i class="icon-plus-circle mr-1"></i>Add Payment Method
                                     </button>
                                 </div>
                             </div>
@@ -60,7 +60,7 @@
                                                         <tr class="payment-row">
                                                             <td class="align-middle">
                                                                 <div class="d-flex align-items-center">
-                                                                    <i class="fas fa-credit-card text-muted mr-3"></i>
+                                                                    <i class="icon-credit-card text-muted mr-3"></i>
                                                                     <span class="font-weight-bold">{{ $payment->name }}</span>
                                                                 </div>
                                                             </td>
@@ -75,10 +75,10 @@
                                                             </td>
                                                             <td class="align-middle text-center">
                                                                 <a href="{{ route('editpayment', $payment->id) }}" class="btn btn-sm btn-outline-primary action-btn mr-2">
-                                                                    <i class="fas fa-edit"></i>
+                                                                    <i class="icon-edit"></i>
                                                                 </a>
                                                                 <a href="{{ route('deletepayment', $payment->id) }}" class="btn btn-sm btn-outline-danger action-btn">
-                                                                    <i class="fas fa-trash"></i>
+                                                                    <i class="icon-trash"></i>
                                                                 </a>
                                                             </td>
                                                         </tr>
@@ -88,11 +88,11 @@
                                         </div>
                                     @else
                                         <div class="text-center py-4 bg-white rounded">
-                                            <i class="fas fa-credit-card fa-2x text-muted mb-3"></i>
+                                            <i class="icon-credit-card fa-2x text-muted mb-3"></i>
                                             <h6 class="text-muted mb-2">No payment methods</h6>
                                             <small class="text-muted mb-3 d-block">Add a credit or debit card for faster checkout</small>
                                             <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#myModal">
-                                                <i class="fas fa-plus mr-1"></i>Add Payment Method
+                                                <i class="icon-plus mr-1"></i>Add Payment Method
                                             </button>
                                         </div>
                                     @endif
@@ -112,7 +112,7 @@
                 <!-- Modal Header -->
                 <div class="modal-header">
                     <h4 class="modal-title">
-                        <i class="fas fa-credit-card mr-2"></i>Add Credit/Debit Card
+                        <i class="icon-credit-card mr-2"></i>Add Credit/Debit Card
                     </h4>
                     <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
                 </div>
@@ -178,10 +178,10 @@
                         <!-- Modal footer -->
                         <div class="modal-footer border-0">
                             <button type="submit" class="btn btn-success">
-                                <i class="fas fa-save mr-2"></i>Save Card
+                                <i class="icon-save mr-2"></i>Save Card
                             </button>
                             <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                                <i class="fas fa-times mr-2"></i>Cancel
+                                <i class="icon-times mr-2"></i>Cancel
                             </button>
                         </div>
                     </form>

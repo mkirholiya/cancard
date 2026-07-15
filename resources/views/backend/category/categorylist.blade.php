@@ -72,13 +72,13 @@
                                             <div class="d-flex gap-2">
                                                 @can('admin.productcategories.show')
                                                     <a href="{{ route('editcategory', $category->id) }}" class="btn btn-sm btn-success">
-                                                        <i class="mdi mdi-pencil"></i>
+                                                        <i class="icon-mdi-pencil"></i>
                                                     </a>
                                                 @endcan
                                                 @can('admin.productcategories.delete')
                                                     <a href="{{ route('deletecategory', $category->id) }}"
                                                         class="btn btn-sm btn-danger deleteaction">
-                                                        <i class="mdi mdi-delete"></i>
+                                                        <i class="icon-mdi-delete"></i>
                                                     </a>
                                                 @endcan
                                             </div>

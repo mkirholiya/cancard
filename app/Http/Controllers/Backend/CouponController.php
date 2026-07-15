@@ -121,12 +121,12 @@ class CouponController extends Controller
                             class="btn btn-sm btn-primary btn-edit"
                             data-bs-toggle="modal"
                             data-bs-target="#promoCodeModal">
-                            <i class="mdi mdi-pencil"></i>
+                            <i class="icon-mdi-pencil"></i>
                         </button>
                         <button
                             data-id="' . $item->id . '"
                             class="btn btn-sm btn-danger btn-delete">
-                            <i class="mdi mdi-delete"></i>
+                            <i class="icon-mdi-delete"></i>
                         </button>
                     ';
 

@@ -49,7 +49,7 @@
                                     <div class="input-group">
                                         <input class="form-control" type="password" name="password" id="password">
                                         <button class="btn btn-outline-secondary toggle-password" type="button">
-                                            <i class="fa fa-eye-slash"></i>
+                                            <i class="icon-eye-slash"></i>
                                         </button>
                                     </div>
                                 </div>
@@ -61,7 +61,7 @@
                                     <div class="input-group">
                                 <input class="form-control" type="password" name="password_confirmation" id="password_confirmation">
                                 <button class="btn btn-outline-secondary toggle-password" type="button">
-                                    <i class="fa fa-eye-slash"></i>
+                                    <i class="icon-eye-slash"></i>
                                 </button>
                             </div>
                                 </div>

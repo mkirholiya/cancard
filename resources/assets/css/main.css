@@ -840,11 +840,11 @@ h6,
     display: none;
   }
 
-  .mobile-drawer .has-submenu>a .fa-angle-right {
+  .mobile-drawer .has-submenu > a .icon-angle-right {
     transition: transform 0.2s ease;
   }
 
-  .mobile-drawer .has-submenu.open>a .fa-angle-right {
+  .mobile-drawer .has-submenu.open > a .icon-angle-right {
     transform: rotate(90deg);
   }
 }
@@ -1402,11 +1402,4 @@ label {
 .blog-description img {
   max-width: 100%;
   height: auto;
-}
-
-.fa-brands,
-.fab {
-  font-weight: 400;
-  height: 26px;
-  padding-top: 4px;
 }

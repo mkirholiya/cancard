@@ -14,12 +14,12 @@
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                         <div>
                             <h2 class="h4 mb-1 text-dark font-weight-bold">
-                                <i class="fas fa-ticket-alt mr-2 text-primary"></i>Service Tickets
+                                <i class="icon-ticket-alt mr-2 text-primary"></i>Service Tickets
                             </h2>
                             <small class="text-muted">Manage your support tickets</small>
                         </div>
                         <a href="{{ route('service-ticket.create') }}" class="btn btn-primary rounded-pill px-4">
-                            <i class="fas fa-plus mr-1"></i> New Ticket
+                            <i class="icon-plus mr-1"></i> New Ticket
                         </a>
                     </div>
                 </div>
@@ -90,7 +90,7 @@
                                         <tr>
                                             <td colspan="6" class="text-center py-5">
                                                 <div class="text-muted mb-3">
-                                                    <i class="fas fa-ticket-alt fa-3x mb-3 text-secondary opacity-50"></i>
+                                                    <i class="icon-ticket-alt fa-3x mb-3 text-secondary opacity-50"></i>
                                                     <p class="mb-0">You have no tickets in this category.</p>
                                                 </div>
                                             </td>

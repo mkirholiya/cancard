@@ -95,13 +95,13 @@
                                                 <div class="quote-qty input-group input-group-sm mx-auto">
                                                     <div class="input-group-prepend">
                                                         <button type="button" class="btn btn-outline-secondary qty-btn" data-action="decrease" aria-label="Decrease quantity">
-                                                            <i class="fas fa-minus" aria-hidden="true"></i>
+                                                            <i class="icon-minus" aria-hidden="true"></i>
                                                         </button>
                                                     </div>
                                                     <input type="number" min="1" class="form-control text-center qty-input" name="quantity[{{ $quoteitem->id }}]" value="{{ $quoteitem->qty }}" aria-label="Quantity for {{ $quoteitem->productname }}">
                                                     <div class="input-group-append">
                                                         <button type="button" class="btn btn-outline-secondary qty-btn" data-action="increase" aria-label="Increase quantity">
-                                                            <i class="fas fa-plus" aria-hidden="true"></i>
+                                                            <i class="icon-plus" aria-hidden="true"></i>
                                                         </button>
                                                     </div>
                                                 </div>
@@ -109,7 +109,7 @@
                                             <td class="text-center">
                                                 <input type="hidden" name="quoteid[{{ $quoteitem->id }}]" value="{{ $quoteitem->id }}">
                                                 <button type="button" class="btn btn-sm btn-outline-danger quote-remove-btn" data-quote-item-id="{{ $quoteitem->id }}" title="Remove item">
-                                                    <i class="fas fa-trash-alt" aria-hidden="true"></i>
+                                                    <i class="icon-trash-alt" aria-hidden="true"></i>
                                                 </button>
                                             </td>
                                         </tr>
@@ -120,7 +120,7 @@
                         </div>
 
                         <p class="text-muted small mt-3 mb-0">
-                            <i class="fas fa-info-circle mr-1"></i>Use the form to submit your quote when you're ready.
+                            <i class="icon-info-circle mr-1"></i>Use the form to submit your quote when you're ready.
                         </p>
                     </form>
                 </div>
@@ -167,7 +167,7 @@
                                     <textarea id="rq-message" class="form-control" name="message" rows="4" placeholder="Describe your request, timeline, or questions…" >{{ old('message') }}</textarea>
                                 </div>
                                 <button type="submit" class="btn btn-primary btn-block btn-lg rounded-pill shadow-sm quote-submit-btn">
-                                    <i class="fas fa-paper-plane mr-2"></i>Submit quote
+                                    <i class="icon-paper-plane mr-2"></i>Submit quote
                                 </button>
                                 <a href="{{ route('store') }}" class="btn btn-link btn-block text-secondary mt-2">Continue shopping</a>
                             </form>
@@ -181,13 +181,13 @@
                     <div class="quote-empty-state mx-auto">
                         <div class="quote-empty-state__visual">
                             <span class="quote-empty-state__ring"></span>
-                            <i class="fa fa-file-invoice quote-empty-state__icon" aria-hidden="true"></i>
+                            <i class="icon-file-invoice quote-empty-state__icon" aria-hidden="true"></i>
                         </div>
                         <h2 class="quote-empty-state__title">No products in your quote list</h2>
                         <p class="quote-empty-state__lead text-muted">Add items from the store for a quote. When you’re ready, you can send us the details from this page.</p>
                         <div class="quote-empty-state__actions">
                             <a class="btn btn-primary btn-lg rounded-pill px-5 shadow-sm" href="{{ route('store') }}">
-                                <i class="fa fa-store mr-2"></i>Browse the store
+                                <i class="icon-store mr-2"></i>Browse the store
                             </a>
                             <a class="btn btn-link text-secondary mt-2 d-block" href="{{ url('/') }}">Back to home</a>
                         </div>
@@ -375,7 +375,7 @@ $(document).ready(function() {
             method: $form.attr('method'),
             data: formData,
             beforeSend: function() {
-                $form.find('button[type="submit"]').prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-2"></i>Submitting…');
+                $form.find('button[type="submit"]').prop('disabled', true).html('<i class="icon-spinner fa-spin mr-2"></i>Submitting…');
             },
             success: function(response) {
                 $form[0].reset();
@@ -409,7 +409,7 @@ $(document).ready(function() {
                 toastr.error(errorMessage);
             },
             complete: function() {
-                $form.find('button[type="submit"]').prop('disabled', false).html('<i class="fas fa-paper-plane mr-2"></i>Submit quote');
+                $form.find('button[type="submit"]').prop('disabled', false).html('<i class="icon-paper-plane mr-2"></i>Submit quote');
             }
         });
     });

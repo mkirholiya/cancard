@@ -385,7 +385,7 @@
                             <small class="text-muted">Viewing service request updates and conversation</small>
                         </div>
                         <a href="{{ route('service-ticket.index') }}" class="btn btn-outline-secondary rounded-pill btn-sm px-3">
-                            <i class="fas fa-arrow-left mr-1"></i> Dashboard
+                            <i class="icon-arrow-left mr-1"></i> Dashboard
                         </a>
                     </div>
                 </div>
@@ -394,7 +394,7 @@
                     <!-- Left Column: Conversational Stream -->
                     <div>
                         <h5 class="mb-3 text-dark font-weight-bold">
-                            <i class="fas fa-comments mr-2 text-primary"></i> Conversation History
+                            <i class="icon-comments mr-2 text-primary"></i> Conversation History
                         </h5>
                         
                         <div class="timeline-stream">
@@ -432,9 +432,9 @@
                                                     </div>
                                                 @endif
                                                 <a href="{{ asset('storage/' . $ticket->file_path) }}" target="_blank" class="attachment-preview">
-                                                    <i class="fas {{ $isImg ? 'fa-image text-info' : ($isVid ? 'fa-video text-warning' : 'fa-file-alt text-secondary') }} fa-lg"></i>
+                                                    <i class="icon {{ $isImg ? 'icon-image text-info' : ($isVid ? 'icon-video text-warning' : 'icon-file-alt text-secondary') }}"></i>
                                                     <span>Download {{ $fileName }}</span>
-                                                    <i class="fas fa-download ml-auto text-muted"></i>
+                                                    <i class="icon-download ml-auto text-muted"></i>
                                                 </a>
                                             </div>
                                         @endif
@@ -490,9 +490,9 @@
                                                             </div>
                                                         @endif
                                                         <a href="{{ asset('storage/' . $response->file_path) }}" target="_blank" class="attachment-preview">
-                                                            <i class="fas {{ $isImg ? 'fa-image text-info' : ($isVid ? 'fa-video text-warning' : 'fa-file-alt text-secondary') }} fa-lg"></i>
+                                                            <i class="icon {{ $isImg ? 'icon-image text-info' : ($isVid ? 'icon-video text-warning' : 'icon-file-alt text-secondary') }}"></i>
                                                             <span>Download {{ $fileName }}</span>
-                                                            <i class="fas fa-download ml-auto text-muted"></i>
+                                                            <i class="icon-download ml-auto text-muted"></i>
                                                         </a>
                                                     </div>
                                                 @endif
@@ -508,10 +508,10 @@
                         <div class="reply-form-card mb-4">
                             @if($ticket->status === 'Closed')
                                 <div class="alert alert-warning text-center p-3 mb-3">
-                                    <i class="fas fa-exclamation-triangle mr-2"></i> This ticket is currently <strong>Closed</strong>. Submitting a new reply will automatically reopen this ticket.
+                                    <i class="icon-exclamation-triangle mr-2"></i> This ticket is currently <strong>Closed</strong>. Submitting a new reply will automatically reopen this ticket.
                                 </div>
                             @endif
-                            <h6 class="text-dark mb-3 font-weight-bold"><i class="fas fa-reply mr-2 text-primary"></i> Post a Reply</h6>
+                            <h6 class="text-dark mb-3 font-weight-bold"><i class="icon-reply mr-2 text-primary"></i> Post a Reply</h6>
                             <form action="{{ route('service-ticket.reply', $ticket->id) }}" method="POST" enctype="multipart/form-data">
                                 @csrf
                                 <div class="form-group mb-3">
@@ -523,13 +523,13 @@
                                         <div class="custom-file" style="max-width: 320px;">
                                             <input type="file" name="file_attachment" id="file_attachment" class="custom-file-input" accept="image/*,video/*,application/pdf,application/zip">
                                             <label class="custom-file-label text-left small text-truncate" id="file_label" for="file_attachment" style="padding: 12px 14px; border-color: var(--border);">
-                                                <i class="fas fa-paperclip mr-1 text-primary"></i> Attach file (Max 5MB)
+                                                <i class="icon-paperclip mr-1 text-primary"></i> Attach file (Max 5MB)
                                             </label>
                                         </div>
                                     </div>
                                     <div class="col-md-5 text-right">
                                         <button type="submit" class="btn btn-primary" style="width: auto; margin: 0; padding: 10px 30px;">
-                                            <i class="fas fa-paper-plane mr-2"></i> Submit Reply
+                                            <i class="icon-paper-plane mr-2"></i> Submit Reply
                                         </button>
                                     </div>
                                 </div>
@@ -539,7 +539,7 @@
 
                     <!-- Right Column: Info & Details Sidebar -->
                     <div>
-                        <h5 class="mb-3 text-dark font-weight-bold"><i class="fas fa-info-circle mr-2 text-primary"></i> Ticket Information</h5>
+                        <h5 class="mb-3 text-dark font-weight-bold"><i class="icon-info-circle mr-2 text-primary"></i> Ticket Information</h5>
                         
                         <div class="portal-card">
                             <div class="portal-card-body">
@@ -583,7 +583,7 @@
                                         <form action="{{ route('service-ticket.close', $ticket->id) }}" method="POST" id="close-ticket-form">
                                             @csrf
                                             <button type="submit" class="btn btn-outline-danger btn-block rounded-pill btn-sm">
-                                                <i class="fas fa-check mr-1"></i> Mark as Resolved / Closed
+                                                <i class="icon-check mr-1"></i> Mark as Resolved / Closed
                                             </button>
                                         </form>
                                     </div>
@@ -606,9 +606,9 @@
         $('#file_attachment').on('change', function() {
             let file = $(this).val().split('\\').pop();
             if (file) {
-                $('#file_label').html('<i class="fas fa-file-alt mr-2 text-success"></i> ' + file);
+                $('#file_label').html('<i class="icon-file-alt mr-2 text-success"></i> ' + file);
             } else {
-                $('#file_label').html('<i class="fas fa-paperclip mr-1 text-primary"></i> Attach file (Max 5MB)');
+                $('#file_label').html('<i class="icon-paperclip mr-1 text-primary"></i> Attach file (Max 5MB)');
             }
         });
 

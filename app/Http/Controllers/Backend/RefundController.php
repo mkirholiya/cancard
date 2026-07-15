@@ -92,7 +92,7 @@ class RefundController extends Controller
                 $action = $r->order
                     ? '<a href="'.route('admin.refund.show', $r->order->id).'"
                           class="btn btn-primary btn-sm waves-effect waves-light">
-                           <i class="mdi mdi-eye mr-1"></i> View
+                           <i class="icon-mdi-eye mr-1"></i> View
                        </a>'
                     : '';
 

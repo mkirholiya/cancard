@@ -210,8 +210,8 @@
                                             </a>
 
                                             <!--<div class="ps-product__actions">
-                                                <div class="ps-product__item" data-toggle="tooltip" data-placement="left" title="Quick view"><a href="#" data-toggle="modal" data-target="#popupQuickview"><i class="fa fa-search"></i></a></div>
-                                                <div class="ps-product__item" data-toggle="tooltip" data-placement="left" title="Add to cart"><a href="#" data-toggle="modal" data-target="#popupAddcart"><i class="fa fa-shopping-basket"></i></a></div>
+                                                <div class="ps-product__item" data-toggle="tooltip" data-placement="left" title="Quick view"><a href="#" data-toggle="modal" data-target="#popupQuickview"><i class="icon-search"></i></a></div>
+                                                <div class="ps-product__item" data-toggle="tooltip" data-placement="left" title="Add to cart"><a href="#" data-toggle="modal" data-target="#popupAddcart"><i class="icon-shopping-basket"></i></a></div>
                                             </div>
                                             <div class="ps-product__badge">
                                                 <div class="ps-badge ps-badge--sold">Sold Out</div>
@@ -304,34 +304,34 @@
                 <div class="ps-weserve">
                     <div class="row">
                         <div class="col-md-4">
-                            <div class="weserveicon"><i aria-hidden="true" class="fas fa-heartbeat"></i></div>
+                            <div class="weserveicon"><i aria-hidden="true" class="icon-heartbeat"></i></div>
                             <div class="weserveheader"><h6 class="ps-weserve-subtitle">Healthcare</h6></div>
                             <div class="weserveinfo">Healthcare organizations rely on Decontamination, Tracking, and Identity solutions offered by Cancard Inc.</div>
                         </div>
                         <div class="col-md-4">
-                            <div class="weserveicon"><i aria-hidden="true" class="fas fa-sitemap"></i></div>
+                            <div class="weserveicon"><i aria-hidden="true" class="icon-sitemap"></i></div>
                             <div class="weserveheader"><h6 class="ps-weserve-subtitle">Corporate</h6></div>
                             <div class="weserveinfo">Cancard Inc. Tracking and Identity solution offers vital tool for the variety of businesses we support.</div>
                         </div>
                         <div class="col-md-4">
-                            <div class="weserveicon"><i aria-hidden="true" class="fas fa-book-open"></i></div>
+                            <div class="weserveicon"><i aria-hidden="true" class="icon-book-open"></i></div>
                             <div class="weserveheader"><h6 class="ps-weserve-subtitle">Education</h6></div>
                             <div class="weserveinfo">Colleges or universities can easily implement identity systems that perform basic Identity management.</div>
                         </div>
                     </div>
                     <div class="row">
                         <div class="col-md-4">
-                            <div class="weserveicon"><i aria-hidden="true" class="fas fa-landmark"></i></div>
+                            <div class="weserveicon"><i aria-hidden="true" class="icon-landmark"></i></div>
                             <div class="weserveheader"><h6 class="ps-weserve-subtitle">Central Issuance</h6></div>
                             <div class="weserveinfo">Cancard Inc. Identity Management offers high definition and edge-to-edge printing technology for Central Issuance</div>
                         </div>
                         <div class="col-md-4">
-                            <div class="weserveicon"><i aria-hidden="true" class="fas fa-stamp"></i></div>
+                            <div class="weserveicon"><i aria-hidden="true" class="icon-stamp"></i></div>
                             <div class="weserveheader"><h6 class="ps-weserve-subtitle">Government</h6></div>
                             <div class="weserveinfo">Government agencies and departments value the quality and security Cancard's identification solutions provide.</div>
                         </div>
                         <div class="col-md-4">
-                            <div class="weserveicon"><i aria-hidden="true" class="fas fa-industry"></i></div>
+                            <div class="weserveicon"><i aria-hidden="true" class="icon-industry"></i></div>
                             <div class="weserveheader"><h6 class="ps-weserve-subtitle">Industrial Goods</h6></div>
                             <div class="weserveinfo">Solving challenging metal marking, tracking and identifying needs for manufacturing and industrial customers.</div>
                         </div>

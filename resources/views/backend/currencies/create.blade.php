@@ -8,7 +8,7 @@
     <div class="page-title-box d-sm-flex align-items-center justify-content-between">
         <h4 class="mb-0 font-size-18">Create Currency</h4>
         <a href="{{ route('admin.currencies.index') }}" class="btn btn-secondary">
-            <i class="mdi mdi-arrow-left"></i> Back
+            <i class="icon-mdi-arrow-left"></i> Back
         </a>
     </div>
 
@@ -129,10 +129,10 @@
                 <div class="row mt-4">
                     <div class="col-md-12">
                         <button type="submit" class="btn btn-primary">
-                            <i class="mdi mdi-content-save"></i> Save Currency
+                            <i class="icon-mdi-content-save"></i> Save Currency
                         </button>
                         <a href="{{ route('admin.currencies.index') }}" class="btn btn-secondary">
-                            <i class="mdi mdi-cancel"></i> Cancel
+                            <i class="icon-mdi-cancel"></i> Cancel
                         </a>
                     </div>
                 </div>

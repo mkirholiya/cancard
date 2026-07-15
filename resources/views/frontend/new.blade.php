@@ -38,7 +38,7 @@
         <p>
           Over the years, our expertise has expanded to include medication management, procedure carts, secure identification, mobile ID solutions, access management software, and metal and plastic embossing systems.
         </p>
-        <a href="{{ route('aboutus') }}" class="btn btn-primary mt-4 rounded-pill">Know more Cancard <i class="fa fa-arrow-right"></i></a>
+        <a href="{{ route('aboutus') }}" class="btn btn-primary mt-4 rounded-pill">Know more Cancard <i class="icon-arrow-right"></i></a>
       </div>
     </div>
   </div>
@@ -217,7 +217,7 @@
           <li>Procedure Carts</li>
           <li>Computer Workstations</li>
         </ul>
-        <a href="{{ route('applicationdetail', 'healthcare') }}" class="btn btn-primary rounded-pill mb-4">See all healthcare products <i class="fa fa-arrow-right"></i></a>
+        <a href="{{ route('applicationdetail', 'healthcare') }}" class="btn btn-primary rounded-pill mb-4">See all healthcare products <i class="icon-arrow-right"></i></a>
       </div>
       <div class="col-lg-6">
         <img src="assets/images/products-healthcare.png" alt="Healthcare Equipment" class="img-fluid rounded-md shadow">
@@ -242,7 +242,7 @@
           <li>Access Management</li>
           <li>Photo ID Cards</li>
         </ul>
-        <a href="{{ route('applicationdetail', 'industrial') }}" class="btn btn-primary rounded-pill">See all industrial products <i class="fa fa-arrow-right"></i></a>
+        <a href="{{ route('applicationdetail', 'industrial') }}" class="btn btn-primary rounded-pill">See all industrial products <i class="icon-arrow-right"></i></a>
       </div>
     </div>
   </div>
@@ -258,7 +258,7 @@
         <h2 class="section-title">Best Selling Products</h2>
       </div>
       <div class="col-md-6 text-right">
-        <button class="btn btn-outline-primary btn-sm mt-4">View All <i class="fa fa-arrow-right"></i></button>
+        <button class="btn btn-outline-primary btn-sm mt-4">View All <i class="icon-arrow-right"></i></button>
       </div>
     </div>
     <div class="row">
@@ -291,7 +291,7 @@
               <img src="{{ $imagePath }}" alt="{{ $imgtitle }}">
             </div>
             <div class="hover-indicator">
-              <i class="fa fa-chevron-right"></i>
+              <i class="icon-chevron-right"></i>
             </div>
           </div>
         @endforeach
@@ -317,7 +317,7 @@
               <h5 id="featured-category" class="featured-category">{{ $featuredCategory->name ?? 'Featured' }}</h5>
               <p id="featured-name" class="featured-name">{{ $featured->productname }}</p>
               <a id="featured-link" href="{{ route('productdetail', $featured->slug) }}" class="btn btn-primary px-4 py-2 mt-3 rounded-pill">
-                View Product <i class="fa fa-arrow-right ml-2"></i>
+                View Product <i class="icon-arrow-right ml-2"></i>
               </a>
             </div>
           </div>
@@ -418,27 +418,27 @@
       <!-- Industrial Tab -->
       <div class="tab-pane fade" id="industrial" role="tabpanel" aria-labelledby="industrial-tab">
         <ul class="solution-list">
-          <li><i class="fas fa-check-circle"></i>Metal Tag and Plate Embossing</li>
-          <li><i class="fas fa-check-circle"></i>Plastic Card Embossers</li>
-          <li><i class="fas fa-check-circle"></i>Label Printer</li>
-          <li><i class="fas fa-check-circle"></i>Identification Card Printers</li>
-          <li><i class="fas fa-check-circle"></i>Id Card Consumables</li>
-          <li><i class="fas fa-check-circle"></i>Prox Cards and Credentials</li>
+          <li><i class="icon-check-circle"></i>Metal Tag and Plate Embossing</li>
+          <li><i class="icon-check-circle"></i>Plastic Card Embossers</li>
+          <li><i class="icon-check-circle"></i>Label Printer</li>
+          <li><i class="icon-check-circle"></i>Identification Card Printers</li>
+          <li><i class="icon-check-circle"></i>Id Card Consumables</li>
+          <li><i class="icon-check-circle"></i>Prox Cards and Credentials</li>
         </ul>
       </div>
 
       <!-- Healthcare Tab -->
       <div class="tab-pane fade" id="healthcare" role="tabpanel" aria-labelledby="healthcare-tab">
         <ul class="solution-list">
-          <li><i class="fas fa-check-circle"></i> AI Powered Population Health Management Solution</li>
-          <li><i class="fas fa-check-circle"></i> Medication Carts</li>
-          <li><i class="fas fa-check-circle"></i> Procedure Carts</li>
-          <li><i class="fas fa-check-circle"></i> Computer Workstation</li>
-          <li><i class="fas fa-check-circle"></i> Identification Card Printers</li>
-          <li><i class="fas fa-check-circle"></i> ID Card Consumables</li>
-          <li><i class="fas fa-check-circle"></i> Prox Cards and Credentials</li>
-          <li><i class="fas fa-check-circle"></i> Patient ID Wristbands</li>
-          <li><i class="fas fa-check-circle"></i> RTLS Technology</li>
+          <li><i class="icon-check-circle"></i> AI Powered Population Health Management Solution</li>
+          <li><i class="icon-check-circle"></i> Medication Carts</li>
+          <li><i class="icon-check-circle"></i> Procedure Carts</li>
+          <li><i class="icon-check-circle"></i> Computer Workstation</li>
+          <li><i class="icon-check-circle"></i> Identification Card Printers</li>
+          <li><i class="icon-check-circle"></i> ID Card Consumables</li>
+          <li><i class="icon-check-circle"></i> Prox Cards and Credentials</li>
+          <li><i class="icon-check-circle"></i> Patient ID Wristbands</li>
+          <li><i class="icon-check-circle"></i> RTLS Technology</li>
         </ul>
       </div>
 
@@ -449,14 +449,14 @@
             <div class="solution-card">
               <h6 class="solution-card-title">Remote Patient Monitoring (RPM)</h6>
               <ul class="solution-list">
-                <li><i class="fas fa-check-circle"></i> Smart Wearables</li>
-                <li><i class="fas fa-check-circle"></i> Smart Glucose Monitors</li>
-                <li><i class="fas fa-check-circle"></i> Smart Blood Pressure Monitors</li>
-                <li><i class="fas fa-check-circle"></i> Smart Thermometers</li>
-                <li><i class="fas fa-check-circle"></i> Pulse Oximeters</li>
-                <li><i class="fas fa-check-circle"></i> ECG/EKG Monitors</li>
-                <li><i class="fas fa-check-circle"></i> Smart Inhalers</li>
-                <li><i class="fas fa-check-circle"></i> Continuous Temperature Monitors</li>
+                <li><i class="icon-check-circle"></i> Smart Wearables</li>
+                <li><i class="icon-check-circle"></i> Smart Glucose Monitors</li>
+                <li><i class="icon-check-circle"></i> Smart Blood Pressure Monitors</li>
+                <li><i class="icon-check-circle"></i> Smart Thermometers</li>
+                <li><i class="icon-check-circle"></i> Pulse Oximeters</li>
+                <li><i class="icon-check-circle"></i> ECG/EKG Monitors</li>
+                <li><i class="icon-check-circle"></i> Smart Inhalers</li>
+                <li><i class="icon-check-circle"></i> Continuous Temperature Monitors</li>
               </ul>
             </div>
           </div>
@@ -464,14 +464,14 @@
             <div class="solution-card">
               <h6 class="solution-card-title">Hospital & Clinical IoT Solutions</h6>
               <ul class="solution-list">
-                <li><i class="fas fa-check-circle"></i> Smart Beds</li>
-                <li><i class="fas fa-check-circle"></i> Asset Tracking Systems</li>
-                <li><i class="fas fa-check-circle"></i> IoT-Connected Ventilators</li>
-                <li><i class="fas fa-check-circle"></i> Infusion Pumps with IoT</li>
-                <li><i class="fas fa-check-circle"></i> Smart Ambulances</li>
-                <li><i class="fas fa-check-circle"></i> IoT Nurse Call Systems</li>
-                <li><i class="fas fa-check-circle"></i> Environmental Monitoring</li>
-                <li><i class="fas fa-check-circle"></i> Medication Dispensing Systems</li>
+                <li><i class="icon-check-circle"></i> Smart Beds</li>
+                <li><i class="icon-check-circle"></i> Asset Tracking Systems</li>
+                <li><i class="icon-check-circle"></i> IoT-Connected Ventilators</li>
+                <li><i class="icon-check-circle"></i> Infusion Pumps with IoT</li>
+                <li><i class="icon-check-circle"></i> Smart Ambulances</li>
+                <li><i class="icon-check-circle"></i> IoT Nurse Call Systems</li>
+                <li><i class="icon-check-circle"></i> Environmental Monitoring</li>
+                <li><i class="icon-check-circle"></i> Medication Dispensing Systems</li>
               </ul>
             </div>
           </div>
@@ -479,16 +479,16 @@
             <div class="solution-card">
               <h6 class="solution-card-title">Elderly & Chronic Care IoT</h6>
               <ul class="solution-list">
-                <li><i class="fas fa-check-circle"></i> Fall Detection Wearables</li>
-                <li><i class="fas fa-check-circle"></i> Smart Hearing Aids</li>
-                <li><i class="fas fa-check-circle"></i> Remote Medication Alerts</li>
-                <li><i class="fas fa-check-circle"></i> IoT Toilets</li>
+                <li><i class="icon-check-circle"></i> Fall Detection Wearables</li>
+                <li><i class="icon-check-circle"></i> Smart Hearing Aids</li>
+                <li><i class="icon-check-circle"></i> Remote Medication Alerts</li>
+                <li><i class="icon-check-circle"></i> IoT Toilets</li>
               </ul>
               <h6 class="solution-card-title mt-4">Behavioral & Mental Health</h6>
               <ul class="solution-list">
-                <li><i class="fas fa-check-circle"></i> Smart Sleep Monitors</li>
-                <li><i class="fas fa-check-circle"></i> Mood & Stress Monitors</li>
-                <li><i class="fas fa-check-circle"></i> VR Meditation Devices</li>
+                <li><i class="icon-check-circle"></i> Smart Sleep Monitors</li>
+                <li><i class="icon-check-circle"></i> Mood & Stress Monitors</li>
+                <li><i class="icon-check-circle"></i> VR Meditation Devices</li>
               </ul>
             </div>
           </div>
@@ -496,9 +496,9 @@
             <div class="solution-card">
               <h6 class="solution-card-title">Medication Management</h6>
               <ul class="solution-list">
-                <li><i class="fas fa-check-circle"></i> Smart Pill Bottles</li>
-                <li><i class="fas fa-check-circle"></i> Automated Pill Dispensers</li>
-                <li><i class="fas fa-check-circle"></i> IoT-Enabled Inhalers</li>
+                <li><i class="icon-check-circle"></i> Smart Pill Bottles</li>
+                <li><i class="icon-check-circle"></i> Automated Pill Dispensers</li>
+                <li><i class="icon-check-circle"></i> IoT-Enabled Inhalers</li>
               </ul>
             </div>
           </div>
@@ -511,8 +511,8 @@
       <!-- SAAS Tab -->
       <div class="tab-pane fade" id="saas" role="tabpanel" aria-labelledby="saas-tab">
           <ul class="solution-list">
-            <li><i class="fas fa-check-circle"></i> Advaa Health</li>
-            <li><i class="fas fa-check-circle"></i> Queue Management System</li>
+            <li><i class="icon-check-circle"></i> Advaa Health</li>
+            <li><i class="icon-check-circle"></i> Queue Management System</li>
           </ul>
       </div>
     </div>
@@ -530,7 +530,7 @@
         <div class="swiper-slide">
           <div class="testimonial-card">
             <div class="testimonial-quote-icon">
-              <i class="fas fa-quote-left"></i>
+              <i class="icon-quote-left"></i>
             </div>
             <p class="testimonial-text">Cancard's medication tracking systems have streamlined our workflow and improved
               patient safety. Their solutions are reliable, easy to use, and perfectly tailored for healthcare
@@ -549,7 +549,7 @@
         <div class="swiper-slide">
           <div class="testimonial-card">
             <div class="testimonial-quote-icon">
-              <i class="fas fa-quote-left"></i>
+              <i class="icon-quote-left"></i>
             </div>
             <p class="testimonial-text">We needed a secure, high-quality ID system for our department. Cancard delivered
               beyond expectations, offering both performance and peace of mind.</p>
@@ -567,7 +567,7 @@
         <div class="swiper-slide">
           <div class="testimonial-card">
             <div class="testimonial-quote-icon">
-              <i class="fas fa-quote-left"></i>
+              <i class="icon-quote-left"></i>
             </div>
             <p class="testimonial-text">Cancard's metal marking and traceability systems have been a game-changer for
               our production line. Their technology is durable, precise, and built for industrial demands.</p>
@@ -585,7 +585,7 @@
         <div class="swiper-slide">
           <div class="testimonial-card">
             <div class="testimonial-quote-icon">
-              <i class="fas fa-quote-left"></i>
+              <i class="icon-quote-left"></i>
             </div>
             <p class="testimonial-text">Implementing Cancard's ID solutions across our campus has been seamless. It
               enhanced security while improving our student and staff identification process.</p>
@@ -602,7 +602,7 @@
         <div class="swiper-slide">
           <div class="testimonial-card">
             <div class="testimonial-quote-icon">
-              <i class="fas fa-quote-left"></i>
+              <i class="icon-quote-left"></i>
             </div>
             <p class="testimonial-text">Cancard's medication tracking systems have streamlined our workflow and improved
               patient safety. Their solutions are reliable, easy to use, and perfectly tailored for healthcare
@@ -637,7 +637,7 @@
       <div class="col-md-6 text-md-right">
         <a href="{{ route('news') }}" class="btn btn-outline-primary btn-sm px-4 mt-3 mt-md-0" aria-label="View all news and events">
           View all
-          <i class="fa fa-arrow-right" aria-hidden="true"></i>
+          <i class="icon-arrow-right" aria-hidden="true"></i>
         </a>
       </div>
     </div>

@@ -23,16 +23,16 @@
     <div class="col-xl-8 col-lg-8">
         <div class="card">
             <div class="card-header bg-light d-flex align-items-center justify-content-between">
-                <h5 class="card-title mb-0"><i class="mdi mdi-forum-outline me-2"></i> Ticket Correspondence</h5>
+                <h5 class="card-title mb-0"><i class="icon-mdi-forum-outline me-2"></i> Ticket Correspondence</h5>
                 <a href="{{ route('admin.service-tickets.index') }}" class="btn btn-sm btn-outline-secondary">
-                    <i class="mdi mdi-arrow-left me-1"></i> Back to List
+                    <i class="icon-mdi-arrow-left me-1"></i> Back to List
                 </a>
             </div>
             
             <div class="card-body">
                 @if(session('success'))
                     <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        <i class="mdi mdi-check-all me-2"></i> {{ session('success') }}
+                        <i class="icon-mdi-check-all me-2"></i> {{ session('success') }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                 @endif
@@ -73,7 +73,7 @@
                                     </div>
                                 @endif
                                 <a href="{{ asset('storage/' . $ticket->file_path) }}" target="_blank" class="btn btn-sm btn-link text-decoration-none">
-                                    <i class="mdi mdi-download me-1"></i> Download {{ $fileName }}
+                                    <i class="icon-mdi-download me-1"></i> Download {{ $fileName }}
                                 </a>
                             </div>
                         @endif
@@ -87,7 +87,7 @@
                         
                         @if($isSystem)
                             <div class="text-center my-3 text-muted small bg-light py-2 rounded-3 border border-dashed">
-                                <i class="mdi mdi-cog-outline me-1"></i> {{ str_replace('===', '', $response->message) }}
+                                <i class="icon-mdi-cog-outline me-1"></i> {{ str_replace('===', '', $response->message) }}
                             </div>
                         @else
                             <div class="mb-3 p-3 border rounded-3 {{ $response->sender_type === 'admin' ? 'bg-soft-primary border-primary border-opacity-25' : 'bg-white' }}" style="{{ $response->sender_type === 'admin' ? 'background-color: #f1f8ff;' : '' }}">
@@ -123,7 +123,7 @@
                                             </div>
                                         @endif
                                         <a href="{{ asset('storage/' . $response->file_path) }}" target="_blank" class="btn btn-sm btn-link text-decoration-none">
-                                            <i class="mdi mdi-download me-1"></i> Download {{ $fileName }}
+                                            <i class="icon-mdi-download me-1"></i> Download {{ $fileName }}
                                         </a>
                                     </div>
                                 @endif
@@ -135,7 +135,7 @@
 
                 <!-- Admin Reply Form -->
                 <div class="border-top pt-4 mt-4">
-                    <h5 class="fw-semibold text-dark mb-3"><i class="mdi mdi-reply me-1 text-primary"></i> Post Response</h5>
+                    <h5 class="fw-semibold text-dark mb-3"><i class="icon-mdi-reply me-1 text-primary"></i> Post Response</h5>
                     <form action="{{ route('admin.service-tickets.reply', $ticket->id) }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         <div class="mb-3">
@@ -148,7 +148,7 @@
                                 <input type="file" name="file_attachment" id="file_attachment" class="form-control" accept="image/*,video/*,application/pdf,application/zip">
                             </div>
                             <div class="col-md-5 text-end pt-3">
-                                <button type="submit" class="btn btn-primary px-4"><i class="mdi mdi-send me-1"></i> Submit Response</button>
+                                <button type="submit" class="btn btn-primary px-4"><i class="icon-mdi-send me-1"></i> Submit Response</button>
                             </div>
                         </div>
                     </form>
@@ -191,7 +191,7 @@
                             <option value="Resolved" {{ $ticket->status === 'Resolved' ? 'selected' : '' }}>Resolved</option>
                             <option value="Closed" {{ $ticket->status === 'Closed' ? 'selected' : '' }}>Closed</option>
                         </select>
-                        <button type="submit" class="btn btn-primary btn-sm w-100"><i class="mdi mdi-update me-1"></i> Save Status</button>
+                        <button type="submit" class="btn btn-primary btn-sm w-100"><i class="icon-mdi-update me-1"></i> Save Status</button>
                     </div>
                 </form>
             </div>

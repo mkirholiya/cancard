@@ -32,7 +32,7 @@
                                 <label>Star Rating</label><br>
                                 <div class="star-rating">
                                     @for($i=1;$i<=5;$i++)
-                                        <i class="mdi mdi-star-outline star" data-rating="{{ $i }}"></i>
+                                        <i class="icon-mdi-star-outline star" data-rating="{{ $i }}"></i>
                                     @endfor
                                 </div>
                             </div>
@@ -79,7 +79,7 @@
         color: #ffc107;
         font-size: 24px;
     }
-    .star-rating .mdi-star {
+    .star-rating .icon-mdi-star {
         color: #ffc107;
     }
 </style>

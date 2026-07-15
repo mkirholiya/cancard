@@ -10,7 +10,7 @@
                 <h4 class="mb-sm-0">Refunds</h4>
                 <div class="page-title-right">
                     <a href="{{ route('adminorders') }}" class="btn btn-light waves-effect waves-light">
-                        <i class="bx bx-cart mr-1"></i> All Orders
+                        <i class="icon-bx-cart mr-1"></i> All Orders
                     </a>
                 </div>
             </div>
@@ -129,12 +129,12 @@
                 responsive: true,
                 language: {
                     paginate: {
-                        previous: "<i class='fa fa-chevron-left'>",
-                        next:     "<i class='fa fa-chevron-right'>"
+                        previous: "<i class='icon-chevron-left'>",
+                        next:     "<i class='icon-chevron-right'>"
                     },
                     emptyTable:     'No refunds found.',
                     zeroRecords:    'No refunds match the selected filters.',
-                    processing:     '<i class="bx bx-loader-alt bx-spin mr-1"></i> Loading…',
+                    processing:     '<i class="icon-bx-loader-alt bx-spin mr-1"></i> Loading…',
                 },
                 drawCallback() {
                     $('.dataTables_paginate > .pagination').addClass('pagination-rounded');

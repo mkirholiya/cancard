@@ -5,7 +5,7 @@
             <div class="modal-header">
                 <h5 class="modal-title" id="editModalLabel">Edit Product Request</h5>
                 <a type="button" class="btn close font-size-18 p-0 m-0" data-bs-dismiss="modal" aria-label="Close" style="height: 22px; line-height: 6px;">
-                    <span aria-hidden="true"><i class="mdi mdi-close"></i></span>
+                    <span aria-hidden="true"><i class="icon-mdi-close"></i></span>
                 </a>
             </div>
             <div class="modal-body">
@@ -23,16 +23,16 @@
                                 <button type="button" class="btn btn-primary" id="search-product">
                                     <span class="search-text">Search Product</span>
                                     <span class="search-loading" style="display:none;">
-                                        <i class="mdi mdi-loading mdi-spin"></i> Searching...
+                                        <i class="icon-mdi-loading mdi-spin"></i> Searching...
                                     </span>
                                 </button>
                                 <div id="google-shopping-links" style="display:none;" class="mt-2">
                                     <small class="text-muted">Search on:</small><br>
                                     <a href="#" id="google-shopping-link" target="_blank" class="btn btn-sm btn-outline-success me-1">
-                                        <i class="mdi mdi-shopping"></i> Google Shopping
+                                        <i class="icon-mdi-shopping"></i> Google Shopping
                                     </a>
                                     <a href="#" id="google-search-link" target="_blank" class="btn btn-sm btn-outline-info">
-                                        <i class="mdi mdi-google"></i> Google Search
+                                        <i class="icon-mdi-google"></i> Google Search
                                     </a>
                                 </div>
                             </div>

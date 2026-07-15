@@ -196,7 +196,7 @@
                 <div class="modal-content">
                   <div class="modal-header">
                     <h5 class="modal-title" id="deepak-modal-label">Deepak Sharma</h5>
-                    <button type="button" class="btn-close btn-close-white px-2 rounded" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <button type="button" class="btn-close btn-close-white px-2 rounded" data-dismiss="modal" aria-label="Close"><i class="icon-times"></i></button>
                   </div>
                   <div class="modal-body overflow-y-auto max-h-50">
                     <p>
@@ -234,7 +234,7 @@
                 <div class="modal-content">
                   <div class="modal-header">
                     <h5 class="modal-title" id="avinash-modal-label">Dr. Avinash Jayswal</h5>
-                    <button type="button" class="btn-close btn-close-white px-2 rounded" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <button type="button" class="btn-close btn-close-white px-2 rounded" data-dismiss="modal" aria-label="Close"><i class="icon-times"></i></button>
                   </div>
                   <div class="modal-body">
                     <p>

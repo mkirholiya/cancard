@@ -24,7 +24,7 @@
 
                 @else
                      <span class="orders">
-                        <i class="fas fa-check-circle" style="color: #103178;"></i>
+                        <i class="icon-check-circle" style="color: #103178;"></i>
                         No order has been made yet.
                     </span>
                @endif

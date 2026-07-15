@@ -15,7 +15,7 @@
                 </div>
                 @can('admin.roles.index')
                     <a href="{{ route('admin.roles.index') }}" class="btn btn-outline-secondary align-self-start">
-                        <i class="fas fa-arrow-left me-2"></i>Back to roles
+                        <i class="icon-arrow-left me-2"></i>Back to roles
                     </a>
                 @endcan
             </div>
@@ -33,7 +33,7 @@
 
             <div class="card rbac-card mb-4">
                 <div class="card-header py-3">
-                    <i class="fas fa-id-badge me-2 text-primary"></i>Role details
+                    <i class="icon-id-badge me-2 text-primary"></i>Role details
                 </div>
                 <div class="card-body p-4">
                     <div class="row g-4">
@@ -69,7 +69,7 @@
             <div class="rbac-sticky-actions d-flex flex-wrap gap-2 justify-content-between align-items-center">
                 <span class="text-muted small">Review your selection above before saving.</span>
                 <button type="submit" class="btn btn-primary btn-lg px-4">
-                    <i class="fas fa-save me-2"></i>Create role
+                    <i class="icon-save me-2"></i>Create role
                 </button>
             </div>
         </form>

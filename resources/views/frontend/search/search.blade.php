@@ -10,26 +10,26 @@
             <div class="row align-items-center">
                 <div class="col-lg-8">
                     <div class="text-white">
-                        <h4 class="mb-1 font-weight-bold text-white"><i class="fas fa-search mr-2 text-warning"></i>Search Results ({{ $products->total() }})</h4>
+                        <h4 class="mb-1 font-weight-bold text-white"><i class="icon-search mr-2 text-warning"></i>Search Results ({{ $products->total() }})</h4>
                         <p class="text-white small mb-2">Products matching your search criteria.</p>
                         <div class="row">
                             <div class="col-6">
                                 <div class="d-flex align-items-center mb-1">
-                                    <i class="fas fa-check-circle mr-2 text-success small"></i>
+                                    <i class="icon-check-circle mr-2 text-success small"></i>
                                     <span class="small">Quality products</span>
                                 </div>
                                 <div class="d-flex align-items-center mb-1">
-                                    <i class="fas fa-check-circle mr-2 text-success small"></i>
+                                    <i class="icon-check-circle mr-2 text-success small"></i>
                                     <span class="small">Expert guidance</span>
                                 </div>
                             </div>
                             <div class="col-6">
                                 <div class="d-flex align-items-center mb-1">
-                                    <i class="fas fa-check-circle mr-2 text-success small"></i>
+                                    <i class="icon-check-circle mr-2 text-success small"></i>
                                     <span class="small">Fast shipping</span>
                                 </div>
                                 <div class="d-flex align-items-center mb-1">
-                                    <i class="fas fa-check-circle mr-2 text-success small"></i>
+                                    <i class="icon-check-circle mr-2 text-success small"></i>
                                     <span class="small">30+ years experience</span>
                                 </div>
                             </div>
@@ -39,14 +39,14 @@
                 <div class="col-lg-4 text-center">
                     <div class="d-flex flex-column align-items-center gap-1">
                         <a href="{{ route('register') }}" class="btn btn-warning btn-sm px-3 mb-3">
-                            <i class="fas fa-user-plus mr-1"></i>Register Now
+                            <i class="icon-user-plus mr-1"></i>Register Now
                         </a>
                         <a href="{{ route('login') }}" class="btn btn-outline-light btn-sm px-3 mb-1">
-                            <i class="fas fa-sign-in-alt mr-1"></i>Login
+                            <i class="icon-sign-in-alt mr-1"></i>Login
                         </a>
 
                         <a href="{{ route('register') }}" class="text-white text-decoration-none small learn-more-link">
-                            Learn More <i class="fas fa-arrow-right ml-1"></i>
+                            Learn More <i class="icon-arrow-right ml-1"></i>
                         </a>
                     </div>
                 </div>
@@ -64,7 +64,7 @@
                         {{-- <div class="d-flex justify-content-between align-items-center mb-4">
                             <div>
                                 <span class="results-count">
-                                    <i class="fa fa-search mr-2"></i>{{ count($products) }} Products Found
+                                    <i class="icon-search mr-2"></i>{{ count($products) }} Products Found
                                 </span>
                             </div>
                         </div> --}}
@@ -108,7 +108,7 @@
                                 <div class="col-md-12">
                                     <div class="text-center py-5">
                                         <div class="mb-4">
-                                            <i class="fas fa-search fa-3x text-muted"></i>
+                                            <i class="icon-search fa-3x text-muted"></i>
                                         </div>
                                         <h5 class="text-muted mb-3">No products found</h5>
                                         <p class="text-muted mb-4">We couldn't find any products matching your search criteria.</p>
@@ -117,30 +117,30 @@
                                                 <div class="card border-0 bg-light px-5 py-4">
                                                     <div class="card-body">
                                                         <h6 class="card-title text-dark mb-3">
-                                                            <i class="fas fa-lightbulb text-warning mr-2"></i>
+                                                            <i class="icon-lightbulb text-warning mr-2"></i>
                                                             Try these suggestions:
                                                         </h6>
                                                         <ul class="list-unstyled text-left text-muted small">
                                                             <li class="mb-2">
-                                                                <i class="fas fa-check-circle text-success mr-2"></i>
+                                                                <i class="icon-check-circle text-success mr-2"></i>
                                                                 Check your spelling and try different keywords
                                                             </li>
                                                             <li class="mb-2">
-                                                                <i class="fas fa-check-circle text-success mr-2"></i>
+                                                                <i class="icon-check-circle text-success mr-2"></i>
                                                                 Use more general terms or fewer keywords
                                                             </li>
                                                             <li class="mb-2">
-                                                                <i class="fas fa-check-circle text-success mr-2"></i>
+                                                                <i class="icon-check-circle text-success mr-2"></i>
                                                                 Browse our product categories instead
                                                             </li>
                                                         </ul>
                                                         <div class="mt-4">
                                                             <a href="{{ route('allproductscategory') }}" class="btn btn-primary rounded-pill">
-                                                                <i class="fas fa-shopping-cart mr-1"></i>
+                                                                <i class="icon-shopping-cart mr-1"></i>
                                                                 Browse All Products
                                                             </a>
                                                             <a href="{{ route('contactus') }}" class="btn btn-outline-secondary rounded-pill ml-2">
-                                                                <i class="fas fa-phone mr-1"></i>
+                                                                <i class="icon-phone mr-1"></i>
                                                                 Contact Support
                                                             </a>
                                                         </div>
@@ -211,12 +211,12 @@
             border-radius: 1rem !important;
         }
 
-        .learn-more-link .fa-arrow-right{
+        .learn-more-link .icon-arrow-right{
             transition: all 0.25s ease;
 
         }
         /* Learn More link hover effect */
-        .learn-more-link:hover .fa-arrow-right {
+        .learn-more-link:hover .icon-arrow-right {
             transform: translateX(3px);
         }
     </style>

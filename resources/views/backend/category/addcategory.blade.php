@@ -176,7 +176,7 @@
 
                                                             <div class="text-center mt-3">
                                                                 <button type="button" class="btn btn-success" onclick="addFaq()">
-                                                                    <i class="fas fa-plus"></i> Add FAQ
+                                                                    <i class="icon-plus"></i> Add FAQ
                                                                 </button>
                                                             </div>
                                                         </div>
@@ -231,7 +231,7 @@ function addFaq() {
                     <div class="mb-3">
                         <label class="form-label">&nbsp;</label><br>
                         <button type="button" class="btn btn-danger btn-sm remove-faq" onclick="removeFaq(this)">
-                            <i class="fas fa-trash"></i>
+                            <i class="icon-trash"></i>
                         </button>
                     </div>
                 </div>

@@ -8,7 +8,7 @@
                 <div class="col-lg-8">
                     <div class="thank-you-icon mb-4">
                         <div class="success-circle mx-auto" style="width: 100px; height: 100px; background: #28a745; border-radius: 50%; display: flex; align-items: center; justify-content: center; animation: scaleIn 0.6s ease-out;">
-                            <i class="fas fa-check text-white" style="font-size: 48px;"></i>
+                            <i class="icon-check text-white" style="font-size: 48px;"></i>
                         </div>
                     </div>
                     <h1 class="text-white mb-3" style="font-size: 3rem; font-weight: 700; animation: fadeInUp 0.8s ease-out;">Order Confirmed!</h1>
@@ -41,11 +41,11 @@
                                     <div class="payment-info">
                                         <p class="mb-0">
                                             @if(isset($order->payment_type) && $order->payment_type == 'Purchase Order')
-                                                <i class="fas fa-file-invoice text-primary mr-2"></i>Purchase Order
+                                                <i class="icon-file-invoice text-primary mr-2"></i>Purchase Order
                                             @elseif($order->payment_id && isset($order->payment) && $order->payment->payment_type == 'Purchase Order')
-                                                <i class="fas fa-file-invoice text-primary mr-2"></i>Purchase Order
+                                                <i class="icon-file-invoice text-primary mr-2"></i>Purchase Order
                                             @else
-                                                <i class="fas fa-credit-card text-primary mr-2"></i>Online Payment
+                                                <i class="icon-credit-card text-primary mr-2"></i>Online Payment
                                             @endif
                                         </p>
                                     </div>
@@ -93,11 +93,11 @@
                         <div class="col-md-6 mb-4">
                             <div class="card h-100 border-0 shadow-sm" style="border-radius: 15px; transition: transform 0.3s ease;">
                                 <div class="card-body p-4 text-center">
-                                    <i class="fas fa-list-alt mb-3" style="font-size: 48px; color: var(--blue-600);"></i>
+                                    <i class="icon-list-alt mb-3" style="font-size: 48px; color: var(--blue-600);"></i>
                                     <h4 class="mb-3" style="color: var(--blue-900);">View Orders</h4>
                                     <p class="text-muted mb-4">Track and manage all your orders in one place</p>
                                     <a href="{{ route('orders') }}" class="btn btn-primary px-4" style="border-radius: 25px; background: var(--blue-600); border: none;">
-                                        My Orders <i class="fas fa-arrow-right ml-2"></i>
+                                        My Orders <i class="icon-arrow-right ml-2"></i>
                                     </a>
                                 </div>
                             </div>
@@ -105,11 +105,11 @@
                         <div class="col-md-6 mb-4">
                             <div class="card h-100 border-0 shadow-sm" style="border-radius: 15px; transition: transform 0.3s ease;">
                                 <div class="card-body p-4 text-center">
-                                    <i class="fas fa-shopping-bag mb-3" style="font-size: 48px; color: var(--blue-600);"></i>
+                                    <i class="icon-shopping-bag mb-3" style="font-size: 48px; color: var(--blue-600);"></i>
                                     <h4 class="mb-3" style="color: var(--blue-900);">Continue Shopping</h4>
                                     <p class="text-muted mb-4">Explore more healthcare & industrial solutions</p>
                                     <a href="{{ route('store') }}" class="btn btn-outline-primary px-4" style="border-radius: 25px; border: 2px solid var(--blue-600); color: var(--blue-600);">
-                                        Shop More <i class="fas fa-shopping-cart ml-2"></i>
+                                        Shop More <i class="icon-shopping-cart ml-2"></i>
                                     </a>
                                 </div>
                             </div>
@@ -119,7 +119,7 @@
                     <!-- Email Confirmation Notice -->
                     <div class="alert alert-info border-0 shadow-sm mt-4" style="border-radius: 15px; background: linear-gradient(135deg, #e3f2fd, #f3e5f5);">
                         <div class="d-flex align-items-center">
-                            <i class="fas fa-envelope text-info mr-3" style="font-size: 24px;"></i>
+                            <i class="icon-envelope text-info mr-3" style="font-size: 24px;"></i>
                             <div>
                                 <h6 class="mb-1">Order Confirmation Email Sent</h6>
                                 <p class="mb-0 text-muted">We've sent a detailed order confirmation to <strong>{{ $order->email ?? 'your email address' }}</strong>. Please check your inbox.</p>
