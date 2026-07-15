@@ -1044,145 +1044,203 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 
   // Initialize Customers Swiper Carousel
-  const customersSwiper = new Swiper('.customers-swiper', {
-    slidesPerView: 2,
-    spaceBetween: 30,
-    loop: true,
-    centeredSlides: true,
-    autoplay: {
-      delay: 2000,
-      disableOnInteraction: false,
-    },
-    speed: 800,
-    breakpoints: {
-      640: {
-        slidesPerView: 3,
+  const customersContainer = document.querySelector('.customers-swiper');
+  if (customersContainer) {
+    const customersSlidesCount = customersContainer.querySelectorAll('.swiper-slide').length;
+    if (customersSlidesCount > 1) {
+      const customersSwiper = new Swiper('.customers-swiper', {
+        slidesPerView: 2,
         spaceBetween: 30,
-      },
-      768: {
-        slidesPerView: 4,
-        spaceBetween: 40,
-      },
-      1024: {
-        slidesPerView: 5,
-        spaceBetween: 50,
-      },
-    },
-  });
+        loop: customersSlidesCount > 5,
+        watchOverflow: true,
+        centeredSlides: customersSlidesCount > 5,
+        autoplay: customersSlidesCount > 5 ? {
+          delay: 2000,
+          disableOnInteraction: false,
+        } : false,
+        speed: 800,
+        breakpoints: {
+          640: {
+            slidesPerView: 3,
+            spaceBetween: 30,
+          },
+          768: {
+            slidesPerView: 4,
+            spaceBetween: 40,
+          },
+          1024: {
+            slidesPerView: 5,
+            spaceBetween: 50,
+          },
+        },
+      });
+    }
+  }
 
   // Initialize Advaa Health Swiper
-  const advaaHealthSwiper = new Swiper('.advaa-health-swiper', {
-    slidesPerView: 1,
-    spaceBetween: 20,
-    loop: true,
-    autoplay: {
-      delay: 3000,
-      disableOnInteraction: false,
-    },
-    speed: 600,
-    navigation: {
-      nextEl: '.advaa-next',
-      prevEl: '.advaa-prev',
-    },
-    breakpoints: {
-      576: {
-        slidesPerView: 2,
-        spaceBetween: 20,
-      },
-      768: {
-        slidesPerView: 3,
-        spaceBetween: 30,
-      },
-      992: {
-        slidesPerView: 4,
-        spaceBetween: 30,
-      },
-    },
-  });
-
-  // Initialize Zuna QMS Swiper
-  const zunaQmsSwiper = new Swiper('.zuna-qms-swiper', {
-    slidesPerView: 1,
-    spaceBetween: 20,
-    loop: true,
-    autoplay: {
-      delay: 3500,
-      disableOnInteraction: false,
-    },
-    speed: 600,
-    navigation: {
-      nextEl: '.zuna-next',
-      prevEl: '.zuna-prev',
-    },
-    breakpoints: {
-      576: {
-        slidesPerView: 2,
-        spaceBetween: 20,
-      },
-      768: {
-        slidesPerView: 3,
-        spaceBetween: 30,
-      },
-      992: {
-        slidesPerView: 4,
-        spaceBetween: 30,
-      },
-    },
-  });
-
-  const hasMultipleHeroSlides = document.querySelectorAll('.home-hero-swiper .swiper-slide').length > 1;
-  const heroSwiper = new Swiper('.home-hero-swiper', {
-    slidesPerView: 1,
-    loop: hasMultipleHeroSlides,
-    speed: 700,
-    autoplay: hasMultipleHeroSlides ? {
-      delay: 5500,
-      disableOnInteraction: false,
-      pauseOnMouseEnter: true,
-    } : false,
-    navigation: hasMultipleHeroSlides ? {
-      nextEl: '.home-hero-next',
-      prevEl: '.home-hero-prev',
-    } : false,
-    pagination: hasMultipleHeroSlides ? {
-      el: '.home-hero-pagination',
-      clickable: true,
-    } : false,
-  });
-
-  // Initialize Clean Reviews Swiper
-  const reviewsCleanSwiper = new Swiper('.reviews-clean-swiper', {
-    slidesPerView: 1,
-    spaceBetween: 30,
-    loop: true,
-    autoplay: {
-      delay: 4500,
-      disableOnInteraction: false,
-    },
-    speed: 600,
-    navigation: {
-      nextEl: '.nav-next-clean',
-      prevEl: '.nav-prev-clean',
-    },
-    pagination: {
-      el: '.reviews-clean-dots',
-      clickable: true,
-    },
-    breakpoints: {
-      640: {
+  const advaaContainer = document.querySelector('.advaa-health-swiper');
+  if (advaaContainer) {
+    const advaaSlidesCount = advaaContainer.querySelectorAll('.swiper-slide').length;
+    if (advaaSlidesCount > 1) {
+      const advaaHealthSwiper = new Swiper('.advaa-health-swiper', {
         slidesPerView: 1,
         spaceBetween: 20,
-      },
-      768: {
-        slidesPerView: 2,
-        spaceBetween: 25,
-      },
-      1024: {
-        slidesPerView: 3,
+        loop: advaaSlidesCount > 4,
+        watchOverflow: true,
+        autoplay: advaaSlidesCount > 4 ? {
+          delay: 3000,
+          disableOnInteraction: false,
+        } : false,
+        speed: 600,
+        navigation: {
+          nextEl: '.advaa-next',
+          prevEl: '.advaa-prev',
+        },
+        breakpoints: {
+          576: {
+            slidesPerView: 2,
+            spaceBetween: 20,
+          },
+          768: {
+            slidesPerView: 3,
+            spaceBetween: 30,
+          },
+          992: {
+            slidesPerView: 4,
+            spaceBetween: 30,
+          },
+        },
+      });
+    } else {
+      const nextEl = document.querySelector('.advaa-next');
+      const prevEl = document.querySelector('.advaa-prev');
+      if (nextEl) nextEl.style.display = 'none';
+      if (prevEl) prevEl.style.display = 'none';
+    }
+  }
+
+  // Initialize Zuna QMS Swiper
+  const zunaContainer = document.querySelector('.zuna-qms-swiper');
+  if (zunaContainer) {
+    const zunaSlidesCount = zunaContainer.querySelectorAll('.swiper-slide').length;
+    if (zunaSlidesCount > 1) {
+      const zunaQmsSwiper = new Swiper('.zuna-qms-swiper', {
+        slidesPerView: 1,
+        spaceBetween: 20,
+        loop: zunaSlidesCount > 4,
+        watchOverflow: true,
+        autoplay: zunaSlidesCount > 4 ? {
+          delay: 3500,
+          disableOnInteraction: false,
+        } : false,
+        speed: 600,
+        navigation: {
+          nextEl: '.zuna-next',
+          prevEl: '.zuna-prev',
+        },
+        breakpoints: {
+          576: {
+            slidesPerView: 2,
+            spaceBetween: 20,
+          },
+          768: {
+            slidesPerView: 3,
+            spaceBetween: 30,
+          },
+          992: {
+            slidesPerView: 4,
+            spaceBetween: 30,
+          },
+        },
+      });
+    } else {
+      const nextEl = document.querySelector('.zuna-next');
+      const prevEl = document.querySelector('.zuna-prev');
+      if (nextEl) nextEl.style.display = 'none';
+      if (prevEl) prevEl.style.display = 'none';
+    }
+  }
+
+  // Initialize Home Hero Swiper
+  const heroContainer = document.querySelector('.home-hero-swiper');
+  if (heroContainer) {
+    const heroSlidesCount = heroContainer.querySelectorAll('.swiper-slide').length;
+    if (heroSlidesCount > 1) {
+      const heroSwiper = new Swiper('.home-hero-swiper', {
+        slidesPerView: 1,
+        loop: true,
+        speed: 700,
+        autoplay: {
+          delay: 5500,
+          disableOnInteraction: false,
+          pauseOnMouseEnter: true,
+        },
+        navigation: {
+          nextEl: '.home-hero-next',
+          prevEl: '.home-hero-prev',
+        },
+        pagination: {
+          el: '.home-hero-pagination',
+          clickable: true,
+        },
+      });
+    } else {
+      const nextEl = document.querySelector('.home-hero-next');
+      const prevEl = document.querySelector('.home-hero-prev');
+      const pagEl = document.querySelector('.home-hero-pagination');
+      if (nextEl) nextEl.style.display = 'none';
+      if (prevEl) prevEl.style.display = 'none';
+      if (pagEl) pagEl.style.display = 'none';
+    }
+  }
+
+  // Initialize Clean Reviews Swiper
+  const reviewsCleanContainer = document.querySelector('.reviews-clean-swiper');
+  if (reviewsCleanContainer) {
+    const reviewsCleanSlidesCount = reviewsCleanContainer.querySelectorAll('.swiper-slide').length;
+    if (reviewsCleanSlidesCount > 1) {
+      const reviewsCleanSwiper = new Swiper('.reviews-clean-swiper', {
+        slidesPerView: 1,
         spaceBetween: 30,
-      },
-    },
-  });
+        loop: reviewsCleanSlidesCount > 3,
+        watchOverflow: true,
+        autoplay: reviewsCleanSlidesCount > 3 ? {
+          delay: 4500,
+          disableOnInteraction: false,
+        } : false,
+        speed: 600,
+        navigation: {
+          nextEl: '.nav-next-clean',
+          prevEl: '.nav-prev-clean',
+        },
+        pagination: {
+          el: '.reviews-clean-dots',
+          clickable: true,
+        },
+        breakpoints: {
+          640: {
+            slidesPerView: 1,
+            spaceBetween: 20,
+          },
+          768: {
+            slidesPerView: 2,
+            spaceBetween: 25,
+          },
+          1024: {
+            slidesPerView: 3,
+            spaceBetween: 30,
+          },
+        },
+      });
+    } else {
+      const nextEl = document.querySelector('.nav-next-clean');
+      const prevEl = document.querySelector('.nav-prev-clean');
+      const pagEl = document.querySelector('.reviews-clean-dots');
+      if (nextEl) nextEl.style.display = 'none';
+      if (prevEl) prevEl.style.display = 'none';
+      if (pagEl) pagEl.style.display = 'none';
+    }
+  }
 });
 </script>
 

@@ -97,7 +97,7 @@
 
 
     <!-- Preload critical fonts to break the request chain and improve loading speed -->
-    <link rel="preload" href="{{ asset('assets/icomoon/fonts/icomoon.woff?o1qsdj') }}" as="font" type="font/woff" crossorigin>
+    <link rel="preload" href="{{ asset('assets/icomoon/fonts/icomoon.woff?ulj8of') }}" as="font" type="font/woff" crossorigin>
 
     <link href="{{ asset('assets/css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/icomoon/style.css') }}" rel="stylesheet">

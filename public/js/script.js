@@ -161,39 +161,53 @@ $(document).ready(function () {
   $('<style>').prop('type', 'text/css').html("\n      .back-to-top {\n        position: fixed;\n        bottom: 30px;\n        right: 30px;\n        width: 50px;\n        height: 50px;\n        background: var(--primary-color);\n        color: white;\n        border: none;\n        border-radius: 50%;\n        cursor: pointer;\n        opacity: 0;\n        visibility: hidden;\n        transition: all 0.3s ease;\n        z-index: 1000;\n        box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);\n      }\n\n      .back-to-top.show {\n        opacity: 1;\n        visibility: visible;\n      }\n\n      .back-to-top:hover {\n        background: var(--secondary-color);\n        transform: translateY(-2px);\n        box-shadow: 0 6px 16px rgba(0, 102, 204, 0.4);\n      }\n\n      @media (max-width: 768px) {\n        .back-to-top {\n          bottom: 20px;\n          right: 20px;\n          width: 45px;\n          height: 45px;\n        }\n      }\n    ").appendTo('head'); // Initialize Swiper for Testimonials
 
   if (typeof Swiper !== 'undefined') {
-    var testimonialsSwiper = new Swiper('.testimonials-swiper', {
-      slidesPerView: 1,
-      spaceBetween: 30,
-      loop: true,
-      autoplay: {
-        delay: 5000,
-        disableOnInteraction: false,
-        pauseOnMouseEnter: true
-      },
-      pagination: {
-        el: '.swiper-paginationx',
-        clickable: true,
-        dynamicBullets: true
-      },
-      navigation: {
-        nextEl: '.swiper-button-next',
-        prevEl: '.swiper-button-prev'
-      },
-      breakpoints: {
-        640: {
-          slidesPerView: 2,
-          spaceBetween: 20
-        },
-        768: {
-          slidesPerView: 3,
-          spaceBetween: 30
-        },
-        1024: {
-          slidesPerView: 4,
-          spaceBetween: 30
-        }
+    var testimonialsContainer = document.querySelector('.testimonials-swiper');
+    if (testimonialsContainer) {
+      var testimonialsSlidesCount = testimonialsContainer.querySelectorAll('.swiper-slide').length;
+      if (testimonialsSlidesCount > 1) {
+        var testimonialsSwiper = new Swiper('.testimonials-swiper', {
+          slidesPerView: 1,
+          spaceBetween: 30,
+          loop: testimonialsSlidesCount > 4,
+          watchOverflow: true,
+          autoplay: testimonialsSlidesCount > 4 ? {
+            delay: 5000,
+            disableOnInteraction: false,
+            pauseOnMouseEnter: true
+          } : false,
+          pagination: {
+            el: '.swiper-paginationx',
+            clickable: true,
+            dynamicBullets: true
+          },
+          navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev'
+          },
+          breakpoints: {
+            640: {
+              slidesPerView: 2,
+              spaceBetween: 20
+            },
+            768: {
+              slidesPerView: 3,
+              spaceBetween: 30
+            },
+            1024: {
+              slidesPerView: 4,
+              spaceBetween: 30
+            }
+          }
+        });
+      } else {
+        var nextEl = testimonialsContainer.querySelector('.swiper-button-next') || document.querySelector('.swiper-button-next');
+        var prevEl = testimonialsContainer.querySelector('.swiper-button-prev') || document.querySelector('.swiper-button-prev');
+        var pagEl = testimonialsContainer.querySelector('.swiper-paginationx') || document.querySelector('.swiper-paginationx') || testimonialsContainer.querySelector('.swiper-pagination') || document.querySelector('.swiper-pagination');
+        if (nextEl) nextEl.style.display = 'none';
+        if (prevEl) prevEl.style.display = 'none';
+        if (pagEl) pagEl.style.display = 'none';
       }
-    });
+    }
   }
 
   function openDrawer() {

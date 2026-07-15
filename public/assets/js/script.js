@@ -273,39 +273,53 @@ $(document).ready(function () {
 
     // Initialize Swiper for Testimonials
     if (typeof Swiper !== 'undefined') {
-        const testimonialsSwiper = new Swiper('.testimonials-swiper', {
-            slidesPerView: 1,
-            spaceBetween: 30,
-            loop: true,
-            autoplay: {
-                delay: 5000,
-                disableOnInteraction: false,
-                pauseOnMouseEnter: true,
-            },
-            pagination: {
-                el: '.swiper-paginationx',
-                clickable: true,
-                dynamicBullets: true,
-            },
-            navigation: {
-                nextEl: '.swiper-button-next',
-                prevEl: '.swiper-button-prev',
-            },
-            breakpoints: {
-                640: {
-                    slidesPerView: 2,
-                    spaceBetween: 20,
-                },
-                768: {
-                    slidesPerView: 3,
+        const testimonialsContainer = document.querySelector('.testimonials-swiper');
+        if (testimonialsContainer) {
+            const testimonialsSlidesCount = testimonialsContainer.querySelectorAll('.swiper-slide').length;
+            if (testimonialsSlidesCount > 1) {
+                const testimonialsSwiper = new Swiper('.testimonials-swiper', {
+                    slidesPerView: 1,
                     spaceBetween: 30,
-                },
-                1024: {
-                    slidesPerView: 4,
-                    spaceBetween: 30,
-                },
-            },
-        });
+                    loop: testimonialsSlidesCount > 4,
+                    watchOverflow: true,
+                    autoplay: testimonialsSlidesCount > 4 ? {
+                        delay: 5000,
+                        disableOnInteraction: false,
+                        pauseOnMouseEnter: true,
+                    } : false,
+                    pagination: {
+                        el: '.swiper-paginationx',
+                        clickable: true,
+                        dynamicBullets: true,
+                    },
+                    navigation: {
+                        nextEl: '.swiper-button-next',
+                        prevEl: '.swiper-button-prev',
+                    },
+                    breakpoints: {
+                        640: {
+                            slidesPerView: 2,
+                            spaceBetween: 20,
+                        },
+                        768: {
+                            slidesPerView: 3,
+                            spaceBetween: 30,
+                        },
+                        1024: {
+                            slidesPerView: 4,
+                            spaceBetween: 30,
+                        },
+                    },
+                });
+            } else {
+                const nextEl = testimonialsContainer.querySelector('.swiper-button-next') || document.querySelector('.swiper-button-next');
+                const prevEl = testimonialsContainer.querySelector('.swiper-button-prev') || document.querySelector('.swiper-button-prev');
+                const pagEl = testimonialsContainer.querySelector('.swiper-paginationx') || document.querySelector('.swiper-paginationx') || testimonialsContainer.querySelector('.swiper-pagination') || document.querySelector('.swiper-pagination');
+                if (nextEl) nextEl.style.display = 'none';
+                if (prevEl) prevEl.style.display = 'none';
+                if (pagEl) pagEl.style.display = 'none';
+            }
+        }
     }
     function openDrawer() {
         $('#mobileDrawer').addClass('open');

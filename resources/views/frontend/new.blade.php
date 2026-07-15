@@ -826,31 +826,38 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 
   // Initialize Customers Swiper Carousel
-  const customersSwiper = new Swiper('.customers-swiper', {
-    slidesPerView: 2,
-    spaceBetween: 30,
-    loop: true,
-    centeredSlides: true,
-    autoplay: {
-      delay: 2000,
-      disableOnInteraction: false,
-    },
-    speed: 800,
-    breakpoints: {
-      640: {
-        slidesPerView: 3,
+  const customersContainer = document.querySelector('.customers-swiper');
+  if (customersContainer) {
+    const customersSlidesCount = customersContainer.querySelectorAll('.swiper-slide').length;
+    if (customersSlidesCount > 1) {
+      const customersSwiper = new Swiper('.customers-swiper', {
+        slidesPerView: 2,
         spaceBetween: 30,
-      },
-      768: {
-        slidesPerView: 4,
-        spaceBetween: 40,
-      },
-      1024: {
-        slidesPerView: 5,
-        spaceBetween: 50,
-      },
-    },
-  });
+        loop: customersSlidesCount > 5,
+        watchOverflow: true,
+        centeredSlides: customersSlidesCount > 5,
+        autoplay: customersSlidesCount > 5 ? {
+          delay: 2000,
+          disableOnInteraction: false,
+        } : false,
+        speed: 800,
+        breakpoints: {
+          640: {
+            slidesPerView: 3,
+            spaceBetween: 30,
+          },
+          768: {
+            slidesPerView: 4,
+            spaceBetween: 40,
+          },
+          1024: {
+            slidesPerView: 5,
+            spaceBetween: 50,
+          },
+        },
+      });
+    }
+  }
 });
 </script>
 
