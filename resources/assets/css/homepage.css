@@ -1,4 +1,3 @@
-
 /* Hero Section */
 .hero-section {
   color: white;
@@ -90,20 +89,23 @@
   font-weight: 600;
   min-width: 186px;
   font-size: 14px;
-  border:solid 0.13em #ffffff;
+  border: solid 0.13em #ffffff;
 }
 
-.hero-buttons .hero-btn--white::after, .hero-buttons .hero-btn--blue::after {
-    content: "";
-    position: absolute;
-    width: 35px;
-    height: 35px;
-    right: 4px;
-    top: 3px;
+.hero-buttons .hero-btn--white::after,
+.hero-buttons .hero-btn--blue::after {
+  content: "";
+  position: absolute;
+  width: 35px;
+  height: 35px;
+  right: 4px;
+  top: 3px;
 }
+
 .hero-buttons .hero-btn--white::after {
   background: url(/assets/images/icons/arrow-right-white.svg) no-repeat center / cover;
 }
+
 .hero-buttons .hero-btn--blue::after {
   background: url(/assets/images/icons/arrow-right-blue.svg) no-repeat center / contain;
 }
@@ -247,14 +249,14 @@
 }
 
 .our-businesses-section .card-icon span {
-    filter: drop-shadow(0 2px 8px rgba(0, 102, 204, 0.2));
-    display: inline-block;
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    padding: 9px;
-    background: white;
-    font-size: 20px;
+  filter: drop-shadow(0 2px 8px rgba(0, 102, 204, 0.2));
+  display: inline-block;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  padding: 9px;
+  background: white;
+  font-size: 20px;
 }
 
 .our-businesses-section .card-title {
@@ -311,6 +313,7 @@
     opacity: 0;
     transform: translateY(30px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -362,15 +365,6 @@
   padding: 0.5rem 0;
   position: relative;
   padding-left: 2rem;
-}
-
-.product-features li::before {
-  content: '\f058';
-  font-family: "Font Awesome 6 Free";
-  font-weight: 900;
-  position: absolute;
-  left: 0;
-  color: var(--blue-600);
 }
 
 /* Enhanced Products List */
@@ -613,6 +607,7 @@
     opacity: 0;
     transform: scale(0.95);
   }
+
   to {
     opacity: 1;
     transform: scale(1);
@@ -625,6 +620,7 @@
 
 /* Responsive adjustments */
 @media (max-width: 991.98px) {
+
   .products-section .col-md-5,
   .products-section .col-md-7 {
     padding-right: 15px;
@@ -1470,14 +1466,14 @@
 }
 
 .homeinquirybtn {
-    text-align: right;
-    position: fixed;
-    right: -50px;
-    top: 50%;
-    z-index: 10;
-    transform: translateY(-50%) rotate(-90deg);
+  text-align: right;
+  position: fixed;
+  right: -50px;
+  top: 50%;
+  z-index: 10;
+  transform: translateY(-50%) rotate(-90deg);
 }
 
 .homeinquirybtn .btn-secondary {
-    background-color: #C12126;
+  background-color: #C12126;
 }

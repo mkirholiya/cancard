@@ -340,12 +340,12 @@
         <p>Cancard is a market-leading provider of a broad portfolio of innovative products, including medication and procedure carts, patient wrist bands, patient ID systems, healthcare label printers, and many more.</p>
         <!-- two columns grid -->
         <ul class="product-features grid-2 mb-4">
-          <li>Digital Health - Telemedicine</li>
-          <li>Medication Management</li>
-          <li>Patient IDs</li>
-          <li>Wrist Bands</li>
-          <li>Procedure Carts</li>
-          <li>Computer Workstations</li>
+          <li> <i class="icon-check-circle"></i> Digital Health - Telemedicine</li>
+          <li> <i class="icon-check-circle"></i> Medication Management</li>
+          <li> <i class="icon-check-circle"></i> Patient IDs</li>
+          <li> <i class="icon-check-circle"></i> Wrist Bands</li>
+          <li> <i class="icon-check-circle"></i> Procedure Carts</li>
+          <li> <i class="icon-check-circle"></i> Computer Workstations</li>
         </ul>
         <a href="{{ route('applicationdetail', 'healthcare') }}" class="btn btn-primary rounded-pill mb-4">See all healthcare products <i class="icon-arrow-right"></i></a>
       </div>
@@ -373,12 +373,12 @@
         <h2 id="industrial-heading" class="section-title font-weight-bold">Industrial Products</h2>
         <p>Cancard is a leading provider of metal marking, identification, and traceability systems used in heavy industrial, steel construction, and manufacturing applications. We offer a complete portfolio of metal tag embossers, laser marking printers, and metal tags to meet every unique need of our customers. </p>
         <ul class="product-features grid-2 mb-4">
-          <li>Metal Tag Embossers</li>
-          <li>Laser Marking</li>
-          <li>Label Printers</li>
-          <li>Metal Tags</li>
-          <li>Access Management</li>
-          <li>Photo ID Cards</li>
+          <li> <i class="icon-check-circle"></i> Metal Tag Embossers</li>
+          <li> <i class="icon-check-circle"></i> Laser Marking</li>
+          <li> <i class="icon-check-circle"></i> Label Printers</li>
+          <li> <i class="icon-check-circle"></i> Metal Tags</li>
+          <li> <i class="icon-check-circle"></i> Access Management</li>
+          <li> <i class="icon-check-circle"></i> Photo ID Cards</li>
         </ul>
         <a href="{{ route('applicationdetail', 'industrial') }}" class="btn btn-primary rounded-pill">See all industrial products <i class="icon-arrow-right"></i></a>
       </div>

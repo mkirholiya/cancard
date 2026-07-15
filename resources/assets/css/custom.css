@@ -2127,3 +2127,40 @@ button[data-lang].locale.active {
   transform: translateY(-2px);
   text-decoration: none;
 }
+
+
+/* FontAwesome Stack CSS for Icomoon icons */
+.fa-stack {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2em;
+  height: 2em;
+  vertical-align: middle;
+}
+
+.fa-stack-1x,
+.fa-stack-2x {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fa-stack-1x {
+  line-height: inherit;
+  height: 100%;
+}
+
+.fa-stack-2x {
+  font-size: 2em;
+  height: 100%;
+}
+
+.fa-inverse {
+  color: #fff;
+}
