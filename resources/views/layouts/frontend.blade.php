@@ -274,12 +274,6 @@
 
                 <ul class="list-unstyled mb-4">
 
-                    <li class="mb-2">
-                        <a href="{{ route('ruralhealth') }}" class="d-flex justify-content-between align-items-center py-2 font-weight-medium">
-                            Rural Health
-                        </a>
-                    </li>
-
                     {{-- Products Menu --}}
                     <li class="mb-2 has-submenu">
                         <a href="{{ route('allproductscategory') }}"
@@ -365,6 +359,12 @@
                         </li>
                     @endforeach
 
+                    <li class="mb-2">
+                        <a href="{{ route('ruralhealth') }}" class="d-flex justify-content-between align-items-center py-2 font-weight-medium">
+                            Rural Health
+                        </a>
+                    </li>
+                    
                     {{-- Static Menus --}}
                     <li class="mb-2">
                         <a href="{{ route('servicesupport') }}" class="d-flex justify-content-between align-items-center py-2 font-weight-medium">
@@ -856,11 +856,6 @@
             <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
                 <ul class="navbar-nav">
 
-
-                    <li class="nav-item">
-                        <a class="nav-link {{ Request::routeIs('ruralhealth') ? 'menuactive' : '' }}" href="{{ route('ruralhealth') }}">Rural Health</a>
-                    </li>
-
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle {{ Request::routeIs('categorydetail') ? 'menuactive' : '' }}" href="{{ route('allproductscategory') }}">
                             Products
@@ -939,6 +934,10 @@
                             </div>
                         </li>
                     @endforeach
+
+                    <li class="nav-item">
+                        <a class="nav-link {{ Request::routeIs('ruralhealth') ? 'menuactive' : '' }}" href="{{ route('ruralhealth') }}">Rural Health</a>
+                    </li>
 
                     <li class="nav-item">
                         <a class="nav-link {{ Request::routeIs('servicesupport') ? 'menuactive' : '' }}" href="{{ route('servicesupport') }}">Support</a>
