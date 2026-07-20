@@ -29,7 +29,8 @@ class TicketRequest extends FormRequest
             'product_name_other' => 'required_if:product_name,Other|nullable|string|max:255',
             'serial_number' => 'required|string|max:255',
             'description' => 'required|string|max:1200',
-            'file_attachment' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp,mp4,mov,avi,pdf,zip,doc,docx|max:5120',
+            'file_attachment' => 'nullable|array',
+            'file_attachment.*' => 'nullable',
         ];
     }
 
@@ -47,9 +48,10 @@ class TicketRequest extends FormRequest
             'product_name_other.max' => 'Other product details may not exceed 255 characters',
             'serial_number.required' => 'Please enter serial number / part number',
             'description.required' => 'Please describe the issue',
-            'file_attachment.file' => 'Attachment must be a valid file',
-            'file_attachment.mimes' => 'Attachment must be an image, video, PDF, zip or office document',
-            'file_attachment.max' => 'Attachment may not be greater than 5MB',
+            'file_attachment.array' => 'Attachments must be uploaded as an array',
+            'file_attachment.*.file' => 'Each attachment must be a valid file',
+            'file_attachment.*.mimes' => 'Each attachment must be an image, video, PDF, zip or office document',
+            'file_attachment.*.max' => 'Each attachment may not be greater than 5MB',
         ];
     }
 }

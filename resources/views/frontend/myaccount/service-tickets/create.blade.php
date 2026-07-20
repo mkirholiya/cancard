@@ -2,7 +2,37 @@
 
 @push('styles')
 <link href="{{ asset('backend/assets/libs/select2/css/select2.min.css') }}" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/dropzone.min.css" />
 <style>
+    .dropzone.dz-clickable {
+        border: 2px dashed var(--accent);
+        border-radius: 12px;
+        background-color: #f8fafc;
+        padding: 24px 16px;
+        transition: var(--transition);
+    }
+    .dropzone.dz-clickable:hover {
+        border-color: var(--primary);
+        background-color: #eff6ff;
+    }
+    .dropzone .dz-message {
+        margin: 1em 0;
+    }
+    .dropzone .dz-preview .dz-image {
+        border-radius: 8px;
+    }
+    .dropzone .dz-preview .dz-remove {
+        color: var(--danger);
+        font-weight: 600;
+        font-size: 0.82rem;
+        margin-top: 6px;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    .dropzone .dz-preview .dz-remove:hover {
+        text-decoration: underline;
+        color: #dc2626;
+    }
     :root {
         --primary: #0f2e5a;
         --primary-light: #1e4d8c;
@@ -129,49 +159,103 @@
         box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
     }
     
-    .custom-file {
-        position: relative;
-        display: inline-block;
-        width: 100%;
-        height: auto;
-        margin-bottom: 0;
-    }
-    
-    .custom-file-input {
-        position: relative;
-        z-index: 2;
-        width: 100%;
-        height: auto;
-        margin: 0;
-        opacity: 0;
-        cursor: pointer;
-    }
-    
-    .custom-file-label {
-        position: absolute;
-        top: 0;
-        right: 0;
-        left: 0;
-        z-index: 1;
-        height: auto;
-        padding: 12px;
-        line-height: 1.5;
-        color: var(--text-muted);
-        background-color: #ffffff;
+    .file-dropzone-container {
         border: 2px dashed var(--border);
-        border-radius: 8px;
-        transition: var(--transition);
+        border-radius: 10px;
+        background-color: #f8fafc;
+        padding: 24px 16px;
         text-align: center;
-        font-weight: 500;
+        transition: var(--transition);
         cursor: pointer;
+        position: relative;
     }
-    
-    .custom-file-label::after {
-        display: none;
-    }
-    
-    .custom-file-input:focus ~ .custom-file-label {
+    .file-dropzone-container:hover, .file-dropzone-container.dragover {
         border-color: var(--accent);
+        background-color: #eff6ff;
+    }
+    .file-dropzone-icon {
+        font-size: 2.2rem;
+        color: var(--accent);
+        margin-bottom: 6px;
+    }
+    .file-dropzone-text {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--text-main);
+    }
+    .file-dropzone-hint {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+    .file-list-staging {
+        margin-top: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .file-staging-item {
+        display: flex;
+        align-items: center;
+        padding: 8px 12px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        transition: var(--transition);
+    }
+    .file-staging-item:hover {
+        border-color: #cbd5e1;
+        background-color: #f8fafc;
+    }
+    .file-staging-thumb {
+        width: 40px;
+        height: 40px;
+        border-radius: 6px;
+        overflow: hidden;
+        margin-right: 12px;
+        background: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: var(--text-muted);
+        flex-shrink: 0;
+    }
+    .file-staging-info {
+        flex-grow: 1;
+        min-width: 0;
+        padding-right: 10px;
+        text-align: left;
+    }
+    .file-staging-name {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--text-main);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .file-staging-size {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+    .file-staging-remove {
+        background: #fee2e2;
+        color: var(--danger);
+        border: none;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: var(--transition);
+        flex-shrink: 0;
+    }
+    .file-staging-remove:hover {
+        background: var(--danger);
+        color: #ffffff;
     }
     
     .required-star {
@@ -285,16 +369,25 @@
                                 </div>
 
                                 <div class="col-12 mb-4">
-                                    <label>Supporting Files (Images or Videos)</label>
-                                    <div class="custom-file">
-                                        <input type="file" name="file_attachment" id="file_attachment" class="custom-file-input @error('file_attachment') is-invalid @enderror" accept="image/*,video/*,application/pdf,application/zip">
-                                        <label class="custom-file-label" id="file_label" for="file_attachment">
-                                            <i class="icon-cloud-upload-alt mr-2 text-primary"></i> Choose image, video, PDF or zip (Max 5MB)
-                                        </label>
-                                        @error('file_attachment')
-                                            <div class="invalid-feedback d-block">{{ $message }}</div>
-                                        @enderror
+                                    <div class="d-flex align-items-center mb-2">
+                                        <label class="font-weight-600 mb-0 mr-3">Supporting Files (Optional)</label>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" id="btn_toggle_dropzone" style="border-radius: 20px; padding: 4px 14px; font-size: 0.85rem;">
+                                            <i class="icon-paperclip mr-1 text-primary"></i> Attach File(s)
+                                        </button>
                                     </div>
+                                    
+                                    <div id="dropzone_wrapper" style="display: none;" class="mt-2">
+                                        <div class="dropzone dz-clickable" id="ticketDropzone">
+                                            <div class="dz-message d-flex flex-column align-items-center">
+                                                <i class="icon-cloud-upload-alt text-primary mb-2" style="font-size: 2.2rem;"></i>
+                                                <span class="font-weight-bold text-dark h6 mb-1">Drag & drop files here or click to browse</span>
+                                                <span class="text-muted small">Images, Videos, PDF, ZIP (Max 5MB each)</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @error('file_attachment')
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                                    @enderror
                                 </div>
 
                                 <!-- Action Button -->
@@ -369,15 +462,73 @@
             }
         });
 
-        // Update file name in input label
-        $('#file_attachment').on('change', function() {
-            let file = $(this).val().split('\\').pop();
-            if (file) {
-                $('#file_label').html('<i class="icon-file-alt mr-2 text-success"></i> ' + file);
-            } else {
-                $('#file_label').html('<i class="icon-cloud-upload-alt mr-2 text-primary"></i> Choose image, video, PDF or zip (Max 5MB)');
-            }
+    });
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/dropzone.min.js"></script>
+<script>
+    Dropzone.autoDiscover = false;
+
+    $(document).ready(function() {
+        $('#btn_toggle_dropzone').on('click', function(e) {
+            e.preventDefault();
+            $('#dropzone_wrapper').slideToggle(200);
         });
+
+        if ($('#ticketDropzone').length) {
+            const ticketDropzone = new Dropzone("#ticketDropzone", {
+                url: "{{ route('service-ticket.upload-attachment') }}",
+                headers: {
+                    'X-CSRF-TOKEN': "{{ csrf_token() }}"
+                },
+                paramName: "file",
+                maxFilesize: 5, // MB
+                acceptedFiles: "image/*,image/svg+xml,.svg,video/*,application/pdf,application/zip,.doc,.docx",
+                addRemoveLinks: true,
+                dictRemoveFile: "Remove file",
+                init: function() {
+                    this.on("addedfile", function(file) {
+                        $('#dropzone_wrapper').show();
+                    });
+
+                    this.on("success", function(file, response) {
+                        if (response && response.file_path) {
+                            file.uploadedPath = response.file_path;
+                            const hiddenInput = $('<input>', {
+                                type: 'hidden',
+                                name: 'file_attachment[]',
+                                value: response.file_path,
+                                id: 'dz_input_' + file.upload.uuid
+                            });
+                            $('#ticket-form').append(hiddenInput);
+                        }
+                    });
+
+                    this.on("removedfile", function(file) {
+                        if (file.upload && file.upload.uuid) {
+                            $('#dz_input_' + file.upload.uuid).remove();
+                        }
+                    });
+
+                    this.on("error", function(file, errorMessage) {
+                        let msg = "Error uploading file";
+                        if (typeof errorMessage === "string") {
+                            msg = errorMessage;
+                        } else if (errorMessage && errorMessage.errors) {
+                            msg = Object.values(errorMessage.errors).flat().join("\n");
+                        } else if (errorMessage && errorMessage.message) {
+                            msg = errorMessage.message;
+                        }
+                        
+                        if (file.previewElement) {
+                            const errorNode = file.previewElement.querySelector("[data-dz-errormessage]");
+                            if (errorNode) {
+                                errorNode.textContent = msg;
+                            }
+                        }
+                    });
+                }
+            });
+        }
     });
 </script>
 <script src="{{ asset('vendor/jsvalidation/js/jsvalidation.js') }}"></script>

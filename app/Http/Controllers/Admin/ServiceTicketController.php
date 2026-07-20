@@ -59,12 +59,22 @@ class ServiceTicketController extends Controller
 
         $request->validate([
             'message' => 'required|string',
-            'file_attachment' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp,mp4,mov,avi,pdf,zip,doc,docx|max:5120',
+            'file_attachment' => 'nullable|array',
+            'file_attachment.*' => 'nullable',
         ]);
 
-        $filePath = null;
-        if ($request->hasFile('file_attachment')) {
-            $filePath = $request->file('file_attachment')->store('uploads/service_tickets', 'public');
+        $filePaths = [];
+        if ($request->has('file_attachment') || $request->hasFile('file_attachment')) {
+            $attachments = $request->file_attachment;
+            if (is_array($attachments)) {
+                foreach ($attachments as $item) {
+                    if ($item instanceof \Illuminate\Http\UploadedFile) {
+                        $filePaths[] = $item->store('uploads/service_tickets', 'public');
+                    } elseif (is_string($item) && !empty($item)) {
+                        $filePaths[] = $item;
+                    }
+                }
+            }
         }
 
         $response = ServiceTicketResponse::create([
@@ -73,7 +83,7 @@ class ServiceTicketController extends Controller
             'sender_id' => $admin->id,
             'sender_name' => $admin->name,
             'message' => $request->message,
-            'file_path' => $filePath,
+            'file_path' => !empty($filePaths) ? $filePaths : null,
         ]);
 
         // Automatically change status to Pending Customer when admin replies
@@ -124,5 +134,22 @@ class ServiceTicketController extends Controller
         ]);
 
         return back()->with('success', 'Ticket status updated to ' . $request->status . '.');
+    }
+
+    /**
+     * AJAX handler for Admin Dropzone file uploads.
+     */
+    public function uploadAttachment(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:jpeg,png,jpg,gif,webp,svg,mp4,mov,avi,pdf,zip,doc,docx|max:5120',
+        ]);
+
+        $filePath = $request->file('file')->store('uploads/service_tickets', 'public');
+
+        return response()->json([
+            'status' => 'success',
+            'file_path' => $filePath,
+        ]);
     }
 }

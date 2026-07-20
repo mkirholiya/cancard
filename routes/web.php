@@ -205,6 +205,7 @@ Route::middleware(['auth:sanctum,web', 'verified'])->group(function () {
     Route::get('/service-ticket/{id}', [App\Http\Controllers\ServicePortal\TicketController::class, 'show'])->name('service-ticket.show');
     Route::post('/service-ticket/{id}/reply', [App\Http\Controllers\ServicePortal\TicketController::class, 'reply'])->name('service-ticket.reply');
     Route::post('/service-ticket/{id}/close', [App\Http\Controllers\ServicePortal\TicketController::class, 'close'])->name('service-ticket.close');
+    Route::post('/service-ticket/upload-attachment', [App\Http\Controllers\ServicePortal\TicketController::class, 'uploadAttachment'])->name('service-ticket.upload-attachment');
     Route::get('/service-ticket-products/search', [App\Http\Controllers\ServicePortal\TicketController::class, 'searchProducts'])->name('service-ticket.products.search');
 });
 

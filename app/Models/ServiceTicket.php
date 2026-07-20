@@ -48,4 +48,37 @@ class ServiceTicket extends Model
     {
         return $this->hasMany(ServiceTicketResponse::class, 'service_ticket_id')->orderBy('created_at', 'asc');
     }
+
+    /**
+     * Get the file path attribute.
+     * Decodes the JSON string to an array. Handles legacy string paths for backward compatibility.
+     *
+     * @param string|null $value
+     * @return array
+     */
+    public function getFilePathAttribute($value)
+    {
+        if (empty($value)) {
+            return [];
+        }
+
+        $decoded = json_decode($value, true);
+        if (is_array($decoded)) {
+            return $decoded;
+        }
+
+        return [$value];
+    }
+
+    /**
+     * Set the file path attribute.
+     * JSON encodes the array before saving to database.
+     *
+     * @param array|string|null $value
+     * @return void
+     */
+    public function setFilePathAttribute($value)
+    {
+        $this->attributes['file_path'] = is_array($value) ? json_encode($value) : $value;
+    }
 }

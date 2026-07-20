@@ -1,7 +1,37 @@
 @extends('layouts.frontend')
 
 @push('styles')
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/dropzone.min.css" />
 <style>
+    .dropzone.dz-clickable {
+        border: 2px dashed var(--accent);
+        border-radius: 10px;
+        background-color: #f8fafc;
+        padding: 20px 14px;
+        transition: var(--transition);
+    }
+    .dropzone.dz-clickable:hover {
+        border-color: var(--primary);
+        background-color: #eff6ff;
+    }
+    .dropzone .dz-message {
+        margin: 0.8em 0;
+    }
+    .dropzone .dz-preview .dz-image {
+        border-radius: 6px;
+    }
+    .dropzone .dz-preview .dz-remove {
+        color: var(--danger);
+        font-weight: 600;
+        font-size: 0.78rem;
+        margin-top: 4px;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    .dropzone .dz-preview .dz-remove:hover {
+        text-decoration: underline;
+        color: #dc2626;
+    }
     :root {
         --primary: #0f2e5a;
         --primary-light: #1e4d8c;
@@ -252,41 +282,103 @@
         padding: 24px;
     }
 
-    .custom-file {
-        position: relative;
-        display: inline-block;
-        width: 100%;
-        height: auto;
-        margin-bottom: 0;
-    }
-    
-    .custom-file-input {
-        position: relative;
-        z-index: 2;
-        width: 100%;
-        height: auto;
-        margin: 0;
-        opacity: 0;
-        cursor: pointer;
-    }
-    
-    .custom-file-label {
-        position: absolute;
-        top: 0;
-        right: 0;
-        left: 0;
-        z-index: 1;
-        height: auto;
-        padding: 12px;
-        line-height: 1.5;
-        color: var(--text-muted);
-        background-color: #ffffff;
+    .file-dropzone-container {
         border: 2px dashed var(--border);
-        border-radius: 8px;
-        transition: var(--transition);
+        border-radius: 10px;
+        background-color: #f8fafc;
+        padding: 16px 14px;
         text-align: center;
-        font-weight: 500;
+        transition: var(--transition);
         cursor: pointer;
+        position: relative;
+    }
+    .file-dropzone-container:hover, .file-dropzone-container.dragover {
+        border-color: var(--accent);
+        background-color: #eff6ff;
+    }
+    .file-dropzone-icon {
+        font-size: 1.5rem;
+        color: var(--accent);
+        margin-bottom: 2px;
+    }
+    .file-dropzone-text {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-main);
+    }
+    .file-dropzone-hint {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+    .file-list-staging {
+        margin-top: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .file-staging-item {
+        display: flex;
+        align-items: center;
+        padding: 6px 10px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+        transition: var(--transition);
+    }
+    .file-staging-item:hover {
+        border-color: #cbd5e1;
+        background-color: #f8fafc;
+    }
+    .file-staging-thumb {
+        width: 34px;
+        height: 34px;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-right: 10px;
+        background: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        color: var(--text-muted);
+        flex-shrink: 0;
+    }
+    .file-staging-info {
+        flex-grow: 1;
+        min-width: 0;
+        padding-right: 8px;
+        text-align: left;
+    }
+    .file-staging-name {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--text-main);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .file-staging-size {
+        font-size: 0.7rem;
+        color: var(--text-muted);
+    }
+    .file-staging-remove {
+        background: #fee2e2;
+        color: var(--danger);
+        border: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: var(--transition);
+        flex-shrink: 0;
+    }
+    .file-staging-remove:hover {
+        background: var(--danger);
+        color: #ffffff;
     }
 
     /* Status Badges */
@@ -412,31 +504,33 @@
                                         {!! nl2br(e($ticket->description)) !!}
                                         
                                         <!-- Initial Attachment -->
-                                        @if($ticket->file_path)
-                                            @php
-                                                $ext = strtolower(pathinfo($ticket->file_path, PATHINFO_EXTENSION));
-                                                $isImg = in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif']);
-                                                $isVid = in_array($ext, ['mp4', 'mov', 'avi', 'webm']);
-                                                $fileName = basename($ticket->file_path);
-                                            @endphp
-                                            <div class="attachment-box mt-3">
-                                                @if($isImg)
-                                                    <div class="media-preview-container">
-                                                        <img src="{{ asset('storage/' . $ticket->file_path) }}" alt="Attachment Preview">
-                                                    </div>
-                                                @elseif($isVid)
-                                                    <div class="media-preview-container">
-                                                        <video controls preload="metadata">
-                                                            <source src="{{ asset('storage/' . $ticket->file_path) }}" type="video/{{ $ext === 'mov' ? 'mp4' : $ext }}">
-                                                        </video>
-                                                    </div>
-                                                @endif
-                                                <a href="{{ asset('storage/' . $ticket->file_path) }}" target="_blank" class="attachment-preview">
-                                                    <i class="icon {{ $isImg ? 'icon-image text-info' : ($isVid ? 'icon-video text-warning' : 'icon-file-alt text-secondary') }}"></i>
-                                                    <span>Download {{ $fileName }}</span>
-                                                    <i class="icon-download ml-auto text-muted"></i>
-                                                </a>
-                                            </div>
+                                        @if(!empty($ticket->file_path))
+                                            @foreach($ticket->file_path as $filePath)
+                                                @php
+                                                    $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+                                                    $isImg = in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif']);
+                                                    $isVid = in_array($ext, ['mp4', 'mov', 'avi', 'webm']);
+                                                    $fileName = basename($filePath);
+                                                @endphp
+                                                <div class="attachment-box mt-3 mr-2">
+                                                    @if($isImg)
+                                                        <div class="media-preview-container">
+                                                            <img src="{{ asset('storage/' . $filePath) }}" alt="Attachment Preview">
+                                                        </div>
+                                                    @elseif($isVid)
+                                                        <div class="media-preview-container">
+                                                            <video controls preload="metadata">
+                                                                <source src="{{ asset('storage/' . $filePath) }}" type="video/{{ $ext === 'mov' ? 'mp4' : $ext }}">
+                                                            </video>
+                                                        </div>
+                                                    @endif
+                                                    <a href="{{ asset('storage/' . $filePath) }}" target="_blank" class="attachment-preview">
+                                                        <i class="icon {{ $isImg ? 'icon-image text-info' : ($isVid ? 'icon-video text-warning' : 'icon-file-alt text-secondary') }}"></i>
+                                                        <span>Download {{ $fileName }}</span>
+                                                        <i class="icon-download ml-auto text-muted"></i>
+                                                    </a>
+                                                </div>
+                                            @endforeach
                                         @endif
                                     </div>
                                 </div>
@@ -470,31 +564,33 @@
                                                 {!! nl2br(e($response->message)) !!}
 
                                                 <!-- Reply Attachment -->
-                                                @if($response->file_path)
-                                                    @php
-                                                        $ext = strtolower(pathinfo($response->file_path, PATHINFO_EXTENSION));
-                                                        $isImg = in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif']);
-                                                        $isVid = in_array($ext, ['mp4', 'mov', 'avi', 'webm']);
-                                                        $fileName = basename($response->file_path);
-                                                    @endphp
-                                                    <div class="attachment-box mt-3">
-                                                        @if($isImg)
-                                                            <div class="media-preview-container">
-                                                                <img src="{{ asset('storage/' . $response->file_path) }}" alt="Attachment Preview">
-                                                            </div>
-                                                        @elseif($isVid)
-                                                            <div class="media-preview-container">
-                                                                <video controls preload="metadata">
-                                                                    <source src="{{ asset('storage/' . $response->file_path) }}" type="video/{{ $ext === 'mov' ? 'mp4' : $ext }}">
-                                                                </video>
-                                                            </div>
-                                                        @endif
-                                                        <a href="{{ asset('storage/' . $response->file_path) }}" target="_blank" class="attachment-preview">
-                                                            <i class="icon {{ $isImg ? 'icon-image text-info' : ($isVid ? 'icon-video text-warning' : 'icon-file-alt text-secondary') }}"></i>
-                                                            <span>Download {{ $fileName }}</span>
-                                                            <i class="icon-download ml-auto text-muted"></i>
-                                                        </a>
-                                                    </div>
+                                                @if(!empty($response->file_path))
+                                                    @foreach($response->file_path as $filePath)
+                                                        @php
+                                                            $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+                                                            $isImg = in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif']);
+                                                            $isVid = in_array($ext, ['mp4', 'mov', 'avi', 'webm']);
+                                                            $fileName = basename($filePath);
+                                                        @endphp
+                                                        <div class="attachment-box mt-3 mr-2">
+                                                            @if($isImg)
+                                                                <div class="media-preview-container">
+                                                                    <img src="{{ asset('storage/' . $filePath) }}" alt="Attachment Preview">
+                                                                </div>
+                                                            @elseif($isVid)
+                                                                <div class="media-preview-container">
+                                                                    <video controls preload="metadata">
+                                                                        <source src="{{ asset('storage/' . $filePath) }}" type="video/{{ $ext === 'mov' ? 'mp4' : $ext }}">
+                                                                    </video>
+                                                                </div>
+                                                            @endif
+                                                            <a href="{{ asset('storage/' . $filePath) }}" target="_blank" class="attachment-preview">
+                                                                <i class="icon {{ $isImg ? 'icon-image text-info' : ($isVid ? 'icon-video text-warning' : 'icon-file-alt text-secondary') }}"></i>
+                                                                <span>Download {{ $fileName }}</span>
+                                                                <i class="icon-download ml-auto text-muted"></i>
+                                                            </a>
+                                                        </div>
+                                                    @endforeach
                                                 @endif
                                             </div>
                                         @endif
@@ -518,19 +614,21 @@
                                     <textarea name="message" class="form-control" rows="4" placeholder="Write your message here..." required></textarea>
                                 </div>
                                 
-                                <div class="row align-items-center">
-                                    <div class="col-md-7 mb-3 mb-md-0">
-                                        <div class="custom-file" style="max-width: 320px;">
-                                            <input type="file" name="file_attachment" id="file_attachment" class="custom-file-input" accept="image/*,video/*,application/pdf,application/zip">
-                                            <label class="custom-file-label text-left small text-truncate" id="file_label" for="file_attachment" style="padding: 12px 14px; border-color: var(--border);">
-                                                <i class="icon-paperclip mr-1 text-primary"></i> Attach file (Max 5MB)
-                                            </label>
+                                <div class="d-flex align-items-center justify-content-between mb-3">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary font-weight-600" id="btn_toggle_reply_dropzone" style="border-radius: 20px; padding: 4px 14px; font-size: 0.85rem;">
+                                        <i class="icon-paperclip mr-1 text-primary"></i> Attach File(s)
+                                    </button>
+                                    <button type="submit" class="btn btn-primary" style="width: auto; margin: 0; padding: 10px 30px;">
+                                        <i class="icon-paper-plane mr-2"></i> Submit Reply
+                                    </button>
+                                </div>
+
+                                <div id="reply_dropzone_wrapper" class="mb-3" style="display: none;">
+                                    <div class="dropzone dz-clickable" id="replyDropzone">
+                                        <div class="dz-message d-flex flex-column align-items-center">
+                                            <i class="icon-cloud-upload-alt text-primary mb-1" style="font-size: 1.8rem;"></i>
+                                            <span class="font-weight-bold text-dark small">Drag & drop attachments or click to browse</span>
                                         </div>
-                                    </div>
-                                    <div class="col-md-5 text-right">
-                                        <button type="submit" class="btn btn-primary" style="width: auto; margin: 0; padding: 10px 30px;">
-                                            <i class="icon-paper-plane mr-2"></i> Submit Reply
-                                        </button>
                                     </div>
                                 </div>
                             </form>
@@ -600,17 +698,71 @@
 @endsection
 
 @push('scripts')
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/dropzone.min.js"></script>
 <script>
+    Dropzone.autoDiscover = false;
+
     $(document).ready(function() {
-        // Update file name in input label
-        $('#file_attachment').on('change', function() {
-            let file = $(this).val().split('\\').pop();
-            if (file) {
-                $('#file_label').html('<i class="icon-file-alt mr-2 text-success"></i> ' + file);
-            } else {
-                $('#file_label').html('<i class="icon-paperclip mr-1 text-primary"></i> Attach file (Max 5MB)');
-            }
+        $('#btn_toggle_reply_dropzone').on('click', function(e) {
+            e.preventDefault();
+            $('#reply_dropzone_wrapper').slideToggle(200);
         });
+
+        if ($('#replyDropzone').length) {
+            const replyDropzone = new Dropzone("#replyDropzone", {
+                url: "{{ route('service-ticket.upload-attachment') }}",
+                headers: {
+                    'X-CSRF-TOKEN': "{{ csrf_token() }}"
+                },
+                paramName: "file",
+                maxFilesize: 5, // MB
+                acceptedFiles: "image/*,image/svg+xml,.svg,video/*,application/pdf,application/zip,.doc,.docx",
+                addRemoveLinks: true,
+                dictRemoveFile: "Remove file",
+                init: function() {
+                    this.on("addedfile", function(file) {
+                        $('#reply_dropzone_wrapper').show();
+                    });
+
+                    this.on("success", function(file, response) {
+                        if (response && response.file_path) {
+                            file.uploadedPath = response.file_path;
+                            const hiddenInput = $('<input>', {
+                                type: 'hidden',
+                                name: 'file_attachment[]',
+                                value: response.file_path,
+                                id: 'reply_dz_input_' + file.upload.uuid
+                            });
+                            $('#replyDropzone').closest('form').append(hiddenInput);
+                        }
+                    });
+
+                    this.on("removedfile", function(file) {
+                        if (file.upload && file.upload.uuid) {
+                            $('#reply_dz_input_' + file.upload.uuid).remove();
+                        }
+                    });
+
+                    this.on("error", function(file, errorMessage) {
+                        let msg = "Error uploading file";
+                        if (typeof errorMessage === "string") {
+                            msg = errorMessage;
+                        } else if (errorMessage && errorMessage.errors) {
+                            msg = Object.values(errorMessage.errors).flat().join("\n");
+                        } else if (errorMessage && errorMessage.message) {
+                            msg = errorMessage.message;
+                        }
+                        
+                        if (file.previewElement) {
+                            const errorNode = file.previewElement.querySelector("[data-dz-errormessage]");
+                            if (errorNode) {
+                                errorNode.textContent = msg;
+                            }
+                        }
+                    });
+                }
+            });
+        }
 
         // Close ticket sweetalert confirmation if Swal is defined
         $('#close-ticket-form').on('submit', function(e) {

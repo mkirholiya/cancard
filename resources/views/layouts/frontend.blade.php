@@ -757,10 +757,10 @@
 
                         <!-- Email Section -->
                         <div class="d-flex flex-column header-contact-email-list">
-                            <a href="mailto:sales@cancard.com" class="text-decoration-none header-contact-email-link">
+                            <a href="mailto:sales@cancard.com" class="text-decoration-none header-contact-email-link notranslate">
                                 sales@cancard.com
                             </a>
-                            <a href="mailto:service@cancard.com" class="text-decoration-none header-contact-email-link">
+                            <a href="mailto:service@cancard.com" class="text-decoration-none header-contact-email-link notranslate">
                                 service@cancard.com
                             </a>
                         </div>
@@ -1057,10 +1057,10 @@
                                     </div>
                                     <div class="col-md-7">
                                         <div>
-                                            <a href="mailto:service@cancard.com" class="help-label"><i class="icon-envelope"></i>&nbsp;&nbsp; service@cancard.com</a>
+                                            <a href="mailto:service@cancard.com" class="help-label notranslate"><i class="icon-envelope"></i>&nbsp; service@cancard.com</a>
                                         </div>
                                         <div>
-                                            <a href="mailto:sales@cancard.com" class="help-label"><i class="icon-envelope"></i>&nbsp;&nbsp; sales@cancard.com</a>
+                                            <a href="mailto:sales@cancard.com" class="help-label notranslate"><i class="icon-envelope"></i>&nbsp; sales@cancard.com</a>
                                         </div>
                                     </div>
                                 </div>

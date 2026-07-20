@@ -208,6 +208,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->group(function (
         Route::get('/{id}', [App\Http\Controllers\Admin\ServiceTicketController::class, 'show'])->name('show');
         Route::post('/{id}/reply', [App\Http\Controllers\Admin\ServiceTicketController::class, 'reply'])->name('reply');
         Route::post('/{id}/status', [App\Http\Controllers\Admin\ServiceTicketController::class, 'updateStatus'])->name('status');
+        Route::post('/upload-attachment', [App\Http\Controllers\Admin\ServiceTicketController::class, 'uploadAttachment'])->name('upload-attachment');
     });
 });
 

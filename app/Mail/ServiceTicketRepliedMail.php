@@ -45,7 +45,12 @@ class ServiceTicketRepliedMail extends Mailable
         $mail = $this->subject($subject)->markdown('emails.service-reply-notification');
 
         if (!empty($this->ticketResponse->file_path)) {
-            $mail->attach(storage_path('app/public/' . $this->ticketResponse->file_path));
+            foreach ($this->ticketResponse->file_path as $path) {
+                $fullPath = storage_path('app/public/' . $path);
+                if (file_exists($fullPath)) {
+                    $mail->attach($fullPath);
+                }
+            }
         }
 
         return $mail;

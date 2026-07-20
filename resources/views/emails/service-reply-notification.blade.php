@@ -12,8 +12,8 @@ A new reply has been posted on the support ticket **{{ $ticket->ticket_number }}
 
 ---
 
-@if($ticketResponse->file_path)
-*An attachment is included with this reply.*
+@if(!empty($ticketResponse->file_path))
+*Attachments are included with this reply.*
 @endif
 
 @if($isToAdmin)
