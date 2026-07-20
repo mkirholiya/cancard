@@ -8,6 +8,7 @@ use App\Http\Requests\Frontend\BlogContactFormRequest;
 use App\Http\Requests\Frontend\StoreProductSearchRequest;
 use App\Http\Requests\Frontend\RuralHealthDemoRequest;
 use App\Http\Requests\ServiceSupportRequest;
+use App\Support\RedirectMap;
 use App\Models\Admin;
 use App\Models\News;
 use App\Models\Category;
@@ -98,10 +99,48 @@ class IndexController extends Controller
 
 
     public function sitemap(){
-        $xmlcategories = DB::table('categories')->where('status',1)->get();
-        $xmlmainappresults = DB::table('applications')->where('status',1)->get();
-        $xmlproducts = DB::table('products')->where('status',1)->get();
-        return response()->view('frontend.pages.sitemap',compact('xmlcategories','xmlmainappresults','xmlproducts'))->header('Content-Type', 'text/xml');
+        $redirectedCategorySlugs = RedirectMap::getRedirectedCategorySlugs();
+        $redirectedProductSlugs = RedirectMap::getRedirectedProductSlugs();
+
+        $excludedMetalCategorySlugs = [
+            '3003-mill-finished-aluminum',
+            '304-stainless-steel-dull-finish',
+            'anodized-5005-aluminum',
+            'tin-plated-steel',
+        ];
+
+        $excludedMetalCategoryIds = DB::table('categories')
+            ->whereIn('slug', $excludedMetalCategorySlugs)
+            ->pluck('id')
+            ->toArray();
+
+        $excludedCatIdBindings = array_merge(
+            array_map('intval', $excludedMetalCategoryIds),
+            array_map('strval', $excludedMetalCategoryIds)
+        );
+
+        $xmlcategories = DB::table('categories')
+            ->where('status', 1)
+            ->whereNotIn('slug', $redirectedCategorySlugs)
+            ->get();
+
+        $xmlmainappresults = DB::table('applications')->where('status', 1)->get();
+
+        $productQuery = DB::table('products')
+            ->where('status', 1)
+            ->whereNotIn('slug', $redirectedProductSlugs);
+
+        if (!empty($excludedCatIdBindings)) {
+            $productQuery->whereNotIn('catids', $excludedCatIdBindings);
+        }
+
+        $xmlproducts = $productQuery->get();
+        $xmlblogs = DB::table('news')->where('status', 1)->get();
+        $xmlblogcategories = DB::table('blog_categories')->whereIn('status', [1, '1', 'Active'])->get();
+
+        return response()
+            ->view('frontend.pages.sitemap', compact('xmlcategories', 'xmlmainappresults', 'xmlproducts', 'xmlblogs', 'xmlblogcategories'))
+            ->header('Content-Type', 'text/xml');
     }
     public function getparenttopcategory($id)
     {

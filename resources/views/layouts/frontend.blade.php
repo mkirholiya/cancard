@@ -956,7 +956,7 @@
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 18px; height: 18px; margin-right: 4px;">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2Z" />
                             </svg>
-                            My Quote (<span id="myquotecount" class="myquotecount">0</span>)
+                            My Quote <span class="notranslate">(<span id="myquotecount" class="myquotecount">0</span>)</span>
                         </a>
                     </li>
                     {{-- AI Product Request — re-enable nav + @include('frontend.partials.request_product') + search_product button when ready
