@@ -42,10 +42,6 @@
         <priority>0.50</priority>
     </url>
     <url>
-        <loc>{{ url('/healthcaredemo') }}</loc>
-        <priority>0.70</priority>
-    </url>
-    <url>
         <loc>{{ url('/rural-healthcare-transformation-program') }}</loc>
         <priority>0.70</priority>
     </url>
