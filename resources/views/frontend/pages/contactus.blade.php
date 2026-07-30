@@ -206,9 +206,6 @@ $(document).ready(function() {
             },
             success: function(response) {
                 if (response.success) {
-                    if (response.data && response.data.token) {
-                        $('#otp').val(response.data.token);
-                    }
                     otpSent = true;
                     startOTPTimer();
 

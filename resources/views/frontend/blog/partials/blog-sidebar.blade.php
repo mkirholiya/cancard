@@ -80,14 +80,35 @@
                         @enderror
                     </div>
                     <div class="form-group mb-3">
-                        <input type="email" class="form-control rounded-md @error('email') is-invalid @enderror"
-                               placeholder="Your email*" id="blog_email" name="email"
-                               value="{{ old('email') }}" required>
+                        <div class="input-group">
+                            <input type="email" class="form-control rounded-md @error('email') is-invalid @enderror"
+                                   placeholder="Your email*" id="blog_email" name="email"
+                                   value="{{ old('email') }}" required>
+                            <div class="input-group-append">
+                                <button class="btn btn-info btn-sm" type="button" id="blog-send-otp-btn">
+                                    <span id="blog-otp-btn-text">Send OTP</span>
+                                    <span id="blog-otp-timer" class="d-none"></span>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-muted small mb-1" style="font-size: 11px;">OTP will be sent to your email.</p>
                         @error('email')
                         <span class="text-danger small">
                             <strong>{{ $message }}</strong>
                         </span>
                         @enderror
+                    </div>
+                    <div class="form-group mb-3">
+                        <div class="input-group">
+                            <input id="blog_otp" class="form-control rounded-md @error('otp') is-invalid @enderror"
+                                   type="text" name="otp" placeholder="Enter 4-digit OTP*"
+                                   maxlength="4" pattern="\d{4}" required>
+                        </div>
+                        <span id="blog-otp-error" class="text-danger small">
+                            @error('otp')
+                                <strong>{{ $message }}</strong>
+                            @enderror
+                        </span>
                     </div>
                     <div class="form-group mb-3">
                         <input class="form-control rounded-md @error('phoneno') is-invalid @enderror"
@@ -110,6 +131,7 @@
                         @enderror
                     </div>
                     
+                    @if (!in_array(request()->getHost(), ['localhost', '127.0.0.1'], true))
                     <div class="form-group mb-3 d-flex justify-content-center">
                         <div class="g-recaptcha" data-sitekey="{{ env('RECAPTCHA_SITE_KEY') }}"></div>
                     </div>
@@ -120,6 +142,7 @@
                         </span>
                     </div>
                     @enderror
+                    @endif
 
                     <div class="form-group mb-0">
                         <button type="submit" class="btn btn-primary rounded-md btn-block btn-submit mb-2" id="blog-submit-btn">Submit</button>
@@ -173,10 +196,107 @@ $(function () {
         document.body.removeChild(ta);
     }
 });
+
+$(document).ready(function() {
+    let blogOtpTimer;
+    let blogTimeLeft = 60;
+
+    $('#blog-send-otp-btn').click(function() {
+        const email = $('#blog_email').val().trim();
+
+        if (!email) {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({ icon: 'error', title: 'Error', text: 'Please enter your email address first.' });
+            } else {
+                alert('Please enter your email address first.');
+            }
+            return;
+        }
+
+        const $btn = $(this);
+        const $btnText = $('#blog-otp-btn-text');
+        const $otpTimer = $('#blog-otp-timer');
+
+        $btn.prop('disabled', true);
+        $btnText.text('Sending...');
+
+        $.ajax({
+            url: '{{ route("send.otp") }}',
+            type: 'POST',
+            data: {
+                _token: '{{ csrf_token() }}',
+                email: email
+            },
+            success: function(response) {
+                if (response.success) {
+                    startBlogOtpTimer();
+
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'OTP Sent!',
+                            text: 'A 4-digit OTP has been sent to your email. Please check your inbox.',
+                            confirmButtonColor: '#3085d6',
+                            confirmButtonText: 'OK'
+                        });
+                    } else if (typeof toastr !== 'undefined') {
+                        toastr.success('OTP sent to your email!');
+                    } else {
+                        alert('OTP sent to your email!');
+                    }
+                } else {
+                    showBlogOtpError(response.message || 'Failed to send OTP. Please try again.');
+                    resetBlogOtpButton();
+                }
+            },
+            error: function(xhr) {
+                const errorMsg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Failed to send OTP. Please try again.';
+                showBlogOtpError(errorMsg);
+                resetBlogOtpButton();
+            }
+        });
+
+        function startBlogOtpTimer() {
+            clearInterval(blogOtpTimer);
+            blogTimeLeft = 60;
+            $btn.prop('disabled', true);
+            $btnText.addClass('d-none');
+            $otpTimer.removeClass('d-none').text(blogTimeLeft + 's');
+
+            blogOtpTimer = setInterval(function() {
+                blogTimeLeft--;
+                if (blogTimeLeft <= 0) {
+                    clearInterval(blogOtpTimer);
+                    resetBlogOtpButton('Resend OTP');
+                } else {
+                    $otpTimer.text(blogTimeLeft + 's');
+                }
+            }, 1000);
+        }
+
+        function resetBlogOtpButton(btnText) {
+            btnText = btnText || 'Send OTP';
+            clearInterval(blogOtpTimer);
+            $btn.prop('disabled', false);
+            $btnText.removeClass('d-none').text(btnText);
+            $otpTimer.addClass('d-none');
+        }
+
+        function showBlogOtpError(msg) {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({ icon: 'error', title: 'Error', text: msg, confirmButtonColor: '#3085d6' });
+            } else {
+                alert(msg);
+            }
+        }
+    });
+});
 </script>
 @endpush
 
 @push('scripts')
+@if (!in_array(request()->getHost(), ['localhost', '127.0.0.1'], true))
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+@endif
 {!! JsValidator::formRequest('App\Http\Requests\Frontend\BlogContactFormRequest', '#blog-contact-form') !!}
 @endpush

@@ -24,11 +24,7 @@ class ContactController extends Controller
     {
         try {
             $response = $this->otpService->sendOTP($request, $type);
-            $data = [];
-            if (config('app.env') === 'local' || config('app.debug')) {
-                $data['token'] = $response['token'] ?? null;
-            }
-            return $this->successResponse($response['message'] ?? 'OTP sent successfully!', $data);
+            return $this->successResponse($response['message'] ?? 'OTP sent successfully!');
         } catch (\Exception $ex) {
             return $this->errorResponse($ex->getMessage(), 400);
         }

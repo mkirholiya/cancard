@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'mailinator.com',
+    'yopmail.com',
+    '10minutemail.com',
+    'tempmail.org',
+    'guerrillamail.com',
+    'maildrop.cc',
+    'throwaway.email',
+    'temp-mail.org',
+    'mailnesia.com',
+    'mailcatch.com',
+    'dispostable.com',
+    'mailnull.com',
+    'spamgourmet.com',
+    'trashmail.com',
+    'tempmailaddress.com',
+    'yopmail.fr',
+    'coolmail.com',
+    'mailinator.net',
+    'mailinator.org',
+    'mailinator.info',
+    'yopmail.net',
+    'yopmail.org',
+    'jetable.org',
+    'spambog.com',
+];

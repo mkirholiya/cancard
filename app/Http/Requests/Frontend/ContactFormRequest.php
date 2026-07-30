@@ -25,7 +25,7 @@ class ContactFormRequest extends FormRequest
     {
         $rules = [
             'fullname'  => ['required', 'string', 'min:3', 'max:255'],
-            'email'     => ['required', 'email'],
+            'email'     => ['required', 'email', 'not_disposable'],
             'phoneno'   => ['required', 'string', 'min:8', 'max:20'],
             'message'   => ['required', 'string', 'max:2000'],
             'otp'       => ['required', 'digits:4'],

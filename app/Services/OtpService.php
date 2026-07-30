@@ -38,9 +38,20 @@ class OtpService
             throw new \Exception("Please provide " . ($type == 'mobile' ? 'phone number' : 'email') . ".");
         }
 
-        if ($type === 'email' && $request->input('purpose') === 'registration') {
-            if (\App\Models\User::withTrashed()->where('email', $target)->exists()) {
-                throw new \Exception("The email is already taken.");
+        if ($type === 'email') {
+            $domain = substr(strrchr($target, "@"), 1);
+            $blockedDomains = config('disposable_emails', []);
+
+            foreach ($blockedDomains as $blockedDomain) {
+                if ($domain && str_ends_with(strtolower($domain), strtolower($blockedDomain))) {
+                    throw new \Exception("Disposable email addresses are not allowed.");
+                }
+            }
+
+            if ($request->input('purpose') === 'registration') {
+                if (\App\Models\User::withTrashed()->where('email', $target)->exists()) {
+                    throw new \Exception("The email is already taken.");
+                }
             }
         }
 

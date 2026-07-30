@@ -57,25 +57,8 @@ class RegisterRequest extends FormRequest
             'email' => [
                 'required',
                 'email',
+                'not_disposable',
                 'regex:/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/',
-                function ($attribute, $value, $fail) {
-                    $domain = substr(strrchr($value, "@"), 1);
-                    $blockedDomains = [
-                        'mailinator.com', 'yopmail.com', '10minutemail.com', 'tempmail.org',
-                        'guerrillamail.com', 'maildrop.cc', 'throwaway.email', 'temp-mail.org',
-                        'mailnesia.com', 'mailcatch.com', 'dispostable.com', 'mailnull.com',
-                        'spamgourmet.com', 'trashmail.com', 'tempmailaddress.com', 'yopmail.fr',
-                        'coolmail.com', 'mailinator.net', 'mailinator.org', 'mailinator.info',
-                        'yopmail.net', 'yopmail.org', 'jetable.org', 'spambog.com'
-                    ];
-
-                    foreach ($blockedDomains as $blockedDomain) {
-                        if (str_ends_with(strtolower($domain), strtolower($blockedDomain))) {
-                            $fail('Disposable email addresses are not allowed.');
-                            return;
-                        }
-                    }
-                },
                 'max:255',
                 'unique:users,email',
             ],

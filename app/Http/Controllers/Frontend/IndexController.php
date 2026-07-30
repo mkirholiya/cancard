@@ -523,8 +523,18 @@ class IndexController extends Controller
         }
     }
 
-    public function blogContactRequest(BlogContactFormRequest $request)
+    public function blogContactRequest(BlogContactFormRequest $request, OtpService $otpService)
     {
+        try {
+            $otpService->verify($request->email, $request->otp, 'email');
+        } catch (\Exception $ex) {
+            return back()->withErrors(['otp' => $ex->getMessage()])->withInput();
+        }
+
+        // Clear the OTP after successful verification
+        $cacheKey = 'otp_email_' . strtolower(trim($request->email));
+        Cache::forget($cacheKey);
+
         $details = [
             'fullname' => $request->fullname,
             'email'    => $request->email,

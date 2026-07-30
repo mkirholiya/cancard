@@ -78,15 +78,13 @@ class AppServiceProvider extends ServiceProvider
 
         Validator::extend('not_disposable', function($attribute, $value, $parameters, $validator) {
             $domain = substr(strrchr($value, "@"), 1);
-            $blockedDomains = [
-                'mailinator.com', 'yopmail.com', '10minutemail.com', 'tempmail.org',
-                'guerrillamail.com', 'maildrop.cc', 'throwaway.email', 'temp-mail.org',
-                'mailnesia.com', 'mailcatch.com', 'dispostable.com', 'mailnull.com',
-                'spamgourmet.com', 'trashmail.com', 'tempmailaddress.com', 'yopmail.fr',
-                'coolmail.com', 'mailinator.net', 'mailinator.org', 'mailinator.info',
-                'yopmail.net', 'yopmail.org', 'jetable.org', 'spambog.com'
-            ];
-            return !in_array(strtolower($domain), $blockedDomains);
+            $blockedDomains = config('disposable_emails', []);
+            foreach ($blockedDomains as $blockedDomain) {
+                if (str_ends_with(strtolower($domain), strtolower($blockedDomain))) {
+                    return false;
+                }
+            }
+            return true;
         });
 
         Validator::replacer('not_disposable', function($message, $attribute, $rule, $parameters) {

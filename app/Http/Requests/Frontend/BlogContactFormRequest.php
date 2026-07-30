@@ -7,6 +7,15 @@ use App\Rules\Frontend\RecaptchaRule;
 
 class BlogContactFormRequest extends FormRequest
 {
+    protected function prepareForValidation()
+    {
+        if ($this->has('email')) {
+            $this->merge([
+                'email' => strtolower(trim($this->input('email'))),
+            ]);
+        }
+    }
+
     public function authorize()
     {
         return true;
@@ -14,13 +23,19 @@ class BlogContactFormRequest extends FormRequest
 
     public function rules()
     {
-        return [
+        $rules = [
             'fullname'  => ['required', 'string', 'min:3', 'max:255'],
-            'email'     => ['required', 'email'],
+            'email'     => ['required', 'email', 'not_disposable'],
             'phoneno'   => ['required', 'string', 'min:8', 'max:20'],
             'message'   => ['required', 'string', 'max:2000'],
-            'g-recaptcha-response' => ['required', new RecaptchaRule()],
+            'otp'       => ['required', 'digits:4'],
         ];
+
+        if (!in_array(request()->getHost(), ['localhost', '127.0.0.1'], true)) {
+            $rules['g-recaptcha-response'] = ['required', new RecaptchaRule()];
+        }
+
+        return $rules;
     }
 
     public function messages()
@@ -42,6 +57,9 @@ class BlogContactFormRequest extends FormRequest
             'message.required' => 'Message is required field.',
             'message.string' => 'Message must be a string.',
             'message.max' => 'Max 2000 characters allowed.',
+
+            'otp.required' => 'OTP is required field.',
+            'otp.digits' => 'OTP must be a 4-digit number.',
 
             'g-recaptcha-response.required' => 'ReCAPTCHA is required field.',
             'g-recaptcha-response.recaptcha' => 'ReCAPTCHA verification failed.',
