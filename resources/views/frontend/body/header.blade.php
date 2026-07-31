@@ -189,6 +189,7 @@
 
                         <li aria-haspopup="true"><a href="{{route('servicesupport')}}" class="{{Request::routeIs('servicesupport')? 'menuactive':''}}">Support</a></li>
                         <li aria-haspopup="true"><a href="{{route('store')}}" class="{{Request::routeIs('store')? 'menuactive':''}}">E-Store</a></li>
+                        <li aria-haspopup="true"><a href="{{route('elevate')}}" class="{{Request::routeIs('elevate')? 'menuactive':''}}">Elevate</a></li>
                         <li aria-haspopup="true"><a href="{{route('ruralhealth')}}" class="{{Request::routeIs('ruralhealth')? 'menuactive':''}}">Rural Health</a></li>
                         <!--<li aria-haspopup="true"><a href="{{route('aboutus')}}">About Us</a></li>-->
                         <li aria-haspopup="true"><a href="{{route('contactus')}}" class="{{Request::routeIs('contactus')? 'menuactive':''}}">Contact Us</a></li>
@@ -290,6 +291,7 @@
                                 </li>
                                 <li class=""><a href="{{route('servicesupport')}}">Support</a></li>
                                 <li class=""><a href="{{route('store')}}">E-Store</a></li>
+                                <li class=""><a href="{{route('elevate')}}">Elevate</a></li>
                                 <li class=""><a href="{{route('ruralhealth')}}">Rural Health</a></li>
                                 <li class=""><a href="{{route('aboutus')}}">About</a></li>
                                 <li class=""><a href="{{route('contactus')}}">Contact</a></li>

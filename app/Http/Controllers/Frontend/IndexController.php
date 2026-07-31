@@ -691,6 +691,11 @@ private function verifyRecaptcha($recaptchaResponse, $recaptchaSecret)
         return view('frontend.pages.industry');
     }
 
+    public function elevate()
+    {
+        return view('frontend.pages.elevate');
+    }
+
     public function ruralhealth()
     {
         return view('frontend.pages.ruralhealth');

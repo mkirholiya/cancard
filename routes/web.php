@@ -116,6 +116,7 @@ Route::get('/healthcaredemo', [IndexController::class, 'healthcaredemo'])->name(
 Route::view('/corporatedemo', 'frontend.pages.corporate')->name('corporate');
 Route::view('/financialdemo', 'frontend.pages.financial')->name('financial');
 Route::view('/governmentdemo', 'frontend.pages.government')->name('government');
+Route::get('/elevate', [IndexController::class, 'elevate'])->name('elevate');
 Route::redirect('/rural-healthcare-transformation', '/rural-healthcare-transformation-program', 301);
 Route::get('/rural-healthcare-transformation-program', [IndexController::class, 'ruralhealth'])->name('ruralhealth');
 Route::post('/rural-healthcare-transformation-program', [IndexController::class, 'storeRuralHealthDemo'])->name('ruralhealth.store');

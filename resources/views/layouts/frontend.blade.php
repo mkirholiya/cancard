@@ -360,6 +360,12 @@
                     @endforeach
 
                     <li class="mb-2">
+                        <a href="{{ route('elevate') }}" class="d-flex justify-content-between align-items-center py-2 font-weight-medium">
+                            Elevate
+                        </a>
+                    </li>
+
+                    <li class="mb-2">
                         <a href="{{ route('ruralhealth') }}" class="d-flex justify-content-between align-items-center py-2 font-weight-medium">
                             Rural Health
                         </a>
@@ -934,6 +940,10 @@
                             </div>
                         </li>
                     @endforeach
+
+                    <li class="nav-item">
+                        <a class="nav-link {{ Request::routeIs('elevate') ? 'menuactive' : '' }}" href="{{ route('elevate') }}">Elevate</a>
+                    </li>
 
                     <li class="nav-item">
                         <a class="nav-link {{ Request::routeIs('ruralhealth') ? 'menuactive' : '' }}" href="{{ route('ruralhealth') }}">Rural Health</a>
