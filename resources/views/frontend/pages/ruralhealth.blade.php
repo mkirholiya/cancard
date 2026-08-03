@@ -1346,11 +1346,221 @@
     .metrics-grid .metric-card:nth-child(2) .metric-svg-g {
         stroke: #16a34a;
     }
-    .metrics-grid .metric-card:nth-child(3) .metric-svg-g {
-        stroke: #4f46e5;
+    /* Telemedicine Solutions Section Styling */
+    .telemed-solutions-section {
+        background-color: #f8fafc;
+        padding: 60px 0;
+        position: relative;
     }
-    .metrics-grid .metric-card:nth-child(4) .metric-svg-g {
-        stroke: #d97706;
+    .telemed-tagline {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #16a34a;
+        margin-bottom: 8px;
+    }
+    .telemed-line {
+        display: inline-block;
+        width: 30px;
+        height: 1.5px;
+        background-color: #16a34a;
+        opacity: 0.6;
+    }
+    .telemed-heading {
+        font-size: 36px;
+        font-weight: 800;
+        color: #0f2942;
+        letter-spacing: -0.02em;
+        margin-bottom: 12px;
+    }
+    .telemed-subtext {
+        font-size: 16px;
+        color: #475569;
+        max-width: 720px;
+        margin: 0 auto 30px auto;
+        line-height: 1.6;
+    }
+
+    /* Cards */
+    .telemed-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .telemed-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
+    }
+    .telemed-header-flex {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 16px;
+    }
+    .telemed-icon-badge {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .telemed-icon-badge.badge-blue {
+        background-color: #e0f2fe;
+        color: #0284c7;
+    }
+    .telemed-icon-badge.badge-green {
+        background-color: #dcfce7;
+        color: #16a34a;
+    }
+    .telemed-icon-badge.badge-purple {
+        background-color: #f3e8ff;
+        color: #7c3aed;
+    }
+    .telemed-svg-icon {
+        width: 26px;
+        height: 26px;
+    }
+    .telemed-title {
+        font-size: 30px;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 2px;
+        line-height: 1.15;
+    }
+    .telemed-card-small .telemed-title {
+        font-size: 26px;
+    }
+    .telemed-subtitle {
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 0;
+        line-height: 1.2;
+    }
+    .text-green {
+        color: #16a34a;
+    }
+    .telemed-desc {
+        font-size: 14.5px;
+        color: #475569;
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+    /* CareDesktop features horizontal layout */
+    .telemed-features-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .telemed-feature-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* CarePODs & CareBooth vertical features list */
+    .telemed-features-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+    .telemed-feature-item-list {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .feature-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .feature-icon svg {
+        width: 16px;
+        height: 16px;
+    }
+    .feature-icon.icon-blue {
+        background-color: #e0f2fe;
+        color: #0284c7;
+    }
+    .feature-icon.icon-green {
+        background-color: #dcfce7;
+        color: #16a34a;
+    }
+    .feature-icon.icon-purple {
+        background-color: #f3e8ff;
+        color: #7c3aed;
+    }
+    .feature-text {
+        font-size: 14px;
+        font-weight: 600;
+        color: #334155;
+    }
+
+    /* Buttons */
+    .btn-telemed {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 24px;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #ffffff !important;
+        text-decoration: none !important;
+        transition: all 0.25s ease;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    .btn-telemed:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+    }
+    .btn-telemed-blue {
+        background-color: #1e5bb8;
+    }
+    .btn-telemed-blue:hover {
+        background-color: #164692;
+    }
+    .btn-telemed-green {
+        background-color: #3b8216;
+    }
+    .btn-telemed-green:hover {
+        background-color: #2c6310;
+    }
+    .btn-telemed-purple {
+        background-color: #6343a4;
+    }
+    .btn-telemed-purple:hover {
+        background-color: #4b317f;
+    }
+
+    .telemed-img-wrapper img {
+        max-height: 380px;
+        object-fit: contain;
+        width: 100%;
+    }
+
+    @media (max-width: 991px) {
+        .telemed-heading {
+            font-size: 28px;
+        }
+        .telemed-card {
+            margin-bottom: 20px;
+        }
     }
 </style>
 
@@ -1609,6 +1819,213 @@
                     <div class="metric-title">Telepods</div>
                     <p class="metric-description">Telehealth-enabled pods that bring specialty care closer to rural communities, bridging the access gap.</p>
                     <a href="#request-demo-anchor" class="metric-link">Know More →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION: TELEMEDICINE SOLUTIONS FOR EVERY CARE SETTING -->
+    <section class="telemed-solutions-section">
+        <div class="container">
+            <!-- Header -->
+            <div class="text-center mb-5">
+                <span class="telemed-tagline">
+                    <span class="telemed-line"></span>
+                    TELEMEDICINE SOLUTIONS
+                    <span class="telemed-line"></span>
+                </span>
+                <h2 class="telemed-heading">Solutions for Every Care Setting</h2>
+                <p class="telemed-subtext">
+                    Deliver quality healthcare wherever it's needed. Our integrated telemedicine solutions are built for flexibility, security, and seamless patient care.
+                </p>
+            </div>
+
+            <!-- Cards Container -->
+            <div class="telemed-grid">
+                <!-- Card 1: CareDesktop (Full Width Top Card) -->
+                <div class="telemed-card telemed-card-large mb-4">
+                    <div class="row align-items-center">
+                        <div class="col-lg-6 col-md-12 p-4 p-lg-5">
+                            <div class="telemed-header-flex d-flex align-items-center mb-3">
+                                <div class="telemed-icon-badge badge-blue mr-3 flex-shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="telemed-svg-icon">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="telemed-title mb-0">CareDesktop</h3>
+                                    <p class="telemed-subtitle text-green mb-0">Compact. Connected. Clinical.</p>
+                                </div>
+                            </div>
+                            <p class="telemed-desc">
+                                A complete telemedicine workstation for clinics and pharmacies to conduct virtual consultations and remote diagnostics with ease.
+                            </p>
+                            
+                            <div class="telemed-features-row">
+                                <div class="telemed-feature-item">
+                                    <span class="feature-icon icon-blue">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                                        </svg>
+                                    </span>
+                                    <span class="feature-text">Virtual Consultations</span>
+                                </div>
+                                <div class="telemed-feature-item">
+                                    <span class="feature-icon icon-blue">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
+                                        </svg>
+                                    </span>
+                                    <span class="feature-text">RPM Integration</span>
+                                </div>
+                                <div class="telemed-feature-item">
+                                    <span class="feature-icon icon-blue">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25" />
+                                        </svg>
+                                    </span>
+                                    <span class="feature-text">Compact Setup</span>
+                                </div>
+                            </div>
+
+                            <a href="#request-demo-anchor" class="btn-telemed btn-telemed-blue mt-2">
+                                View CareDesktop
+                                <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                                </svg>
+                            </a>
+                        </div>
+                        <div class="col-lg-6 col-md-12 text-center p-3 p-lg-4">
+                            <div class="telemed-img-wrapper">
+                                <img src="{{ asset('frontend/img/caredesktop_solution.png') }}" alt="CareDesktop Telemedicine Workstation" class="img-fluid rounded-lg shadow-sm">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Two-Column Grid for CarePODs & CareBooth -->
+                <div class="row">
+                    <!-- Card 2: CarePODs -->
+                    <div class="col-lg-6 col-md-12 mb-4 mb-lg-0 d-flex">
+                        <div class="telemed-card telemed-card-small w-100 p-4 p-md-5">
+                            <div class="row align-items-center">
+                                <div class="col-md-7 col-12">
+                                    <div class="telemed-header-flex d-flex align-items-center mb-3">
+                                        <div class="telemed-icon-badge badge-green mr-3 flex-shrink-0">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="telemed-svg-icon">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0c-.565.058-.987.538-.987 1.106v.958m12 0A2.25 2.25 0 0 1 16.5 9.75v3.75a2.25 2.25 0 0 1-2.25 2.25H4.5A2.25 2.25 0 0 1 2.25 13.5V9.75a2.25 2.25 0 0 1 2.25-2.25m12 0v-.958" />
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <h3 class="telemed-title mb-0">CarePODs</h3>
+                                            <p class="telemed-subtitle text-green mb-0">Healthcare on Wheels.</p>
+                                        </div>
+                                    </div>
+                                    <p class="telemed-desc">
+                                        A portable telemedicine pod that brings healthcare to underserved and remote communities.
+                                    </p>
+
+                                    <div class="telemed-features-list">
+                                        <div class="telemed-feature-item-list">
+                                            <span class="feature-icon icon-green">
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 0 0 6 3.75v16.5a2.25 2.25 0 0 0 2.25 2.25h7.5A2.25 2.25 0 0 0 18 20.25V3.75a2.25 2.25 0 0 0-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3" />
+                                                </svg>
+                                            </span>
+                                            <span class="feature-text">Mobile Deployment</span>
+                                        </div>
+                                        <div class="telemed-feature-item-list">
+                                            <span class="feature-icon icon-green">
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
+                                                </svg>
+                                            </span>
+                                            <span class="feature-text">Community Screening</span>
+                                        </div>
+                                        <div class="telemed-feature-item-list">
+                                            <span class="feature-icon icon-green">
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                                </svg>
+                                            </span>
+                                            <span class="feature-text">Easy Installation</span>
+                                        </div>
+                                    </div>
+
+                                    <a href="#request-demo-anchor" class="btn-telemed btn-telemed-green mt-2">
+                                        View CarePODs
+                                        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                                        </svg>
+                                    </a>
+                                </div>
+                                <div class="col-md-5 col-12 text-center mt-3 mt-md-0">
+                                    <img src="{{ asset('frontend/img/carepods_solution.png') }}" alt="CarePODs Portable Telemedicine" class="img-fluid rounded-lg">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: CareBooth -->
+                    <div class="col-lg-6 col-md-12 d-flex">
+                        <div class="telemed-card telemed-card-small w-100 p-4 p-md-5">
+                            <div class="row align-items-center">
+                                <div class="col-md-7 col-12">
+                                    <div class="telemed-header-flex d-flex align-items-center mb-3">
+                                        <div class="telemed-icon-badge badge-purple mr-3 flex-shrink-0">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="telemed-svg-icon">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 .75.75V21m-4.5 0H2.25c-.621 0-1.125-.504-1.125-1.125V3.75c0-.621.504-1.125 1.125-1.125h19.5c.621 0 1.125.504 1.125 1.125v16.125c0 .621-.504 1.125-1.125 1.125h-6.75" />
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <h3 class="telemed-title mb-0">CareBooth</h3>
+                                            <p class="telemed-subtitle text-green mb-0">Private. Secure. Effective.</p>
+                                        </div>
+                                    </div>
+                                    <p class="telemed-desc">
+                                        A fully enclosed telehealth booth providing a private and secure space for virtual consultations.
+                                    </p>
+
+                                    <div class="telemed-features-list">
+                                        <div class="telemed-feature-item-list">
+                                            <span class="feature-icon icon-purple">
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                                                </svg>
+                                            </span>
+                                            <span class="feature-text">Private Consultations</span>
+                                        </div>
+                                        <div class="telemed-feature-item-list">
+                                            <span class="feature-icon icon-purple">
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.287a6 6 0 0 1 0 7.427M9.25 4.5l-3.375 3.375H3a.75.75 0 0 0-.75.75v6c0 .414.336.75.75.75h2.875L9.25 19.5V4.5z" />
+                                                </svg>
+                                            </span>
+                                            <span class="feature-text">Soundproof Environment</span>
+                                        </div>
+                                        <div class="telemed-feature-item-list">
+                                            <span class="feature-icon icon-purple">
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5s1.5.004 1.5 1.5a1.5 1.5 0 0 1-1.5 1.5H9v-3zm0 3.75h1.5s1.5.004 1.5 1.5a1.5 1.5 0 0 1-1.5 1.5H9v-3z" />
+                                                </svg>
+                                            </span>
+                                            <span class="feature-text">Enterprise Ready</span>
+                                        </div>
+                                    </div>
+
+                                    <a href="#request-demo-anchor" class="btn-telemed btn-telemed-purple mt-2">
+                                        View CareBooth
+                                        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                                        </svg>
+                                    </a>
+                                </div>
+                                <div class="col-md-5 col-12 text-center mt-3 mt-md-0">
+                                    <img src="{{ asset('frontend/img/carebooth_solution.png') }}" alt="CareBooth Enclosed Telehealth Booth" class="img-fluid rounded-lg">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
