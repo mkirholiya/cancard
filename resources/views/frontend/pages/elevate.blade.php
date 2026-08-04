@@ -6,7 +6,7 @@
 <style>
 
 .elevate-page-wrapper {
-    background-color: #ffffff;
+    background-color: #009087;
     color: #1e293b;
     font-family: inherit;
     width: 100%;
