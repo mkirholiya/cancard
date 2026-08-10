@@ -96,9 +96,9 @@ class AdminController extends Controller
             Auth::guard('admin')->login($admin, $request->filled('remember'));
             $request->session()->regenerate();
 
-            $dashboard = route('admin.dashboard');
+            $defaultUrl = $admin->getRedirectUrl();
             if ($wantsJson) {
-                $targetUrl = $request->session()->pull('url.intended', $dashboard);
+                $targetUrl = $request->session()->pull('url.intended', $defaultUrl);
 
                 return response()->json([
                     'success' => true,
@@ -107,7 +107,7 @@ class AdminController extends Controller
                 ]);
             }
 
-            return redirect()->intended($dashboard);
+            return redirect()->intended($defaultUrl);
         }
 
         $message = trans('auth.failed');

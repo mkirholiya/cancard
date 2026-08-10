@@ -124,6 +124,12 @@ class RolePermissionSeeder extends Seeder
             'admin.settings.create',
             'admin.settings.edit',
             'admin.settings.delete',
+            'admin.service-tickets.index',
+            'admin.service-tickets.show',
+            'admin.service-tickets.reply',
+            'admin.service-tickets.status',
+            'admin.service-tickets.assign',
+            'admin.service-tickets.upload-attachment',
         ];
 
         foreach ($permissions as $name) {

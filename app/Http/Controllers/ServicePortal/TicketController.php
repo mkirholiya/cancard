@@ -217,7 +217,7 @@ class TicketController extends Controller
         $request->validate([
             'message' => 'required|string',
             'file_attachment' => 'nullable|array',
-            'file_attachment.*' => 'nullable',
+            'file_attachment.*' => 'nullable|file|max:30720',
         ]);
 
         $filePaths = [];
@@ -317,7 +317,7 @@ class TicketController extends Controller
     public function uploadAttachment(Request $request)
     {
         $request->validate([
-            'file' => 'required|file|mimes:jpeg,png,jpg,gif,webp,svg,mp4,mov,avi,pdf,zip,doc,docx|max:5120',
+            'file' => 'required|file|mimes:jpeg,png,jpg,gif,webp,svg,mp4,mov,avi,pdf,zip,doc,docx|max:30720',
         ]);
 
         $filePath = $request->file('file')->store('uploads/service_tickets', 'public');

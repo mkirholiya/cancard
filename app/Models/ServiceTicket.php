@@ -31,6 +31,7 @@ class ServiceTicket extends Model
         'serial_number',
         'file_path',
         'status',
+        'assigned_to',
     ];
 
     /**
@@ -39,6 +40,14 @@ class ServiceTicket extends Model
     public function user()
     {
         return $this->belongsTo(ServiceUser::class, 'service_user_id');
+    }
+
+    /**
+     * Get the assigned admin for the ticket.
+     */
+    public function assignedAdmin()
+    {
+        return $this->belongsTo(Admin::class, 'assigned_to');
     }
 
     /**

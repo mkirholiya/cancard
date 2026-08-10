@@ -184,7 +184,8 @@ class TwoFactorController extends Controller
                     Auth::guard('admin')->login($user, session('login.remember'));
                     session()->put(['admin.two_factor_confirmed_at' => now()]);
 
-                    return redirect()->intended(route('admin.dashboard'))->with('warning', '2FA bypassed for regeneration. Please disable and re-enable 2FA in your profile.');
+                    $defaultUrl = method_exists($user, 'getRedirectUrl') ? $user->getRedirectUrl() : route('admin.dashboard');
+                    return redirect()->intended($defaultUrl)->with('warning', '2FA bypassed for regeneration. Please disable and re-enable 2FA in your profile.');
                 }
 
                 return back()->withErrors(['code' => 'The provided two factor authentication code was invalid. Please regenerate your 2FA setup.']);
@@ -197,7 +198,8 @@ class TwoFactorController extends Controller
             Auth::guard('admin')->login($user, session('login.remember'));
             session()->put(['admin.two_factor_confirmed_at' => now()]);
 
-            return redirect()->intended(route('admin.dashboard'));
+            $defaultUrl = method_exists($user, 'getRedirectUrl') ? $user->getRedirectUrl() : route('admin.dashboard');
+            return redirect()->intended($defaultUrl);
 
         } catch (\Exception $e) {
             return back()->withErrors(['code' => 'Error verifying authentication code. Please try again.']);

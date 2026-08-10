@@ -30,7 +30,7 @@ class TicketRequest extends FormRequest
             'serial_number' => 'required|string|max:255',
             'description' => 'required|string|max:1200',
             'file_attachment' => 'nullable|array',
-            'file_attachment.*' => 'nullable',
+            'file_attachment.*' => 'nullable|file|max:30720',
         ];
     }
 
@@ -51,7 +51,7 @@ class TicketRequest extends FormRequest
             'file_attachment.array' => 'Attachments must be uploaded as an array',
             'file_attachment.*.file' => 'Each attachment must be a valid file',
             'file_attachment.*.mimes' => 'Each attachment must be an image, video, PDF, zip or office document',
-            'file_attachment.*.max' => 'Each attachment may not be greater than 5MB',
+            'file_attachment.*.max' => 'Each attachment may not be greater than 30MB',
         ];
     }
 }

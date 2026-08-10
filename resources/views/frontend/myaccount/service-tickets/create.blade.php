@@ -381,7 +381,7 @@
                                             <div class="dz-message d-flex flex-column align-items-center">
                                                 <i class="icon-cloud-upload-alt text-primary mb-2" style="font-size: 2.2rem;"></i>
                                                 <span class="font-weight-bold text-dark h6 mb-1">Drag & drop files here or click to browse</span>
-                                                <span class="text-muted small">Images, Videos, PDF, ZIP (Max 5MB each)</span>
+                                                <span class="text-muted small">Images, Videos, PDF, ZIP (Max 30MB each)</span>
                                             </div>
                                         </div>
                                     </div>
@@ -481,7 +481,7 @@
                     'X-CSRF-TOKEN': "{{ csrf_token() }}"
                 },
                 paramName: "file",
-                maxFilesize: 5, // MB
+                maxFilesize: 30, // MB
                 acceptedFiles: "image/*,image/svg+xml,.svg,video/*,application/pdf,application/zip,.doc,.docx",
                 addRemoveLinks: true,
                 dictRemoveFile: "Remove file",

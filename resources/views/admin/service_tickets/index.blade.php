@@ -1,6 +1,6 @@
 @extends('admin.adminmaster')
 
-@section('title', 'Service Tickets Manager')
+@section('title', 'Service Tickets Support')
 
 @section('admincontent')
 <div class="row">
@@ -39,9 +39,24 @@
                         </select>
                     </div>
 
+                    @if($isSuperAdmin)
+                        <div class="col-sm-auto">
+                            <label class="visually-hidden" for="assigned-filter">Assigned Sub-Admin</label>
+                            <select name="assigned_to" class="form-select" id="assigned-filter">
+                                <option value="">All Assigned Admins</option>
+                                <option value="unassigned" {{ request('assigned_to') === 'unassigned' ? 'selected' : '' }}>Unassigned</option>
+                                @foreach($subAdmins as $adminUser)
+                                    <option value="{{ $adminUser->id }}" {{ request('assigned_to') == $adminUser->id ? 'selected' : '' }}>
+                                        {{ $adminUser->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
+
                     <div class="col-sm-auto">
                         <button type="submit" class="btn btn-primary"><i class="icon-mdi-magnify mr-1"></i> Filter</button>
-                        @if(request('search') || request('status'))
+                        @if(request('search') || request('status') || request('assigned_to'))
                             <a href="{{ route('admin.service-tickets.index') }}" class="btn btn-secondary"><i class="icon-mdi-close mr-1"></i> Clear</a>
                         @endif
                     </div>
@@ -69,6 +84,7 @@
                                 <th>Subject</th>
                                 <th>Date Created</th>
                                 <th>Status</th>
+                                <th>Assigned Sub-Admin</th>
                                 <th class="text-center">Actions</th>
                             </tr>
                         </thead>
@@ -103,15 +119,38 @@
                                             {{ $ticket->status }}
                                         </span>
                                     </td>
+                                    <td>
+                                        @if($isSuperAdmin)
+                                            <form action="{{ route('admin.service-tickets.assign', $ticket->id) }}" method="POST" class="d-flex align-items-center gap-1">
+                                                @csrf
+                                                <select name="assigned_to" class="form-select form-select-sm py-0 font-size-12" style="min-width: 140px;" onchange="this.form.submit()">
+                                                    <option value="">-- Unassigned --</option>
+                                                    @foreach($subAdmins as $adminUser)
+                                                        <option value="{{ $adminUser->id }}" {{ $ticket->assigned_to == $adminUser->id ? 'selected' : '' }}>
+                                                            {{ $adminUser->name }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                            </form>
+                                        @else
+                                            @if($ticket->assignedAdmin)
+                                                <span class="badge bg-info text-dark font-size-11">
+                                                    <i class="icon-mdi-account-check me-1"></i> {{ $ticket->assignedAdmin->name }}
+                                                </span>
+                                            @else
+                                                <span class="badge bg-light text-muted font-size-11 border">Unassigned</span>
+                                            @endif
+                                        @endif
+                                    </td>
                                     <td class="text-center">
-                                        <a href="{{ route('admin.service-tickets.show', $ticket->id) }}" class="btn btn-outline-primary btn-sm py-0 px-2 waves-effect waves-light">Edit </a>
+                                        <a href="{{ route('admin.service-tickets.show', $ticket->id) }}" class="btn btn-outline-primary btn-sm py-0 px-2 waves-effect waves-light">View / Edit</a>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="10" class="text-center py-5 text-muted">
+                                    <td colspan="11" class="text-center py-5 text-muted">
                                         <i class="icon-mdi-tools d-block mb-3 font-size-28 text-muted"></i>
-                                        Create your first ticket.
+                                        No tickets found.
                                     </td>
                                 </tr>
                             @endforelse

@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Admin;
 use App\Models\ServiceTicket;
 use App\Models\ServiceTicketResponse;
 use App\Mail\ServiceTicketRepliedMail;
+use App\Mail\ServiceTicketAssignedMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
@@ -17,7 +19,24 @@ class ServiceTicketController extends Controller
      */
     public function index(Request $request)
     {
-        $query = ServiceTicket::query();
+        $admin = Auth::guard('admin')->user();
+        $isSuperAdmin = $admin ? $admin->hasRole('superadmin') : false;
+
+        $query = ServiceTicket::with('assignedAdmin');
+
+        // Sub-admins see only tickets assigned to them
+        if (!$isSuperAdmin) {
+            $query->where('assigned_to', $admin->id);
+        } else {
+            // Super Admin optional filter by assigned sub-admin
+            if ($request->has('assigned_to') && $request->assigned_to !== '') {
+                if ($request->assigned_to === 'unassigned') {
+                    $query->whereNull('assigned_to');
+                } else {
+                    $query->where('assigned_to', $request->assigned_to);
+                }
+            }
+        }
 
         // Filter by status if provided
         if ($request->has('status') && $request->status !== '') {
@@ -37,7 +56,10 @@ class ServiceTicketController extends Controller
 
         $tickets = $query->orderBy('created_at', 'desc')->paginate(20)->withQueryString();
 
-        return view('admin.service_tickets.index', compact('tickets'));
+        // Get sub-admins/admins for assignment dropdown if super admin
+        $subAdmins = $isSuperAdmin ? Admin::where('status', 'Active')->orderBy('name', 'asc')->get() : collect();
+
+        return view('admin.service_tickets.index', compact('tickets', 'isSuperAdmin', 'subAdmins'));
     }
 
     /**
@@ -45,8 +67,62 @@ class ServiceTicketController extends Controller
      */
     public function show($id)
     {
-        $ticket = ServiceTicket::with('responses')->findOrFail($id);
-        return view('admin.service_tickets.show', compact('ticket'));
+        $admin = Auth::guard('admin')->user();
+        $ticket = ServiceTicket::with(['responses', 'assignedAdmin'])->findOrFail($id);
+
+        $isSuperAdmin = $admin ? $admin->hasRole('superadmin') : false;
+        if (!$isSuperAdmin && $ticket->assigned_to !== $admin->id) {
+            abort(403, 'Unauthorized access. This service ticket is not assigned to you.');
+        }
+
+        $subAdmins = $isSuperAdmin ? Admin::where('status', 'Active')->orderBy('name', 'asc')->get() : collect();
+
+        return view('admin.service_tickets.show', compact('ticket', 'isSuperAdmin', 'subAdmins'));
+    }
+
+    /**
+     * Assign ticket to a sub-admin (Super Admin only).
+     */
+    public function assignTicket(Request $request, $id)
+    {
+        $admin = Auth::guard('admin')->user();
+        $isSuperAdmin = $admin ? $admin->hasRole('superadmin') : false;
+
+        if (!$isSuperAdmin) {
+            abort(403, 'Only Super Admin can assign service tickets.');
+        }
+
+        $request->validate([
+            'assigned_to' => 'nullable|exists:admins,id',
+        ]);
+
+        $ticket = ServiceTicket::findOrFail($id);
+        $ticket->update(['assigned_to' => $request->assigned_to]);
+        $ticket->load('assignedAdmin');
+
+        $assignedName = $ticket->assignedAdmin ? $ticket->assignedAdmin->name : 'Unassigned';
+
+        // Post a system comment indicating assignment change
+        ServiceTicketResponse::create([
+            'service_ticket_id' => $ticket->id,
+            'sender_type' => 'admin',
+            'sender_id' => $admin->id,
+            'sender_name' => $admin->name,
+            'message' => "=== Ticket assigned to: {$assignedName} ===",
+        ]);
+
+        // Notify Assigned Sub-Admin via Email
+        if ($ticket->assignedAdmin && !empty($ticket->assignedAdmin->email)) {
+            try {
+                Mail::mailer('service')
+                    ->to($ticket->assignedAdmin->email)
+                    ->send(new ServiceTicketAssignedMail($ticket, $ticket->assignedAdmin));
+            } catch (\Exception $e) {
+                \Log::error('Failed to send assignment notification email to sub-admin (' . $ticket->assignedAdmin->email . '): ' . $e->getMessage());
+            }
+        }
+
+        return back()->with('success', 'Ticket successfully assigned to ' . $assignedName . '.');
     }
 
     /**
@@ -57,10 +133,15 @@ class ServiceTicketController extends Controller
         $admin = Auth::guard('admin')->user();
         $ticket = ServiceTicket::findOrFail($id);
 
+        $isSuperAdmin = $admin ? $admin->hasRole('superadmin') : false;
+        if (!$isSuperAdmin && $ticket->assigned_to !== $admin->id) {
+            abort(403, 'Unauthorized access. This service ticket is not assigned to you.');
+        }
+
         $request->validate([
             'message' => 'required|string',
             'file_attachment' => 'nullable|array',
-            'file_attachment.*' => 'nullable',
+            'file_attachment.*' => 'nullable|file|max:30720',
         ]);
 
         $filePaths = [];
@@ -91,7 +172,6 @@ class ServiceTicketController extends Controller
 
         // Notify Customer of Admin's Reply
         try {
-            // Mail::to($ticket->email)->send(new ServiceTicketRepliedMail($ticket, $response, $ticket->contact_name, false));
             Mail::mailer('service')
                 ->to($ticket->email)
                 ->send(
@@ -114,7 +194,13 @@ class ServiceTicketController extends Controller
      */
     public function updateStatus(Request $request, $id)
     {
+        $admin = Auth::guard('admin')->user();
         $ticket = ServiceTicket::findOrFail($id);
+
+        $isSuperAdmin = $admin ? $admin->hasRole('superadmin') : false;
+        if (!$isSuperAdmin && $ticket->assigned_to !== $admin->id) {
+            abort(403, 'Unauthorized access. This service ticket is not assigned to you.');
+        }
 
         $request->validate([
             'status' => 'required|string|in:Open,In Progress,Pending Customer,Resolved,Closed',
@@ -124,7 +210,6 @@ class ServiceTicketController extends Controller
         $ticket->update(['status' => $request->status]);
 
         // Post a system comment indicating status change
-        $admin = Auth::guard('admin')->user();
         ServiceTicketResponse::create([
             'service_ticket_id' => $ticket->id,
             'sender_type' => 'admin',
@@ -142,7 +227,7 @@ class ServiceTicketController extends Controller
     public function uploadAttachment(Request $request)
     {
         $request->validate([
-            'file' => 'required|file|mimes:jpeg,png,jpg,gif,webp,svg,mp4,mov,avi,pdf,zip,doc,docx|max:5120',
+            'file' => 'required|file|mimes:jpeg,png,jpg,gif,webp,svg,mp4,mov,avi,pdf,zip,doc,docx|max:30720',
         ]);
 
         $filePath = $request->file('file')->store('uploads/service_tickets', 'public');

@@ -172,6 +172,42 @@
     <!-- Right Column: Specs & Settings -->
     <div class="col-xl-4 col-lg-4">
         
+        <!-- Assignment Panel -->
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="card-title mb-0"><i class="icon-mdi-account-circle me-1"></i> Assigned Sub-Admin</h5>
+            </div>
+            <div class="card-body">
+                @if($isSuperAdmin)
+                    <form action="{{ route('admin.service-tickets.assign', $ticket->id) }}" method="POST">
+                        @csrf
+                        <div class="mb-2">
+                            <label for="assigned_to" class="form-label font-size-13 text-muted mb-1">Select Sub-Admin to assign ticket:</label>
+                            <select name="assigned_to" id="assigned_to" class="form-select mb-3">
+                                <option value="">-- Unassigned --</option>
+                                @foreach($subAdmins as $adminUser)
+                                    <option value="{{ $adminUser->id }}" {{ $ticket->assigned_to == $adminUser->id ? 'selected' : '' }}>
+                                        {{ $adminUser->name }} ({{ $adminUser->email }})
+                                    </option>
+                                @endforeach
+                            </select>
+                            <button type="submit" class="btn btn-primary btn-sm w-100"><i class="icon-mdi-account-check me-1"></i> Update Assignment</button>
+                        </div>
+                    </form>
+                @else
+                    <div class="text-center py-2">
+                        @if($ticket->assignedAdmin)
+                            <span class="badge bg-info text-dark font-size-13 py-2 px-3">
+                                <i class="icon-mdi-account-check me-1"></i> Assigned to {{ $ticket->assignedAdmin->name }}
+                            </span>
+                        @else
+                            <span class="badge bg-light text-muted font-size-13 border py-2 px-3">Unassigned</span>
+                        @endif
+                    </div>
+                @endif
+            </div>
+        </div>
+
         <!-- Status Panel -->
         <div class="card">
             <div class="card-header bg-light">
@@ -310,7 +346,7 @@
                     'X-CSRF-TOKEN': "{{ csrf_token() }}"
                 },
                 paramName: "file",
-                maxFilesize: 5, // MB
+                maxFilesize: 30, // MB
                 acceptedFiles: "image/*,image/svg+xml,.svg,video/*,application/pdf,application/zip,.doc,.docx",
                 addRemoveLinks: true,
                 dictRemoveFile: "Remove file",

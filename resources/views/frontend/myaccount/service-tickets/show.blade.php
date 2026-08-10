@@ -715,7 +715,7 @@
                     'X-CSRF-TOKEN': "{{ csrf_token() }}"
                 },
                 paramName: "file",
-                maxFilesize: 5, // MB
+                maxFilesize: 30, // MB
                 acceptedFiles: "image/*,image/svg+xml,.svg,video/*,application/pdf,application/zip,.doc,.docx",
                 addRemoveLinks: true,
                 dictRemoveFile: "Remove file",
