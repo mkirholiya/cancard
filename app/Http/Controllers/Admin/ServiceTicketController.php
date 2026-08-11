@@ -81,7 +81,7 @@ class ServiceTicketController extends Controller
     }
 
     /**
-     * Assign ticket to a sub-admin (Super Admin only).
+     * Assign ticket to a sub-admin via AJAX (Super Admin only).
      */
     public function assignTicket(Request $request, $id)
     {
@@ -89,7 +89,7 @@ class ServiceTicketController extends Controller
         $isSuperAdmin = $admin ? $admin->hasRole('superadmin') : false;
 
         if (!$isSuperAdmin) {
-            abort(403, 'Only Super Admin can assign service tickets.');
+            return response()->json(['status' => 'error', 'message' => 'Only Super Admin can assign service tickets.'], 403);
         }
 
         $request->validate([
@@ -97,6 +97,17 @@ class ServiceTicketController extends Controller
         ]);
 
         $ticket = ServiceTicket::findOrFail($id);
+
+        // Duplicate-assignment guard
+        if ((string) $ticket->assigned_to === (string) $request->assigned_to && $request->assigned_to !== null) {
+            $ticket->load('assignedAdmin');
+            $alreadyName = $ticket->assignedAdmin ? $ticket->assignedAdmin->name : 'this sub-admin';
+            return response()->json([
+                'status'  => 'warning',
+                'message' => 'Ticket already assigned to ' . $alreadyName . '.',
+            ]);
+        }
+
         $ticket->update(['assigned_to' => $request->assigned_to]);
         $ticket->load('assignedAdmin');
 
@@ -105,10 +116,10 @@ class ServiceTicketController extends Controller
         // Post a system comment indicating assignment change
         ServiceTicketResponse::create([
             'service_ticket_id' => $ticket->id,
-            'sender_type' => 'admin',
-            'sender_id' => $admin->id,
-            'sender_name' => $admin->name,
-            'message' => "=== Ticket assigned to: {$assignedName} ===",
+            'sender_type'       => 'admin',
+            'sender_id'         => $admin->id,
+            'sender_name'       => $admin->name,
+            'message'           => "=== Ticket assigned to: {$assignedName} ===",
         ]);
 
         // Notify Assigned Sub-Admin via Email
@@ -122,8 +133,14 @@ class ServiceTicketController extends Controller
             }
         }
 
-        return back()->with('success', 'Ticket successfully assigned to ' . $assignedName . '.');
+        return response()->json([
+            'status'        => 'success',
+            'message'       => 'Ticket successfully assigned to ' . $assignedName . '.',
+            'assigned_name' => $assignedName,
+            'assigned_to'   => $ticket->assigned_to,
+        ]);
     }
+
 
     /**
      * Post a reply to the support ticket.

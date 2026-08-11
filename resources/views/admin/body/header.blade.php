@@ -313,7 +313,7 @@
                     @endcan
                     <li class="{{ request()->routeIs('admin.brochure.requests') ? 'mm-active' : '' }}">
                         <a href="{{ route('admin.brochure.requests') }}" class="waves-effect">
-                            <i class="icon-mdi-file-pdf-outline sidebar-menu-icon" aria-hidden="true"></i>
+                            <i class="icon-mdi-file-document-outline sidebar-menu-icon" aria-hidden="true"></i>
                             <span>Brochure requests</span>
                         </a>
                     </li>

@@ -5,14 +5,14 @@
 @section('admincontent')
 <div class="row">
     <div class="col-12">
-        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
-            <h4 class="mb-sm-0">Service Tickets Support</h4>
-            <div class="page-title-right">
-                <ol class="breadcrumb m-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
-                    <li class="breadcrumb-item active">Service Tickets</li>
+        <div class="page-title-box">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}"><i class="icon-mdi-view-dashboard-outline me-1"></i>Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Service Tickets</li>
                 </ol>
-            </div>
+            </nav>
+            <h4 class="mb-0 font-size-18 fw-bold">Service Tickets Support</h4>
         </div>
     </div>
 </div>
@@ -121,17 +121,19 @@
                                     </td>
                                     <td>
                                         @if($isSuperAdmin)
-                                            <form action="{{ route('admin.service-tickets.assign', $ticket->id) }}" method="POST" class="d-flex align-items-center gap-1">
-                                                @csrf
-                                                <select name="assigned_to" class="form-select form-select-sm py-0 font-size-12" style="min-width: 140px;" onchange="this.form.submit()">
-                                                    <option value="">-- Unassigned --</option>
-                                                    @foreach($subAdmins as $adminUser)
-                                                        <option value="{{ $adminUser->id }}" {{ $ticket->assigned_to == $adminUser->id ? 'selected' : '' }}>
-                                                            {{ $adminUser->name }}
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                            </form>
+                                            <select
+                                                class="form-select form-select-sm py-0 font-size-12 assign-ticket-select"
+                                                style="min-width: 140px;"
+                                                data-ticket-id="{{ $ticket->id }}"
+                                                data-assign-url="{{ route('admin.service-tickets.assign', $ticket->id) }}"
+                                                data-csrf="{{ csrf_token() }}">
+                                                <option value="">-- Unassigned --</option>
+                                                @foreach($subAdmins as $adminUser)
+                                                    <option value="{{ $adminUser->id }}" {{ $ticket->assigned_to == $adminUser->id ? 'selected' : '' }}>
+                                                        {{ $adminUser->name }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
                                         @else
                                             @if($ticket->assignedAdmin)
                                                 <span class="badge bg-info text-dark font-size-11">
@@ -166,3 +168,84 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+{{-- Toast container --}}
+<div aria-live="polite" aria-atomic="true" class="position-fixed top-0 end-0 p-3" style="z-index: 1090;" id="assign-toast-container"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    /**
+     * Show a Bootstrap 5 toast for ticket assignment feedback.
+     * @param {'success'|'warning'|'error'} type
+     * @param {string} message
+     */
+    function showAssignToast(type, message) {
+        const colors = {
+            success : { bg: '#198754', icon: 'mdi-check-circle-outline' },
+            warning : { bg: '#ffc107', icon: 'mdi-alert-outline' },
+            error   : { bg: '#dc3545', icon: 'mdi-alert-circle-outline' },
+        };
+        const cfg    = colors[type] || colors.error;
+        const textCl = type === 'warning' ? 'text-dark' : 'text-white';
+        const id     = 'toast-' + Date.now();
+
+        const html = `
+        <div id="${id}" class="toast align-items-center border-0 ${textCl}" role="alert" aria-live="assertive"
+             style="background-color:${cfg.bg}; min-width:260px;"
+             data-bs-autohide="true" data-bs-delay="3500">
+            <div class="d-flex">
+                <div class="toast-body d-flex align-items-center gap-2">
+                    <i class="mdi ${cfg.icon} fs-5"></i>
+                    <span>${message}</span>
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>`;
+
+        const container = document.getElementById('assign-toast-container');
+        container.insertAdjacentHTML('beforeend', html);
+        const el = document.getElementById(id);
+        const toast = new bootstrap.Toast(el);
+        toast.show();
+        el.addEventListener('hidden.bs.toast', () => el.remove());
+    }
+
+    // Delegate change event for all assign selects
+    document.querySelectorAll('.assign-ticket-select').forEach(function (select) {
+        select.addEventListener('change', function () {
+            const url    = this.dataset.assignUrl;
+            const csrf   = this.dataset.csrf;
+            const value  = this.value;
+            const prev   = this.dataset.prev || this.querySelector('option[selected]')?.value || '';
+
+            // Optimistically mark current value as "prev" for revert on error
+            this.dataset.prev = value;
+
+            fetch(url, {
+                method : 'POST',
+                headers: {
+                    'Content-Type' : 'application/x-www-form-urlencoded',
+                    'X-CSRF-TOKEN' : csrf,
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept'       : 'application/json',
+                },
+                body: new URLSearchParams({ assigned_to: value, _token: csrf }),
+            })
+            .then(r => r.json())
+            .then(data => {
+                showAssignToast(data.status, data.message);
+                if (data.status === 'error') {
+                    // Revert selection on hard error
+                    select.value = prev;
+                }
+            })
+            .catch(() => {
+                showAssignToast('error', 'An error occurred. Please try again.');
+                select.value = prev;
+            });
+        });
+    });
+});
+</script>
+@endpush

@@ -62,6 +62,15 @@ table.dataTable.nowrap td {
     margin-top: -1px;
 }
 
+#sidebar-menu .has-arrow:after {
+    content: "\e9cf" !important;
+    font-family: 'icomoon' !important;
+    display: block;
+    float: right;
+    transition: transform 0.2s ease;
+    font-size: 1.1rem;
+}
+
 #sidebar-menu .sub-menu {
     padding-left: 0.35rem;
 }
@@ -196,3 +205,55 @@ body[data-sidebar="dark"] #sidebar-menu ul li.menu-title {
     margin-left: 0 !important;
     font-size: 1.2rem;
 }
+
+/* —— Admin Breadcrumb Styling —— */
+.page-title-box {
+    padding: 0.75rem 0 1rem;
+}
+
+.page-title-box .breadcrumb {
+    background-color: transparent;
+    padding: 0;
+    margin: 0 0 0.35rem 0;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    list-style: none;
+}
+
+.page-title-box .breadcrumb-item {
+    display: inline-flex;
+    align-items: center;
+    color: #495057;
+}
+
+.page-title-box .breadcrumb-item + .breadcrumb-item {
+    padding-left: 0.4rem;
+}
+
+.page-title-box .breadcrumb-item + .breadcrumb-item::before {
+    content: "\e9d1" !important; /* icomoon chevron-right */
+    font-family: 'icomoon' !important;
+    display: inline-block;
+    padding-right: 0.4rem;
+    color: #98a6ad;
+    font-size: 0.65rem;
+}
+
+.page-title-box .breadcrumb-item a {
+    color: #556ee6;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.page-title-box .breadcrumb-item a:hover {
+    color: #3b50b8;
+    text-decoration: underline;
+}
+
+.page-title-box .breadcrumb-item.active {
+    color: #74788d;
+    font-weight: 600;
+}
+

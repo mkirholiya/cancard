@@ -8,7 +8,7 @@
     <link rel="shortcut icon" href="{{ asset('frontend/img/favicon.ico') }}">
 
     <link href="{{ asset('backend/assets/css/bootstrap.min.css') }}" rel="stylesheet" type="text/css" />
-    <link href="{{ asset('backend/assets/css/icons.min.css') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('assets/icomoon/style.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('backend/assets/css/app.min.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('backend/assets/libs/toastr/build/toastr.min.css') }}" rel="stylesheet" type="text/css" />
 

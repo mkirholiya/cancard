@@ -5,15 +5,15 @@
 @section('admincontent')
 <div class="row">
     <div class="col-12">
-        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
-            <h4 class="mb-sm-0">Ticket Details: {{ $ticket->ticket_number }}</h4>
-            <div class="page-title-right">
-                <ol class="breadcrumb m-0">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+        <div class="page-title-box">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}"><i class="icon-mdi-view-dashboard-outline me-1"></i>Dashboard</a></li>
                     <li class="breadcrumb-item"><a href="{{ route('admin.service-tickets.index') }}">Service Tickets</a></li>
-                    <li class="breadcrumb-item active">{{ $ticket->ticket_number }}</li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ $ticket->ticket_number }}</li>
                 </ol>
-            </div>
+            </nav>
+            <h4 class="mb-0 font-size-18 fw-bold">Ticket Details: {{ $ticket->ticket_number }}</h4>
         </div>
     </div>
 </div>
@@ -179,26 +179,28 @@
             </div>
             <div class="card-body">
                 @if($isSuperAdmin)
-                    <form action="{{ route('admin.service-tickets.assign', $ticket->id) }}" method="POST">
-                        @csrf
-                        <div class="mb-2">
-                            <label for="assigned_to" class="form-label font-size-13 text-muted mb-1">Select Sub-Admin to assign ticket:</label>
-                            <select name="assigned_to" id="assigned_to" class="form-select mb-3">
-                                <option value="">-- Unassigned --</option>
-                                @foreach($subAdmins as $adminUser)
-                                    <option value="{{ $adminUser->id }}" {{ $ticket->assigned_to == $adminUser->id ? 'selected' : '' }}>
-                                        {{ $adminUser->name }} ({{ $adminUser->email }})
-                                    </option>
-                                @endforeach
-                            </select>
-                            <button type="submit" class="btn btn-primary btn-sm w-100"><i class="icon-mdi-account-check me-1"></i> Update Assignment</button>
-                        </div>
-                    </form>
+                    <div id="assign-ticket-panel">
+                        <label for="assigned_to" class="form-label font-size-13 text-muted mb-1">Select Sub-Admin to assign ticket:</label>
+                        <select id="assigned_to"
+                                class="form-select mb-3"
+                                data-assign-url="{{ route('admin.service-tickets.assign', $ticket->id) }}"
+                                data-csrf="{{ csrf_token() }}">
+                            <option value="">-- Unassigned --</option>
+                            @foreach($subAdmins as $adminUser)
+                                <option value="{{ $adminUser->id }}" {{ $ticket->assigned_to == $adminUser->id ? 'selected' : '' }}>
+                                    {{ $adminUser->name }} ({{ $adminUser->email }})
+                                </option>
+                            @endforeach
+                        </select>
+                        <button type="button" id="btn-assign-ticket" class="btn btn-primary btn-sm w-100">
+                            <i class="icon-mdi-account-check me-1"></i> Update Assignment
+                        </button>
+                    </div>
                 @else
                     <div class="text-center py-2">
                         @if($ticket->assignedAdmin)
                             <span class="badge bg-info text-dark font-size-13 py-2 px-3">
-                                <i class="icon-mdi-account-check me-1"></i> Assigned to {{ $ticket->assignedAdmin->name }}
+                                <i class="icon-mdi-account-check me-1"></i> Assigned to Me
                             </span>
                         @else
                             <span class="badge bg-light text-muted font-size-13 border py-2 px-3">Unassigned</span>
@@ -292,6 +294,8 @@
 @endsection
 
 @push('scripts')
+<div aria-live="polite" aria-atomic="true" class="position-fixed top-0 end-0 p-3" style="z-index: 1090;" id="assign-toast-container"></div>
+
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/dropzone.min.css" />
 <style>
     .dropzone.dz-clickable {
@@ -321,6 +325,73 @@
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/dropzone.min.js"></script>
 <script>
+    // --- Assign ticket via AJAX ---
+    (function () {
+        function showAssignToast(type, message) {
+            const colors = {
+                success : { bg: '#198754', icon: 'mdi-check-circle-outline' },
+                warning : { bg: '#ffc107', icon: 'mdi-alert-outline' },
+                error   : { bg: '#dc3545', icon: 'mdi-alert-circle-outline' },
+            };
+            const cfg    = colors[type] || colors.error;
+            const textCl = type === 'warning' ? 'text-dark' : 'text-white';
+            const id     = 'toast-' + Date.now();
+            const html   = `
+            <div id="${id}" class="toast align-items-center border-0 ${textCl}" role="alert"
+                 style="background-color:${cfg.bg}; min-width:260px;"
+                 data-bs-autohide="true" data-bs-delay="3500">
+                <div class="d-flex">
+                    <div class="toast-body d-flex align-items-center gap-2">
+                        <i class="mdi ${cfg.icon} fs-5"></i>
+                        <span>${message}</span>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>`;
+            const container = document.getElementById('assign-toast-container');
+            container.insertAdjacentHTML('beforeend', html);
+            const el    = document.getElementById(id);
+            const toast = new bootstrap.Toast(el);
+            toast.show();
+            el.addEventListener('hidden.bs.toast', () => el.remove());
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const btn    = document.getElementById('btn-assign-ticket');
+            const select = document.getElementById('assigned_to');
+            if (!btn || !select) return;
+
+            btn.addEventListener('click', function () {
+                const url  = select.dataset.assignUrl;
+                const csrf = select.dataset.csrf;
+                const val  = select.value;
+
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Assigning...';
+
+                fetch(url, {
+                    method : 'POST',
+                    headers: {
+                        'Content-Type'    : 'application/x-www-form-urlencoded',
+                        'X-CSRF-TOKEN'    : csrf,
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept'          : 'application/json',
+                    },
+                    body: new URLSearchParams({ assigned_to: val, _token: csrf }),
+                })
+                .then(r => r.json())
+                .then(data => {
+                    showAssignToast(data.status, data.message);
+                })
+                .catch(() => showAssignToast('error', 'An error occurred. Please try again.'))
+                .finally(() => {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="icon-mdi-account-check me-1"></i> Update Assignment';
+                });
+            });
+        });
+    })();
+
     Dropzone.autoDiscover = false;
 
     document.addEventListener('DOMContentLoaded', function() {
