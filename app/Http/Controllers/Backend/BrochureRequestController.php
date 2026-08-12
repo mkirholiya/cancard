@@ -13,8 +13,9 @@ class BrochureRequestController extends Controller
     public function __construct()
     {
         $this->middleware('auth:admin');
-        // Optional: add specific permissions if needed
-        // $this->middleware('permission:admin.brochurerequests.index')->only(['index']);
+        $this->middleware('permission:admin.brochure-requests.index', ['only' => ['index']]);
+        $this->middleware('permission:admin.brochure-requests.delete', ['only' => ['destroy']]);
+        $this->middleware('permission:admin.brochure-requests.export', ['only' => ['export']]);
     }
 
     public function index(Request $request)
@@ -46,6 +47,13 @@ class BrochureRequestController extends Controller
                 if ($lead->product) {
                     $productName = '<a href="' . route('productdetail', $lead->product->slug) . '" target="_blank">' . $productName . '</a>';
                 }
+
+                $actions = '';
+                if (auth('admin')->user()->can('admin.brochure-requests.delete')) {
+                    $actions .= '<button type="button" class="btn btn-danger btn-sm delete-lead" data-id="' . $lead->id . '">
+                                    <i class="icon-mdi-delete"></i>
+                                </button>';
+                }
                 
                 return [
                     'id' => $lead->id,
@@ -56,12 +64,7 @@ class BrochureRequestController extends Controller
                     'company_name' => $lead->company_name,
                     'lang' => strtoupper($lead->lang),
                     'created_at' => formatDate($lead->created_at, 'm-d-Y H:i:s'),
-                    'actions' =>
-                        '<div class="d-flex gap-2">' .
-                            '<button type="button" class="btn btn-danger btn-sm delete-lead" data-id="' . $lead->id . '">
-                                <i class="icon-mdi-delete"></i>
-                            </button>' .
-                        '</div>',
+                    'actions' => '<div class="d-flex gap-2">' . $actions . '</div>',
                 ];
             });
 

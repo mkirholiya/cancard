@@ -7,7 +7,7 @@
     <div class="col-12">
         <div class="page-title-box">
             <nav aria-label="breadcrumb">
-                <ol class="breadcrumb mb-1">
+                <ol class="breadcrumb mb-2">
                     <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}"><i class="icon-mdi-view-dashboard-outline me-1"></i>Dashboard</a></li>
                     <li class="breadcrumb-item active" aria-current="page">Service Tickets</li>
                 </ol>

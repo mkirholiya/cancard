@@ -276,7 +276,7 @@
                         </li>
                     @endcanany
 
-                    @canany(['admin.orders.index', 'admin.quotes.index', 'admin.coupons.index'])
+                    @canany(['admin.orders.index', 'admin.quotes.index', 'admin.coupons.index', 'admin.brochure-requests.index'])
                         <li class="menu-title">Sales</li>
                     @endcanany
                     @can('admin.orders.index')
@@ -311,12 +311,14 @@
                             </a>
                         </li>
                     @endcan
-                    <li class="{{ request()->routeIs('admin.brochure.requests') ? 'mm-active' : '' }}">
-                        <a href="{{ route('admin.brochure.requests') }}" class="waves-effect">
-                            <i class="icon-mdi-file-document-outline sidebar-menu-icon" aria-hidden="true"></i>
-                            <span>Brochure requests</span>
-                        </a>
-                    </li>
+                    @canany(['admin.brochure-requests.index', 'admin.brochure-requests.delete', 'admin.brochure-requests.export'])
+                        <li class="{{ request()->routeIs('admin.brochure.requests') ? 'mm-active' : '' }}">
+                            <a href="{{ route('admin.brochure.requests') }}" class="waves-effect">
+                                <i class="icon-mdi-file-document-outline sidebar-menu-icon" aria-hidden="true"></i>
+                                <span>Brochure requests</span>
+                            </a>
+                        </li>
+                    @endcanany
 
                     @canany(['admin.blog.index', 'admin.blogcategory.index', 'admin.productadvice.index', 'admin.reviews.index', 'admin.testimonials.index', 'admin.subscribers.index'])
                         <li class="menu-title">Content &amp; engagement</li>

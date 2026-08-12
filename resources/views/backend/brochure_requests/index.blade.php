@@ -8,11 +8,13 @@
             <div class="page-title-box d-sm-flex align-items-center justify-content-between">
                 <h4 class="mb-sm-0 font-size-18">Brochure Requests</h4>
 
+                @can('admin.brochure-requests.export')
                 <div class="page-title-right">
                     <a href="{{ route('admin.brochure.requests.export') }}" class="btn btn-primary waves-effect waves-light">
                         <i class="icon-mdi-download me-1"></i> Export All
                     </a>
                 </div>
+                @endcan
             </div>
         </div>
     </div>
