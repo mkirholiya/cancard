@@ -19,7 +19,6 @@ class RecaptchaRule implements Rule
         }
 
         $secret = env('RECAPTCHA_SECRET_KEY');
-        info(json_encode(['secret'=>$secret,'value'=>$value]));
         $response = Http::asForm()->post(
             'https://www.google.com/recaptcha/api/siteverify',
             [
@@ -28,7 +27,6 @@ class RecaptchaRule implements Rule
                 'remoteip' => request()->ip(),
             ]
         );
-        info(json_encode($response->json()));
 
         return $response->json()['success'] ?? false;
     }
