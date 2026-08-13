@@ -711,6 +711,18 @@
             display: inline-block;
             vertical-align: middle;
         }
+
+        /* Fix Select2 z-index across all frontend pages so dropdowns stay below sticky header (z-index: 1030) */
+        .select2-container,
+        .select2-container--open,
+        .select2-dropdown {
+            z-index: 1020 !important;
+        }
+        .modal .select2-container,
+        .modal .select2-container--open,
+        .modal .select2-dropdown {
+            z-index: 1060 !important;
+        }
     </style>
     <!-- Desktop Header -->
     <header class="desktop-header sticky-header d-none d-lg-block">

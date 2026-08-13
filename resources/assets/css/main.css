@@ -1390,8 +1390,15 @@ label {
   background-image: none;
 }
 
-.select2-container {
-  z-index: 9999 !important;
+.select2-container,
+.select2-container--open,
+.select2-dropdown {
+  z-index: 1020 !important;
+}
+.modal .select2-container,
+.modal .select2-container--open,
+.modal .select2-dropdown {
+  z-index: 1060 !important;
 }
 
 .invalid-feedback,

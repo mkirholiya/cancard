@@ -7,10 +7,11 @@
                 errorClass: 'invalid-feedback',
 
                 errorPlacement: function (error, element) {
-                    if (element.parent('.input-group').length ||
+                    if (element.hasClass('select2-hidden-accessible') || element.next('.select2-container').length) {
+                        error.insertAfter(element.next('.select2-container'));
+                    } else if (element.parent('.input-group').length ||
                         element.prop('type') === 'checkbox' || element.prop('type') === 'radio') {
                         error.insertAfter(element.parent());
-                        // else just place the validation message immediately after the input
                     } else {
                         error.insertAfter(element);
                     }

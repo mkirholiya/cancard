@@ -638,6 +638,17 @@ $(function () {
 });
 </script>
 <style>
+    .select2-container,
+    .select2-container--open,
+    .select2-dropdown {
+        z-index: 1020 !important;
+    }
+    .modal .select2-container,
+    .modal .select2-container--open,
+    .modal .select2-dropdown {
+        z-index: 1060 !important;
+    }
+
     .sm-select + .select2-container .select2-selection {
         min-height: 32px;
         font-size: 14px;
