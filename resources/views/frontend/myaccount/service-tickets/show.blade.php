@@ -96,7 +96,28 @@
     .timeline-stream {
         position: relative;
         padding-left: 20px;
-        margin-bottom: 30px;
+        padding-right: 12px;
+        margin-bottom: 24px;
+        max-height: 520px;
+        overflow-y: auto;
+    }
+    
+    .timeline-stream::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    .timeline-stream::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 10px;
+    }
+    
+    .timeline-stream::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+    }
+    
+    .timeline-stream::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
     }
     
     .timeline-stream::before {
@@ -261,11 +282,11 @@
     
     /* Comment reply form */
     .reply-form-card {
-        border-radius: 12px;
+        border-radius: 10px;
         border: 1px solid var(--border);
         box-shadow: var(--card-shadow);
         background-color: #ffffff;
-        padding: 24px;
+        padding: 16px 18px;
     }
 
     .portal-card {
@@ -603,33 +624,35 @@
                         <!-- Reply Form Box -->
                         <div class="reply-form-card mb-4">
                             @if($ticket->status === 'Closed')
-                                <div class="alert alert-warning text-center p-3 mb-3">
-                                    <i class="icon-exclamation-triangle mr-2"></i> This ticket is currently <strong>Closed</strong>. Submitting a new reply will automatically reopen this ticket.
+                                <div class="alert alert-warning text-center p-2 mb-2 small" style="border-radius: 6px;">
+                                    <i class="icon-exclamation-triangle mr-1"></i> This ticket is currently <strong>Closed</strong>. Submitting a new reply will automatically reopen it.
                                 </div>
                             @endif
-                            <h6 class="text-dark mb-3 font-weight-bold"><i class="icon-reply mr-2 text-primary"></i> Post a Reply</h6>
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="font-weight-bold text-dark" style="font-size: 0.95rem;"><i class="icon-reply mr-1 text-primary"></i> Post a Reply</span>
+                                <button type="button" class="btn btn-sm btn-light text-secondary font-weight-600 py-1 px-2 border" id="btn_toggle_reply_dropzone" style="font-size: 0.82rem; border-radius: 6px; background-color: #f8fafc;">
+                                    <i class="icon-paperclip mr-1 text-primary"></i> Attach File(s)
+                                </button>
+                            </div>
                             <form action="{{ route('service-ticket.reply', $ticket->id) }}" method="POST" enctype="multipart/form-data">
                                 @csrf
-                                <div class="form-group mb-3">
-                                    <textarea name="message" class="form-control" rows="4" placeholder="Write your message here..." required></textarea>
-                                </div>
-                                
-                                <div class="d-flex align-items-center justify-content-between mb-3">
-                                    <button type="button" class="btn btn-sm btn-outline-secondary font-weight-600" id="btn_toggle_reply_dropzone" style="border-radius: 20px; padding: 4px 14px; font-size: 0.85rem;">
-                                        <i class="icon-paperclip mr-1 text-primary"></i> Attach File(s)
-                                    </button>
-                                    <button type="submit" class="btn btn-primary" style="width: auto; margin: 0; padding: 10px 30px;">
-                                        <i class="icon-paper-plane mr-2"></i> Submit Reply
-                                    </button>
+                                <div class="form-group mb-2">
+                                    <textarea name="message" class="form-control" rows="2" placeholder="Write your message here..." required style="border-radius: 8px; font-size: 0.92rem; min-height: 52px; resize: vertical;"></textarea>
                                 </div>
 
-                                <div id="reply_dropzone_wrapper" class="mb-3" style="display: none;">
-                                    <div class="dropzone dz-clickable" id="replyDropzone">
-                                        <div class="dz-message d-flex flex-column align-items-center">
-                                            <i class="icon-cloud-upload-alt text-primary mb-1" style="font-size: 1.8rem;"></i>
+                                <div id="reply_dropzone_wrapper" class="mb-2" style="display: none;">
+                                    <div class="dropzone dz-clickable py-2 px-3" id="replyDropzone" style="min-height: 70px;">
+                                        <div class="dz-message d-flex align-items-center justify-content-center m-0">
+                                            <i class="icon-cloud-upload-alt text-primary mr-2" style="font-size: 1.2rem;"></i>
                                             <span class="font-weight-bold text-dark small">Drag & drop attachments or click to browse</span>
                                         </div>
                                     </div>
+                                </div>
+                                
+                                <div class="d-flex justify-content-end mt-2">
+                                    <button type="submit" class="btn btn-primary btn-sm px-4" style="width: auto; margin: 0; padding: 6px 20px; font-weight: 600; border-radius: 6px;">
+                                        <i class="icon-paper-plane mr-1"></i> Submit Reply
+                                    </button>
                                 </div>
                             </form>
                         </div>
@@ -716,7 +739,7 @@
                 },
                 paramName: "file",
                 maxFilesize: 30, // MB
-                acceptedFiles: "image/*,image/svg+xml,.svg,video/*,application/pdf,application/zip,.doc,.docx",
+                acceptedFiles: "image/*,image/webp,.webp,image/svg+xml,.svg,video/*,application/pdf,application/zip,.doc,.docx",
                 addRemoveLinks: true,
                 dictRemoveFile: "Remove file",
                 init: function() {
@@ -787,7 +810,11 @@
                     this.submit();
                 }
             }
-        });
+        // Auto-scroll conversation history stream to the bottom (latest reply)
+        const $timeline = $('.timeline-stream');
+        if ($timeline.length) {
+            $timeline.scrollTop($timeline[0].scrollHeight);
+        }
     });
 </script>
 @endpush
