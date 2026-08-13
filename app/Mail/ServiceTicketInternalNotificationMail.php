@@ -34,17 +34,6 @@ class ServiceTicketInternalNotificationMail extends Mailable implements ShouldQu
     {
         $subject = 'New Service Ticket Submitted: ' . $this->ticket->ticket_number;
 
-        $mail = $this->subject($subject)->markdown('emails.service-ticket-internal-notification');
-
-        if (!empty($this->ticket->file_path)) {
-            foreach ($this->ticket->file_path as $path) {
-                $fullPath = storage_path('app/public/' . $path);
-                if (file_exists($fullPath)) {
-                    $mail->attach($fullPath);
-                }
-            }
-        }
-
-        return $mail;
+        return $this->subject($subject)->markdown('emails.service-ticket-internal-notification');
     }
 }

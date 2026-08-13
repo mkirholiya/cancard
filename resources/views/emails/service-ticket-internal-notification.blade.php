@@ -18,5 +18,5 @@ Sub: {{ $ticket->subject }}
 Message:
 {!! nl2br(e($ticket->description)) !!}
 
-Image / Video: {{ !empty($ticket->file_path) ? 'attached, login to view images, videos' : 'none' }}
+Image / Video: {{ !empty($ticket->file_path) ? 'Uploaded (please log in to admin panel to view)' : 'none' }}
 @endcomponent

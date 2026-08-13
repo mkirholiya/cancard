@@ -182,6 +182,15 @@ class TicketController extends Controller
         // Send Email to Admin (matching config settings in IndexController)
         $this->notifyAdminOfNewTicket($ticket);
 
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'status' => 'success',
+                'message' => 'Ticket created successfully! Reference: ' . $ticketNumber,
+                'url' => route('service-ticket.show', $ticket->id),
+            ]);
+        }
+
         return redirect()->route('service-ticket.show', $ticket->id)->with('success', 'Ticket created successfully! Reference: ' . $ticketNumber);
     }
 
@@ -217,7 +226,7 @@ class TicketController extends Controller
         $request->validate([
             'message' => 'required|string',
             'file_attachment' => 'nullable|array',
-            'file_attachment.*' => 'nullable|file|max:30720',
+            'file_attachment.*' => 'nullable|max:30720',
         ]);
 
         $filePaths = [];

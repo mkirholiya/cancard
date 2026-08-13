@@ -86,12 +86,10 @@
         align-items: center;
     }
     
+    .select2-container,
+    .select2-container--open,
     .select2-dropdown {
-        border: 2px solid var(--border);
-        border-radius: 8px;
-        box-shadow: var(--card-shadow);
-        overflow: hidden;
-        z-index: 9999;
+        z-index: 1020 !important;
     }
     
     .select2-results__option {
@@ -482,7 +480,7 @@
                 },
                 paramName: "file",
                 maxFilesize: 30, // MB
-                acceptedFiles: "image/*,image/svg+xml,.svg,video/*,application/pdf,application/zip,.doc,.docx",
+                acceptedFiles: "image/*,image/webp,.webp,image/svg+xml,.svg,video/*,application/pdf,application/zip,.doc,.docx",
                 addRemoveLinks: true,
                 dictRemoveFile: "Remove file",
                 init: function() {
@@ -535,21 +533,65 @@
 {!! JsValidator::formRequest('App\Http\Requests\ServicePortal\TicketRequest', '#ticket-form') !!}
 <script>
     $(document).ready(function() {
-        // Adjust JsValidator to not ignore our select2 hidden element
-        if ($('#ticket-form').data('validator')) {
-            var validator = $('#ticket-form').data('validator');
-            validator.settings.ignore = ":hidden:not(#product_name), [contenteditable='true']";
-            
-            // Custom error placement for select2
-            var originalErrorPlacement = validator.settings.errorPlacement;
-            validator.settings.errorPlacement = function(error, element) {
-                if (element.attr('id') === 'product_name') {
-                    error.insertAfter(element.next('.select2-container'));
-                } else {
-                    originalErrorPlacement(error, element);
-                }
-            };
-        }
+        $('#ticket-form').on('submit', function(e) {
+            e.preventDefault();
+            var $form = $(this);
+
+            if ($form.valid()) {
+                var $submitBtn = $form.find('button[type="submit"]');
+                var originalBtnHtml = $submitBtn.html();
+
+                $submitBtn.prop('disabled', true).html('<i class="icon-spinner spinner mr-2"></i> Submitting...');
+
+                var formData = new FormData(this);
+                var url = $form.attr('action');
+                var type = $form.attr('method') || 'POST';
+
+                $.ajax({
+                    url: url,
+                    type: type,
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') || $('input[name="_token"]').val(),
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    },
+                    success: function(response) {
+                        if (response.success || response.status === 'success') {
+                            toastr.success(response.message);
+                            setTimeout(function() {
+                                window.location.href = response.url;
+                            }, 1000);
+                        } else {
+                            $submitBtn.prop('disabled', false).html(originalBtnHtml);
+                            toastr.error(response.message);
+                        }
+                    },
+                    error: function(xhr) {
+                        $submitBtn.prop('disabled', false).html(originalBtnHtml);
+
+                        if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors) {
+                            var errors = xhr.responseJSON.errors;
+                            $.each(errors, function(field, messages) {
+                                var msg = Array.isArray(messages) ? messages.join(' ') : messages;
+                                toastr.error(msg);
+                                var $input = $form.find('[name="' + field + '"]');
+                                if ($input.length) {
+                                    $input.addClass('is-invalid');
+                                }
+                            });
+                        } else {
+                            var errorMsg = (xhr.responseJSON && xhr.responseJSON.message) 
+                                ? xhr.responseJSON.message 
+                                : 'An unexpected error occurred while submitting. Please try again.';
+                            toastr.error(errorMsg);
+                        }
+                    }
+                });
+            }
+        });
     });
 </script>
 @endpush

@@ -30,7 +30,7 @@ class TicketRequest extends FormRequest
             'serial_number' => 'required|string|max:255',
             'description' => 'required|string|max:1200',
             'file_attachment' => 'nullable|array',
-            'file_attachment.*' => 'nullable|file|max:30720',
+            'file_attachment.*' => 'nullable|max:30720',
         ];
     }
 

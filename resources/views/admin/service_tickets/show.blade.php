@@ -418,7 +418,7 @@
                 },
                 paramName: "file",
                 maxFilesize: 30, // MB
-                acceptedFiles: "image/*,image/svg+xml,.svg,video/*,application/pdf,application/zip,.doc,.docx",
+                acceptedFiles: "image/*,image/webp,.webp,image/svg+xml,.svg,video/*,application/pdf,application/zip,.doc,.docx",
                 addRemoveLinks: true,
                 dictRemoveFile: "Remove file",
                 init: function() {
