@@ -25,8 +25,9 @@ class ContactRequestNotification extends Notification implements ShouldQueue
 
     public function toMail($notifiable)
     {
+        $name = $this->details['fullname'] ?? ($this->details['name'] ?? '');
         return (new MailMessage)
-            ->subject('Service Request From ' . ($this->details['fullname'] ?? ''))
+            ->subject('New lead from ' . $name)
             ->markdown('emails.contactrequest', ['data' => $this->details]);
     }
 
