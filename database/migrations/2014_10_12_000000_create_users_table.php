@@ -15,11 +15,13 @@ class CreateUsersTable extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
+            $table->string('customer_id')->nullable();
             $table->string('name');
             $table->string('company')->nullable();
             $table->string('posttitle')->nullable();
             $table->string('phoneno')->nullable();
             $table->boolean('terms_check')->nullable();
+            $table->boolean('marketing_check')->nullable();
             $table->string('username')->nullable()->unique();
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
@@ -27,8 +29,8 @@ class CreateUsersTable extends Migration
             $table->rememberToken();
             $table->foreignId('current_team_id')->nullable();
             $table->text('profile_photo_path')->nullable();
-            $table->enum('industry_type', ['Healthcare', 'Industrial', 'all'])->nullable();
-            $table->enum('account_type', ['Business', 'Individual'])->nullable();
+            $table->string('industry_type')->nullable();
+            $table->string('account_type')->nullable();
             $table->tinyInteger('status')->default(2)->comment('2: pending, 1: active, 0: inactive');
             $table->tinyInteger('actionstatus')->nullable()->default(1);
             $table->timestamps();
