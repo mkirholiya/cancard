@@ -18,8 +18,8 @@
                             </h2>
                             <small class="text-muted">Manage your support tickets</small>
                         </div>
-                        <a href="{{ route('service-ticket.create') }}" class="btn btn-primary rounded-pill px-4">
-                            <i class="icon-plus mr-1"></i> New Ticket
+                        <a href="{{ route('service-ticket.create') }}" class="btn btn-primary btn-sm rounded-pill px-3">
+                            <i class="icon-plus"></i> New Ticket
                         </a>
                     </div>
                 </div>
@@ -35,7 +35,7 @@
                                 <a href="{{ route('service-ticket.index', ['status' => 'all']) }}" class="filter-btn {{ $currentStatus === 'all' ? 'active' : '' }}" style="text-decoration: none;">All Tickets</a>
                                 <a href="{{ route('service-ticket.index', ['status' => 'open']) }}" class="filter-btn {{ $currentStatus === 'open' ? 'active' : '' }}" style="text-decoration: none;">Open</a>
                                 <a href="{{ route('service-ticket.index', ['status' => 'inprogress']) }}" class="filter-btn {{ $currentStatus === 'inprogress' ? 'active' : '' }}" style="text-decoration: none;">In Progress</a>
-                                <a href="{{ route('service-ticket.index', ['status' => 'pendingcustomer']) }}" class="filter-btn {{ $currentStatus === 'pendingcustomer' ? 'active' : '' }}" style="text-decoration: none;">Pending Reply</a>
+                                <a href="{{ route('service-ticket.index', ['status' => 'pending']) }}" class="filter-btn {{ $currentStatus === 'pending' ? 'active' : '' }}" style="text-decoration: none;">Pending</a>
                                 <a href="{{ route('service-ticket.index', ['status' => 'resolved']) }}" class="filter-btn {{ $currentStatus === 'resolved' ? 'active' : '' }}" style="text-decoration: none;">Resolved</a>
                                 <a href="{{ route('service-ticket.index', ['status' => 'closed']) }}" class="filter-btn {{ $currentStatus === 'closed' ? 'active' : '' }}" style="text-decoration: none;">Closed</a>
                             </div>
@@ -49,7 +49,7 @@
                                         <th>Ticket ID</th>
                                         <th>Subject</th>
                                         <th>Product & Serial</th>
-                                        <th>Date Submitted</th>
+                                        <th>Date</th>
                                         <th>Status</th>
                                         <th class="text-right">Actions</th>
                                     </tr>
@@ -64,14 +64,14 @@
                                                 <span class="ticket-num font-weight-bold">#{{ $ticket->ticket_number }}</span>
                                             </td>
                                             <td>
-                                                <div class="ticket-subj font-weight-bold text-dark">{{ $ticket->subject }}</div>
+                                                <div class="ticket-subj font-weight-bold text-dark text-truncate" style="max-width: 260px;" title="{{ $ticket->subject }}">{{ Str::limit($ticket->subject, 45) }}</div>
                                                 <span class="text-muted small d-block d-md-none">Submitted on {{ $ticket->created_at->format('M d, Y') }}</span>
                                             </td>
                                             <td>
-                                                <div class="text-dark">{{ $ticket->product_name }}</div>
+                                                <div class="text-dark text-truncate" style="max-width: 220px;" title="{{ $ticket->product_name }}">{{ Str::limit($ticket->product_name, 35) }}</div>
                                                 <div class="text-muted small">{{ $ticket->serial_number }}</div>
                                             </td>
-                                            <td>
+                                            <td class="text-nowrap">
                                                 <div class="text-dark">{{ $ticket->created_at->format('M d, Y') }}</div>
                                                 <div class="text-muted small">{{ $ticket->created_at->format('H:i') }}</div>
                                             </td>
@@ -82,7 +82,7 @@
                                             </td>
                                             <td class="text-right" onclick="event.stopPropagation();">
                                                 <a href="{{ route('service-ticket.show', $ticket->id) }}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
-                                                    Chat&nbsp;History
+                                                    View
                                                 </a>
                                             </td>
                                         </tr>
@@ -303,11 +303,11 @@
         background-color: #d97706;
     }
 
-    .status-pendingcustomer {
+    .status-pending {
         background-color: rgba(239, 68, 68, 0.1);
         color: #dc2626;
     }
-    .status-pendingcustomer::before {
+    .status-pending::before {
         background-color: #dc2626;
         animation: pulse-red 1.5s infinite;
     }

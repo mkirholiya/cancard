@@ -440,11 +440,11 @@
         background-color: #d97706;
     }
 
-    .status-pendingcustomer {
+    .status-pending {
         background-color: rgba(239, 68, 68, 0.1);
         color: #dc2626;
     }
-    .status-pendingcustomer::before {
+    .status-pending::before {
         background-color: #dc2626;
         animation: pulse-red 1.5s infinite;
     }
@@ -634,10 +634,13 @@
                                     <i class="icon-paperclip mr-1 text-primary"></i> Attach File(s)
                                 </button>
                             </div>
-                            <form action="{{ route('service-ticket.reply', $ticket->id) }}" method="POST" enctype="multipart/form-data">
+                            <form id="ticket-reply-form" action="{{ route('service-ticket.reply', $ticket->id) }}" method="POST" enctype="multipart/form-data">
                                 @csrf
                                 <div class="form-group mb-2">
-                                    <textarea name="message" class="form-control" rows="2" placeholder="Write your message here..." required style="border-radius: 8px; font-size: 0.92rem; min-height: 52px; resize: vertical;"></textarea>
+                                    <textarea name="message" class="form-control @error('message') is-invalid @enderror" rows="2" placeholder="Write your message here..." style="border-radius: 8px; font-size: 0.92rem; min-height: 52px; resize: vertical;">{{ old('message') }}</textarea>
+                                    @error('message')
+                                        <div class="invalid-feedback d-block" style="font-size: 0.82rem; color: #dc3545; margin-top: 4px;">{{ $message }}</div>
+                                    @enderror
                                 </div>
 
                                 <div id="reply_dropzone_wrapper" class="mb-2" style="display: none;">
@@ -727,6 +730,8 @@
 @endsection
 
 @push('scripts')
+<script type="text/javascript" src="{{ asset('vendor/jsvalidation/js/jsvalidation.js')}}"></script>
+{!! JsValidator::formRequest('App\Http\Requests\ServicePortal\TicketReplyRequest', '#ticket-reply-form') !!}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/dropzone.min.js"></script>
 <script>
     Dropzone.autoDiscover = false;
@@ -816,6 +821,7 @@
                     this.submit();
                 }
             }
+
         // Auto-scroll conversation history stream to the bottom (latest reply)
         const $timeline = $('.timeline-stream');
         if ($timeline.length) {

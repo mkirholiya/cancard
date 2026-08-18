@@ -1,84 +1,119 @@
 @extends('admin.adminmaster')
 
-@section('title', 'Ticket #' . $ticket->ticket_number)
+@section('title', 'Service Ticket #' . $ticket->ticket_number)
 
 @section('admincontent')
-<div class="row">
+<!-- Top Header & Breadcrumbs -->
+<div class="row mb-3">
     <div class="col-12">
-        <div class="page-title-box">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb mb-2">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}"><i class="icon-mdi-view-dashboard-outline me-1"></i>Dashboard</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('admin.service-tickets.index') }}">Service Tickets</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">{{ $ticket->ticket_number }}</li>
-                </ol>
-            </nav>
-            <h4 class="mb-0 font-size-18 fw-bold">Ticket Details: {{ $ticket->ticket_number }}</h4>
+        <div class="page-title-box d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-1 font-size-13">
+                        <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="{{ route('admin.service-tickets.index') }}">Service Tickets</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">#{{ $ticket->ticket_number }}</li>
+                    </ol>
+                </nav>
+                <div class="d-flex align-items-center gap-2">
+                    <h4 class="mb-0 font-size-20 fw-bold text-dark">Ticket #{{ $ticket->ticket_number }}</h4>
+                    @php
+                        $statusBadgeClass = 'bg-secondary';
+                        if ($ticket->status === 'Open') $statusBadgeClass = 'bg-primary';
+                        elseif ($ticket->status === 'In Progress') $statusBadgeClass = 'bg-warning text-dark';
+                        elseif ($ticket->status === 'Pending') $statusBadgeClass = 'bg-danger';
+                        elseif ($ticket->status === 'Resolved') $statusBadgeClass = 'bg-success';
+                        elseif ($ticket->status === 'Closed') $statusBadgeClass = 'bg-secondary';
+                    @endphp
+                    <span class="badge {{ $statusBadgeClass }} font-size-12 px-3 py-1 rounded-pill">
+                        {{ $ticket->status }}
+                    </span>
+                </div>
+            </div>
+            <div>
+                <a href="{{ route('admin.service-tickets.index') }}" class="btn btn-secondary waves-effect waves-light">
+                    <i class="icon-mdi-arrow-left me-1"></i> Back
+                </a>
+            </div>
         </div>
     </div>
 </div>
 
-<div class="row">
-    <!-- Left Column: Conversation Timeline & Reply -->
-    <div class="col-xl-8 col-lg-8">
-        <div class="card">
-            <div class="card-header bg-light d-flex align-items-center justify-content-between">
-                <h5 class="card-title mb-0"><i class="icon-mdi-forum-outline me-2"></i> Ticket Correspondence</h5>
-                <a href="{{ route('admin.service-tickets.index') }}" class="btn btn-sm btn-outline-secondary">
-                    <i class="icon-mdi-arrow-left me-1"></i> Back to List
-                </a>
+<div class="row g-4">
+    <!-- Left Column: Correspondence Stream & Reply Composer -->
+    <div class="col-xl-8 col-lg-7">
+        
+        <!-- Ticket Correspondence Card -->
+        <div class="card border-0 shadow-sm mb-4" style="border-radius: 10px;">
+            <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+                <h5 class="card-title mb-0 font-size-16 fw-semibold text-dark">
+                    <i class="icon-mdi-forum-outline me-2 text-primary"></i> Ticket Correspondence
+                </h5>
+                <span class="text-muted font-size-12">Submitted on {{ $ticket->created_at->format('M d, Y \a\t H:i') }}</span>
             </div>
             
-            <div class="card-body">
+            <div class="card-body p-4">
                 @if(session('success'))
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
                         <i class="icon-mdi-check-all me-2"></i> {{ session('success') }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                 @endif
 
-                <!-- Timeline Stream -->
-                <div class="pe-3" style="max-height: 600px; overflow-y: auto;">
+                <!-- Conversation Stream -->
+                <div class="ticket-conversation-stream pe-1" style="max-height: 650px; overflow-y: auto;">
                     
-                    <!-- Original Message -->
-                    <div class="mb-4 p-3 border rounded-3 bg-light">
-                        <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-3">
-                            <div>
-                                <h6 class="mb-0 fw-semibold text-primary">{{ $ticket->contact_name }}</h6>
-                                <small class="text-muted">Ticket Owner | {{ $ticket->email }}</small>
-                            </div>
-                            <small class="text-muted">{{ $ticket->created_at->format('M d, Y H:i') }}</small>
-                        </div>
-                        <h5 class="fw-bold mb-3">{{ $ticket->subject }}</h5>
-                        <p class="mb-0" style="white-space: pre-line; line-height: 1.6;">{{ $ticket->description }}</p>
-                        
-                        <!-- Initial Attachment -->
-                        @if(!empty($ticket->file_path))
-                            @foreach($ticket->file_path as $filePath)
-                                @php
-                                    $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
-                                    $isImg = in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif']);
-                                    $isVid = in_array($ext, ['mp4', 'mov', 'avi', 'webm']);
-                                    $fileName = basename($filePath);
-                                @endphp
-                                <div class="mt-3 border rounded-3 p-2 bg-white me-2" style="display: inline-block; max-width: 100%;">
-                                    @if($isImg)
-                                        <div class="mb-2 text-center bg-dark" style="max-height: 250px; overflow: hidden; border-radius: 4px;">
-                                            <img src="{{ asset('storage/' . $filePath) }}" alt="Attachment" style="max-height: 250px; max-width: 100%; object-fit: contain;">
-                                        </div>
-                                    @elseif($isVid)
-                                        <div class="mb-2 text-center bg-dark" style="max-height: 250px; overflow: hidden; border-radius: 4px;">
-                                            <video controls preload="metadata" style="max-height: 250px; max-width: 100%;">
-                                                <source src="{{ asset('storage/' . $filePath) }}" type="video/{{ $ext === 'mov' ? 'mp4' : $ext }}">
-                                            </video>
-                                        </div>
-                                    @endif
-                                    <a href="{{ asset('storage/' . $filePath) }}" target="_blank" class="btn btn-sm btn-link text-decoration-none">
-                                        <i class="icon-mdi-download me-1"></i> Download {{ $fileName }}
-                                    </a>
+                    <!-- Original Ticket Customer Request -->
+                    <div class="card border mb-4 shadow-none" style="border-radius: 8px; background-color: #f8fafc;">
+                        <div class="card-header bg-light py-2 px-3 d-flex align-items-center justify-content-between border-bottom">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="avatar-xs rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width: 32px; height: 32px;">
+                                    {{ strtoupper(substr($ticket->contact_name, 0, 1)) }}
                                 </div>
-                            @endforeach
-                        @endif
+                                <div>
+                                    <h6 class="mb-0 font-size-14 fw-bold text-dark">{{ $ticket->contact_name }}</h6>
+                                    <span class="text-muted font-size-11">Customer | {{ $ticket->email }}</span>
+                                </div>
+                            </div>
+                            <span class="badge bg-light text-secondary border font-size-11">{{ $ticket->created_at->format('M d, Y H:i') }}</span>
+                        </div>
+                        <div class="card-body p-3">
+                            <h6 class="fw-bold text-dark mb-2 font-size-15">{{ $ticket->subject }}</h6>
+                            <p class="mb-0 text-dark" style="white-space: pre-line; line-height: 1.6;">{{ $ticket->description }}</p>
+                            
+                            <!-- Initial Attachments -->
+                            @if(!empty($ticket->file_path))
+                                <div class="mt-3 pt-3 border-top">
+                                    <span class="font-size-12 fw-semibold text-muted d-block mb-2">Attachments:</span>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        @foreach($ticket->file_path as $filePath)
+                                            @php
+                                                $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+                                                $isImg = in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif']);
+                                                $isVid = in_array($ext, ['mp4', 'mov', 'avi', 'webm']);
+                                                $fileName = basename($filePath);
+                                            @endphp
+                                            <div class="border rounded-3 p-2 bg-white" style="max-width: 280px;">
+                                                @if($isImg)
+                                                    <div class="mb-2 text-center bg-light" style="height: 140px;">
+                                                        <img src="{{ asset('storage/' . $filePath) }}" alt="Attachment" style="height: 100%; width: 100%; object-fit: cover;">
+                                                    </div>
+                                                @elseif($isVid)
+                                                    <div class="mb-2 text-center bg-dark" style="height: 140px;">
+                                                        <video controls preload="metadata" style="height: 100%; width: 100%;">
+                                                            <source src="{{ asset('storage/' . $filePath) }}" type="video/{{ $ext === 'mov' ? 'mp4' : $ext }}">
+                                                        </video>
+                                                    </div>
+                                                @endif
+                                                <a href="{{ asset('storage/' . $filePath) }}" target="_blank" class="btn btn-sm btn-light border text-truncate w-100 font-size-12" title="{{ $fileName }}">
+                                                    <i class="icon-mdi-download me-1 text-primary"></i> {{ $fileName }}
+                                                </a>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
                     </div>
 
                     <!-- Conversation Replies -->
@@ -88,77 +123,96 @@
                         @endphp
                         
                         @if($isSystem)
-                            <div class="text-center my-3 text-muted small bg-light py-2 rounded-3 border border-dashed">
-                                <i class="icon-mdi-cog-outline me-1"></i> {{ str_replace('===', '', $response->message) }}
+                            <div class="text-center my-3">
+                                <span class="badge bg-light text-muted font-size-11 border border-dashed py-2 px-3 rounded-pill">
+                                    <i class="icon-mdi-cog-outline me-1"></i> {{ str_replace('===', '', $response->message) }}
+                                </span>
                             </div>
                         @else
-                            <div class="mb-3 p-3 border rounded-3 {{ $response->sender_type === 'admin' ? 'bg-soft-primary border-primary border-opacity-25' : 'bg-white' }}" style="{{ $response->sender_type === 'admin' ? 'background-color: #f1f8ff;' : '' }}">
-                                <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-2">
-                                    <div>
-                                        <h6 class="mb-0 fw-semibold text-dark">{{ $response->sender_name }}</h6>
-                                        <span class="badge {{ $response->sender_type === 'admin' ? 'bg-primary' : 'bg-secondary' }} font-size-10 mt-1">
-                                            {{ $response->sender_type === 'admin' ? 'Support Specialist (You)' : 'Customer' }}
-                                        </span>
-                                    </div>
-                                    <small class="text-muted">{{ $response->created_at->format('M d, Y H:i') }}</small>
-                                </div>
-                                <p class="mb-0" style="white-space: pre-line; line-height: 1.5;">{{ $response->message }}</p>
-
-                                <!-- Reply Attachment -->
-                                @if(!empty($response->file_path))
-                                    @foreach($response->file_path as $filePath)
-                                        @php
-                                            $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
-                                            $isImg = in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif']);
-                                            $isVid = in_array($ext, ['mp4', 'mov', 'avi', 'webm']);
-                                            $fileName = basename($filePath);
-                                        @endphp
-                                        <div class="mt-3 border rounded-3 p-2 bg-white me-2" style="display: inline-block; max-width: 100%;">
-                                            @if($isImg)
-                                                <div class="mb-2 text-center bg-dark" style="max-height: 250px; overflow: hidden; border-radius: 4px;">
-                                                    <img src="{{ asset('storage/' . $filePath) }}" alt="Attachment" style="max-height: 250px; max-width: 100%; object-fit: contain;">
-                                                </div>
-                                            @elseif($isVid)
-                                                <div class="mb-2 text-center bg-dark" style="max-height: 250px; overflow: hidden; border-radius: 4px;">
-                                                    <video controls preload="metadata" style="max-height: 250px; max-width: 100%;">
-                                                        <source src="{{ asset('storage/' . $filePath) }}" type="video/{{ $ext === 'mov' ? 'mp4' : $ext }}">
-                                                    </video>
-                                                </div>
-                                            @endif
-                                            <a href="{{ asset('storage/' . $filePath) }}" target="_blank" class="btn btn-sm btn-link text-decoration-none">
-                                                <i class="icon-mdi-download me-1"></i> Download {{ $fileName }}
-                                            </a>
+                            <div class="card border mb-3 shadow-none" style="border-radius: 8px; {{ $response->sender_type === 'admin' ? 'background-color: #f0f7ff; border-color: #bae6fd !important;' : 'background-color: #ffffff;' }}">
+                                <div class="card-header py-2 px-3 d-flex align-items-center justify-content-between border-bottom bg-transparent">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="avatar-xs rounded-circle {{ $response->sender_type === 'admin' ? 'bg-info text-dark' : 'bg-secondary text-white' }} d-flex align-items-center justify-content-center fw-bold" style="width: 30px; height: 30px;">
+                                            {{ strtoupper(substr($response->sender_name, 0, 1)) }}
                                         </div>
-                                    @endforeach
-                                @endif
+                                        <div>
+                                            <h6 class="mb-0 font-size-13 fw-bold text-dark">{{ $response->sender_name }}</h6>
+                                            <span class="badge {{ $response->sender_type === 'admin' ? 'bg-primary' : 'bg-secondary' }} font-size-10">
+                                                {{ $response->sender_type === 'admin' ? 'Support Specialist (Admin)' : 'Customer' }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <small class="text-muted font-size-11">{{ $response->created_at->format('M d, Y H:i') }}</small>
+                                </div>
+                                <div class="card-body p-3">
+                                    <p class="mb-0 text-dark" style="white-space: pre-line; line-height: 1.5;">{{ $response->message }}</p>
+
+                                    <!-- Reply Attachments -->
+                                    @if(!empty($response->file_path))
+                                        <div class="mt-3 pt-2 border-top">
+                                            <div class="d-flex flex-wrap gap-2">
+                                                @foreach($response->file_path as $filePath)
+                                                    @php
+                                                        $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+                                                        $isImg = in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif']);
+                                                        $isVid = in_array($ext, ['mp4', 'mov', 'avi', 'webm']);
+                                                        $fileName = basename($filePath);
+                                                    @endphp
+                                                    <div class="border rounded p-2 bg-white" style="max-width: 260px;">
+                                                        @if($isImg)
+                                                            <div class="mb-2 text-center bg-light rounded overflow-hidden" style="height: 120px;">
+                                                                <img src="{{ asset('storage/' . $filePath) }}" alt="Attachment" style="height: 100%; width: 100%; object-fit: cover;">
+                                                            </div>
+                                                        @elseif($isVid)
+                                                            <div class="mb-2 text-center bg-dark rounded overflow-hidden" style="height: 120px;">
+                                                                <video controls preload="metadata" style="height: 100%; width: 100%;">
+                                                                    <source src="{{ asset('storage/' . $filePath) }}" type="video/{{ $ext === 'mov' ? 'mp4' : $ext }}">
+                                                                </video>
+                                                            </div>
+                                                        @endif
+                                                        <a href="{{ asset('storage/' . $filePath) }}" target="_blank" class="btn btn-sm btn-light border text-truncate w-100 font-size-12" title="{{ $fileName }}">
+                                                            <i class="icon-mdi-download me-1 text-primary"></i> {{ $fileName }}
+                                                        </a>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
                             </div>
                         @endif
                     @endforeach
 
                 </div>
 
-                <!-- Admin Reply Form -->
-                <div class="border-top pt-4 mt-4">
-                    <h5 class="fw-semibold text-dark mb-3"><i class="icon-mdi-reply me-1 text-primary"></i> Post Response</h5>
-                    <form action="{{ route('admin.service-tickets.reply', $ticket->id) }}" method="POST" enctype="multipart/form-data">
+                <!-- Admin Response Form -->
+                <div class="border-top pt-3 mt-3">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <h6 class="fw-bold text-dark mb-0 font-size-14"><i class="icon-mdi-reply me-1 text-primary"></i> Post Response</h6>
+                    </div>
+                    <form id="admin-ticket-reply-form" action="{{ route('admin.service-tickets.reply', $ticket->id) }}" method="POST" enctype="multipart/form-data">
                         @csrf
-                        <div class="mb-3">
-                            <textarea name="message" class="form-control" rows="5" placeholder="Compose support response..." required></textarea>
+                        <div class="mb-2">
+                            <textarea name="message" class="form-control form-control-sm @error('message') is-invalid @enderror" rows="2" placeholder="Type your response to the customer..." style="resize: vertical; min-height: 70px;">{{ old('message') }}</textarea>
+                            @error('message')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                            @enderror
                         </div>
                         
-                        <div class="d-flex align-items-center justify-content-between mb-3">
-                            <button type="button" class="btn btn-sm btn-outline-secondary" id="btn_toggle_admin_dropzone">
-                                <i class="mdi mdi-paperclip me-1 text-primary"></i> Attach File(s)
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                            <button type="button" class="btn btn-sm btn-light border text-secondary" id="btn_toggle_admin_dropzone">
+                                <i class="icon-mdi-paperclip me-1 text-primary"></i> Attach File
                             </button>
-                            <button type="submit" class="btn btn-primary px-4"><i class="icon-mdi-send me-1"></i> Submit Response</button>
+                            <button type="submit" class="btn btn-primary btn-sm px-3 fw-semibold">
+                                <i class="icon-mdi-send me-1"></i> Send Response
+                            </button>
                         </div>
 
-                        <div id="admin_dropzone_wrapper" class="mb-3" style="display: none;">
-                            <div class="dropzone dz-clickable" id="adminReplyDropzone">
-                                <div class="dz-message d-flex flex-column align-items-center py-2">
-                                    <i class="mdi mdi-cloud-upload-outline text-primary fs-2 mb-1"></i>
-                                    <span class="fw-semibold text-dark small">Drag & drop files here or click to browse</span>
-                                    <span class="text-muted fs-11 mt-1">Images, Videos, PDF, ZIP</span>
+                        <div id="admin_dropzone_wrapper" class="mt-2" style="display: none;">
+                            <div class="dropzone dz-clickable py-2" id="adminReplyDropzone" style="padding: 10px !important;">
+                                <div class="dz-message d-flex align-items-center justify-content-center gap-2 py-1">
+                                    <i class="icon-mdi-cloud-upload-outline text-primary font-size-20"></i>
+                                    <span class="fw-semibold text-dark font-size-12">Drag & drop files here or click to browse</span>
                                 </div>
                             </div>
                         </div>
@@ -169,126 +223,121 @@
         </div>
     </div>
 
-    <!-- Right Column: Specs & Settings -->
-    <div class="col-xl-4 col-lg-4">
+    <!-- Right Sidebar: Management & Equipment Details -->
+    <div class="col-xl-4 col-lg-5">
         
         <!-- Assignment Panel -->
-        <div class="card">
-            <div class="card-header bg-light">
-                <h5 class="card-title mb-0"><i class="icon-mdi-account-circle me-1"></i> Assigned Sub-Admin</h5>
+        <div class="card border-0 shadow-sm mb-4" style="border-radius: 10px;">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="card-title mb-0 font-size-15 fw-semibold text-dark">
+                    <i class="icon-mdi-account-circle me-2 text-primary"></i> Assigned to
+                </h5>
             </div>
-            <div class="card-body">
+            <div class="card-body p-3">
                 @if($isSuperAdmin)
                     <div id="assign-ticket-panel">
-                        <label for="assigned_to" class="form-label font-size-13 text-muted mb-1">Select Sub-Admin to assign ticket:</label>
+                        <label for="assigned_to" class="form-label font-size-12 text-muted mb-2">Assign Admin Specialist:</label>
                         <select id="assigned_to"
-                                class="form-select mb-3"
+                                class="form-select form-select-sm mb-3"
                                 data-assign-url="{{ route('admin.service-tickets.assign', $ticket->id) }}"
                                 data-csrf="{{ csrf_token() }}">
-                            <option value="">-- Unassigned --</option>
+                            <option value="">Unassigned</option>
                             @foreach($subAdmins as $adminUser)
                                 <option value="{{ $adminUser->id }}" {{ $ticket->assigned_to == $adminUser->id ? 'selected' : '' }}>
                                     {{ $adminUser->name }} ({{ $adminUser->email }})
                                 </option>
                             @endforeach
                         </select>
-                        <button type="button" id="btn-assign-ticket" class="btn btn-primary btn-sm w-100">
+                        <button type="button" id="btn-assign-ticket" class="btn btn-primary btn-sm w-100 fw-semibold">
                             <i class="icon-mdi-account-check me-1"></i> Update Assignment
                         </button>
                     </div>
                 @else
                     <div class="text-center py-2">
                         @if($ticket->assignedAdmin)
-                            <span class="badge bg-info text-dark font-size-13 py-2 px-3">
+                            <span class="badge bg-info text-dark font-size-13 py-2 px-3 rounded-pill">
                                 <i class="icon-mdi-account-check me-1"></i> Assigned to Me
                             </span>
                         @else
-                            <span class="badge bg-light text-muted font-size-13 border py-2 px-3">Unassigned</span>
+                            <span class="badge bg-light text-muted font-size-13 border py-2 px-3 rounded-pill">Unassigned</span>
                         @endif
                     </div>
                 @endif
             </div>
         </div>
 
-        <!-- Status Panel -->
-        <div class="card">
-            <div class="card-header bg-light">
-                <h5 class="card-title mb-0">Ticket Status Management</h5>
+        <!-- Status Management Panel -->
+        <div class="card border-0 shadow-sm mb-4" style="border-radius: 10px;">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="card-title mb-0 font-size-15 fw-semibold text-dark">
+                    <i class="icon-mdi-flag-outline me-2 text-primary"></i> Status Management
+                </h5>
             </div>
-            <div class="card-body">
-                <div class="text-center mb-3">
-                    @php
-                        $badgeClass = 'bg-secondary';
-                        if ($ticket->status === 'Open') $badgeClass = 'bg-primary';
-                        elseif ($ticket->status === 'In Progress') $badgeClass = 'bg-warning text-dark';
-                        elseif ($ticket->status === 'Pending Customer') $badgeClass = 'bg-danger';
-                        elseif ($ticket->status === 'Resolved') $badgeClass = 'bg-success';
-                    @endphp
-                    <span class="badge {{ $badgeClass }} font-size-14 py-2 px-3">
-                        {{ $ticket->status }}
-                    </span>
-                </div>
-
-                <form action="{{ route('admin.service-tickets.status', $ticket->id) }}" method="POST" class="border-top pt-3">
+            <div class="card-body p-3">
+                <form action="{{ route('admin.service-tickets.status', $ticket->id) }}" method="POST">
                     @csrf
                     <div class="mb-3">
-                        <label for="status" class="form-label">Update Status</label>
-                        <select name="status" class="form-select mb-3">
+                        <label for="status" class="form-label font-size-12 text-muted mb-2">Update Ticket Status:</label>
+                        <select name="status" class="form-select form-select-sm mb-3">
                             <option value="Open" {{ $ticket->status === 'Open' ? 'selected' : '' }}>Open</option>
                             <option value="In Progress" {{ $ticket->status === 'In Progress' ? 'selected' : '' }}>In Progress</option>
-                            <option value="Pending Customer" {{ $ticket->status === 'Pending Customer' ? 'selected' : '' }}>Pending Customer</option>
+                            <option value="Pending" {{ $ticket->status === 'Pending' ? 'selected' : '' }}>Pending</option>
                             <option value="Resolved" {{ $ticket->status === 'Resolved' ? 'selected' : '' }}>Resolved</option>
                             <option value="Closed" {{ $ticket->status === 'Closed' ? 'selected' : '' }}>Closed</option>
                         </select>
-                        <button type="submit" class="btn btn-primary btn-sm w-100"><i class="icon-mdi-update me-1"></i> Save Status</button>
+                        <button type="submit" class="btn btn-primary btn-sm w-100 fw-semibold">
+                            <i class="icon-mdi-update me-1"></i> Save Status
+                        </button>
                     </div>
                 </form>
             </div>
         </div>
 
-        <!-- Ticket Specs -->
-        <div class="card">
-            <div class="card-header bg-light">
-                <h5 class="card-title mb-0">Equipment & Contact Info</h5>
+        <!-- Equipment & Contact Info -->
+        <div class="card border-0 shadow-sm" style="border-radius: 10px;">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="card-title mb-0 font-size-15 fw-semibold text-dark">
+                    <i class="icon-mdi-information-outline me-2 text-primary"></i> Equipment & Contact Specs
+                </h5>
             </div>
-            <div class="card-body">
+            <div class="card-body p-3">
                 <table class="table table-borderless table-sm mb-0 font-size-13">
                     <tbody>
                         <tr>
-                            <th class="ps-0" style="width: 110px;">Product</th>
-                            <td class="pe-0 fw-semibold">{{ $ticket->product_name }}</td>
+                            <td class="ps-0 text-muted" style="width: 100px;">Product:</td>
+                            <td class="pe-0 fw-semibold text-dark">{{ $ticket->product_name }}</td>
                         </tr>
                         @if(!empty($ticket->manufacture))
                         <tr>
-                            <th class="ps-0">Manufacture</th>
-                            <td class="pe-0 fw-semibold">{{ $ticket->manufacture }}</td>
+                            <td class="ps-0 text-muted">Manufacture:</td>
+                            <td class="pe-0 fw-semibold text-dark">{{ $ticket->manufacture }}</td>
                         </tr>
                         @endif
                         <tr>
-                            <th class="ps-0">Serial Number</th>
-                            <td class="pe-0 font-monospace">{{ $ticket->serial_number }}</td>
+                            <td class="ps-0 text-muted">Serial #:</td>
+                            <td class="pe-0 font-monospace text-dark">{{ $ticket->serial_number }}</td>
                         </tr>
                         <tr class="border-top">
-                            <th class="ps-0 pt-2">Contact Name</th>
-                            <td class="pe-0 pt-2">{{ $ticket->contact_name }}</td>
+                            <td class="ps-0 pt-2 text-muted">Contact:</td>
+                            <td class="pe-0 pt-2 fw-semibold text-dark">{{ $ticket->contact_name }}</td>
                         </tr>
                         <tr>
-                            <th class="ps-0">Email</th>
-                            <td class="pe-0">{{ $ticket->email }}</td>
+                            <td class="ps-0 text-muted">Email:</td>
+                            <td class="pe-0"><a href="mailto:{{ $ticket->email }}" class="text-primary text-decoration-none">{{ $ticket->email }}</a></td>
                         </tr>
                         <tr>
-                            <th class="ps-0">Phone</th>
-                            <td class="pe-0">{{ $ticket->phone }}</td>
+                            <td class="ps-0 text-muted">Phone:</td>
+                            <td class="pe-0"><a href="tel:{{ $ticket->phone }}" class="text-dark text-decoration-none">{{ $ticket->phone }}</a></td>
                         </tr>
                         <tr>
-                            <th class="ps-0">Company</th>
-                            <td class="pe-0">{{ $ticket->company_name }}</td>
+                            <td class="ps-0 text-muted">Company:</td>
+                            <td class="pe-0 text-dark">{{ $ticket->company_name ?: '-' }}</td>
                         </tr>
                         <tr class="border-top">
-                            <th class="ps-0 pt-2" colspan="2">Service Address Location</th>
+                            <td class="ps-0 pt-2 text-muted" colspan="2">Service Location Address:</td>
                         </tr>
                         <tr>
-                            <td class="ps-0 pe-0" colspan="2" style="white-space: pre-line; line-height: 1.4; color: #666;">{{ $ticket->service_address }}</td>
+                            <td class="ps-0 pe-0 text-dark" colspan="2" style="white-space: pre-line; line-height: 1.4;">{{ $ticket->service_address }}</td>
                         </tr>
                     </tbody>
                 </table>
@@ -300,6 +349,8 @@
 @endsection
 
 @push('scripts')
+<script type="text/javascript" src="{{ asset('vendor/jsvalidation/js/jsvalidation.js')}}"></script>
+{!! JsValidator::formRequest('App\Http\Requests\ServicePortal\TicketReplyRequest', '#admin-ticket-reply-form') !!}
 <div aria-live="polite" aria-atomic="true" class="position-fixed top-0 end-0 p-3" style="z-index: 1090;" id="assign-toast-container"></div>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/dropzone.min.css" />
