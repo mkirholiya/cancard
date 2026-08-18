@@ -143,11 +143,6 @@ class TicketController extends Controller
             $ticketNumber = 'TK-' . $year . $sequence;
         }
 
-        $productName = $request->product_name;
-        if ($productName === 'Other' && $request->filled('product_name_other')) {
-            $productName = $request->product_name_other;
-        }
-
         // Resolve regular user's default address as service address
         $defaultAddress = $user->addresses()->where('is_default', 1)->first() ?? $user->addresses()->first();
         $serviceAddress = '';
@@ -173,7 +168,8 @@ class TicketController extends Controller
             'service_address' => $serviceAddress,
             'subject' => $request->subject,
             'description' => $request->description,
-            'product_name' => $productName,
+            'product_name' => $request->product_name,
+            'manufacture' => $request->manufacture,
             'serial_number' => $request->serial_number,
             'file_path' => !empty($filePaths) ? $filePaths : null,
             'status' => 'Open',

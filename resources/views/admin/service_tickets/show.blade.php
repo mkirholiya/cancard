@@ -258,6 +258,12 @@
                             <th class="ps-0" style="width: 110px;">Product</th>
                             <td class="pe-0 fw-semibold">{{ $ticket->product_name }}</td>
                         </tr>
+                        @if(!empty($ticket->manufacture))
+                        <tr>
+                            <th class="ps-0">Manufacture</th>
+                            <td class="pe-0 fw-semibold">{{ $ticket->manufacture }}</td>
+                        </tr>
+                        @endif
                         <tr>
                             <th class="ps-0">Serial Number</th>
                             <td class="pe-0 font-monospace">{{ $ticket->serial_number }}</td>

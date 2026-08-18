@@ -28,6 +28,7 @@ class ServiceTicket extends Model
         'subject',
         'description',
         'product_name',
+        'manufacture',
         'serial_number',
         'file_path',
         'status',

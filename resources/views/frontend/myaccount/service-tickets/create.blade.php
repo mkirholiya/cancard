@@ -320,29 +320,23 @@
                             </h3>
                             
                             <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label for="product_name">Product <span class="required-star">*</span></label>
-                                    <select name="product_name" id="product_name" class="form-control @error('product_name') is-invalid @enderror" data-placeholder="e.g., Tag Embosser" required>
-                                        <option value=""></option>
-                                        @if(old('product_name'))
-                                            <option value="{{ old('product_name') }}" selected>{{ old('product_name') }}</option>
-                                        @endif
-                                    </select>
+                                <div class="col-md-4 mb-3">
+                                    <label for="product_name">Product Name <span class="required-star">*</span></label>
+                                    <input type="text" name="product_name" id="product_name" class="form-control @error('product_name') is-invalid @enderror" placeholder="Product Name" value="{{ old('product_name') }}" required>
                                     @error('product_name')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
-
-                                    {{-- Other product details specification field --}}
-                                    <div id="product_name_other_wrapper" class="mt-2" style="display: none;">
-                                        <label for="product_name_other">Specify Other Product Details <span class="required-star">*</span></label>
-                                        <input type="text" name="product_name_other" id="product_name_other" class="form-control @error('product_name_other') is-invalid @enderror" placeholder="Enter other product details" value="{{ old('product_name_other') }}" maxlength="255">
-                                        @error('product_name_other')
-                                            <div class="invalid-feedback d-block">{{ $message }}</div>
-                                        @enderror
-                                    </div>
                                 </div>
                                 
-                                <div class="col-md-6 mb-3">
+                                <div class="col-md-4 mb-3">
+                                    <label for="manufacture">Manufacture</label>
+                                    <input type="text" name="manufacture" id="manufacture" class="form-control @error('manufacture') is-invalid @enderror" placeholder="Manufacture" value="{{ old('manufacture') }}">
+                                    @error('manufacture')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <div class="col-md-4 mb-3">
                                     <label for="serial_number">Serial Number / Part number <span class="required-star">*</span></label>
                                     <input type="text" name="serial_number" id="serial_number" class="form-control @error('serial_number') is-invalid @enderror" placeholder="Serial Number / Part number" value="{{ old('serial_number') }}" required>
                                     @error('serial_number')
@@ -405,63 +399,6 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('backend/assets/libs/select2/js/select2.min.js') }}"></script>
-<script>
-    $(document).ready(function() {
-        // Initialize Select2 with AJAX search
-        $('#product_name').select2({
-            placeholder: 'e.g., Tag Embosser',
-            allowClear: true,
-            width: '100%',
-            ajax: {
-                url: "{{ route('service-ticket.products.search') }}",
-                dataType: 'json',
-                delay: 250,
-                data: function (params) {
-                    return {
-                        q: params.term,
-                        page: params.page || 1
-                    };
-                },
-                processResults: function (data, params) {
-                    params.page = params.page || 1;
-                    return {
-                        results: data.results,
-                        pagination: {
-                            more: data.pagination.more
-                        }
-                    };
-                },
-                cache: true
-            },
-            minimumInputLength: 0
-        });
-
-        function toggleProductOther() {
-            if ($('#product_name').val() === 'Other') {
-                $('#product_name_other_wrapper').show();
-                $('#product_name_other').prop('required', true);
-            } else {
-                $('#product_name_other_wrapper').hide();
-                $('#product_name_other').prop('required', false).val('');
-                $('#product_name_other').removeClass('is-invalid');
-                $('#product_name_other-error').remove();
-            }
-        }
-
-        // Initialize toggle
-        toggleProductOther();
-
-        // Trigger validation and toggle on change
-        $('#product_name').on('change', function() {
-            toggleProductOther();
-            if ($(this).valid) {
-                $(this).valid();
-            }
-        });
-
-    });
-</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/dropzone.min.js"></script>
 <script>
     Dropzone.autoDiscover = false;

@@ -673,10 +673,16 @@
                                 </div>
                                 
                                 <ul class="specs-list">
-                                    <li class="specs-item">
-                                        <span class="specs-label">Product Name</span>
-                                        <span class="specs-value text-dark font-weight-bold">{{ $ticket->product_name }}</span>
-                                    </li>
+                                     <li class="specs-item">
+                                         <span class="specs-label">Product Name</span>
+                                         <span class="specs-value text-dark font-weight-bold">{{ $ticket->product_name }}</span>
+                                     </li>
+                                     @if(!empty($ticket->manufacture))
+                                     <li class="specs-item">
+                                         <span class="specs-label">Manufacture</span>
+                                         <span class="specs-value text-dark font-weight-bold">{{ $ticket->manufacture }}</span>
+                                     </li>
+                                     @endif
                                     <li class="specs-item">
                                         <span class="specs-label">Serial Number</span>
                                         <span class="specs-value font-mono">{{ $ticket->serial_number }}</span>

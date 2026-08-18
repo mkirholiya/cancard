@@ -26,7 +26,7 @@ class TicketRequest extends FormRequest
         return [
             'subject' => 'required|string|max:255',
             'product_name' => 'required|string|max:255',
-            'product_name_other' => 'required_if:product_name,Other|nullable|string|max:255',
+            'manufacture' => 'nullable|string|max:255',
             'serial_number' => 'required|string|max:255',
             'description' => 'required|string|max:1200',
             'file_attachment' => 'nullable|array',
