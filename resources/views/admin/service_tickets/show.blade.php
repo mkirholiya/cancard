@@ -160,11 +160,11 @@
                                                     @endphp
                                                     <div class="border rounded p-2 bg-white" style="max-width: 260px;">
                                                         @if($isImg)
-                                                            <div class="mb-2 text-center bg-light rounded overflow-hidden" style="height: 120px;">
+                                                            <div class="mb-2 text-center bg-light" style="height: 120px;">
                                                                 <img src="{{ asset('storage/' . $filePath) }}" alt="Attachment" style="height: 100%; width: 100%; object-fit: cover;">
                                                             </div>
                                                         @elseif($isVid)
-                                                            <div class="mb-2 text-center bg-dark rounded overflow-hidden" style="height: 120px;">
+                                                            <div class="mb-2 text-center bg-dark" style="height: 120px;">
                                                                 <video controls preload="metadata" style="height: 100%; width: 100%;">
                                                                     <source src="{{ asset('storage/' . $filePath) }}" type="video/{{ $ext === 'mov' ? 'mp4' : $ext }}">
                                                                 </video>
