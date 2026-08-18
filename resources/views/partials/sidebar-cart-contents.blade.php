@@ -47,7 +47,7 @@
                         <div class="d-flex align-items-center flex-shrink-0">
                             @auth
                             <a href="#" class="small pr-2 save-for-later-btn" data-id="{{ $item->id }}" title="Save for later">
-                                <i class="icon-heart text-primary"></i>
+                                <i class="icon-heart-o text-primary"></i>
                             </a>
                             @endauth
                             <a href="#" class="small pr-3 remove-cartitem" data-row-id="{{ $item->id }}" data-removeproduct="{{ $item->product->id }}" aria-label="Remove {{ $item->product->productname }} from cart" title="Remove {{ $item->product->productname }} from cart">

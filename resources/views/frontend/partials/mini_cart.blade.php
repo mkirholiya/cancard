@@ -25,7 +25,7 @@
             <div class="d-flex flex-column align-items-end ml-1">
                 @auth
                 <a href="#" class="save-for-later-btn text-muted mb-1" data-id="{{ $item->id }}" title="Save for later" style="font-size:0.85rem;line-height:1;">
-                    <i class="icon-heart"></i>
+                    <i class="icon-heart-o"></i>
                 </a>
                 @endauth
                 <a class="ps-product__remove remove-cart-item" data-id="{{ $item->id }}">

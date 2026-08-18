@@ -834,7 +834,7 @@
                             <div class="dropdown-menu dropdown-menu-right header-profile-menu" aria-labelledby="dropdownMenuButton">
                                 <a class="dropdown-item" href="{{route('profile')}}"> <i class="icon-user mr-2 fa-fw"></i> My Profile</a>
                                 <a class="dropdown-item" href="{{route('addresses')}}"> <i class="icon-map-marker-alt mr-2 fa-fw"></i> Addresses</a>
-                                <a class="dropdown-item" href="{{route('favorites')}}"> <i class="icon-heart mr-2 fa-fw"></i> Favorites</a>
+                                <a class="dropdown-item" href="{{route('favorites')}}"> <i class="icon-heart-o mr-2 fa-fw"></i> Favorites</a>
                                 <a class="dropdown-item" href="{{route('orders')}}"> <i class="icon-sticky-note mr-2 fa-fw"></i> Orders</a>
                                 <a class="dropdown-item" href="{{route('myquotes')}}"> <i class="icon-quote-right mr-2 fa-fw"></i> Quotes</a>
                                 <a class="dropdown-item" href="{{route('paymentsetting')}}"> <i class="fas fa-fw icon-money-bill-1 mr-2 fa-fw"></i> Payment Settings</a>

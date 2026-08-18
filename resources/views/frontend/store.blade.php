@@ -178,7 +178,7 @@
                                         {{-- ❤ Wishlist --}}
                                         <button class="pc__wish toggle-favorite" data-product="{{ $product->id }}"
                                                 title="{{ $product->favorite ? 'Remove from wishlist' : 'Add to wishlist' }}">
-                                            <i class="{{ $product->favorite ? 'fas text-danger' : 'far' }} icon-heart favorite-icon"></i>
+                                            <i class="{{ $product->favorite ? 'fas text-danger' : 'far' }} icon-heart-o favorite-icon"></i>
                                         </button>
 
                                         {{-- Image --}}

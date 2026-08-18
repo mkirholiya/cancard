@@ -15,7 +15,7 @@
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
                                     <h2 class="h4 mb-1 text-dark font-weight-bold">
-                                        <i class="icon-heart mr-2 text-danger"></i>My Favorites
+                                        <i class="icon-heart-o mr-2 text-danger"></i>My Favorites
                                     </h2>
                                     <small class="text-muted">Products you've saved for later</small>
                                 </div>
@@ -43,7 +43,7 @@
                                                             <button type="button" class="btn btn-light remove-favorite border px-2 py-1 rounded-circle position-relative action-btn mb-2"
                                                                     data-product-id="{{ $product->id }}"
                                                                     title="Remove from favorites">
-                                                                <i class="icon-heart text-danger"></i>
+                                                                <i class="icon-heart-o text-danger"></i>
                                                             </button>
                                                             @if (!$product->hideprice && auth()->user())
                                                                 <button type="button" class="btn btn-light border px-2 py-1 rounded-circle position-relative action-btn"
@@ -92,7 +92,7 @@
                                     @else
                                         <div class="col-12">
                                             <div class="text-center py-4 bg-white rounded">
-                                                <i class="icon-heart fa-2x text-muted mb-3"></i>
+                                                <i class="icon-heart-o fa-2x text-muted mb-3"></i>
                                                 <h6 class="text-muted mb-2">No favorites yet</h6>
                                                 <small class="text-muted mb-3 d-block">Start adding products to your favorites to see them here!</small>
                                                 <a href="{{ route('store') }}" class="btn btn-primary btn-sm">

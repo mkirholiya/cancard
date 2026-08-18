@@ -335,7 +335,7 @@
                                 <div class="pc {{ $isOOS ? 'pc--oos' : '' }}">
                                     <button type="button" class="pc__wish toggle-favorite" data-product="{{ $savedItem->pid }}"
                                             title="{{ !empty($savedItem->favorited) ? 'Remove from wishlist' : 'Add to wishlist' }}">
-                                        <i class="{{ !empty($savedItem->favorited) ? 'fas text-danger' : 'far' }} icon-heart favorite-icon"></i>
+                                        <i class="{{ !empty($savedItem->favorited) ? 'fas text-danger' : 'far' }} icon-heart-o favorite-icon"></i>
                                     </button>
                                     <a href="{{ route('productdetail', $savedItem->slug) }}" class="pc__media">
                                         @if($isOOS)
@@ -428,7 +428,7 @@
                                 <div class="pc {{ $isOOS ? 'pc--oos' : '' }}">
                                     <button type="button" class="pc__wish toggle-favorite" data-product="{{ $buyProduct->id }}"
                                             title="{{ $buyProduct->favorite ? 'Remove from wishlist' : 'Add to wishlist' }}">
-                                        <i class="{{ $buyProduct->favorite ? 'fas text-danger' : 'far' }} icon-heart favorite-icon"></i>
+                                        <i class="{{ $buyProduct->favorite ? 'fas text-danger' : 'far' }} icon-heart-o favorite-icon"></i>
                                     </button>
                                     <a href="{{ route('productdetail', $buyProduct->slug) }}" class="pc__media">
                                         @if($isOOS)

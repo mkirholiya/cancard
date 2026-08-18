@@ -24,7 +24,7 @@
             </a>
 
             <a href="{{route('favorites')}}" class="nav-link d-flex align-items-center {{ request()->routeIs('favorites') ? 'active' : '' }} nav-menu-item">
-                <i class="icon icon-heart mr-3"></i>
+                <i class="icon icon-heart-o mr-3"></i>
                 Favorites
             </a>
 

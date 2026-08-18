@@ -306,7 +306,7 @@
                                         @endif
 
                                         <button type="button" class="btn btn-sm btn-outline-secondary rounded-sm toggle-favorite mb-1" data-product="{{ $product->id }}">
-                                            <i class="{{ $product->favorite ? 'fas text-danger' : 'far' }} icon-heart favorite-icon"></i>
+                                            <i class="{{ $product->favorite ? 'fas text-danger' : 'far' }} icon-heart-o favorite-icon"></i>
                                         </button>
                                     </div>
                                 </div>
