@@ -22,10 +22,13 @@ class CreateAddressFromUserTable extends Migration
                 $table->string('address2')->nullable();
                 $table->string('city')->nullable();
                 $table->string('province')->nullable();
+                $table->string('province_id')->nullable();
                 $table->string('zipcode')->nullable();
                 $table->string('country')->nullable();
+                $table->string('country_id')->nullable();
                 $table->string('address_type')->default('billing');
                 $table->boolean('set_default')->default(false);
+                $table->boolean('is_default')->default(false);
                 $table->boolean('migrated_from_users')->default(false);
                 $table->timestamps();
             });
