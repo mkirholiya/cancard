@@ -245,6 +245,7 @@
                                 <p class="text-white-50 mb-0 small sidebar-item-desc">Download receipts & statements anytime</p>
                             </div>
                         </div>
+                    </div>
                 </div>
             </div>
 
