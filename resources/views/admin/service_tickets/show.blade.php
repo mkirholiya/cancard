@@ -309,7 +309,7 @@
                         </tr>
                         @if(!empty($ticket->manufacture))
                         <tr>
-                            <td class="ps-0 text-muted">Manufacture:</td>
+                            <td class="ps-0 text-muted">Manufacturer:</td>
                             <td class="pe-0 fw-semibold text-dark">{{ $ticket->manufacture }}</td>
                         </tr>
                         @endif

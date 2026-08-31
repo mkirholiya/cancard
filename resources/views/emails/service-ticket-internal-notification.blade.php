@@ -12,7 +12,7 @@ Phone: {{ $ticket->phone }}
 Product: {{ $ticket->product_name }}
 @if(!empty($ticket->manufacture))
 
-Manufacture: {{ $ticket->manufacture }}
+Manufacturer: {{ $ticket->manufacture }}
 @endif
 
 Serial number: {{ $ticket->serial_number }}

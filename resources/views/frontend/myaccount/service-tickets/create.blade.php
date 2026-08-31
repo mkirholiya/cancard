@@ -329,8 +329,8 @@
                                 </div>
                                 
                                 <div class="col-md-4 mb-3">
-                                    <label for="manufacture">Manufacture</label>
-                                    <input type="text" name="manufacture" id="manufacture" class="form-control @error('manufacture') is-invalid @enderror" placeholder="Manufacture" value="{{ old('manufacture') }}">
+                                    <label for="manufacture">Manufacturer</label>
+                                    <input type="text" name="manufacture" id="manufacture" class="form-control @error('manufacture') is-invalid @enderror" placeholder="Manufacturer" value="{{ old('manufacture') }}">
                                     @error('manufacture')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror

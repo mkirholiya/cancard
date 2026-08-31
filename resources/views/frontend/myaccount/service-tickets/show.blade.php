@@ -682,7 +682,7 @@
                                      </li>
                                      @if(!empty($ticket->manufacture))
                                      <li class="specs-item">
-                                         <span class="specs-label">Manufacture</span>
+                                         <span class="specs-label">Manufacturer</span>
                                          <span class="specs-value text-dark font-weight-bold">{{ $ticket->manufacture }}</span>
                                      </li>
                                      @endif
