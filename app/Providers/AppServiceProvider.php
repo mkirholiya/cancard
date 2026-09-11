@@ -77,6 +77,9 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Validator::extend('not_disposable', function($attribute, $value, $parameters, $validator) {
+            if (in_array(request()->getHost(), ['localhost', '127.0.0.1'], true) || app()->environment('local')) {
+                return true;
+            }
             $domain = substr(strrchr($value, "@"), 1);
             $blockedDomains = config('disposable_emails', []);
             foreach ($blockedDomains as $blockedDomain) {

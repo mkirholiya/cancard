@@ -39,12 +39,14 @@ class OtpService
         }
 
         if ($type === 'email') {
-            $domain = substr(strrchr($target, "@"), 1);
-            $blockedDomains = config('disposable_emails', []);
+            if (!in_array(request()->getHost(), ['localhost', '127.0.0.1'], true) && !app()->environment('local')) {
+                $domain = substr(strrchr($target, "@"), 1);
+                $blockedDomains = config('disposable_emails', []);
 
-            foreach ($blockedDomains as $blockedDomain) {
-                if ($domain && str_ends_with(strtolower($domain), strtolower($blockedDomain))) {
-                    throw new \Exception("Disposable email addresses are not allowed.");
+                foreach ($blockedDomains as $blockedDomain) {
+                    if ($domain && str_ends_with(strtolower($domain), strtolower($blockedDomain))) {
+                        throw new \Exception("Disposable email addresses are not allowed.");
+                    }
                 }
             }
 

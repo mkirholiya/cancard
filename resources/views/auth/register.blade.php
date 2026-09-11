@@ -608,6 +608,14 @@ $(function () {
             success: function(response) {
                 successSpan.text(response.message || 'OTP sent successfully!').show();
                 
+                Swal.fire({
+                    icon: 'success',
+                    title: 'OTP Sent!',
+                    html: 'A 4-digit One Time Password (OTP) has been sent to <b>' + email + '</b>. Please check your inbox (including your spam/junk folder) and enter the code in the <b>Enter OTP</b> field.',
+                    confirmButtonColor: '#3085d6',
+                    confirmButtonText: 'OK'
+                });
+                
                 // 60 seconds cooldown
                 var cooldown = 60;
                 var interval = setInterval(function() {
@@ -630,6 +638,14 @@ $(function () {
                     errorMsg = xhr.responseJSON.message;
                 }
                 errorSpan.text(errorMsg).show();
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: errorMsg,
+                        confirmButtonColor: '#3085d6'
+                    });
+                }
                 checkEmailStatus();
             }
         });
