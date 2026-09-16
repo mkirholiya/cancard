@@ -90,7 +90,7 @@ class CartController extends Controller
     public function updateCartItem(Request $request, $id)
     {
         $request->validate([
-            'qty' => 'required|integer|min:1|max:999',
+            'qty' => 'required|integer|min:1|max:100000',
         ]);
 
         $cartItem = Cart::findOrFail($id);
@@ -488,7 +488,7 @@ class CartController extends Controller
                 continue;
             }
 
-            $qty = max(1, (int) $value);
+            $qty = min(100000, max(1, (int) $value));
 
             $product = Product::find($checkcartitem->productid);
             if ($product && $this->inventoryService->isTracked($product) && !$product->allowsBackorders()) {

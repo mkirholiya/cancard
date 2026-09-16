@@ -1615,8 +1615,8 @@
             if (!Number.isFinite(q) || q < 1) {
                 q = 1;
             }
-            if (q > 999) {
-                q = 999;
+            if (q > 100000) {
+                q = 100000;
             }
             if ($qty.length) {
                 $qty.val(q);
@@ -1648,8 +1648,8 @@
             if (!Number.isFinite(safeQty) || safeQty < 1) {
                 safeQty = 1;
             }
-            if (safeQty > 999) {
-                safeQty = 999;
+            if (safeQty > 100000) {
+                safeQty = 100000;
             }
             var cartData = {
                     id,

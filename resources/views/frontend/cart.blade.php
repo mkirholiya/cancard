@@ -53,7 +53,7 @@
 
                             @foreach($cartitems as $cartitem)
                             @php
-                                $cartQtyCap = 999;
+                                $cartQtyCap = 100000;
                                 $qtyMaxLine = null;
                                 if ($cartitem->product->isStockTracked() && ! $cartitem->product->allowsBackorders()) {
                                     $othersQty = $cartitems->where('productid', $cartitem->productid)->where('id', '!=', $cartitem->id)->sum('qty');
@@ -1862,7 +1862,7 @@ $(document).ready(function() {
             var newValue = currentValue + 1;
             input.val(newValue);
             updateCartItemQuantity(cartId, newValue);
-        } else if (maxValue < 999) {
+        } else if (maxValue < 100000) {
             toastr.warning('Maximum available quantity for this item is ' + maxValue + '.');
         }
     });
@@ -1876,7 +1876,7 @@ $(document).ready(function() {
         if (!isNaN(fromCard) && fromCard > 0) {
             return fromCard;
         }
-        return 999;
+        return 100000;
     }
 
     // Manual quantity input change

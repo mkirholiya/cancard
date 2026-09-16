@@ -16,7 +16,7 @@ class AddToQuoteItemRequest extends FormRequest
     public function rules()
     {
         return [
-            'qty' => 'required|integer|min:1|max:999',
+            'qty' => 'required|integer|min:1|max:100000',
             'accessories_json' => 'nullable|string',
         ];
     }
