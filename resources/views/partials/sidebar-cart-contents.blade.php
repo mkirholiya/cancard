@@ -102,6 +102,6 @@
     <div class="text-center my-auto p-5">
         <i class="icon-shopping-cart text-muted mb-3" style="font-size:4rem; color: #bababa !important;"></i>
         <p class="mb-3">Your cart is empty!</p>
-        <a href="{{ route('store') }}" class="btn btn-primary rounded-pill">Shop now</a>
+        <a href="{{ route('cart') }}" class="btn btn-primary rounded-pill">Shop now</a>
     </div>
 @endif

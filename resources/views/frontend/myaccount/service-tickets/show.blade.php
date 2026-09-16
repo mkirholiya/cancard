@@ -490,9 +490,9 @@
             <div class="col-md-9">
                 <!-- Page Header -->
                 <div class="page-header mb-4 bg-white p-3 rounded shadow-sm">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
                         <div>
-                            <h2 class="h4 mb-1 text-dark font-weight-bold">
+                            <h2 class="h4 mb-1 text-dark font-weight-bold pt-0">
                                 Ticket #{{ $ticket->ticket_number }}
                             </h2>
                             <small class="text-muted">Viewing service request updates and conversation</small>

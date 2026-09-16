@@ -10,16 +10,18 @@
             
             <div class="col-md-9">
                 <!-- Page Header -->
-                <div class="page-header mb-4 bg-white p-3 rounded shadow-sm">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="page-header mb-4 ">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
                         <div>
-                            <h2 class="h4 mb-1 text-dark font-weight-bold">
+                            <h2 class="h4 mb-0 pt-0 text-dark font-weight-bold">
                                 <i class="icon-ticket-alt mr-2 text-primary"></i>Service Tickets
                             </h2>
                             <small class="text-muted">Manage your support tickets</small>
                         </div>
-                        <a href="{{ route('service-ticket.create') }}" class="btn btn-primary btn-sm rounded-pill px-3">
-                            <i class="icon-plus"></i> New Ticket
+                        
+                        <a href="{{ route('service-ticket.create') }}" class="btn btn-primary btn-sm text-white header-service-tickets-btn">
+                            <i class="icon-plus mr-1"></i>
+                            New Ticket
                         </a>
                     </div>
                 </div>

@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Hash;
 use Cviebrock\EloquentSluggable\Services\SlugService;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Address;
+use App\Http\Requests\Backend\CustomerRequest;
 
 class CustomerController extends Controller
 {
@@ -42,10 +43,14 @@ class CustomerController extends Controller
 
             // Global Search
             if ($request->has('search') && !empty($request->search['value'])) {
-                $search = $request->search['value'];
+                $search = trim($request->search['value']);
                 $query->where(function($q) use ($search) {
-                    $q->where('email', 'like', "%$search%")
-                    ->orWhere('phoneno', 'like', "%$search%")
+                    $q->where('users.name', 'like', "%$search%")
+                    ->orWhere('users.email', 'like', "%$search%")
+                    ->orWhere('users.phoneno', 'like', "%$search%")
+                    ->orWhere('users.company', 'like', "%$search%")
+                    ->orWhere('users.customerno', 'like', "%$search%")
+                    ->orWhere('users.customer_id', 'like', "%$search%")
                     ->orWhereHas('addresses', function($addr) use ($search) {
                         $addr->where('firstname', 'like', "%$search%")
                             ->orWhere('lastname', 'like', "%$search%")
@@ -58,28 +63,48 @@ class CustomerController extends Controller
             }
 
             // Status Filter
-            if ($request->has('status') && $request->status != 'all') {
-                $query->where('status', $request->status);
+            if ($request->has('status') && $request->status !== 'all' && $request->status !== null && $request->status !== '') {
+                $query->where('users.status', $request->status);
             }
 
             // Date Filters
             if (!empty($request->start_date)) {
-                $query->whereDate('created_at', '>=', $request->start_date);
+                $query->whereDate('users.created_at', '>=', $request->start_date);
             }
             if (!empty($request->end_date)) {
-                $query->whereDate('created_at', '<=', $request->end_date);
+                $query->whereDate('users.created_at', '<=', $request->end_date);
             }
 
             // Total Counts
             $recordsTotal = User::count();
             $recordsFiltered = $query->count();
 
+            // Ordering
+            $sortableColumns = [
+                0 => 'users.name',
+                1 => 'users.customerno',
+                2 => 'users.phoneno',
+                3 => 'users.email',
+                4 => 'users.status',
+                5 => 'users.is_credit_approve',
+                6 => DB::raw('(SELECT totalamount FROM orders WHERE orders.user_id = users.id ORDER BY id DESC LIMIT 1)'),
+                7 => DB::raw('(SELECT created_at FROM orders WHERE orders.user_id = users.id ORDER BY id DESC LIMIT 1)'),
+            ];
+
+            $orderColIndex = $request->input('order.0.column');
+            $orderDir = strtolower($request->input('order.0.dir', 'desc')) === 'asc' ? 'asc' : 'desc';
+
+            if ($orderColIndex !== null && isset($sortableColumns[$orderColIndex])) {
+                $query->orderBy($sortableColumns[$orderColIndex], $orderDir);
+            } else {
+                $query->orderBy('users.id', 'DESC');
+            }
+
             // Pagination - ensure length is not zero to avoid MariaDB OFFSET error
             $start = isset($request->start) ? (int)$request->start : 0;
             $length = isset($request->length) && (int)$request->length > 0 ? (int)$request->length : 10;
 
-            $users = $query->orderBy('id', 'DESC')
-                        ->limit($length)
+            $users = $query->limit($length)
                         ->offset($start)
                         ->get();
 
@@ -103,11 +128,13 @@ class CustomerController extends Controller
                     'last_order_amount' => $latest_order ? formatAmount($latest_order->totalamount, '$', false) : null,
                     'last_order_raw'    => $latest_order ? (float)$latest_order->totalamount : null,
                     'created_at'        => formatDate($user->created_at),
-                    'status'            => $user->status,
-                    'toggle_status_url' => route('customer.toggle.status', $user->id),
-                    'view_profile_url'  => route('customer.profile.view', $user->id),
-                    'edit_url'          => route('editcustomer', $user->id),
-                    'can_edit'          => auth()->user()->can('admin.customers.edit'),
+                    'status'                  => $user->status,
+                    'is_credit_approve'        => (bool) $user->is_credit_approve,
+                    'toggle_status_url'        => route('customer.toggle.status', $user->id),
+                    'toggle_credit_url'        => route('customer.toggle.credit', $user->id),
+                    'view_profile_url'         => route('customer.profile.view', $user->id),
+                    'edit_url'                 => route('editcustomer', $user->id),
+                    'can_edit'                 => auth()->user()->can('admin.customers.edit'),
                 ];
             }
 
@@ -128,20 +155,7 @@ class CustomerController extends Controller
         $applications=Application::where('status', '1')->latest()->get();
         return view('backend.customer.addcustomer',compact('customertypes','applications'));
     }
-    public function storecustomer(Request $request){
-        $validateData=$request->validate(
-            [
-                'name' => 'required',
-                'email' => 'required|unique:users',
-                'status' => 'required',
-                'password' => 'confirmed',
-            ],
-            [
-                'name.required'=>'Please enter customer name',
-                'email.required'=>'Please enter customer email'
-            ]
-        );
-
+    public function storecustomer(CustomerRequest $request){
         if(!isset($request['new_password']) || $request['new_password']==''){
             $password=Hash::make('customer123$');
         }
@@ -177,10 +191,12 @@ class CustomerController extends Controller
             'customertype' => $customertype,
             'status' => $status,
             'password' => $password,
+            'discount' => $discount,
+            'is_credit_approve' => $request->boolean('is_credit_approve'),
         ]);
 
         // Create billing address
-        if (!empty($request['bill_address1'])) {
+        if (!empty($request['bill_address1']) || !empty($request['bill_firstname'])) {
             Address::create([
                 'user_id' => $user->id,
                 'firstname' => $request['bill_firstname'],
@@ -197,7 +213,7 @@ class CustomerController extends Controller
         }
 
         // Create shipping address if provided
-        if (!empty($request['ship_address1'])) {
+        if (!empty($request['ship_address1']) || !empty($request['ship_firstname'])) {
             Address::create([
                 'user_id' => $user->id,
                 'firstname' => $request['ship_firstname'],
@@ -218,114 +234,129 @@ class CustomerController extends Controller
             $user->applications()->attach($request->applications);
         }
 
+        if ($request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Customer added successfully',
+                'redirect_url' => route('allcustomers')
+            ]);
+        }
+
         $notification = array(
-          'message'=> 'Customer added sucessfully',
+          'message'=> 'Customer added successfully',
            'alert-type' =>'success'
         );
 
         return redirect()->route('allcustomers')->with($notification);
     }
-    public function updatecustomer(Request $request){
-        $customerid=$request->id;
-        $validateData=$request->validate(
-            [
-                'name' => 'required',
-                'email' => 'required|unique:users,email,'.$customerid.',id',
-                'status' => 'required',
-                'password' => 'confirmed',
-            ],
-            [
-                'name.required'=>'Please enter customer name',
-                'email.required'=>'Please enter customer email'
-            ]
-        );
+
+    public function updatecustomer(CustomerRequest $request, $id = null){
+        $customerid = $id ?: ($request->id ?: $request->cid);
+
         if(isset($request['new_password']) && !empty($request['new_password'])){
             User::findorfail($customerid)->update([
                 'password' => Hash::make($request['new_password']),
             ]);
         }
 
-        if($request['customertype']!=''){
-            $customertype=$request['customertype'];
-        }
-        else{
-            $customertype=NULL;
-        }
+        $user = User::findorfail($customerid);
 
-        if($request['discount']!=''){
-            $discount=$request['discount'];
-        }
-        else{
-            $discount=NULL;
-        }
-        if($request['status']!=''){
-            $status=$request['status'];
-        }
-        else{
-            $status=0;
-        }
-        User::findorfail($customerid)->update([
+        $updateData = [
             'email' => $request['email'],
-            'name' => $request['name'],
-            'customerno' => $request['customerno'],
-            'phoneno' => $request['phoneno'],
-            'company' => $request['company'],
-            'customertype' => $customertype,
-            'status' => $status,
-        ]);
+            'name'  => $request['name'],
+        ];
 
-        // Update or create billing address
-        // if (!empty($request['bill_address1'])) {
-        //     Address::updateOrCreate(
-        //         [
-        //             'user_id' => $customerid,
-        //             'address_type' => 'billing',
-        //         ],
-        //         [
-        //             'firstname' => $request['bill_firstname'],
-        //             'lastname' => $request['bill_lastname'],
-        //             'address1' => $request['bill_address1'],
-        //             'address2' => $request['bill_address2'],
-        //             'city' => $request['bill_city'],
-        //             'province_id' => $request['bill_state'],
-        //             'zipcode' => $request['bill_zipcode'],
-        //             'country_id' => $request['bill_country'],
-        //             'is_default' => 1,
-        //         ]
-        //     );
-        // }
+        if ($request->has('customerno')) {
+            $updateData['customerno'] = $request['customerno'];
+        }
+        if ($request->has('phoneno')) {
+            $updateData['phoneno'] = $request['phoneno'];
+        }
+        if ($request->has('company')) {
+            $updateData['company'] = $request['company'];
+        }
+        if ($request->has('customertype')) {
+            $updateData['customertype'] = !empty($request['customertype']) ? $request['customertype'] : null;
+        }
+        if ($request->has('discount')) {
+            $updateData['discount'] = !empty($request['discount']) ? $request['discount'] : null;
+        }
+        if ($request->has('status')) {
+            $updateData['status'] = $request['status'];
+        }
+        if ($request->has('is_credit_approve')) {
+            $updateData['is_credit_approve'] = $request->boolean('is_credit_approve');
+        }
 
-        // Update or create shipping address
-        // if (!empty($request['ship_address1'])) {
-        //     Address::updateOrCreate(
-        //         [
-        //             'user_id' => $customerid,
-        //             'address_type' => 'shipping',
-        //         ],
-        //         [
-        //             'firstname' => $request['ship_firstname'],
-        //             'lastname' => $request['ship_lastname'],
-        //             'address1' => $request['ship_address1'],
-        //             'address2' => $request['ship_address2'],
-        //             'city' => $request['ship_city'],
-        //             'province_id' => $request['ship_state'],
-        //             'zipcode' => $request['ship_zipcode'],
-        //             'country_id' => $request['ship_country'],
-        //             'is_default' => 0,
-        //         ]
-        //     );
-        // }
+        $user->update($updateData);
+
+        // Update or create billing address if present in request
+        if ($request->has('bill_firstname') || $request->has('bill_address1')) {
+            Address::updateOrCreate(
+                [
+                    'user_id' => $customerid,
+                    'address_type' => 'billing',
+                ],
+                [
+                    'firstname'   => $request['bill_firstname'] ?? '',
+                    'lastname'    => $request['bill_lastname'] ?? '',
+                    'address1'    => $request['bill_address1'] ?? '',
+                    'address2'    => $request['bill_address2'] ?? '',
+                    'city'        => $request['bill_city'] ?? '',
+                    'province_id' => $request['bill_state'] ?? '',
+                    'zipcode'     => $request['bill_zipcode'] ?? '',
+                    'country_id'  => $request['bill_country'] ?? '',
+                    'is_default'  => 1,
+                ]
+            );
+        }
+
+        // Update or create shipping address if present in request
+        if ($request->has('ship_firstname') || $request->has('ship_address1')) {
+            Address::updateOrCreate(
+                [
+                    'user_id' => $customerid,
+                    'address_type' => 'shipping',
+                ],
+                [
+                    'firstname'   => $request['ship_firstname'] ?? '',
+                    'lastname'    => $request['ship_lastname'] ?? '',
+                    'address1'    => $request['ship_address1'] ?? '',
+                    'address2'    => $request['ship_address2'] ?? '',
+                    'city'        => $request['ship_city'] ?? '',
+                    'province_id' => $request['ship_state'] ?? '',
+                    'zipcode'     => $request['ship_zipcode'] ?? '',
+                    'country_id'  => $request['ship_country'] ?? '',
+                    'is_default'  => 0,
+                ]
+            );
+        }
 
         // Update applications (industry types)
-        $user = User::findorfail($customerid);
-        if ($request->has('applications') && is_array($request->applications)) {
-            $user->applications()->sync($request->applications);
-        } else {
-            $user->applications()->detach();
+        if ($request->has('applications')) {
+            if (is_array($request->applications)) {
+                $user->applications()->sync($request->applications);
+            } else {
+                $user->applications()->detach();
+            }
+        }
+
+        if ($request->ajax()) {
+            $msg = 'Customer updated successfully';
+            if ($request->has('bill_firstname') || $request->has('ship_firstname') || $request->has('bill_address1') || $request->has('ship_address1')) {
+                $msg = 'Addresses updated successfully';
+            } elseif ($request->filled('new_password')) {
+                $msg = 'Password updated successfully';
+            }
+            return response()->json([
+                'success'  => true,
+                'message'  => $msg,
+                'customer' => $user
+            ]);
         }
 
         $notification = array(
-          'message'=> 'Customer updated sucessfully',
+          'message'=> 'Customer updated successfully',
            'alert-type' =>'success'
         );
 
@@ -640,6 +671,28 @@ class CustomerController extends Controller
             'success' => true,
             'status'  => $user->status,
             'message' => "Customer status updated to {$label} successfully.",
+        ]);
+    }
+
+    /**
+     * Toggle credit approval via AJAX
+     */
+    public function toggleCreditApprove(Request $request, $id)
+    {
+        $request->validate([
+            'is_credit_approve' => 'required|in:0,1',
+        ]);
+
+        $user = User::findOrFail($id);
+        $user->is_credit_approve = (bool) $request->is_credit_approve;
+        $user->save();
+
+        $label = $user->is_credit_approve ? 'Approved' : 'Revoked';
+
+        return response()->json([
+            'success'           => true,
+            'is_credit_approve' => $user->is_credit_approve,
+            'message'           => "Credit approval {$label} successfully.",
         ]);
     }
 

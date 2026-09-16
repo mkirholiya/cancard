@@ -11,16 +11,17 @@
                     <div class="col-md-9">
                         <div class="right-con address-profile-con">
                             <!-- Page Header -->
-                            <div class="page-header mb-3">
-                                <div class="d-flex justify-content-between align-items-center">
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-start">
                                     <div>
-                                        <h2 class="h4 mb-1 text-dark font-weight-bold">
+                                        <h2 class="h4 mb-0 pt-0 text-dark font-weight-bold">
                                             <i class="icon-money-bill-1 mr-2 text-primary"></i>Payment Settings
                                         </h2>
                                         <small class="text-muted">Manage your saved payment methods</small>
                                     </div>
-                                    <button type="button" class="btn btn-primary add-payment-method" data-toggle="modal" data-target="#myModal">
-                                        <i class="icon-plus-circle mr-1"></i>Add Payment Method
+                                    <button class="btn btn-primary btn-sm text-white header-service-tickets-btn" data-toggle="modal" data-target="#myModal">
+                                        <i class="icon-plus mr-1"></i>
+                                        Add Payment Method
                                     </button>
                                 </div>
                             </div>
@@ -88,8 +89,8 @@
                                         </div>
                                     @else
                                         <div class="text-center py-4 bg-white rounded">
-                                            <i class="icon-credit-card fa-2x text-muted mb-3"></i>
-                                            <h6 class="text-muted mb-2">No payment methods</h6>
+                                            <i class="icon-credit-card text-muted mb-3 display-3"></i>
+                                            <h6 class="text-muted mt-2 mb-0"><i class="icon-info-circle  text-primary"></i> No payment methods Found</h6>
                                             <small class="text-muted mb-3 d-block">Add a credit or debit card for faster checkout</small>
                                             <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#myModal">
                                                 <i class="icon-plus mr-1"></i>Add Payment Method

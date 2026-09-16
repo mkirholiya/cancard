@@ -12,25 +12,25 @@
                 <div class="col-md-9">
                     <div class="right-con quote-con">
                         <!-- Page Header -->
-                        <div class="page-header mb-3">
-                            <div class="d-flex justify-content-between align-items-center">
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-start">
                                 <div>
-                                    <h2 class="h4 mb-1 text-dark font-weight-bold">
+                                    <h2 class="h4 mb-0 pt-0 text-dark font-weight-bold">
                                         <i class="icon-quote-right mr-2 text-primary"></i>My Quotes
                                     </h2>
                                     <small class="text-muted">View and manage your quote requests</small>
                                 </div>
                                 <form method="GET" class="form-inline">
-                                    <div class="input-group">
+                                    <div class="input-group input-group-sm">
                                         <input
                                             type="text"
                                             name="search"
                                             value="{{ request('search') }}"
                                             class="form-control search-input"
-                                            placeholder="Search product name">
+                                            placeholder="Search product...">
                                         <div class="input-group-append">
                                             <button class="btn btn-primary search-btn" type="submit">
-                                                <i class="icon-search mr-1"></i>Search
+                                                <i class="icon-search mx-1"></i>
                                             </button>
                                         </div>
                                     </div>
@@ -87,8 +87,8 @@
                                     @endif
                                 @empty
                                     <div class="text-center py-4 bg-white rounded">
-                                        <i class="icon-file-invoice fa-2x text-muted mb-3"></i>
-                                        <h6 class="text-muted mb-2">No quotes yet</h6>
+                                        <i class="icon-file-invoice fa-2x text-muted mb-3 display-4"></i>
+                                        <h6 class="text-muted mb-0 pt-2">No quotes yet</h6>
                                         <small class="text-muted mb-3 d-block">Your quote requests will appear here once you submit them</small>
                                         <a href="{{ route('store') }}" class="btn btn-primary btn-sm">
                                             <i class="icon-plus mr-1"></i>Request Quote

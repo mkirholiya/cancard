@@ -11,16 +11,18 @@
                     <div class="col-md-9">
                         <div class="right-con addresses-con">
                             <!-- Compact Header Section -->
-                            <div class="page-header mb-3">
-                                <div class="d-flex justify-content-between align-items-center">
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-start">
                                     <div>
-                                        <h2 class="h4 mb-1 text-dark font-weight-bold">
+                                        <h2 class="h4 mb-1 text-dark font-weight-bold pt-0">
                                             <i class="icon-map-marked-alt mr-2 text-primary"></i>My Addresses
                                         </h2>
                                         <small class="text-muted">Manage your billing and shipping addresses</small>
                                     </div>
-                                    <button class="btn btn-primary add-shipping-address" data-action="add">
-                                        <i class="icon-plus-circle mr-1"></i>Add Address
+                                    
+                                    <button class="btn btn-primary btn-sm text-white header-service-tickets-btn add-shipping-address" data-action="add">
+                                        <i class="icon-plus mr-1"></i>
+                                        Add Address
                                     </button>
                                 </div>
                             </div>

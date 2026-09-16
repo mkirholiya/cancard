@@ -10,11 +10,11 @@
                     <div class="col-md-9">
                         <div class="right-con address-profile-con">
                             <!-- Page Header -->
-                            <div class="page-header mb-3">
+                            <div class="mb-3">
                                 <div class="d-flex justify-content-between align-items-center">
                                     <div>
-                                        <h2 class="h4 mb-1 text-dark font-weight-bold">
-                                            <i class="icon-user-circle mr-2 text-primary"></i>My Profile
+                                        <h2 class="h4 mb-1 text-dark font-weight-bold pt-0">
+                                            <i class="icon-bx-user mr-2 text-primary"></i>My Profile
                                         </h2>
                                         <small class="text-muted">Manage your personal information</small>
                                     </div>
@@ -42,64 +42,69 @@
                                     <form method="post" id="profile-form" action="{{ route('profile.update', $customerdata->id) }}" >
                                         @csrf
                                         @method('PUT')
-                                        <div class="form-row">
-                                            <div class="col-md-6">
-                                                <label class="profile_label font-weight-bold text-muted">Full Name * </label>
-                                                <input type="text" class="input_field form-control" name="name"
-                                                    id="name" value="{{ $customerdata['name'] }}">
-                                            </div>
-                                            <div class="col-md-6">
-                                                <label class="profile_label font-weight-bold text-muted">Title/Role * </label>
-                                                <input type="text" class="input_field form-control" name="posttitle"
-                                                    id="posttitle" value="{{ $customerdata['posttitle'] }}">
-                                            </div>
-                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-8">
+                                                <div class="form-row">
+                                                    <div class="col-md-6">
+                                                        <label class="profile_label font-weight-bold text-muted">Full Name * </label>
+                                                        <input type="text" class="input_field form-control form-control-sm" name="name"
+                                                            id="name" value="{{ $customerdata['name'] }}">
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="profile_label font-weight-bold text-muted">Title/Role * </label>
+                                                        <input type="text" class="input_field form-control form-control-sm" name="posttitle"
+                                                            id="posttitle" value="{{ $customerdata['posttitle'] }}">
+                                                    </div>
+                                                </div>
+        
+                                                <div class="form-row">
+                                                    <div class="col-md-12">
+                                                        <label class="profile_label font-weight-bold text-muted">Company Name * </label>
+                                                        <input type="text" class="input_field form-control form-control-sm" name="company"
+                                                            id="company" value="{{ $customerdata['company'] }}">
+                                                    </div>
+                                                </div>
+        
+                                                <div class="form-row">
+                                                    <div class="col-md-12">
+                                                        <label class="profile_label font-weight-bold text-muted">Industry Type </label>
+                                                        <select class="input_field form-control form-control-sm select2-multiple" name="applications[]" multiple>
+                                                            @foreach($applications as $application)
+                                                            <option value="{{$application->id}}" {{ in_array($application->id, $customerApplications ?? []) ? 'selected' : '' }}>{{$application->applicationname}}</option>
+                                                            @endforeach
+                                                        </select>
+                                                        <small class="text-muted">Select multiple industries as needed</small>
+                                                    </div>
+                                                </div>
+        
+                                                <div class="form-row">
+                                                    <div class="col-md-6">
+                                                        <label class="profile_label font-weight-bold text-muted">Phone Number * </label>
+                                                        <input type="text" class="input_field form-control form-control-sm" name="phoneno"
+                                                            id="phoneno" value="{{ $customerdata['phoneno'] }}">
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="profile_label font-weight-bold text-muted">Fax Number </label>
+                                                        <input type="text" class="input_field form-control form-control-sm" name="fax"
+                                                            id="fax" value="{{ $customerdata['fax'] }}">
+                                                    </div>
+                                                </div>
+        
+                                                <div class="form-row">
+                                                    <div class="col-md-12">
+                                                        <label class="profile_label font-weight-bold text-muted">Email Address * </label>
+                                                        <input type="email" class="input_field form-control form-control-sm" name="email"
+                                                            id="email" value="{{ $customerdata['email'] }}">
+                                                    </div>
+                                                </div>
+        
+                                                <div class="submit-savechanges p-0 mt-4">
+                                                    <button class="btn btn-primary update-profile-btn">
+                                                        Update Profile
+                                                    </button>
+                                                </div>
 
-                                        <div class="form-row">
-                                            <div class="col-md-12">
-                                                <label class="profile_label font-weight-bold text-muted">Company Name * </label>
-                                                <input type="text" class="input_field form-control" name="company"
-                                                    id="company" value="{{ $customerdata['company'] }}">
                                             </div>
-                                        </div>
-
-                                        <div class="form-row">
-                                            <div class="col-md-12">
-                                                <label class="profile_label font-weight-bold text-muted">Industry Type </label>
-                                                <select class="input_field form-control select2-multiple" name="applications[]" multiple>
-                                                    @foreach($applications as $application)
-                                                    <option value="{{$application->id}}" {{ in_array($application->id, $customerApplications ?? []) ? 'selected' : '' }}>{{$application->applicationname}}</option>
-                                                    @endforeach
-                                                </select>
-                                                <small class="text-muted">Select multiple industries as needed</small>
-                                            </div>
-                                        </div>
-
-                                        <div class="form-row">
-                                            <div class="col-md-6">
-                                                <label class="profile_label font-weight-bold text-muted">Phone Number * </label>
-                                                <input type="text" class="input_field form-control" name="phoneno"
-                                                    id="phoneno" value="{{ $customerdata['phoneno'] }}">
-                                            </div>
-                                            <div class="col-md-6">
-                                                <label class="profile_label font-weight-bold text-muted">Fax Number </label>
-                                                <input type="text" class="input_field form-control" name="fax"
-                                                    id="fax" value="{{ $customerdata['fax'] }}">
-                                            </div>
-                                        </div>
-
-                                        <div class="form-row">
-                                            <div class="col-md-12">
-                                                <label class="profile_label font-weight-bold text-muted">Email Address * </label>
-                                                <input type="email" class="input_field form-control" name="email"
-                                                    id="email" value="{{ $customerdata['email'] }}">
-                                            </div>
-                                        </div>
-
-                                        <div class="submit-savechanges p-0 mt-4">
-                                            <button class="btn btn-primary update-profile-btn">
-                                                <i class="icon-save mr-2"></i>Update Profile
-                                            </button>
                                         </div>
                                     </form>
                                 </div>

@@ -163,6 +163,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->group(function (
         Route::any('edit/{id}', [CustomerController::class, 'editcustomer'])->name('editcustomer');
         Route::any('update/{id}', [CustomerController::class, 'updatecustomer'])->name('updatecustomer');
         Route::patch('{id}/toggle-status', [CustomerController::class, 'toggleStatus'])->name('customer.toggle.status');
+        Route::patch('{id}/toggle-credit-approve', [CustomerController::class, 'toggleCreditApprove'])->name('customer.toggle.credit');
         Route::get('{id}/profile', [CustomerController::class, 'customerProfileView'])->name('customer.profile.view');
         Route::any('customer-import/', [CustomerController::class, 'customerimport'])->name('customerimport');
         Route::any('customer-import-process/', [CustomerController::class, 'customerimportprocess'])->name('customerimportprocess');

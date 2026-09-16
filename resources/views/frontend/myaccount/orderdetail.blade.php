@@ -39,10 +39,10 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                 <div class="col-md-9">
 
                     {{-- ── Page Header ── --}}
-                    <div class="od-header-card">
+                    <div class="mb-3">
                         <div class="d-flex flex-wrap align-items-center justify-content-between" style="gap:12px;">
                             <div>
-                                <h1 class="od-order-no">
+                                <h1 class="od-order-no pb-0">
                                     Order <span>{{ $order->orderno }}</span>
                                 </h1>
                                 <p class="od-order-meta">
@@ -74,9 +74,9 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                                         <i class="icon-file-invoice"></i> Invoice
                                     </a>
                                 @endif
-                                <a href="{{ route('orders') }}"
-                                   class="od-action-btn btn btn-outline-secondary btn-sm">
-                                    <i class="icon-arrow-left"></i> My Orders
+                                <a href="{{ route('orders') }}" class="btn btn-primary btn-sm text-white header-service-tickets-btn">
+                                    <i class="icon-arrow-left mr-1"></i>
+                                    My Orders
                                 </a>
                             </div>
                         </div>
@@ -565,7 +565,7 @@ $(function () {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 5px 14px;
+        padding: 0px 14px;
         border-radius: 20px;
         font-size: 12px;
         font-weight: 600;
