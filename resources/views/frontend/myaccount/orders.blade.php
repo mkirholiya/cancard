@@ -53,7 +53,7 @@
                                     </div>
                                 @else
                                     <div class="orders-table-wrapper">
-                                        <table id="orders-table" class="table table-hover orders-table dt-responsive nowrap w-100">
+                                        <table id="orders-table" class="table table-hover orders-table w-100">
                                             <thead class="thead-light">
                                                 <tr>
                                                     <th class="text-nowrap">Date</th>
@@ -81,7 +81,6 @@
 @push('styles')
 @if(($totalOrders ?? 0) > 0)
 <link rel="stylesheet" href="{{ asset('backend/assets/libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css') }}">
-<link rel="stylesheet" href="{{ asset('backend/assets/libs/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css') }}">
 @endif
 <style>
 .bg-light {
@@ -155,13 +154,78 @@
     background-color: #fff;
 }
 
+/* Layout & Horizontal Scroll Container Fixes */
+.myaccount-content-block > .col-md-9 {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.addresses-con {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.addresses-con .card {
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.addresses-con .card-body {
+    max-width: 100%;
+}
+
+.orders-table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.dataTables_wrapper {
+    width: 100%;
+    max-width: 100%;
+}
+
+.dataTables_wrapper .table-responsive {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 0.5rem;
+    padding-bottom: 6px;
+}
+
+/* Custom scrollbar for better visibility and touch response */
+.dataTables_wrapper .table-responsive::-webkit-scrollbar {
+    height: 6px;
+}
+
+.dataTables_wrapper .table-responsive::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 4px;
+}
+
+.dataTables_wrapper .table-responsive::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+
+.dataTables_wrapper .table-responsive::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
 /* Orders Table */
 .orders-table {
     border-collapse: separate;
     border-spacing: 0;
     width: 100% !important;
+    min-width: 620px;
     margin-top: 0.5rem !important;
     margin-bottom: 0.5rem !important;
+}
+
+.orders-table thead th,
+.orders-table tbody td {
+    white-space: nowrap !important;
 }
 
 .orders-table thead th {
@@ -318,6 +382,9 @@
 }
 
 @media (max-width: 767.98px) {
+    .addresses-con .card-body {
+        padding: 1rem 0.75rem !important;
+    }
     .dataTables_wrapper .dataTables_filter {
         text-align: left;
         margin-top: 0.5rem;
@@ -351,14 +418,12 @@
 @if(($totalOrders ?? 0) > 0)
 <script src="{{ asset('backend/assets/libs/datatables.net/js/jquery.dataTables.min.js') }}"></script>
 <script src="{{ asset('backend/assets/libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js') }}"></script>
-<script src="{{ asset('backend/assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js') }}"></script>
-<script src="{{ asset('backend/assets/libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js') }}"></script>
 <script>
 $(document).ready(function() {
     var ordersTable = $('#orders-table').DataTable({
         processing: true,
         serverSide: true,
-        responsive: true,
+        autoWidth: false,
         ajax: {
             url: "{{ route('orders') }}",
             type: "GET",
@@ -392,8 +457,8 @@ $(document).ready(function() {
                 next: 'Next <i class="icon-angle-right ml-1"></i>'
             }
         },
-        dom: "<'row align-items-center justify-content-between mb-3'<'col-12 col-md-auto mb-2 mb-md-0'l><'col-12 col-md-auto'f>>" +
-             "<'row'<'col-12 table-responsive'tr>>" +
+        dom: "<'row align-items-center justify-content-between '<'col-12 col-md-auto mb-2 mb-md-0'l><'col-12 col-md-auto'f>>" +
+             "<'row'<'col-12 px-0'<'table-responsive'tr>>>" +
              "<'row align-items-center justify-content-between mt-3 pt-3 border-top'<'col-12 col-md-auto mb-2 mb-md-0'i><'col-12 col-md-auto'p>>",
         drawCallback: function() {
             $('.dataTables_paginate ul.pagination').removeClass('pagination-rounded');

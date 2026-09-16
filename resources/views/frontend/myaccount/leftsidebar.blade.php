@@ -86,6 +86,14 @@
 
     <!-- Navigation List inside drawer -->
     <nav class="account-offcanvas-nav flex-column py-2 flex-grow-1 overflow-auto">
+        <a href="{{route('orders')}}" class="nav-link d-flex align-items-center justify-content-between {{ request()->routeIs('orders') || request()->routeIs('orderdetail') ? 'active' : '' }} offcanvas-nav-item">
+            <div class="d-flex align-items-center">
+                <span class="nav-icon-box"><i class="icon icon-box-open"></i></span>
+                <span class="nav-text">Orders</span>
+            </div>
+            <i class="icon icon-chevron-right arrow-indicator"></i>
+        </a>
+
         <a href="{{route('profile')}}" class="nav-link d-flex align-items-center justify-content-between {{ request()->routeIs('profile') ? 'active' : '' }} offcanvas-nav-item">
             <div class="d-flex align-items-center">
                 <span class="nav-icon-box"><i class="icon icon-user"></i></span>
@@ -106,14 +114,6 @@
             <div class="d-flex align-items-center">
                 <span class="nav-icon-box"><i class="icon icon-heart"></i></span>
                 <span class="nav-text">Favorites</span>
-            </div>
-            <i class="icon icon-chevron-right arrow-indicator"></i>
-        </a>
-
-        <a href="{{route('orders')}}" class="nav-link d-flex align-items-center justify-content-between {{ request()->routeIs('orders') || request()->routeIs('orderdetail') ? 'active' : '' }} offcanvas-nav-item">
-            <div class="d-flex align-items-center">
-                <span class="nav-icon-box"><i class="icon icon-box-open"></i></span>
-                <span class="nav-text">Orders</span>
             </div>
             <i class="icon icon-chevron-right arrow-indicator"></i>
         </a>
@@ -195,6 +195,11 @@
         </div>
 
         <nav class="nav flex-column user-sidebar-nav py-2">
+            <a href="{{route('orders')}}" class="nav-link d-flex align-items-center {{ request()->routeIs('orders') || request()->routeIs('orderdetail') ? 'active' : '' }} nav-menu-item" title="Orders">
+                <span class="nav-icon-box"><i class="icon icon-box-open"></i></span>
+                <span class="nav-text">Orders</span>
+            </a>
+
             <a href="{{route('profile')}}" class="nav-link d-flex align-items-center {{ request()->routeIs('profile') ? 'active' : '' }} nav-menu-item" title="My Profile">
                 <span class="nav-icon-box"><i class="icon icon-user"></i></span>
                 <span class="nav-text">My Profile</span>
@@ -208,11 +213,6 @@
             <a href="{{route('favorites')}}" class="nav-link d-flex align-items-center {{ request()->routeIs('favorites') ? 'active' : '' }} nav-menu-item" title="Favorites">
                 <span class="nav-icon-box"><i class="icon icon-heart"></i></span>
                 <span class="nav-text">Favorites</span>
-            </a>
-
-            <a href="{{route('orders')}}" class="nav-link d-flex align-items-center {{ request()->routeIs('orders') || request()->routeIs('orderdetail') ? 'active' : '' }} nav-menu-item" title="Orders">
-                <span class="nav-icon-box"><i class="icon icon-box-open"></i></span>
-                <span class="nav-text">Orders</span>
             </a>
 
             <a href="{{route('service-ticket.index')}}" class="nav-link d-flex align-items-center {{ request()->routeIs('service-ticket.*') ? 'active' : '' }} nav-menu-item" title="Service Tickets">
