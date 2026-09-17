@@ -52,20 +52,61 @@
                     <div class="card-body border p-0">
 
                         <!-- Method tabs -->
-                        <div class="d-flex border-bottom" id="payment-method-tabs">
-                            <button type="button" id="tab-po"
-                                    class="btn btn-block payment-tab-btn {{ $isCreditApproved ? '' : 'disabled-tab' }} py-3 px-4"
-                                    data-method="po"
-                                    {{ !$isCreditApproved ? 'disabled' : '' }}
-                                    style="border-radius:0; border-right:1px solid #dee2e6; {{ !$isCreditApproved ? 'opacity:.55; cursor:not-allowed;' : '' }}">
-                                <i class="icon-file-invoice mr-2 text-secondary"></i>
-                                <strong>Purchase Order</strong>
-                                <div class="small text-muted mt-1">{{ !$isCreditApproved ? 'Credit Approval Pending - Please Pay via Card' : 'Upload PO document' }}</div>
-                            </button>
+                        <div class="d-flex border-bottom w-100" id="payment-method-tabs">
+                            @if(!$isCreditApproved)
+                                <div id="tab-po"
+                                     class="payment-tab-btn disabled-tab py-2 px-4"
+                                     style="width:50%; flex:0 0 50%; max-width:50%; border-radius:0; border-right:1px solid #dee2e6; background:#fafbfc; border-top:3px solid transparent;">
+                                    <div class="d-flex align-items-center">
+                                        <i class="icon-file-invoice mr-2 text-secondary" style="font-size:1.15rem;"></i>
+                                        <strong class="text-dark">Purchase Order</strong>
+                                        @if(auth()->user()->isCreditPending())
+                                            <span class="badge badge-warning text-dark ml-2 px-2 py-1" id="tab-po-badge" style="font-size:10px; font-weight:700; text-transform:uppercase;">Pending Review</span>
+                                        @elseif(auth()->user()->isCreditRevoked())
+                                            {{--<span class="badge badge-danger ml-2 px-2 py-1" id="tab-po-badge" style="font-size:10px; font-weight:700; text-transform:uppercase;">Disabled</span>--}}
+                                        @elseif(auth()->user()->isCreditRejected())
+                                            <span class="badge badge-secondary ml-2 px-2 py-1" id="tab-po-badge" style="font-size:10px; font-weight:700; text-transform:uppercase;">Declined</span>
+                                        @else
+                                            <span class="badge badge-secondary ml-2 px-2 py-1" id="tab-po-badge" style="font-size:10px; font-weight:700; text-transform:uppercase;">Disabled</span>
+                                        @endif
+                                    </div>
+                                    <div class="small text-muted" id="tab-po-subtitle">
+                                        @if(auth()->user()->isCreditPending())
+                                            Credit approval request sent — pay via card or await approval
+                                        @elseif(auth()->user()->isCreditRevoked())
+                                            Credit disabled — pay via card
+                                        @elseif(auth()->user()->isCreditRejected())
+                                            Credit request declined — pay via card
+                                        @else
+                                            Requires credit approval — pay via card
+                                        @endif
+                                    </div>
+                                    @if(auth()->user()->canRequestCreditApproval())
+                                    <div id="tab-po-btn-wrap" class="mt-1">
+                                        <button type="button" class="btn btn-sm btn-primary font-weight-bold shadow-sm"
+                                                id="btn-trigger-credit-modal"
+                                                data-toggle="modal" data-target="#requestCreditApprovalModal"
+                                                style="border-radius:5px; font-size:0.75rem; padding:3px 10px; line-height:1.4;">
+                                            <i class="icon-paper-plane mr-1" style="font-size:0.7rem;"></i> Request Credit Approval
+                                        </button>
+                                    </div>
+                                    @endif
+                                </div>
+                            @else
+                                <button type="button" id="tab-po"
+                                        class="btn payment-tab-btn py-3 px-4"
+                                        data-method="po"
+                                        style="width:50%; flex:0 0 50%; max-width:50%; border-radius:0; border-right:1px solid #dee2e6;">
+                                    <i class="icon-file-invoice mr-2 text-secondary"></i>
+                                    <strong>Purchase Order</strong>
+                                    <div class="small text-muted mt-1">Upload PO document</div>
+                                </button>
+                            @endif
+
                             <button type="button" id="tab-online"
-                                    class="btn btn-block payment-tab-btn py-3 px-4 {{ $isCreditApproved ? '' : 'active' }}"
+                                    class="btn payment-tab-btn py-3 px-4 {{ $isCreditApproved ? '' : 'active' }}"
                                     data-method="online"
-                                    style="border-radius:0;">
+                                    style="width:50%; flex:0 0 50%; max-width:50%; border-radius:0;">
                                 <i class="icon-cc-stripe mr-2 text-primary"></i>
                                 <strong>Pay Online</strong>
                                 <div class="small text-muted mt-1">Credit / Debit Card via Stripe</div>
@@ -126,13 +167,30 @@
                                         </span>
                                     </div>
                                     <h6 class="font-weight-bold text-dark mb-2">Purchase Order Unavailable</h6>
-                                    <div class="alert alert-warning d-inline-block text-left" style="max-width:420px;border-radius:8px;">
+                                    <div class="alert alert-warning d-inline-block text-left" id="po-alert-box" style="max-width:420px;border-radius:8px;">
                                         <i class="icon-exclamation-triangle mr-2"></i>
-                                        <strong>Credit Approval Pending</strong> – Please Pay via Card
+                                        @if(auth()->user()->isCreditPending())
+                                            <strong>Credit approval - approval awaited</strong>
+                                        @elseif(auth()->user()->isCreditRevoked())
+                                            <strong>Credit Disabled</strong> – Please Pay via Card
+                                        @elseif(auth()->user()->isCreditRejected())
+                                            <strong>Credit Request Declined</strong> – Please Pay via Card
+                                        @else
+                                            <strong>Credit Approval Required</strong> – Please Pay via Card
+                                        @endif
                                     </div>
-                                    <p class="text-muted small mt-2 mb-0">
+                                    <p class="text-muted small mt-2 mb-3">
                                         Once your credit is approved by our team, Purchase Order payment will be enabled for your account.
                                     </p>
+                                    @if(auth()->user()->canRequestCreditApproval())
+                                    <div id="panel-po-btn-wrap">
+                                        <button type="button" class="btn btn-primary btn-sm font-weight-bold shadow-sm"
+                                                id="btn-panel-credit-modal"
+                                                data-toggle="modal" data-target="#requestCreditApprovalModal">
+                                            <i class="icon-paper-plane mr-1"></i> Request Credit Approval
+                                        </button>
+                                    </div>
+                                    @endif
                                 </div>
                             @else
                                 {{-- Approved: show normal PO form --}}
@@ -268,6 +326,77 @@
                 </div>
             </div><!-- /right -->
 
+        </div>
+    </div>
+</div>
+
+<!-- Credit Approval Request Modal -->
+<div class="modal fade" id="requestCreditApprovalModal" tabindex="-1" role="dialog" aria-labelledby="requestCreditApprovalModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white py-3 px-4">
+                <h5 class="modal-title text-white font-weight-bold" id="requestCreditApprovalModalLabel">
+                    <i class="icon-file-invoice mr-2"></i>Request Credit Approval
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity:0.9;">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form id="form-credit-approval">
+                @csrf
+                <input type="hidden" name="order_id" value="{{ $order->id }}">
+
+                <div class="modal-body p-4">
+                    <div class="alert alert-info py-2 px-3 mb-3 small d-flex align-items-center">
+                        <i class="icon-info-circle mr-2 text-primary fa-lg"></i>
+                        <span>Review your company details below. Clicking <strong>Submit Request</strong> will dispatch your request to <strong>sales@cancard.com</strong> for Purchase Order credit review.</span>
+                    </div>
+
+                    <div id="credit-modal-alert" class="alert d-none mb-3"></div>
+
+                    <div class="row">
+                        <!-- Company Name -->
+                        <div class="col-12 col-md-6 mb-3">
+                            <label class="font-weight-bold small text-secondary mb-1">
+                                Company Name <small class="text-muted font-italic">(Read-only)</small>
+                            </label>
+                            <input type="text" name="company_name" class="form-control"
+                                   value="{{ $order->companyname ?: (auth()->user()->company ?? '') }}"
+                                   readonly tabindex="-1" style="background-color:#f1f5f9; border-color:#cbd5e1; color:#334155; pointer-events:none;">
+                        </div>
+
+                        <!-- Contact Name -->
+                        <div class="col-12 col-md-6 mb-3">
+                            <label class="font-weight-bold small text-secondary mb-1">
+                                Contact Name <small class="text-muted font-italic">(Read-only)</small>
+                            </label>
+                            <input type="text" name="contact_name" class="form-control"
+                                   value="{{ trim(($order->bfirstname ?? '') . ' ' . ($order->blastname ?? '')) ?: (auth()->user()->name ?? '') }}"
+                                   readonly tabindex="-1" style="background-color:#f1f5f9; border-color:#cbd5e1; color:#334155; pointer-events:none;">
+                        </div>
+
+                        <!-- Company Address -->
+                        <div class="col-12 mb-3">
+                            <label class="font-weight-bold small text-secondary mb-1">
+                                Company Address <small class="text-muted font-italic">(Read-only)</small>
+                            </label>
+                            <input type="text" name="company_address" class="form-control"
+                                   value="{{ $order->bstreetaddress1 }}" placeholder="Company Address"
+                                   readonly tabindex="-1" style="background-color:#f1f5f9; border-color:#cbd5e1; color:#334155; pointer-events:none;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer bg-light d-flex justify-content-end py-3 px-4">
+                    <button type="button" class="btn btn-light mr-2 font-weight-bold" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary font-weight-bold px-4" id="btn-submit-credit-approval">
+                        <span id="credit-submit-text"><i class="icon-paper-plane mr-1"></i> Submit Request</span>
+                        <span id="credit-submit-spinner" style="display:none;">
+                            <span class="spinner-border spinner-border-sm mr-1"></span> Submitting...
+                        </span>
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
@@ -514,6 +643,82 @@
         }
     });
 
+    /* ================================================================
+       REQUEST CREDIT APPROVAL MODAL & AJAX
+    ================================================================ */
+    $('#form-credit-approval').on('submit', function (e) {
+        e.preventDefault();
+
+        const $btn = $('#btn-submit-credit-approval');
+        const $text = $('#credit-submit-text');
+        const $spinner = $('#credit-submit-spinner');
+        const $alert = $('#credit-modal-alert');
+
+        $btn.prop('disabled', true);
+        $text.hide();
+        $spinner.show();
+        $alert.addClass('d-none').removeClass('alert-danger alert-success');
+
+        $.ajax({
+            url: '{{ route("checkout.payment.request-credit-approval") }}',
+            type: 'POST',
+            data: $(this).serialize(),
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            success: function (res) {
+                $btn.prop('disabled', false);
+                $text.show();
+                $spinner.hide();
+
+                if (res.success) {
+                    $('#requestCreditApprovalModal').modal('hide');
+
+                    // Update badge and text on disabled PO tab
+                    $('#tab-po-badge').removeClass('badge-secondary badge-danger').addClass('badge-warning text-dark').text('Pending Review');
+                    $('#tab-po-subtitle').text('Approval request sent — pay via card or await approval');
+                    $('#tab-po-btn-wrap').remove();
+                    $('#btn-trigger-credit-modal').remove();
+
+                    // Update PO panel alert box and remove panel button
+                    $('#po-alert-box').html('<i class="icon-exclamation-triangle mr-2"></i><strong>Credit approval - approval awaited</strong>');
+                    $('#panel-po-btn-wrap').remove();
+                    $('#btn-panel-credit-modal').remove();
+
+                    // If SweetAlert2 is available
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Request Submitted!',
+                            text: res.message || 'Your credit approval request has been sent to sales@cancard.com.',
+                            confirmButtonColor: '#0b5cab'
+                        });
+                    } else if (typeof toastr !== 'undefined') {
+                        toastr.success(res.message);
+                    } else {
+                        alert(res.message);
+                    }
+                } else {
+                    $alert.removeClass('d-none').addClass('alert-danger').text(res.message || 'Unable to submit request.');
+                }
+            },
+            error: function (xhr) {
+                $btn.prop('disabled', false);
+                $text.show();
+                $spinner.hide();
+
+                let errMsg = 'Failed to submit request. Please try again.';
+                if (xhr.responseJSON && xhr.responseJSON.errors) {
+                    const firstKey = Object.keys(xhr.responseJSON.errors)[0];
+                    errMsg = xhr.responseJSON.errors[firstKey][0];
+                } else if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errMsg = xhr.responseJSON.message;
+                }
+                $alert.removeClass('d-none').addClass('alert-danger').text(errMsg);
+            }
+        });
+    });
+
 })(jQuery);
 </script>
 @endpush
@@ -524,6 +729,13 @@
 .payment-tab-btn { transition:.15s; border:none; text-align:left; }
 .payment-tab-btn.active { background:#f8f9fa; border-bottom:3px solid var(--blue-600) !important; }
 .payment-tab-btn:hover { background:#f1f3f5; }
+#payment-method-tabs > div,
+#payment-method-tabs > button {
+    width: 50% !important;
+    flex: 0 0 50% !important;
+    max-width: 50% !important;
+    box-sizing: border-box !important;
+}
 #payment-element { min-height:56px; }
 </style>
 @endpush

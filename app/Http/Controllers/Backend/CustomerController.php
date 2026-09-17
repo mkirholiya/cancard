@@ -20,6 +20,8 @@ use Cviebrock\EloquentSluggable\Services\SlugService;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Address;
 use App\Http\Requests\Backend\CustomerRequest;
+use App\Notifications\CreditApprovedCustomerNotification;
+use Illuminate\Support\Facades\Log;
 
 class CustomerController extends Controller
 {
@@ -129,7 +131,7 @@ class CustomerController extends Controller
                     'last_order_raw'    => $latest_order ? (float)$latest_order->totalamount : null,
                     'created_at'        => formatDate($user->created_at),
                     'status'                  => $user->status,
-                    'is_credit_approve'        => (bool) $user->is_credit_approve,
+                    'is_credit_approve'        => $user->isCreditApproved(),
                     'toggle_status_url'        => route('customer.toggle.status', $user->id),
                     'toggle_credit_url'        => route('customer.toggle.credit', $user->id),
                     'view_profile_url'         => route('customer.profile.view', $user->id),
@@ -192,7 +194,7 @@ class CustomerController extends Controller
             'status' => $status,
             'password' => $password,
             'discount' => $discount,
-            'is_credit_approve' => $request->boolean('is_credit_approve'),
+            'is_credit_approve' => $request->boolean('is_credit_approve') ? 'approved' : 'none',
         ]);
 
         // Create billing address
@@ -285,7 +287,23 @@ class CustomerController extends Controller
             $updateData['status'] = $request['status'];
         }
         if ($request->has('is_credit_approve')) {
-            $updateData['is_credit_approve'] = $request->boolean('is_credit_approve');
+            $isApproved = $request->boolean('is_credit_approve');
+            $updateData['is_credit_approve'] = $isApproved ? 'approved' : 'revoked';
+            if ($isApproved) {
+                $updateData['credit_revoked_at'] = null;
+                if (!$user->isCreditApproved()) {
+                    try {
+                        $user->notify(new CreditApprovedCustomerNotification($user));
+                    } catch (\Exception $e) {
+                        Log::error('Failed sending credit approval email notification to customer', [
+                            'user_id' => $user->id,
+                            'error'   => $e->getMessage(),
+                        ]);
+                    }
+                }
+            } else {
+                $updateData['credit_revoked_at'] = now();
+            }
         }
 
         $user->update($updateData);
@@ -680,19 +698,239 @@ class CustomerController extends Controller
     public function toggleCreditApprove(Request $request, $id)
     {
         $request->validate([
-            'is_credit_approve' => 'required|in:0,1',
+            'is_credit_approve' => 'required',
         ]);
 
         $user = User::findOrFail($id);
-        $user->is_credit_approve = (bool) $request->is_credit_approve;
-        $user->save();
+        $val = $request->input('is_credit_approve');
 
-        $label = $user->is_credit_approve ? 'Approved' : 'Revoked';
+        if ($val === '1' || $val === 1 || $val === true || $val === 'approved') {
+            $user->is_credit_approve = 'approved';
+            $user->credit_revoked_at = null; // reset red flag and revoke date
+            $label = 'Approved';
+
+            try {
+                $user->notify(new CreditApprovedCustomerNotification($user));
+            } catch (\Exception $e) {
+                Log::error('Failed sending credit approval email notification to customer', [
+                    'user_id' => $user->id,
+                    'error'   => $e->getMessage(),
+                ]);
+            }
+        } else {
+            $user->is_credit_approve = 'revoked';
+            $user->credit_revoked_at = now(); // set revoke date (red flag)
+            $label = 'Revoked';
+        }
+        $user->save();
 
         return response()->json([
             'success'           => true,
-            'is_credit_approve' => $user->is_credit_approve,
+            'is_credit_approve' => $user->is_credit_approve === 'approved',
+            'status'            => $user->is_credit_approve,
+            'credit_revoked_at' => $user->credit_revoked_at ? formatDate($user->credit_revoked_at) : null,
             'message'           => "Credit approval {$label} successfully.",
+        ]);
+    }
+
+    /**
+     * Display credit approval requests and management list.
+     */
+    public function creditApprovalList(Request $request)
+    {
+        if ($request->ajax()) {
+            $query = User::query()
+                ->select('users.*')
+                ->where(function ($q) {
+                    $q->whereIn('users.is_credit_approve', ['pending', 'approved', 'revoked', 'rejected'])
+                      ->orWhereNotNull('users.credit_revoked_at');
+                });
+
+            // Status filter
+            $status = $request->input('status');
+            if (!empty($status) && $status !== 'all') {
+                if ($status === 'revoked' || $status === 'disabled') {
+                    $query->where(function ($q) {
+                        $q->where('users.is_credit_approve', 'revoked')
+                          ->orWhereNotNull('users.credit_revoked_at');
+                    });
+                } else {
+                    $query->where('users.is_credit_approve', $status);
+                }
+            }
+
+            // Global search
+            if (!empty($request->input('search.value'))) {
+                $search = $request->input('search.value');
+                $query->where(function ($q) use ($search) {
+                    $q->where('users.name', 'like', "%{$search}%")
+                      ->orWhere('users.email', 'like', "%{$search}%")
+                      ->orWhere('users.phoneno', 'like', "%{$search}%")
+                      ->orWhere('users.company', 'like', "%{$search}%")
+                      ->orWhere('users.customerno', 'like', "%{$search}%")
+                      ->orWhere('users.customer_id', 'like', "%{$search}%");
+                });
+            }
+
+            $recordsTotal = User::where(function ($q) {
+                $q->whereIn('is_credit_approve', ['pending', 'approved', 'revoked', 'rejected'])
+                  ->orWhereNotNull('credit_revoked_at');
+            })->count();
+
+            $recordsFiltered = $query->count();
+
+            // Sorting
+            $sortableColumns = [
+                0 => 'users.name',
+                1 => 'users.company',
+                2 => 'users.email',
+                3 => 'users.phoneno',
+                4 => 'users.is_credit_approve',
+                5 => 'users.credit_revoked_at',
+                6 => 'users.updated_at',
+            ];
+
+            $orderColIndex = $request->input('order.0.column');
+            $orderDir = strtolower($request->input('order.0.dir', 'desc')) === 'asc' ? 'asc' : 'desc';
+
+            if ($orderColIndex !== null && isset($sortableColumns[$orderColIndex])) {
+                $query->orderBy($sortableColumns[$orderColIndex], $orderDir);
+            } else {
+                $query->orderByRaw("CASE WHEN users.is_credit_approve = 'pending' THEN 1 ELSE 2 END ASC")
+                      ->orderBy('users.updated_at', 'desc');
+            }
+
+            $start = (int) $request->input('start', 0);
+            $length = (int) $request->input('length', 10);
+            if ($length <= 0) $length = 10;
+
+            $users = $query->with('orders')->offset($start)->limit($length)->get();
+
+            $data = [];
+            foreach ($users as $user) {
+                $latestOrder = $user->orders->sortByDesc('id')->first();
+                $billingAddr = Address::where('user_id', $user->id)->where('address_type', 'billing')->first();
+
+                $addrParts = [];
+                if ($billingAddr) {
+                    $addrParts = array_filter([
+                        $billingAddr->address1,
+                        $billingAddr->address2,
+                        $billingAddr->city,
+                        $billingAddr->province ? $billingAddr->province->title : null,
+                        $billingAddr->zipcode,
+                        $billingAddr->country ? $billingAddr->country->title : null,
+                    ]);
+                } elseif (!empty($user->bill_address1)) {
+                    $addrParts = array_filter([
+                        $user->bill_address1,
+                        $user->bill_address2,
+                        $user->bill_city,
+                        $user->bill_state,
+                        $user->bill_zipcode,
+                        $user->bill_country,
+                    ]);
+                }
+                $formattedAddress = !empty($addrParts) ? implode(', ', $addrParts) : '—';
+
+                $data[] = [
+                    'id'                => $user->id,
+                    'name'              => $user->name,
+                    'customerno'        => $user->customerno ?: ($user->customer_id ?: '—'),
+                    'company'           => $user->company ?: '—',
+                    'email'             => $user->email,
+                    'phone'             => $user->phoneno ?: '—',
+                    'billing_address'   => $formattedAddress,
+                    'status'            => $user->is_credit_approve,
+                    'has_revoke_flag'   => $user->hasCreditRevokeFlag(),
+                    'credit_revoked_at' => $user->credit_revoked_at ? formatDate($user->credit_revoked_at) : null,
+                    'latest_order_no'   => $latestOrder ? $latestOrder->orderno : null,
+                    'latest_order_total'=> $latestOrder ? formatAmount($latestOrder->totalamount, '$', false) : null,
+                    'latest_order_url'  => $latestOrder ? route('orderdetail', $latestOrder->id) : null,
+                    'updated_at'        => formatDate($user->updated_at),
+                    'profile_url'       => route('customer.profile.view', $user->id),
+                    'action_url'        => route('admin.credit-approvals.action', $user->id),
+                ];
+            }
+
+            $stats = [
+                'total'    => $recordsTotal,
+                'pending'  => User::where('is_credit_approve', 'pending')->count(),
+                'approved' => User::where('is_credit_approve', 'approved')->count(),
+                'rejected' => User::where('is_credit_approve', 'rejected')->count(),
+                'revoked'  => User::where(function ($q) {
+                    $q->where('is_credit_approve', 'revoked')
+                      ->orWhereNotNull('credit_revoked_at');
+                })->count(),
+            ];
+
+            return response()->json([
+                'draw'            => intval($request->draw),
+                'recordsTotal'    => $recordsTotal,
+                'recordsFiltered' => $recordsFiltered,
+                'data'            => $data,
+                'stats'           => $stats,
+            ]);
+        }
+
+        $pendingCount  = User::where('is_credit_approve', 'pending')->count();
+        $approvedCount = User::where('is_credit_approve', 'approved')->count();
+        $rejectedCount = User::where('is_credit_approve', 'rejected')->count();
+        $revokedCount  = User::where(function ($q) {
+            $q->where('is_credit_approve', 'revoked')
+              ->orWhereNotNull('credit_revoked_at');
+        })->count();
+        $totalCount    = $pendingCount + $approvedCount + $rejectedCount + $revokedCount;
+
+        return view('backend.customer.credit_approvals', compact(
+            'pendingCount',
+            'approvedCount',
+            'rejectedCount',
+            'revokedCount',
+            'totalCount'
+        ));
+    }
+
+    /**
+     * Approve or revoke customer credit approval.
+     */
+    public function creditApprovalAction(Request $request, $id)
+    {
+        $request->validate([
+            'action' => 'required|in:approve,revoke,reject,disable',
+        ]);
+
+        $user = User::findOrFail($id);
+
+        if ($request->action === 'approve') {
+            $user->is_credit_approve = 'approved';
+            $user->credit_revoked_at = null; // reset red flag and revoke date
+            $label = 'approved';
+
+            try {
+                $user->notify(new CreditApprovedCustomerNotification($user));
+            } catch (\Exception $e) {
+                Log::error('Failed sending credit approval email notification to customer', [
+                    'user_id' => $user->id,
+                    'error'   => $e->getMessage(),
+                ]);
+            }
+        } elseif ($request->action === 'reject') {
+            $user->is_credit_approve = 'rejected';
+            $label = 'rejected';
+        } elseif (in_array($request->action, ['disable', 'revoke'], true)) {
+            $user->is_credit_approve = 'revoked';
+            $user->credit_revoked_at = now(); // set revoke date (red flag)
+            $label = 'disabled';
+        }
+
+        $user->save();
+
+        return response()->json([
+            'success'           => true,
+            'status'            => $user->is_credit_approve,
+            'credit_revoked_at' => $user->credit_revoked_at ? formatDate($user->credit_revoked_at) : null,
+            'message'           => "Credit approval for {$user->name} has been {$label} successfully.",
         ]);
     }
 

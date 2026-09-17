@@ -16,7 +16,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Session;
+use App\Notifications\CreditApprovalRequestNotification;
+use App\Services\AdminNotifier;
 
 class PaymentController extends Controller
 {
@@ -47,7 +50,7 @@ class PaymentController extends Controller
         }
 
         $stripeKey        = config('services.stripe.key');
-        $isCreditApproved = (bool) auth()->user()->is_credit_approve;
+        $isCreditApproved = auth()->user()->isCreditApproved();
 
         return view('frontend.payment', compact('order', 'stripeKey', 'isCreditApproved'));
     }
@@ -390,5 +393,90 @@ class PaymentController extends Controller
         return Order::where('id', $orderId)
             ->where('user_id', Auth::id())
             ->first();
+    }
+
+    /**
+     * Customer requests credit approval from the checkout payment page.
+     */
+    public function requestCreditApproval(Request $request)
+    {
+        $validated = $request->validate([
+            'order_id' => 'required|integer|exists:orders,id',
+        ]);
+
+        $order = $this->findUserOrder((int) $validated['order_id']);
+        if (!$order) {
+            return response()->json(['success' => false, 'message' => 'Order not found.'], 404);
+        }
+
+        /** @var \App\Models\User $user */
+        $user = auth()->user();
+
+        // Check if customer has a revoke flag (Red Flag indicator)
+        $hasRevokeFlag = $user->hasCreditRevokeFlag();
+
+        // 1. Update user credit status to pending (preserves credit_revoked_at if already revoked)
+        $user->is_credit_approve = 'pending';
+        $user->save();
+
+        // 2. Verified details from order & user
+        $companyName    = $order->companyname ?: ($user->company ?? 'N/A');
+        $contactName    = trim(($order->bfirstname ?? '') . ' ' . ($order->blastname ?? '')) ?: ($user->name ?? 'N/A');
+        $companyAddress = $order->bstreetaddress1 ?: ($user->bill_address1 ?? ($user->corporateaddress ?? 'N/A'));
+        $email          = $order->email ?: ($user->email ?? '');
+        $phone          = $order->phone ?: ($user->phoneno ?? '');
+        $city           = $order->bcity ?: ($user->city ?? '');
+        $province       = $order->bprovince_id ?: ($user->province ?? '');
+        $postcode       = $order->bpostcode ?: ($user->zipcode ?? '');
+        $country        = $order->bcountry ?: ($user->country ?? '');
+
+        // 3. Notification payload (excluding Suite/Unit)
+        $details = [
+            'user_id'         => $user->id,
+            'customerno'      => $user->customerno ?: $user->customer_id,
+            'order_id'        => $order->id,
+            'orderno'         => $order->orderno,
+            'order_total'     => formatAmount($order->totalamount, 2) . ' ' . $order->currency,
+            'company_name'    => $companyName,
+            'contact_name'    => $contactName,
+            'address'         => $companyAddress,
+            'city'            => $city,
+            'province'        => $province,
+            'postcode'        => $postcode,
+            'country'         => $country,
+            'email'           => $email,
+            'phone'           => $phone,
+            'has_revoke_flag' => $hasRevokeFlag,
+            'revoked_date'    => $user->credit_revoked_at ? formatDate($user->credit_revoked_at) : null,
+        ];
+
+        $notification = new CreditApprovalRequestNotification($details);
+
+        // 5. Send via Database channel to all active admins
+        try {
+            AdminNotifier::notifyAllActive($notification);
+        } catch (\Exception $e) {
+            Log::error('AdminNotifier credit approval request error', ['error' => $e->getMessage()]);
+        }
+
+        // 5. Send via Email channel to sales@cancard.com
+        try {
+            Notification::route('mail', 'sales@cancard.com')->notify($notification);
+        } catch (\Exception $e) {
+            Log::error('Email notification credit approval request error to sales@cancard.com', ['error' => $e->getMessage()]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Credit approval request has been sent to sales@cancard.com. Our team will review your account.',
+            'status'  => 'pending',
+            'order_address' => [
+                'name'    => $order->bfirstname . ' ' . $order->blastname,
+                'address' => $order->bstreetaddress1 . ($order->bstreetaddress2 ? ', ' . $order->bstreetaddress2 : ''),
+                'city'    => $order->bcity,
+                'country' => $order->bcountry,
+                'postcode'=> $order->bpostcode,
+            ]
+        ]);
     }
 }

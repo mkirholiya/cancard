@@ -1,5 +1,5 @@
 @php
-    $route = Route::current()->getName();
+    $route = Route::current() ? Route::current()->getName() : '';
 
     $isCatalog = request()->routeIs(
         'allproduct', 'addproduct', 'editproduct', 'storeproduct', 'updateproduct', 'deleteproduct', 'exportproducts', 'productpricingimport', 'productpricingimportprocess', 'products.search',
@@ -16,7 +16,8 @@
         'allcustomers', 'addcustomer', 'storecustomer', 'editcustomer', 'updatecustomer',
         'customerimport', 'customerimportprocess', 'customerpricing', 'updatecustomerpricing',
         'customerpricingimport', 'customerpricingimportprocess', 'customers.search',
-        'allcustomertypes', 'addcustomertype', 'editcustomertype', 'updatecustomertype', 'deletecustomertype'
+        'allcustomertypes', 'addcustomertype', 'editcustomertype', 'updatecustomertype', 'deletecustomertype',
+        'admin.credit-approvals.*'
     );
     $isBlog = request()->routeIs(
         'allnews', 'addnews', 'storenews', 'editnews', 'updatenews', 'deletenews',
@@ -146,7 +147,7 @@
                         data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                         <i class="icon-mdi-account-circle-outline font-size-18 align-middle me-1"></i>
                         <span class="d-none d-xl-inline-block"
-                            key="t-henry">{{ Str::ucfirst(auth()->user()->name) }}</span>
+                            key="t-henry">{{ Str::ucfirst((auth('admin')->user() ?? auth()->user())->name ?? 'Admin') }}</span>
                         <i class="icon-mdi-chevron-down d-none d-xl-inline-block"></i>
                     </button>
                     <div class="dropdown-menu dropdown-menu-end">
@@ -246,6 +247,17 @@
                                 @can('admin.customers.index')
                                     <li class="{{ in_array($route, ['allcustomers', 'addcustomer', 'storecustomer', 'editcustomer', 'updatecustomer', 'customerpricing', 'updatecustomerpricing', 'admin.customer.orders', 'admin.customer.quotes'], true) ? 'mm-active' : '' }}">
                                         <a href="{{ route('allcustomers') }}">All customers</a>
+                                    </li>
+                                    <li class="{{ in_array($route, ['admin.credit-approvals.index'], true) ? 'mm-active' : '' }}">
+                                        <a href="{{ route('admin.credit-approvals.index') }}" class="d-flex align-items-center justify-content-between">
+                                            <span>Credit Approvals</span>
+                                            @php
+                                                $_pendingCreditCount = \App\Models\User::where('is_credit_approve', 'pending')->count();
+                                            @endphp
+                                            @if($_pendingCreditCount > 0)
+                                                <span class="badge rounded-pill bg-warning text-dark font-size-11">{{ $_pendingCreditCount }}</span>
+                                            @endif
+                                        </a>
                                     </li>
                                 @endcan
                                 @can('admin.customertype.index')

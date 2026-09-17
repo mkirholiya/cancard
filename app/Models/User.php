@@ -47,6 +47,7 @@ class User extends Authenticatable
         'terms_check',
         'marketing_check',
         'is_credit_approve',
+        'credit_revoked_at',
     ];
 
     /**
@@ -68,8 +69,38 @@ class User extends Authenticatable
      */
     protected $casts = [
         'email_verified_at'  => 'datetime',
-        'is_credit_approve'  => 'boolean',
+        'credit_revoked_at'  => 'datetime',
     ];
+
+    public function isCreditApproved(): bool
+    {
+        return $this->is_credit_approve === 'approved';
+    }
+
+    public function isCreditRevoked(): bool
+    {
+        return in_array($this->is_credit_approve, ['revoked', 'disabled'], true);
+    }
+
+    public function isCreditPending(): bool
+    {
+        return $this->is_credit_approve === 'pending';
+    }
+
+    public function isCreditRejected(): bool
+    {
+        return $this->is_credit_approve === 'rejected';
+    }
+
+    public function canRequestCreditApproval(): bool
+    {
+        return !$this->isCreditApproved() && !$this->isCreditPending() && !$this->isCreditRevoked();
+    }
+
+    public function hasCreditRevokeFlag(): bool
+    {
+        return !is_null($this->credit_revoked_at);
+    }
 
     /**
      * The accessors to append to the model's array form.

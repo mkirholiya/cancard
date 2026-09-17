@@ -164,6 +164,7 @@ Route::middleware(['auth:sanctum,web', 'verified'])->group(function () {
     Route::post('/checkout/payment/confirm', [PaymentController::class, 'confirm'])->name('checkout.payment.confirm');
     Route::post('/checkout/payment/{orderId}/failed', [PaymentController::class, 'failed'])->name('checkout.payment.failed');
     Route::post('/checkout/payment/purchase-order', [PaymentController::class, 'processPurchaseOrder'])->name('checkout.payment.po');
+    Route::post('/checkout/payment/request-credit-approval', [PaymentController::class, 'requestCreditApproval'])->name('checkout.payment.request-credit-approval');
 
     Route::get('/order/{orderId}/pay-now', [PaymentController::class, 'payNowStripe'])->name('order.pay-stripe');
     Route::get('/order/{orderId}/stripe-link', [PaymentController::class, 'getStripePaymentLink'])->name('order.stripe-payment-link');
