@@ -549,15 +549,19 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                             <span class="od-meta-value">${{ number_format($order->subtotal, 2) }}</span>
                         </div>
 
-                        @if($order->discountamount)
+                        @if(!empty($order->discountamount) && $order->discountamount > 0)
+                        @php
+                            $subtotalAfterDiscount = max(0, (float)$order->subtotal - (float)$order->discountamount);
+                        @endphp
                         <div class="od-meta d-flex justify-content-between align-items-center">
                             <span class="od-meta-label">
-                                Discount
-                                @if($order->couponcode)
+                                Discounted
+                                @if(!empty($order->couponcode))
                                     <span class="badge badge-soft-success font-size-10 ml-1">{{ $order->couponcode }}</span>
                                 @endif
+                                <span class="text-success font-weight-bold ml-1">(-${{ number_format($order->discountamount, 2) }})</span>
                             </span>
-                            <span class="od-meta-value text-success">-${{ number_format($order->discountamount, 2) }}</span>
+                            <span class="od-meta-value">${{ number_format($subtotalAfterDiscount, 2) }}</span>
                         </div>
                         @endif
 

@@ -334,16 +334,20 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                                         <strong>{{ formatAmount($order->subtotal) }}</strong>
                                     </div>
                                     @if(!empty($order->discountamount) && $order->discountamount > 0)
-                                    <div class="od-summary-row discount">
+                                    @php
+                                        $subtotalAfterDiscount = max(0, (float)$order->subtotal - (float)$order->discountamount);
+                                    @endphp
+                                    <div class="od-summary-row">
                                         <span>
-                                            Discount
+                                            Discounted
                                             @if(!empty($order->couponcode))
                                                 <span class="badge badge-light border ml-1" style="font-size:11px; color:#495057;">
                                                     {{ $order->couponcode }}
                                                 </span>
                                             @endif
+                                            <span class="text-success font-weight-bold ml-1">(-{{ formatAmount($order->discountamount) }})</span>
                                         </span>
-                                        <strong>-{{ formatAmount($order->discountamount) }}</strong>
+                                        <strong>{{ formatAmount($subtotalAfterDiscount) }}</strong>
                                     </div>
                                     @endif
                                     @if(!empty($order->tax) && $order->tax > 0)

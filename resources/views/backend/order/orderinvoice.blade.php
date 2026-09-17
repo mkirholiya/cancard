@@ -460,8 +460,8 @@ body {
                 <div class="inv-title">Invoice</div>
                 <div class="inv-meta-grid">
                     @if(!$isPO)
-                    <span class="meta-label">Invoice No</span>
-                    <span class="meta-value">{{ $order['invoice_no'] ?? $order['orderno'] }}</span>
+                    {{--<span class="meta-label">Invoice No</span>
+                    <span class="meta-value">{{ $order['invoice_no'] ?? $order['orderno'] }}</span>--}}
                     @endif
 
                     <span class="meta-label">Order No</span>
