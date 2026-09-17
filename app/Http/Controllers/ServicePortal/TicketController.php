@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\ServicePortal;
 
 use App\Http\Requests\ServicePortal\TicketRequest;
+use App\Http\Requests\ServicePortal\TicketReplyRequest;
 use App\Http\Controllers\Controller;
 use App\Models\ServiceTicket;
 use App\Models\ServiceTicketResponse;
@@ -36,7 +37,7 @@ class TicketController extends Controller
         // Calculate simple dashboard metrics based on all tickets
         $metrics = [
             'total' => $allTickets->count(),
-            'open' => $allTickets->whereIn('status', ['Open', 'In Progress', 'Pending Customer'])->count(),
+            'open' => $allTickets->whereIn('status', ['Open', 'In Progress', 'Pending'])->count(),
             'resolved' => $allTickets->whereIn('status', ['Resolved', 'Closed'])->count(),
         ];
 
@@ -51,7 +52,7 @@ class TicketController extends Controller
             $statusMap = [
                 'open' => 'Open',
                 'inprogress' => 'In Progress',
-                'pendingcustomer' => 'Pending Customer',
+                'pending' => 'Pending',
                 'resolved' => 'Resolved',
                 'closed' => 'Closed',
             ];
@@ -209,7 +210,7 @@ class TicketController extends Controller
     /**
      * Post a reply to the ticket.
      */
-    public function reply(Request $request, $id)
+    public function reply(TicketReplyRequest $request, $id)
     {
         $user = Auth::user();
         $ticket = ServiceTicket::findOrFail($id);
@@ -218,12 +219,6 @@ class TicketController extends Controller
         if ($ticket->service_user_id !== $user->id && strtolower($ticket->email) !== strtolower($user->email)) {
             abort(403, 'Unauthorized access.');
         }
-
-        $request->validate([
-            'message' => 'required|string',
-            'file_attachment' => 'nullable|array',
-            'file_attachment.*' => 'nullable|max:30720',
-        ]);
 
         $filePaths = [];
         if ($request->has('file_attachment') || $request->hasFile('file_attachment')) {

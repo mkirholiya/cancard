@@ -46,9 +46,10 @@ class PaymentController extends Controller
                 ->with('alerterror', 'This order has already been processed.');
         }
 
-        $stripeKey = config('services.stripe.key');
+        $stripeKey        = config('services.stripe.key');
+        $isCreditApproved = (bool) auth()->user()->is_credit_approve;
 
-        return view('frontend.payment', compact('order', 'stripeKey'));
+        return view('frontend.payment', compact('order', 'stripeKey', 'isCreditApproved'));
     }
 
     /**

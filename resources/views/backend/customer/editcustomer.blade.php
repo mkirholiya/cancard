@@ -18,49 +18,50 @@
     <div class="row mb-0">
         <div class="col-12">
             <div class="card border shadow-sm mb-0 overflow-hidden" style="border-radius:.75rem .75rem 0 0; background: #ffffff; border-bottom: none;">
-                {{-- Clean White Banner --}}
-                <div class="position-relative" style="padding:1.25rem 1.5rem;">
-
-                    {{-- Compact layout --}}
+                {{-- Clean Banner --}}
+                <div class="position-relative border-bottom" style="padding:1.25rem 1.5rem;">
                     <div class="row align-items-center">
                         <!-- Left: Avatar, Name, Badges & Actions -->
                         <div class="col-lg-6 col-md-12 d-flex align-items-center gap-3 mb-2 mb-lg-0">
-                        
+                            <span class="d-inline-flex align-items-center justify-content-center rounded-circle fw-bold text-white flex-shrink-0"
+                                  style="width: 3.25rem; height: 3.25rem; background: linear-gradient(135deg, #0958a3, #0284c7); font-size: 1.15rem; letter-spacing: 0.5px;">
+                                {{ $initials ?: 'CU' }}
+                            </span>
                             <div class="d-flex flex-column gap-1">
                                 <div class="d-flex align-items-center gap-2 flex-wrap">
-                                    <h4 class="mb-0 fw-bold" style="font-size:1.25rem; letter-spacing:-.01em; color: #0f172a;">
+                                    <h4 class="mb-0 fw-bold" style="font-size:1.3rem; letter-spacing:-.01em; color: #0f172a;">
                                         {{ $name }}
                                     </h4>
                                     
                                     <div class="d-inline-flex gap-1 ms-2">
                                         <a href="{{ route('customer.profile.view', $customerdetails->id) }}"
                                            class="btn btn-xs btn-primary d-flex align-items-center gap-1"
-                                           style="border-radius:.3rem; font-size:.72rem; color: #ffffff; font-weight: 600; background: #0958a3; border-color: #0958a3; line-height: 1.2; padding: 2px 8px;">
+                                           style="border-radius:.35rem; font-size:.75rem; color: #ffffff; font-weight: 600; background: #0958a3; border-color: #0958a3; padding: 3px 10px;">
                                             <i class="icon-mdi-eye-outline font-size-12"></i>
                                             <span>View Profile</span>
                                         </a>
                                         <a href="{{ route('customerpricing', $customerdetails->id) }}"
                                            class="btn btn-xs btn-success d-flex align-items-center gap-1"
-                                           style="border-radius:.3rem; font-size:.72rem; color: #ffffff; font-weight: 600; background: #10b981; border-color: #10b981; line-height: 1.2; padding: 2px 8px;">
+                                           style="border-radius:.35rem; font-size:.75rem; color: #ffffff; font-weight: 600; background: #10b981; border-color: #10b981; padding: 3px 10px;">
                                             <i class="icon-mdi-tag-outline font-size-12"></i>
                                             <span>Pricing</span>
                                         </a>
                                     </div>
                                 </div>
                                 <div class="d-flex flex-wrap align-items-center gap-2">
-                                    <span class="badge {{ $statusCls }}" style="font-size:.7rem; padding: 0.15rem 0.4rem;">{{ $statusLbl }}</span>
+                                    <span class="badge {{ $statusCls }}" style="font-size:.72rem; padding: 0.2rem 0.5rem;">{{ $statusLbl }}</span>
                                     @if($customerdetails->account_type == 2)
-                                        <span class="badge bg-light text-dark border" style="font-size:.7rem; padding: 0.15rem 0.4rem;">Corporate</span>
+                                        <span class="badge bg-light text-dark border" style="font-size:.72rem; padding: 0.2rem 0.5rem;">Corporate</span>
                                     @elseif($customerdetails->account_type == 0)
-                                        <span class="badge bg-light text-dark border" style="font-size:.7rem; padding: 0.15rem 0.4rem;">Individual</span>
+                                        <span class="badge bg-light text-dark border" style="font-size:.72rem; padding: 0.2rem 0.5rem;">Individual</span>
                                     @endif
                                     @if($customerdetails->company)
-                                        <span style="font-size:.75rem; color: #64748b;">
+                                        <span style="font-size:.78rem; color: #64748b;">
                                             <i class="icon-mdi-domain me-1"></i>{{ $customerdetails->company }}
                                         </span>
                                     @endif
                                     @if($customerdetails->email)
-                                        <span style="font-size:.75rem; color: #64748b;">
+                                        <span style="font-size:.78rem; color: #64748b;">
                                             <i class="icon-mdi-email-outline me-1"></i>{{ $customerdetails->email }}
                                         </span>
                                     @endif
@@ -71,83 +72,87 @@
                         <!-- Right: Stats Widgets -->
                         <div class="col-lg-6 col-md-12 d-flex flex-wrap align-items-center gap-2 justify-content-lg-end">
                             <!-- Orders Count -->
-                            <div class="d-flex align-items-center gap-2 px-2.5 py-1" style="border-radius: 8px; min-width:90px; border: 1px solid #f1f5f9;">
-                                <span class="d-inline-flex align-items-center justify-content-center rounded" style="width: 1.6rem; height: 1.6rem; background: rgba(9, 88, 163, 0.08); color: #0958a3;">
-                                    <i class="icon-mdi-cart-outline font-size-13"></i>
+                            <div class="d-flex align-items-center gap-2 px-2.5 py-1.5" style="border-radius: 8px; min-width:95px; border: 1px solid #f1f5f9; background:#fafafa;">
+                                <span class="d-inline-flex align-items-center justify-content-center rounded" style="width: 1.8rem; height: 1.8rem; background: rgba(9, 88, 163, 0.08); color: #0958a3;">
+                                    <i class="icon-mdi-cart-outline font-size-14"></i>
                                 </span>
                                 <div>
-                                    <div style="color: #64748b; font-size:.6rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Orders</div>
-                                    <div class="fw-bold font-size-12 mt-0.5" style="color: #0f172a; line-height:1.2;">{{ $totalOrders }}</div>
+                                    <div style="color: #64748b; font-size:.62rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Orders</div>
+                                    <div class="fw-bold font-size-13 mt-0.5" style="color: #0f172a; line-height:1.2;">{{ $totalOrders }}</div>
                                 </div>
                             </div>
                             
                             <!-- Total Spent -->
-                            <div class="d-flex align-items-center gap-2 px-2.5 py-1" style="border-radius: 8px; min-width:90px; border: 1px solid #f1f5f9;">
-                                <span class="d-inline-flex align-items-center justify-content-center rounded" style="width: 1.6rem; height: 1.6rem; background: rgba(16, 185, 129, 0.08); color: #10b981;">
-                                    <i class="icon-mdi-currency-usd font-size-13"></i>
+                            <div class="d-flex align-items-center gap-2 px-2.5 py-1.5" style="border-radius: 8px; min-width:95px; border: 1px solid #f1f5f9; background:#fafafa;">
+                                <span class="d-inline-flex align-items-center justify-content-center rounded" style="width: 1.8rem; height: 1.8rem; background: rgba(16, 185, 129, 0.08); color: #10b981;">
+                                    <i class="icon-mdi-currency-usd font-size-14"></i>
                                 </span>
                                 <div>
-                                    <div style="color: #64748b; font-size:.6rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Spent</div>
-                                    <div class="fw-bold font-size-12 mt-0.5" style="color: #0f172a; line-height:1.2;">{{ $totalSpent > 0 ? '$'.number_format($totalSpent,2) : '—' }}</div>
+                                    <div style="color: #64748b; font-size:.62rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Spent</div>
+                                    <div class="fw-bold font-size-13 mt-0.5" style="color: #0f172a; line-height:1.2;">{{ $totalSpent > 0 ? '$'.number_format($totalSpent,2) : '—' }}</div>
                                 </div>
                             </div>
 
                             <!-- Last Order -->
-                            <div class="d-flex align-items-center gap-2 px-2.5 py-1" style="border-radius: 8px; min-width:90px; border: 1px solid #f1f5f9;">
-                                <span class="d-inline-flex align-items-center justify-content-center rounded" style="width: 1.6rem; height: 1.6rem; background: rgba(245, 158, 11, 0.08); color: #f59e0b;">
-                                    <i class="icon-mdi-calendar-check-outline font-size-13"></i>
+                            <div class="d-flex align-items-center gap-2 px-2.5 py-1.5" style="border-radius: 8px; min-width:95px; border: 1px solid #f1f5f9; background:#fafafa;">
+                                <span class="d-inline-flex align-items-center justify-content-center rounded" style="width: 1.8rem; height: 1.8rem; background: rgba(245, 158, 11, 0.08); color: #f59e0b;">
+                                    <i class="icon-mdi-calendar-check-outline font-size-14"></i>
                                 </span>
                                 <div>
-                                    <div style="color: #64748b; font-size:.6rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Last Order</div>
-                                    <div class="fw-bold font-size-12 mt-0.5" style="color: #0f172a; line-height:1.2;">
+                                    <div style="color: #64748b; font-size:.62rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Last Order</div>
+                                    <div class="fw-bold font-size-13 mt-0.5" style="color: #0f172a; line-height:1.2;">
                                         {{ $latestOrder ? \Carbon\Carbon::parse($latestOrder->created_at)->format('M d, Y') : '—' }}
                                     </div>
                                 </div>
                             </div>
 
                             <!-- Member Since -->
-                            <div class="d-flex align-items-center gap-2 px-2.5 py-1" style="border-radius: 8px; min-width:90px; border: 1px solid #f1f5f9;">
-                                <span class="d-inline-flex align-items-center justify-content-center rounded" style="width: 1.6rem; height: 1.6rem; background: rgba(6, 182, 212, 0.08); color: #06b6d4;">
-                                    <i class="icon-mdi-clock-outline font-size-13"></i>
+                            <div class="d-flex align-items-center gap-2 px-2.5 py-1.5" style="border-radius: 8px; min-width:95px; border: 1px solid #f1f5f9; background:#fafafa;">
+                                <span class="d-inline-flex align-items-center justify-content-center rounded" style="width: 1.8rem; height: 1.8rem; background: rgba(6, 182, 212, 0.08); color: #06b6d4;">
+                                    <i class="icon-mdi-clock-outline font-size-14"></i>
                                 </span>
                                 <div>
-                                    <div style="color: #64748b; font-size:.6rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Member Since</div>
-                                    <div class="fw-bold font-size-12 mt-0.5" style="color: #0f172a; line-height:1.2;">
+                                    <div style="color: #64748b; font-size:.62rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Member Since</div>
+                                    <div class="fw-bold font-size-13 mt-0.5" style="color: #0f172a; line-height:1.2;">
                                         {{ $customerdetails->created_at ? $customerdetails->created_at->format('M d, Y') : '—' }}
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-
                 </div>
 
-                {{-- Tabs inside the card --}}
-                <div class="px-1 pt-3 pb-0">
-                    <ul class="nav nav-tabs nav-tabs-custom border-0 mb-0 px-3" id="editTabs" role="tablist">
+                {{-- Modern Tabs Navigation --}}
+                <div class="px-3 pt-2 bg-white">
+                    <ul class="nav nav-tabs nav-tabs-custom border-0 mb-0" id="editTabs" role="tablist">
                         <li class="nav-item">
-                            <a class="nav-link active" id="tab-basic" data-bs-toggle="tab" href="#pane-basic" role="tab">
-                                <i class="icon-mdi-account-edit-outline me-1"></i> Basic Info
+                            <a class="nav-link active py-2.5 px-3 fw-semibold d-inline-flex align-items-center gap-1.5" id="tab-basic" data-bs-toggle="tab" href="#pane-basic" role="tab">
+                                <i class="icon-mdi-account-edit-outline font-size-16"></i>
+                                <span>Basic Information</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" id="tab-address" data-bs-toggle="tab" href="#pane-address" role="tab">
-                                <i class="icon-mdi-map-marker-outline me-1"></i> Address
+                            <a class="nav-link py-2.5 px-3 fw-semibold d-inline-flex align-items-center gap-1.5" id="tab-address" data-bs-toggle="tab" href="#pane-address" role="tab">
+                                <i class="icon-mdi-map-marker-outline font-size-16"></i>
+                                <span>Addresses</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" id="tab-password" data-bs-toggle="tab" href="#pane-password" role="tab">
-                                <i class="icon-mdi-lock-outline me-1"></i> Password
+                            <a class="nav-link py-2.5 px-3 fw-semibold d-inline-flex align-items-center gap-1.5" id="tab-password" data-bs-toggle="tab" href="#pane-password" role="tab">
+                                <i class="icon-mdi-lock-outline font-size-16"></i>
+                                <span>Password</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" id="tab-orders" data-bs-toggle="tab" href="#pane-orders" role="tab">
-                                <i class="icon-mdi-cart-outline me-1"></i> Order History
+                            <a class="nav-link py-2.5 px-3 fw-semibold d-inline-flex align-items-center gap-1.5" id="tab-orders" data-bs-toggle="tab" href="#pane-orders" role="tab">
+                                <i class="icon-mdi-cart-outline font-size-16"></i>
+                                <span>Order History</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" id="tab-quotes" data-bs-toggle="tab" href="#pane-quotes" role="tab">
-                                <i class="icon-mdi-file-document-outline me-1"></i> Quotes
+                            <a class="nav-link py-2.5 px-3 fw-semibold d-inline-flex align-items-center gap-1.5" id="tab-quotes" data-bs-toggle="tab" href="#pane-quotes" role="tab">
+                                <i class="icon-mdi-file-document-outline font-size-16"></i>
+                                <span>Quotes</span>
                             </a>
                         </li>
                     </ul>
@@ -158,15 +163,19 @@
 
     {{-- ─── Alerts ─────────────────────────────────────────────────────── --}}
     @if ($message = Session::get('success'))
-        <div class="alert alert-success alert-dismissible fade show mt-3 mb-0" role="alert">
+        <div class="alert alert-success alert-dismissible fade show mt-3 mb-0" role="alert" style="border-radius:.5rem;">
+            <i class="icon-mdi-check-circle-outline me-1"></i>
             <strong>{{ $message }}</strong>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
-    @if (count($errors) > 0)
-        <div class="alert alert-danger alert-dismissible fade show mt-3 mb-0" role="alert">
-            <strong>Whoops!</strong> There were some problems with your input.
-            <ul class="mb-0 mt-1">
+    @if (isset($errors) && $errors->any())
+        <div class="alert alert-danger alert-dismissible fade show mt-3 mb-0" role="alert" style="border-radius:.5rem;">
+            <div class="fw-bold d-flex align-items-center gap-1 mb-1">
+                <i class="icon-mdi-alert-circle-outline"></i>
+                <span>There were problems with your input:</span>
+            </div>
+            <ul class="mb-0 ps-3 small">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
@@ -184,47 +193,112 @@
                 <div class="tab-pane fade show active" id="pane-basic" role="tabpanel">
                     <div class="card border shadow-sm" style="border-top:none;border-radius:0 0 .75rem .75rem;">
                         <div class="card-body p-4">
-                            <form action="{{ route('updatecustomer', $customerdetails->id) }}" method="post" enctype="multipart/form-data">
+                            <form id="edit-basic-form" action="{{ route('updatecustomer', $customerdetails->id) }}" method="post" enctype="multipart/form-data">
                                 @csrf
                                 <input type="hidden" name="cid" value="{{ $customerdetails->id }}">
-                                <div class="row g-3">
-                                    <div class="col-md-6">
-                                        <div class="mb-3">
-                                            <label class="form-label fw-semibold" for="name">Name</label>
-                                            <input id="name" name="name" type="text" class="form-control"
-                                                value="{{ $customerdetails->name }}">
+                                
+                                <div class="row g-4">
+                                    {{-- Left: Contact & Profile --}}
+                                    <div class="col-md-6 border-end-md">
+                                        <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
+                                            <span class="rounded d-inline-flex align-items-center justify-content-center"
+                                                  style="width:1.6rem;height:1.6rem;background:rgba(9,88,163,.1);color:#0958a3;">
+                                                <i class="icon-mdi-account-details-outline font-size-13"></i>
+                                            </span>
+                                            <h6 class="mb-0 fw-bold" style="color:#0f172a; font-size:.9rem;">Identity & Contact</h6>
                                         </div>
+
                                         <div class="mb-3">
-                                            <label class="form-label fw-semibold" for="email">Email</label>
-                                            <input id="email" name="email" type="email" class="form-control"
-                                                value="{{ $customerdetails->email }}">
+                                            <label class="form-label fw-semibold small text-secondary" for="name">
+                                                Full Name <span class="text-danger">*</span>
+                                            </label>
+                                            <div class="input-group">
+                                                <span class="input-group-text bg-light border-end-0 text-muted" style="border-color:#cbd5e1;">
+                                                    <i class="icon-mdi-account-outline"></i>
+                                                </span>
+                                                <input id="name" name="name" type="text" class="form-control border-start-0 ps-0"
+                                                       style="border-color:#cbd5e1;"
+                                                       value="{{ $customerdetails->name }}" required>
+                                            </div>
                                         </div>
+
                                         <div class="mb-3">
-                                            <label class="form-label fw-semibold" for="phoneno">Phone No</label>
-                                            <input id="phoneno" name="phoneno" type="text" class="form-control"
-                                                value="{{ $customerdetails->phoneno }}">
+                                            <label class="form-label fw-semibold small text-secondary" for="email">
+                                                Email Address <span class="text-danger">*</span>
+                                            </label>
+                                            <div class="input-group">
+                                                <span class="input-group-text bg-light border-end-0 text-muted" style="border-color:#cbd5e1;">
+                                                    <i class="icon-mdi-email-outline"></i>
+                                                </span>
+                                                <input id="email" name="email" type="email" class="form-control border-start-0 ps-0"
+                                                       style="border-color:#cbd5e1;"
+                                                       value="{{ $customerdetails->email }}" required>
+                                            </div>
                                         </div>
+
                                         <div class="mb-3">
-                                            <label class="form-label fw-semibold" for="company">Company Name</label>
-                                            <input id="company" name="company" type="text" class="form-control"
-                                                value="{{ $customerdetails->company }}">
+                                            <label class="form-label fw-semibold small text-secondary" for="phoneno">Phone Number</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text bg-light border-end-0 text-muted" style="border-color:#cbd5e1;">
+                                                    <i class="icon-mdi-phone-outline"></i>
+                                                </span>
+                                                <input id="phoneno" name="phoneno" type="text" class="form-control border-start-0 ps-0"
+                                                       style="border-color:#cbd5e1;"
+                                                       value="{{ $customerdetails->phoneno }}">
+                                            </div>
                                         </div>
+
                                         <div class="mb-3">
-                                            <label class="form-label fw-semibold" for="customer_id">Customer ID</label>
-                                            <input id="customer_id" name="customer_id" type="text" class="form-control bg-light"
-                                                value="{{ $customerdetails->customer_id }}" readonly>
+                                            <label class="form-label fw-semibold small text-secondary" for="company">Company Name</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text bg-light border-end-0 text-muted" style="border-color:#cbd5e1;">
+                                                    <i class="icon-mdi-domain"></i>
+                                                </span>
+                                                <input id="company" name="company" type="text" class="form-control border-start-0 ps-0"
+                                                       style="border-color:#cbd5e1;"
+                                                       value="{{ $customerdetails->company }}">
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold small text-secondary" for="customer_id">Customer ID</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text bg-light border-end-0 text-muted" style="border-color:#cbd5e1;">
+                                                    <i class="icon-mdi-identifier"></i>
+                                                </span>
+                                                <input id="customer_id" name="customer_id" type="text" class="form-control border-start-0 ps-0 bg-light"
+                                                       style="border-color:#cbd5e1;"
+                                                       value="{{ $customerdetails->customer_id }}" readonly>
+                                            </div>
                                         </div>
                                     </div>
+
+                                    {{-- Right: Classification & Terms --}}
                                     <div class="col-md-6">
-                                        <div class="mb-3">
-                                            <label class="form-label fw-semibold" for="customerno">Customer No</label>
-                                            <input id="customerno" name="customerno" type="text" class="form-control"
-                                                value="{{ $customerdetails->customerno }}">
+                                        <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
+                                            <span class="rounded d-inline-flex align-items-center justify-content-center"
+                                                  style="width:1.6rem;height:1.6rem;background:rgba(9,88,163,.1);color:#0958a3;">
+                                                <i class="icon-mdi-cog-outline font-size-13"></i>
+                                            </span>
+                                            <h6 class="mb-0 fw-bold" style="color:#0f172a; font-size:.9rem;">Account Classification</h6>
                                         </div>
+
                                         <div class="mb-3">
-                                            <label class="form-label fw-semibold">Customer Type</label>
-                                            <select id="customertype" class="form-select" name="customertype">
-                                                <option value="">None</option>
+                                            <label class="form-label fw-semibold small text-secondary" for="customerno">Customer Code / Number</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text bg-light border-end-0 text-muted" style="border-color:#cbd5e1;">
+                                                    #
+                                                </span>
+                                                <input id="customerno" name="customerno" type="text" class="form-control border-start-0 ps-0"
+                                                       style="border-color:#cbd5e1;"
+                                                       value="{{ $customerdetails->customerno }}">
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold small text-secondary">Customer Type</label>
+                                            <select id="customertype" class="form-select" name="customertype" style="border-color:#cbd5e1;">
+                                                <option value="">None (Standard)</option>
                                                 @foreach ($customertypes as $customertype)
                                                     <option value="{{ $customertype->id }}"
                                                         {{ $customerdetails->customertype == $customertype->id ? 'selected' : '' }}>
@@ -233,9 +307,10 @@
                                                 @endforeach
                                             </select>
                                         </div>
+
                                         <div class="mb-3">
-                                            <label class="form-label fw-semibold">Industry Type</label>
-                                            <select id="applications" class="form-select select2-multiple" name="applications[]" multiple>
+                                            <label class="form-label fw-semibold small text-secondary">Industry Types</label>
+                                            <select id="applications" class="form-select select2-multiple" name="applications[]" multiple style="border-color:#cbd5e1;">
                                                 @foreach($applications as $application)
                                                     <option value="{{ $application->id }}"
                                                         {{ in_array($application->id, $customerApplications ?? []) ? 'selected' : '' }}>
@@ -244,26 +319,72 @@
                                                 @endforeach
                                             </select>
                                         </div>
-                                        <div class="mb-3">
-                                            <label class="form-label fw-semibold" for="discount">Discount (%)</label>
-                                            <input id="discount" name="discount" type="text" class="form-control"
-                                                value="{{ $customerdetails->discount }}">
+
+                                        <div class="row g-2 mb-3">
+                                            <div class="col-sm-6">
+                                                <label class="form-label fw-semibold small text-secondary" for="discount">Discount (%)</label>
+                                                <div class="input-group">
+                                                    <span class="input-group-text bg-light border-end-0 text-muted" style="border-color:#cbd5e1;">
+                                                        <i class="icon-mdi-percent-outline"></i>
+                                                    </span>
+                                                    <input id="discount" name="discount" type="number" step="0.01" class="form-control border-start-0 ps-0"
+                                                           style="border-color:#cbd5e1;"
+                                                           value="{{ $customerdetails->discount }}">
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <label class="form-label fw-semibold small text-secondary">Status <span class="text-danger">*</span></label>
+                                                <select class="form-select" name="status" style="border-color:#cbd5e1;">
+                                                    <option value="1" {{ $customerdetails->status == 1 ? 'selected' : '' }}>🟢 Active</option>
+                                                    <option value="2" {{ $customerdetails->status == 2 ? 'selected' : '' }}>🟡 Pending</option>
+                                                    <option value="0" {{ $customerdetails->status == 0 ? 'selected' : '' }}>🔴 Inactive</option>
+                                                </select>
+                                            </div>
                                         </div>
-                                        <div class="mb-3">
-                                            <label class="form-label fw-semibold">Status</label>
-                                            <select class="form-select" name="status">
-                                                <option value="0" {{ $customerdetails->status == 0 ? 'selected' : '' }}>Inactive</option>
-                                                <option value="1" {{ $customerdetails->status == 1 ? 'selected' : '' }}>Active</option>
-                                                <option value="2" {{ $customerdetails->status == 2 ? 'selected' : '' }}>Pending</option>
-                                            </select>
+
+                                        {{-- Credit Approval Toggle (Form Submit) --}}
+                                        <div class="mb-2">
+                                            <label class="form-label fw-semibold small text-secondary d-block">
+                                                Credit Approval
+                                                <span class="text-muted small fw-normal ms-1">- Purchase Order terms</span>
+                                            </label>
+                                            <div class="d-flex align-items-center gap-3 p-3"
+                                                 style="background:#f8fafc; border:1px solid #e2e8f0;">
+                                                <div class="form-check form-switch mb-0">
+                                                    <input class="form-check-input" type="checkbox" role="switch"
+                                                           id="credit-approve-toggle"
+                                                           name="is_credit_approve"
+                                                           value="1"
+                                                           style="width:2.5em; height:1.3em; cursor:pointer;"
+                                                           {{ $customerdetails->is_credit_approve ? 'checked' : '' }}>
+                                                </div>
+                                                <div>
+                                                    <span id="credit-approve-label"
+                                                          class="badge {{ $customerdetails->is_credit_approve ? 'badge-soft-success' : 'badge-soft-warning' }}"
+                                                          style="font-size:.78rem;">
+                                                        {{ $customerdetails->is_credit_approve ? 'Credit Approved' : 'Pending Approval' }}
+                                                    </span>
+                                                    <div class="small text-muted mt-1" id="credit-approve-hint">
+                                                        @if($customerdetails->is_credit_approve)
+                                                            Customer can pay via Purchase Order.
+                                                        @else
+                                                            Customer must pay via card at checkout.
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="d-flex gap-2 pt-2 mt-3 border-top">
-                                    <button type="submit" class="btn btn-primary px-4">
-                                        <i class="icon-mdi-content-save-outline me-1"></i> Save Changes
+
+                                <div class="d-flex gap-2 pt-3 mt-3 border-top">
+                                    <button type="submit" class="btn btn-primary px-4 py-2 d-flex align-items-center gap-1.5"
+                                            style="background: #0958a3; border-color: #0958a3; font-weight: 600; border-radius: 6px;">
+                                        <i class="icon-mdi-content-save-outline font-size-15"></i>
+                                        <span>Save Changes</span>
                                     </button>
-                                    <a href="{{ route('allcustomers') }}" class="btn btn-outline-secondary">Cancel</a>
+                                    <a href="{{ route('allcustomers') }}" class="btn btn-light border px-3 py-2"
+                                       style="border-radius: 6px; font-weight: 500; color: #475569;">Cancel</a>
                                 </div>
                             </form>
                         </div>
@@ -274,124 +395,157 @@
                 <div class="tab-pane fade" id="pane-address" role="tabpanel">
                     <div class="card border shadow-sm" style="border-top:none;border-radius:0 0 .75rem .75rem;">
                         <div class="card-body p-4">
-                            <form action="{{ route('updatecustomer', $customerdetails->id) }}" method="post" enctype="multipart/form-data">
+                            <form id="edit-address-form" action="{{ route('updatecustomer', $customerdetails->id) }}" method="post" enctype="multipart/form-data">
                                 @csrf
                                 <input type="hidden" name="cid" value="{{ $customerdetails->id }}">
                                 {{-- preserve other required fields --}}
                                 <input type="hidden" name="name" value="{{ $customerdetails->name }}">
                                 <input type="hidden" name="email" value="{{ $customerdetails->email }}">
                                 <input type="hidden" name="status" value="{{ $customerdetails->status }}">
+                                
+                                <div class="d-flex justify-content-end mb-3">
+                                    <button type="button" id="copy-billing-to-shipping-edit"
+                                            class="btn btn-sm btn-light border d-flex align-items-center gap-1 text-primary"
+                                            style="border-radius:6px; font-weight:600; font-size:.78rem; padding: 4px 10px;">
+                                        <i class="icon-mdi-content-copy font-size-13"></i>
+                                        <span>Copy Billing to Shipping</span>
+                                    </button>
+                                </div>
+
                                 <div class="row g-4">
                                     {{-- Billing --}}
-                                    <div class="col-md-6">
-                                        <h6 class="fw-semibold mb-3 d-flex align-items-center gap-2">
-                                            <span class="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0"
-                                                  style="width:1.8rem;height:1.8rem;background:rgba(9,88,163,.1);color:#0958a3;">
-                                                <i class="icon-mdi-credit-card-outline font-size-14"></i>
+                                    <div class="col-md-6 border-end-md">
+                                        <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
+                                            <span class="badge badge-soft-primary rounded-pill p-1 px-2 d-flex align-items-center gap-1" style="font-size:.75rem;">
+                                                <i class="icon-mdi-credit-card-outline"></i>
+                                                <span>Billing Address</span>
                                             </span>
-                                            Billing Address
-                                        </h6>
-                                        <div class="mb-3">
-                                            <label class="form-label fw-semibold" for="bill_firstname">First Name</label>
-                                            <input id="bill_firstname" name="bill_firstname" type="text" class="form-control"
-                                                value="{{ $billingAddress->firstname ?? '' }}">
-                                        </div>
-                                        <div class="mb-3">
-                                            <label class="form-label fw-semibold" for="bill_lastname">Last Name</label>
-                                            <input id="bill_lastname" name="bill_lastname" type="text" class="form-control"
-                                                value="{{ $billingAddress->lastname ?? '' }}">
-                                        </div>
-                                        <div class="mb-3">
-                                            <label class="form-label fw-semibold" for="bill_address1">Address Line 1</label>
-                                            <input id="bill_address1" name="bill_address1" type="text" class="form-control"
-                                                value="{{ $billingAddress->address1 ?? '' }}">
-                                        </div>
-                                        <div class="mb-3">
-                                            <label class="form-label fw-semibold" for="bill_address2">Address Line 2</label>
-                                            <input id="bill_address2" name="bill_address2" type="text" class="form-control"
-                                                value="{{ $billingAddress->address2 ?? '' }}">
                                         </div>
                                         <div class="row g-2">
-                                            <div class="col-sm-6">
-                                                <label class="form-label fw-semibold" for="bill_city">City</label>
-                                                <input id="bill_city" name="bill_city" type="text" class="form-control"
-                                                    value="{{ $billingAddress->city ?? '' }}">
+                                            <div class="col-6">
+                                                <label class="form-label small text-secondary mb-1" for="bill_firstname">First Name</label>
+                                                <input id="bill_firstname" name="bill_firstname" type="text" class="form-control form-control-sm"
+                                                       style="border-color:#cbd5e1;"
+                                                       value="{{ $billingAddress->firstname ?? '' }}">
                                             </div>
-                                            <div class="col-sm-6">
-                                                <label class="form-label fw-semibold" for="bill_state">State / Province</label>
-                                                <input id="bill_state" name="bill_state" type="text" class="form-control"
-                                                    value="{{ $billingAddress->province_id ?? '' }}">
+                                            <div class="col-6">
+                                                <label class="form-label small text-secondary mb-1" for="bill_lastname">Last Name</label>
+                                                <input id="bill_lastname" name="bill_lastname" type="text" class="form-control form-control-sm"
+                                                       style="border-color:#cbd5e1;"
+                                                       value="{{ $billingAddress->lastname ?? '' }}">
                                             </div>
-                                            <div class="col-sm-6">
-                                                <label class="form-label fw-semibold" for="bill_zipcode">Zip / Postal</label>
-                                                <input id="bill_zipcode" name="bill_zipcode" type="text" class="form-control"
-                                                    value="{{ $billingAddress->zipcode ?? '' }}">
+                                            <div class="col-12">
+                                                <label class="form-label small text-secondary mb-1" for="bill_address1">Address Line 1</label>
+                                                <input id="bill_address1" name="bill_address1" type="text" class="form-control form-control-sm"
+                                                       style="border-color:#cbd5e1;"
+                                                       placeholder="Street address, P.O. box"
+                                                       value="{{ $billingAddress->address1 ?? '' }}">
                                             </div>
-                                            <div class="col-sm-6">
-                                                <label class="form-label fw-semibold" for="bill_country">Country</label>
-                                                <input id="bill_country" name="bill_country" type="text" class="form-control"
-                                                    value="{{ $billingAddress->country_id ?? '' }}">
+                                            <div class="col-12">
+                                                <label class="form-label small text-secondary mb-1" for="bill_address2">Address Line 2</label>
+                                                <input id="bill_address2" name="bill_address2" type="text" class="form-control form-control-sm"
+                                                       style="border-color:#cbd5e1;"
+                                                       placeholder="Apartment, suite, unit, building"
+                                                       value="{{ $billingAddress->address2 ?? '' }}">
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label small text-secondary mb-1" for="bill_city">City</label>
+                                                <input id="bill_city" name="bill_city" type="text" class="form-control form-control-sm"
+                                                       style="border-color:#cbd5e1;"
+                                                       value="{{ $billingAddress->city ?? '' }}">
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label small text-secondary mb-1" for="bill_state">State / Province</label>
+                                                <input id="bill_state" name="bill_state" type="text" class="form-control form-control-sm"
+                                                       style="border-color:#cbd5e1;"
+                                                       value="{{ $billingAddress->province_id ?? '' }}">
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label small text-secondary mb-1" for="bill_zipcode">Zip / Postal Code</label>
+                                                <input id="bill_zipcode" name="bill_zipcode" type="text" class="form-control form-control-sm"
+                                                       style="border-color:#cbd5e1;"
+                                                       value="{{ $billingAddress->zipcode ?? '' }}">
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label small text-secondary mb-1" for="bill_country">Country</label>
+                                                <input id="bill_country" name="bill_country" type="text" class="form-control form-control-sm"
+                                                       style="border-color:#cbd5e1;"
+                                                       value="{{ $billingAddress->country_id ?? '' }}">
                                             </div>
                                         </div>
                                     </div>
+
                                     {{-- Shipping --}}
                                     <div class="col-md-6">
-                                        <h6 class="fw-semibold mb-3 d-flex align-items-center gap-2">
-                                            <span class="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0"
-                                                  style="width:1.8rem;height:1.8rem;background:rgba(52,195,143,.12);color:#34c38f;">
-                                                <i class="icon-mdi-truck-outline font-size-14"></i>
+                                        <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
+                                            <span class="badge badge-soft-success rounded-pill p-1 px-2 d-flex align-items-center gap-1" style="font-size:.75rem;">
+                                                <i class="icon-mdi-truck-outline"></i>
+                                                <span>Shipping Address</span>
                                             </span>
-                                            Shipping Address
-                                        </h6>
-                                        <div class="mb-3">
-                                            <label class="form-label fw-semibold" for="ship_firstname">First Name</label>
-                                            <input id="ship_firstname" name="ship_firstname" type="text" class="form-control"
-                                                value="{{ $shippingAddress->firstname ?? '' }}">
-                                        </div>
-                                        <div class="mb-3">
-                                            <label class="form-label fw-semibold" for="ship_lastname">Last Name</label>
-                                            <input id="ship_lastname" name="ship_lastname" type="text" class="form-control"
-                                                value="{{ $shippingAddress->lastname ?? '' }}">
-                                        </div>
-                                        <div class="mb-3">
-                                            <label class="form-label fw-semibold" for="ship_address1">Address Line 1</label>
-                                            <input id="ship_address1" name="ship_address1" type="text" class="form-control"
-                                                value="{{ $shippingAddress->address1 ?? '' }}">
-                                        </div>
-                                        <div class="mb-3">
-                                            <label class="form-label fw-semibold" for="ship_address2">Address Line 2</label>
-                                            <input id="ship_address2" name="ship_address2" type="text" class="form-control"
-                                                value="{{ $shippingAddress->address2 ?? '' }}">
                                         </div>
                                         <div class="row g-2">
-                                            <div class="col-sm-6">
-                                                <label class="form-label fw-semibold" for="ship_city">City</label>
-                                                <input id="ship_city" name="ship_city" type="text" class="form-control"
-                                                    value="{{ $shippingAddress->city ?? '' }}">
+                                            <div class="col-6">
+                                                <label class="form-label small text-secondary mb-1" for="ship_firstname">First Name</label>
+                                                <input id="ship_firstname" name="ship_firstname" type="text" class="form-control form-control-sm"
+                                                       style="border-color:#cbd5e1;"
+                                                       value="{{ $shippingAddress->firstname ?? '' }}">
                                             </div>
-                                            <div class="col-sm-6">
-                                                <label class="form-label fw-semibold" for="ship_state">State / Province</label>
-                                                <input id="ship_state" name="ship_state" type="text" class="form-control"
-                                                    value="{{ $shippingAddress->province_id ?? '' }}">
+                                            <div class="col-6">
+                                                <label class="form-label small text-secondary mb-1" for="ship_lastname">Last Name</label>
+                                                <input id="ship_lastname" name="ship_lastname" type="text" class="form-control form-control-sm"
+                                                       style="border-color:#cbd5e1;"
+                                                       value="{{ $shippingAddress->lastname ?? '' }}">
                                             </div>
-                                            <div class="col-sm-6">
-                                                <label class="form-label fw-semibold" for="ship_zipcode">Zip / Postal</label>
-                                                <input id="ship_zipcode" name="ship_zipcode" type="text" class="form-control"
-                                                    value="{{ $shippingAddress->zipcode ?? '' }}">
+                                            <div class="col-12">
+                                                <label class="form-label small text-secondary mb-1" for="ship_address1">Address Line 1</label>
+                                                <input id="ship_address1" name="ship_address1" type="text" class="form-control form-control-sm"
+                                                       style="border-color:#cbd5e1;"
+                                                       placeholder="Street address, P.O. box"
+                                                       value="{{ $shippingAddress->address1 ?? '' }}">
                                             </div>
-                                            <div class="col-sm-6">
-                                                <label class="form-label fw-semibold" for="ship_country">Country</label>
-                                                <input id="ship_country" name="ship_country" type="text" class="form-control"
-                                                    value="{{ $shippingAddress->country_id ?? '' }}">
+                                            <div class="col-12">
+                                                <label class="form-label small text-secondary mb-1" for="ship_address2">Address Line 2</label>
+                                                <input id="ship_address2" name="ship_address2" type="text" class="form-control form-control-sm"
+                                                       style="border-color:#cbd5e1;"
+                                                       placeholder="Apartment, suite, unit, building"
+                                                       value="{{ $shippingAddress->address2 ?? '' }}">
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label small text-secondary mb-1" for="ship_city">City</label>
+                                                <input id="ship_city" name="ship_city" type="text" class="form-control form-control-sm"
+                                                       style="border-color:#cbd5e1;"
+                                                       value="{{ $shippingAddress->city ?? '' }}">
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label small text-secondary mb-1" for="ship_state">State / Province</label>
+                                                <input id="ship_state" name="ship_state" type="text" class="form-control form-control-sm"
+                                                       style="border-color:#cbd5e1;"
+                                                       value="{{ $shippingAddress->province_id ?? '' }}">
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label small text-secondary mb-1" for="ship_zipcode">Zip / Postal Code</label>
+                                                <input id="ship_zipcode" name="ship_zipcode" type="text" class="form-control form-control-sm"
+                                                       style="border-color:#cbd5e1;"
+                                                       value="{{ $shippingAddress->zipcode ?? '' }}">
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label small text-secondary mb-1" for="ship_country">Country</label>
+                                                <input id="ship_country" name="ship_country" type="text" class="form-control form-control-sm"
+                                                       style="border-color:#cbd5e1;"
+                                                       value="{{ $shippingAddress->country_id ?? '' }}">
                                             </div>
                                         </div>
                                     </div>
                                 </div>
+
                                 <div class="d-flex gap-2 pt-3 mt-3 border-top">
-                                    <button type="submit" class="btn btn-primary px-4">
-                                        <i class="icon-mdi-content-save-outline me-1"></i> Save Changes
+                                    <button type="submit" class="btn btn-primary px-4 py-2 d-flex align-items-center gap-1.5"
+                                            style="background: #0958a3; border-color: #0958a3; font-weight: 600; border-radius: 6px;">
+                                        <i class="icon-mdi-content-save-outline font-size-15"></i>
+                                        <span>Save Changes</span>
                                     </button>
-                                    <a href="{{ route('allcustomers') }}" class="btn btn-outline-secondary">Cancel</a>
+                                    <a href="{{ route('allcustomers') }}" class="btn btn-light border px-3 py-2"
+                                       style="border-radius: 6px; font-weight: 500; color: #475569;">Cancel</a>
                                 </div>
                             </form>
                         </div>
@@ -402,28 +556,62 @@
                 <div class="tab-pane fade" id="pane-password" role="tabpanel">
                     <div class="card border shadow-sm" style="border-top:none;border-radius:0 0 .75rem .75rem;">
                         <div class="card-body p-4">
-                            <form action="{{ route('updatecustomer', $customerdetails->id) }}" method="post" enctype="multipart/form-data">
+                            <form id="edit-password-form" action="{{ route('updatecustomer', $customerdetails->id) }}" method="post" enctype="multipart/form-data">
                                 @csrf
                                 <input type="hidden" name="cid" value="{{ $customerdetails->id }}">
                                 <input type="hidden" name="name" value="{{ $customerdetails->name }}">
                                 <input type="hidden" name="email" value="{{ $customerdetails->email }}">
                                 <input type="hidden" name="status" value="{{ $customerdetails->status }}">
+                                
                                 <div class="row">
-                                    <div class="col-md-5">
-                                        <div class="mb-3">
-                                            <label class="form-label fw-semibold" for="metatitlepwd">New Password</label>
-                                            <input id="metatitlepwd" name="new_password" type="password" class="form-control"
-                                                placeholder="Leave blank to keep current">
+                                    <div class="col-md-6 col-lg-5">
+                                        <div class="p-2.5 px-3 rounded mb-3" style="background:#f8fafc; border:1px solid #e2e8f0; font-size:.82rem; color:#475569;">
+                                            <i class="icon-mdi-information-outline text-primary me-1"></i>
+                                            Leave password fields blank if you do not wish to change the customer's password.
                                         </div>
+
                                         <div class="mb-3">
-                                            <label class="form-label fw-semibold" for="metatitlecpwd">Confirm New Password</label>
-                                            <input id="metatitlecpwd" name="new_password_confirmation" type="password" class="form-control">
+                                            <label class="form-label fw-semibold small text-secondary" for="metatitlepwd">New Password</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text bg-light border-end-0 text-muted" style="border-color:#cbd5e1;">
+                                                    <i class="icon-mdi-lock-outline"></i>
+                                                </span>
+                                                <input id="metatitlepwd" name="new_password" type="password"
+                                                       class="form-control border-start-0 border-end-0 ps-0"
+                                                       style="border-color:#cbd5e1;"
+                                                       placeholder="Enter new password">
+                                                <button type="button" class="input-group-text bg-white border-start-0 toggle-password-btn text-muted"
+                                                        style="border-color:#cbd5e1;" data-target="#metatitlepwd">
+                                                    <i class="icon-mdi-eye-outline"></i>
+                                                </button>
+                                            </div>
                                         </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold small text-secondary" for="metatitlecpwd">Confirm New Password</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text bg-light border-end-0 text-muted" style="border-color:#cbd5e1;">
+                                                    <i class="icon-mdi-lock-check-outline"></i>
+                                                </span>
+                                                <input id="metatitlecpwd" name="new_password_confirmation" type="password"
+                                                       class="form-control border-start-0 border-end-0 ps-0"
+                                                       style="border-color:#cbd5e1;"
+                                                       placeholder="Confirm new password">
+                                                <button type="button" class="input-group-text bg-white border-start-0 toggle-password-btn text-muted"
+                                                        style="border-color:#cbd5e1;" data-target="#metatitlecpwd">
+                                                    <i class="icon-mdi-eye-outline"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+
                                         <div class="d-flex gap-2 pt-2 mt-3 border-top">
-                                            <button type="submit" class="btn btn-primary">
-                                                <i class="icon-mdi-lock-reset me-1"></i> Update Password
+                                            <button type="submit" class="btn btn-primary d-flex align-items-center gap-1.5"
+                                                    style="background: #0958a3; border-color: #0958a3; font-weight: 600; border-radius: 6px;">
+                                                <i class="icon-mdi-lock-reset font-size-15"></i>
+                                                <span>Update Password</span>
                                             </button>
-                                            <a href="{{ route('allcustomers') }}" class="btn btn-outline-secondary">Cancel</a>
+                                            <a href="{{ route('allcustomers') }}" class="btn btn-light border"
+                                               style="border-radius: 6px; font-weight: 500; color: #475569;">Cancel</a>
                                         </div>
                                     </div>
                                 </div>
@@ -437,25 +625,28 @@
                     <div class="card border shadow-sm" style="border-top:none;border-radius:0 0 .75rem .75rem;">
                         <div class="card-body p-4">
                             <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                                <select class="form-select form-select-sm" id="orders-status-filter" style="width:auto;min-width:130px;">
+                                <select class="form-select form-select-sm" id="orders-status-filter" style="width:auto;min-width:130px; border-color: #cbd5e1; height: 36px; border-radius: 6px;">
                                     <option value="all">All Status</option>
                                     @foreach(\App\Models\OrderStatus::optionsForSelect() as $code => $label)
                                     <option value="{{ $code }}">{{ $label }}</option>
                                     @endforeach
                                 </select>
-                                <div class="input-group input-group-sm" style="width:auto;">
-                                    <span class="input-group-text bg-white text-muted"><i class="icon-mdi-calendar-range"></i></span>
-                                    <input type="text" class="form-control" id="orders-start-date" placeholder="Start" style="width:90px;" readonly>
-                                    <span class="input-group-text bg-white text-muted">&ndash;</span>
-                                    <input type="text" class="form-control" id="orders-end-date" placeholder="End" style="width:90px;" readonly>
+                                <div class="input-group" style="width:auto;">
+                                    <span class="input-group-text bg-white text-muted border-end-0" style="border-color: #cbd5e1;"><i class="icon-mdi-calendar-range"></i></span>
+                                    <input type="text" class="form-control border-start-0 border-end-0" id="orders-start-date" placeholder="Start" style="border-color: #cbd5e1; width:85px; text-align:center; height:36px;" readonly>
+                                    <span class="input-group-text bg-white text-muted border-start-0 border-end-0" style="border-color: #cbd5e1;">&ndash;</span>
+                                    <input type="text" class="form-control border-start-0" id="orders-end-date" placeholder="End" style="border-color: #cbd5e1; width:85px; text-align:center; height:36px;" readonly>
                                 </div>
-                                <button class="btn btn-primary btn-sm" id="orders-filter-btn">
-                                    <i class="icon-mdi-filter-variant me-1"></i> Filter
+                                <button class="btn btn-primary d-flex align-items-center gap-1 px-3" id="orders-filter-btn"
+                                        style="background: #0958a3; border-color: #0958a3; height: 36px; border-radius: 6px; font-weight: 600;">
+                                    <i class="icon-mdi-filter-variant font-size-14"></i>
+                                    <span>Filter</span>
                                 </button>
-                                <button class="btn btn-outline-secondary btn-sm" id="orders-reset-btn">Reset</button>
+                                <button class="btn btn-light border px-3" id="orders-reset-btn"
+                                        style="height: 36px; border-radius: 6px; font-weight: 500; color: #475569;">Reset</button>
                             </div>
                             <div class="table-responsive">
-                                <table id="customer-orders-datatable" class="table table-bordered dt-responsive nowrap w-100">
+                                <table id="customer-orders-datatable" class="table table-bordered dt-responsive nowrap w-100 align-middle">
                                     <thead class="table-light">
                                         <tr>
                                             <th>Order #</th>
@@ -477,24 +668,27 @@
                     <div class="card border shadow-sm" style="border-top:none;border-radius:0 0 .75rem .75rem;">
                         <div class="card-body p-4">
                             <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                                <select class="form-select form-select-sm" id="quotes-status-filter" style="width:auto;min-width:130px;">
+                                <select class="form-select form-select-sm" id="quotes-status-filter" style="width:auto;min-width:130px; border-color: #cbd5e1; height: 36px; border-radius: 6px;">
                                     <option value="all">All Status</option>
                                     <option value="pending">Pending</option>
                                     <option value="quoted">Quoted</option>
                                 </select>
-                                <div class="input-group input-group-sm" style="width:auto;">
-                                    <span class="input-group-text bg-white text-muted"><i class="icon-mdi-calendar-range"></i></span>
-                                    <input type="text" class="form-control" id="quotes-start-date" placeholder="Start" style="width:90px;" readonly>
-                                    <span class="input-group-text bg-white text-muted">&ndash;</span>
-                                    <input type="text" class="form-control" id="quotes-end-date" placeholder="End" style="width:90px;" readonly>
+                                <div class="input-group" style="width:auto;">
+                                    <span class="input-group-text bg-white text-muted border-end-0" style="border-color: #cbd5e1;"><i class="icon-mdi-calendar-range"></i></span>
+                                    <input type="text" class="form-control border-start-0 border-end-0" id="quotes-start-date" placeholder="Start" style="border-color: #cbd5e1; width:85px; text-align:center; height:36px;" readonly>
+                                    <span class="input-group-text bg-white text-muted border-start-0 border-end-0" style="border-color: #cbd5e1;">&ndash;</span>
+                                    <input type="text" class="form-control border-start-0" id="quotes-end-date" placeholder="End" style="border-color: #cbd5e1; width:85px; text-align:center; height:36px;" readonly>
                                 </div>
-                                <button class="btn btn-primary btn-sm" id="quotes-filter-btn">
-                                    <i class="icon-mdi-filter-variant me-1"></i> Filter
+                                <button class="btn btn-primary d-flex align-items-center gap-1 px-3" id="quotes-filter-btn"
+                                        style="background: #0958a3; border-color: #0958a3; height: 36px; border-radius: 6px; font-weight: 600;">
+                                    <i class="icon-mdi-filter-variant font-size-14"></i>
+                                    <span>Filter</span>
                                 </button>
-                                <button class="btn btn-outline-secondary btn-sm" id="quotes-reset-btn">Reset</button>
+                                <button class="btn btn-light border px-3" id="quotes-reset-btn"
+                                        style="height: 36px; border-radius: 6px; font-weight: 500; color: #475569;">Reset</button>
                             </div>
                             <div class="table-responsive">
-                                <table id="quote-datatable" class="table table-bordered dt-responsive nowrap w-100">
+                                <table id="quote-datatable" class="table table-bordered dt-responsive nowrap w-100 align-middle">
                                     <thead class="table-light">
                                         <tr>
                                             <th>Quote #</th>
@@ -586,23 +780,18 @@
                 columns: [
                     { data: 'quoteno', name: 'quoteno' },
                     { data: 'fullname', name: 'fullname' },
-                    { data: 'products', name: 'products' },
-                    { data: 'created_at', render: d => d || '' },
-                    { data: 'status', name: 'status' },
-                    { data: 'actions', name: 'actions', orderable: false, searchable: false, className: 'text-end' }
+                    { data: 'total_items', name: 'total_items', orderable: false },
+                    { data: 'created_at', name: 'created_at' },
+                    { data: 'status', name: 'status', orderable: false },
+                    { data: 'action', name: 'action', orderable: false, searchable: false, className: 'text-end' }
                 ],
-                order: [[3, 'desc']], pageLength: 10, responsive: true,
+                order: [[3, 'desc']], responsive: true, pageLength: 10,
                 language: {
                     paginate: { previous: "<i class='icon-mdi-chevron-left'>", next: "<i class='icon-mdi-chevron-right'>" }
                 },
-                drawCallback() { $(".dataTables_paginate > .pagination").addClass("pagination-rounded"); },
-                dom: "<'row'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6'f>>" +
-                     "<'row'<'col-sm-12'tr>>" +
-                     "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>"
+                drawCallback() { $('.dataTables_paginate > .pagination').addClass('pagination-rounded'); }
             });
-            this.bindEvents();
-        },
-        bindEvents() {
+
             $('#quotes-filter-btn').on('click', () => this.table.draw());
             $('#quotes-reset-btn').on('click', () => {
                 $('#quotes-status-filter').val('all');
@@ -675,6 +864,136 @@
             if (!quotesInit) { quoteTable.init(); quotesInit = true; }
             else quoteTable.table.columns.adjust().responsive.recalc();
         });
+
+        // Copy Billing to Shipping in Edit view
+        $('#copy-billing-to-shipping-edit').on('click', function () {
+            $('#ship_firstname').val($('#bill_firstname').val());
+            $('#ship_lastname').val($('#bill_lastname').val());
+            $('#ship_address1').val($('#bill_address1').val());
+            $('#ship_address2').val($('#bill_address2').val());
+            $('#ship_city').val($('#bill_city').val());
+            $('#ship_state').val($('#bill_state').val());
+            $('#ship_zipcode').val($('#bill_zipcode').val());
+            $('#ship_country').val($('#bill_country').val());
+
+            if (typeof toastr !== 'undefined') {
+                toastr.success('Billing address copied to shipping address!');
+            }
+        });
+
+        // Password Show/Hide Toggle
+        $('.toggle-password-btn').on('click', function () {
+            const target = $(this).data('target');
+            const input = $(target);
+            const icon = $(this).find('i');
+
+            if (input.attr('type') === 'password') {
+                input.attr('type', 'text');
+                icon.removeClass('icon-mdi-eye-outline').addClass('icon-mdi-eye-off-outline');
+            } else {
+                input.attr('type', 'password');
+                icon.removeClass('icon-mdi-eye-off-outline').addClass('icon-mdi-eye-outline');
+            }
+        });
+    });
+
+    /* ─── Credit Approval Switch (UI update only, submitted with form) ── */
+    $('#credit-approve-toggle').on('change', function () {
+        const approved = $(this).is(':checked');
+        $('#credit-approve-label')
+            .removeClass('badge-soft-success badge-soft-warning')
+            .addClass(approved ? 'badge-soft-success' : 'badge-soft-warning')
+            .text(approved ? 'Credit Approved' : 'Pending Approval');
+        $('#credit-approve-hint')
+            .text(approved
+                ? 'Customer can pay via Purchase Order.'
+                : 'Customer must pay via card at checkout.');
+    });
+
+    /* ─── AJAX Form Submissions ────────────────────────────────────── */
+    function submitCustomerEditForm($form, onSuccess) {
+        var $btn = $form.find('button[type="submit"]');
+        var origHtml = $btn.html();
+        $btn.prop('disabled', true).html('<i class="spinner-border spinner-border-sm me-1"></i> Saving...');
+
+        var formData = new FormData($form[0]);
+        var url = $form.attr('action');
+
+        $.ajax({
+            url: url,
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            success: function (response) {
+                $btn.prop('disabled', false).html(origHtml);
+                if (response.success) {
+                    toastr.success(response.message);
+                    if (typeof onSuccess === 'function') {
+                        onSuccess(response);
+                    }
+                } else {
+                    toastr.error(response.message || 'Failed to update customer');
+                }
+            },
+            error: function (xhr) {
+                $btn.prop('disabled', false).html(origHtml);
+                if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors) {
+                    $.each(xhr.responseJSON.errors, function (key, value) {
+                        toastr.error(Array.isArray(value) ? value[0] : value);
+                    });
+                } else {
+                    toastr.error(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'An error occurred while updating.');
+                }
+            }
+        });
+    }
+
+    // Basic Info form submit
+    $('#edit-basic-form').on('submit', function (e) {
+        e.preventDefault();
+        if (typeof $(this).valid === 'function' && !$(this).valid()) {
+            return false;
+        }
+        submitCustomerEditForm($(this), function (res) {
+            if (res.customer && res.customer.name) {
+                $('.card h4.fw-bold').first().text(res.customer.name);
+            }
+        });
+    });
+
+    // Address form submit
+    $('#edit-address-form').on('submit', function (e) {
+        e.preventDefault();
+        submitCustomerEditForm($(this));
+    });
+
+    // Password form submit
+    $('#edit-password-form').on('submit', function (e) {
+        e.preventDefault();
+        var pwd = $('#metatitlepwd').val();
+        var cpwd = $('#metatitlecpwd').val();
+        if (!pwd) {
+            toastr.warning('Please enter a new password to update.');
+            return false;
+        }
+        if (pwd.length < 6) {
+            toastr.error('Password must be at least 6 characters.');
+            return false;
+        }
+        if (pwd !== cpwd) {
+            toastr.error('Password confirmation does not match.');
+            return false;
+        }
+        submitCustomerEditForm($(this), function () {
+            $('#metatitlepwd').val('');
+            $('#metatitlecpwd').val('');
+        });
     });
 </script>
+<script type="text/javascript" src="{{ asset('vendor/jsvalidation/js/jsvalidation.js')}}"></script>
+{!! JsValidator::formRequest('App\Http\Requests\Backend\CustomerRequest', '#edit-basic-form') !!}
 @endpush

@@ -38,7 +38,7 @@
         if ($productdetails->isStockTracked() && ! $productdetails->allowsBackorders()) {
             $maxQty = max(0, (int) $productdetails->stock_quantity);
         }
-        $cartQtyCap = 999;
+        $cartQtyCap = 100000;
         $qtyInputMax = $cartQtyCap;
         if (! $isOOS && $maxQty !== null && $maxQty >= 1) {
             $qtyInputMax = min($cartQtyCap, $maxQty);
@@ -1209,7 +1209,7 @@
                 }
                 const tracked = String($form.data('stockTracked')) === '1';
                 const maxQty = parseInt($form.data('maxQty'), 10);
-                const cap = parseInt($form.data('qtyCap'), 10) || 999;
+                const cap = parseInt($form.data('qtyCap'), 10) || 100000;
                 const $qty = $('#qty');
                 if (!$qty.length) {
                     return;

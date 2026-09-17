@@ -5,163 +5,143 @@
 @section('admincontent')
 <div class="row">
     <div class="col-12">
-        <div class="page-title-box">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb mb-2">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}"><i class="icon-mdi-view-dashboard-outline me-1"></i>Dashboard</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Service Tickets</li>
-                </ol>
-            </nav>
+        <div class="page-title-box d-flex align-items-center justify-content-between">
             <h4 class="mb-0 font-size-18 fw-bold">Service Tickets Support</h4>
+            <div class="page-title-right">
+                <ol class="breadcrumb m-0">
+                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}"><i class="icon-mdi-view-dashboard-outline me-1"></i>Dashboard</a></li>
+                    <li class="breadcrumb-item active">Service Tickets</li>
+                </ol>
+            </div>
         </div>
     </div>
 </div>
 
+<!-- Status Counts KPI Cards -->
+<div class="row mb-4">
+    <div class="col-xl">
+        <div class="card border-0 shadow-sm mb-3 mb-xl-0 cursor-pointer stat-card" data-status="">
+            <div class="card-body p-3 text-center">
+                <span class="text-muted font-size-12 fw-semibold text-uppercase d-block mb-1">Total</span>
+                <h4 class="mb-0 fw-bold text-dark">{{ number_format($counts['total'] ?? 0) }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl">
+        <div class="card border-0 shadow-sm mb-3 mb-xl-0 cursor-pointer stat-card" data-status="Open">
+            <div class="card-body p-3 text-center">
+                <span class="text-primary font-size-12 fw-semibold text-uppercase d-block mb-1">Open</span>
+                <h4 class="mb-0 fw-bold text-primary">{{ number_format($counts['open'] ?? 0) }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl">
+        <div class="card border-0 shadow-sm mb-3 mb-xl-0 cursor-pointer stat-card" data-status="In Progress">
+            <div class="card-body p-3 text-center">
+                <span class="text-warning font-size-12 fw-semibold text-uppercase d-block mb-1">In Progress</span>
+                <h4 class="mb-0 fw-bold text-warning">{{ number_format($counts['inprogress'] ?? 0) }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl">
+        <div class="card border-0 shadow-sm mb-3 mb-xl-0 cursor-pointer stat-card" data-status="Pending">
+            <div class="card-body p-3 text-center">
+                <span class="text-danger font-size-12 fw-semibold text-uppercase d-block mb-1">Pending</span>
+                <h4 class="mb-0 fw-bold text-danger">{{ number_format($counts['pending'] ?? 0) }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl">
+        <div class="card border-0 shadow-sm mb-3 mb-xl-0 cursor-pointer stat-card" data-status="Resolved">
+            <div class="card-body p-3 text-center">
+                <span class="text-success font-size-12 fw-semibold text-uppercase d-block mb-1">Resolved</span>
+                <h4 class="mb-0 fw-bold text-success">{{ number_format($counts['resolved'] ?? 0) }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl">
+        <div class="card border-0 shadow-sm mb-3 mb-xl-0 cursor-pointer stat-card" data-status="Closed">
+            <div class="card-body p-3 text-center">
+                <span class="text-secondary font-size-12 fw-semibold text-uppercase d-block mb-1">Closed</span>
+                <h4 class="mb-0 fw-bold text-secondary">{{ number_format($counts['closed'] ?? 0) }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Table Card -->
 <div class="row">
     <div class="col-12">
-        <div class="card">
-            <div class="card-body border-bottom">
-                <form action="{{ route('admin.service-tickets.index') }}" method="GET" class="row gy-2 gx-3 align-items-center">
-                    <div class="col-sm-auto">
-                        <label class="visually-hidden" for="search-input">Search</label>
-                        <input type="text" name="search" class="form-control" id="search-input" placeholder="Ticket #, subject, contact name, email..." value="{{ request('search') }}" style="min-width: 280px;">
-                    </div>
-                    
-                    <div class="col-sm-auto">
-                        <label class="visually-hidden" for="status-filter">Status</label>
-                        <select name="status" class="form-select" id="status-filter">
-                            <option value="">All Statuses</option>
-                            <option value="Open" {{ request('status') === 'Open' ? 'selected' : '' }}>Open</option>
-                            <option value="In Progress" {{ request('status') === 'In Progress' ? 'selected' : '' }}>In Progress</option>
-                            <option value="Pending Customer" {{ request('status') === 'Pending Customer' ? 'selected' : '' }}>Pending Customer</option>
-                            <option value="Resolved" {{ request('status') === 'Resolved' ? 'selected' : '' }}>Resolved</option>
-                            <option value="Closed" {{ request('status') === 'Closed' ? 'selected' : '' }}>Closed</option>
-                        </select>
-                    </div>
-
-                    @if($isSuperAdmin)
-                        <div class="col-sm-auto">
-                            <label class="visually-hidden" for="assigned-filter">Assigned Sub-Admin</label>
-                            <select name="assigned_to" class="form-select" id="assigned-filter">
-                                <option value="">All Assigned Admins</option>
-                                <option value="unassigned" {{ request('assigned_to') === 'unassigned' ? 'selected' : '' }}>Unassigned</option>
-                                @foreach($subAdmins as $adminUser)
-                                    <option value="{{ $adminUser->id }}" {{ request('assigned_to') == $adminUser->id ? 'selected' : '' }}>
-                                        {{ $adminUser->name }}
-                                    </option>
-                                @endforeach
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <h5 class="card-title mb-0 font-size-16 fw-semibold">
+                        <i class="icon-mdi-format-list-bulleted me-1 text-primary"></i> Service Tickets List
+                    </h5>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <div class="d-flex align-items-center gap-1">
+                            <label for="status-filter" class="form-label mb-0 font-size-13 text-muted text-nowrap">Status:</label>
+                            <select class="form-select form-select-sm" id="status-filter" style="min-width: 140px;">
+                                <option value="">All Statuses</option>
+                                <option value="Open" {{ request('status') === 'Open' ? 'selected' : '' }}>Open</option>
+                                <option value="In Progress" {{ request('status') === 'In Progress' ? 'selected' : '' }}>In Progress</option>
+                                <option value="Pending" {{ request('status') === 'Pending' ? 'selected' : '' }}>Pending</option>
+                                <option value="Resolved" {{ request('status') === 'Resolved' ? 'selected' : '' }}>Resolved</option>
+                                <option value="Closed" {{ request('status') === 'Closed' ? 'selected' : '' }}>Closed</option>
                             </select>
                         </div>
-                    @endif
 
-                    <div class="col-sm-auto">
-                        <button type="submit" class="btn btn-primary"><i class="icon-mdi-magnify mr-1"></i> Filter</button>
-                        @if(request('search') || request('status') || request('assigned_to'))
-                            <a href="{{ route('admin.service-tickets.index') }}" class="btn btn-secondary"><i class="icon-mdi-close mr-1"></i> Clear</a>
+                        @if($isSuperAdmin)
+                            <div class="d-flex align-items-center gap-1">
+                                <label for="assigned-filter" class="form-label mb-0 font-size-13 text-muted text-nowrap">Assigned to:</label>
+                                <select class="form-select form-select-sm" id="assigned-filter" style="min-width: 160px;">
+                                    <option value="">All Admins</option>
+                                    <option value="unassigned" {{ request('assigned_to') === 'unassigned' ? 'selected' : '' }}>Unassigned</option>
+                                    @foreach($subAdmins as $adminUser)
+                                        <option value="{{ $adminUser->id }}" {{ request('assigned_to') == $adminUser->id ? 'selected' : '' }}>
+                                            {{ $adminUser->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
                         @endif
+
+                        <button type="button" class="btn btn-light btn-sm text-secondary border px-2" id="btn-reset-filters">
+                            <i class="icon-mdi-refresh me-1"></i> Reset Filters
+                        </button>
                     </div>
-                </form>
+                </div>
             </div>
-            
+
             <div class="card-body">
                 @if(session('success'))
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
                         <i class="icon-mdi-check-all me-2"></i> {{ session('success') }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                 @endif
 
                 <div class="table-responsive">
-                    <table class="table table-bordered table-striped table-sm align-middle text-nowrap w-100">
+                    <table id="service-tickets-datatable" class="table table-bordered table-striped dt-responsive nowrap w-100 align-middle font-size-13">
                         <thead class="table-light">
                             <tr>
-                                <th>Ticket #</th>
+                                <th class="text-nowrap">Ticket #</th>
                                 <th>Contact Name</th>
                                 <th>Email</th>
                                 <th>Company</th>
                                 <th>Product Name</th>
                                 <th>Serial Number</th>
                                 <th>Subject</th>
-                                <th>Date Created</th>
+                                <th class="text-nowrap">Date</th>
                                 <th>Status</th>
-                                <th>Assigned Sub-Admin</th>
-                                <th class="text-center">Actions</th>
+                                <th>Assigned to</th>
+                                <th class="text-center text-nowrap">Action</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse($tickets as $ticket)
-                                @php
-                                    $badgeClass = 'bg-secondary';
-                                    if ($ticket->status === 'Open') $badgeClass = 'bg-primary';
-                                    elseif ($ticket->status === 'In Progress') $badgeClass = 'bg-warning text-dark';
-                                    elseif ($ticket->status === 'Pending Customer') $badgeClass = 'bg-danger';
-                                    elseif ($ticket->status === 'Resolved') $badgeClass = 'bg-success';
-                                @endphp
-                                <tr>
-                                    <td>
-                                        <a href="{{ route('admin.service-tickets.show', $ticket->id) }}" class="fw-bold">
-                                            {{ $ticket->ticket_number }}
-                                        </a>
-                                    </td>
-                                    <td>{{ $ticket->contact_name }}</td>
-                                    <td>{{ $ticket->email }}</td>
-                                    <td>{{ $ticket->company_name }}</td>
-                                    <td>{{ $ticket->product_name }}</td>
-                                    <td class="font-monospace">{{ $ticket->serial_number }}</td>
-                                    <td>
-                                        <div class="text-truncate" style="max-width: 240px;" title="{{ $ticket->subject }}">
-                                            {{ $ticket->subject }}
-                                        </div>
-                                    </td>
-                                    <td>{{ $ticket->created_at->format('Y-m-d H:i') }}</td>
-                                    <td>
-                                        <span class="badge {{ $badgeClass }} font-size-11">
-                                            {{ $ticket->status }}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        @if($isSuperAdmin)
-                                            <select
-                                                class="form-select form-select-sm py-0 font-size-12 assign-ticket-select"
-                                                style="min-width: 140px;"
-                                                data-ticket-id="{{ $ticket->id }}"
-                                                data-assign-url="{{ route('admin.service-tickets.assign', $ticket->id) }}"
-                                                data-csrf="{{ csrf_token() }}">
-                                                <option value="">-- Unassigned --</option>
-                                                @foreach($subAdmins as $adminUser)
-                                                    <option value="{{ $adminUser->id }}" {{ $ticket->assigned_to == $adminUser->id ? 'selected' : '' }}>
-                                                        {{ $adminUser->name }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                        @else
-                                            @if($ticket->assignedAdmin)
-                                                <span class="badge bg-info text-dark font-size-11">
-                                                    <i class="icon-mdi-account-check me-1"></i> {{ $ticket->assignedAdmin->name }}
-                                                </span>
-                                            @else
-                                                <span class="badge bg-light text-muted font-size-11 border">Unassigned</span>
-                                            @endif
-                                        @endif
-                                    </td>
-                                    <td class="text-center">
-                                        <a href="{{ route('admin.service-tickets.show', $ticket->id) }}" class="btn btn-outline-primary btn-sm py-0 px-2 waves-effect waves-light">View / Edit</a>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="11" class="text-center py-5 text-muted">
-                                        <i class="icon-mdi-tools d-block mb-3 font-size-28 text-muted"></i>
-                                        No tickets found.
-                                    </td>
-                                </tr>
-                            @endforelse
+                            <!-- Loaded via DataTables Server-Side AJAX -->
                         </tbody>
                     </table>
-                </div>
-
-                <div class="d-flex justify-content-end mt-4">
-                    {!! $tickets->links('pagination::bootstrap-4') !!}
                 </div>
             </div>
         </div>
@@ -170,81 +150,57 @@
 @endsection
 
 @push('scripts')
-{{-- Toast container --}}
-<div aria-live="polite" aria-atomic="true" class="position-fixed top-0 end-0 p-3" style="z-index: 1090;" id="assign-toast-container"></div>
-
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    /**
-     * Show a Bootstrap 5 toast for ticket assignment feedback.
-     * @param {'success'|'warning'|'error'} type
-     * @param {string} message
-     */
-    function showAssignToast(type, message) {
-        const colors = {
-            success : { bg: '#198754', icon: 'mdi-check-circle-outline' },
-            warning : { bg: '#ffc107', icon: 'mdi-alert-outline' },
-            error   : { bg: '#dc3545', icon: 'mdi-alert-circle-outline' },
-        };
-        const cfg    = colors[type] || colors.error;
-        const textCl = type === 'warning' ? 'text-dark' : 'text-white';
-        const id     = 'toast-' + Date.now();
-
-        const html = `
-        <div id="${id}" class="toast align-items-center border-0 ${textCl}" role="alert" aria-live="assertive"
-             style="background-color:${cfg.bg}; min-width:260px;"
-             data-bs-autohide="true" data-bs-delay="3500">
-            <div class="d-flex">
-                <div class="toast-body d-flex align-items-center gap-2">
-                    <i class="mdi ${cfg.icon} fs-5"></i>
-                    <span>${message}</span>
-                </div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-            </div>
-        </div>`;
-
-        const container = document.getElementById('assign-toast-container');
-        container.insertAdjacentHTML('beforeend', html);
-        const el = document.getElementById(id);
-        const toast = new bootstrap.Toast(el);
-        toast.show();
-        el.addEventListener('hidden.bs.toast', () => el.remove());
+$(document).ready(function() {
+    if ($.fn.DataTable.isDataTable('#service-tickets-datatable')) {
+        $('#service-tickets-datatable').DataTable().destroy();
     }
 
-    // Delegate change event for all assign selects
-    document.querySelectorAll('.assign-ticket-select').forEach(function (select) {
-        select.addEventListener('change', function () {
-            const url    = this.dataset.assignUrl;
-            const csrf   = this.dataset.csrf;
-            const value  = this.value;
-            const prev   = this.dataset.prev || this.querySelector('option[selected]')?.value || '';
+    var table = $('#service-tickets-datatable').DataTable({
+        destroy: true,
+        processing: true,
+        serverSide: true,
+        ajax: {
+            url: "{{ route('admin.service-tickets.index') }}",
+            data: function (d) {
+                d.status = $('#status-filter').val();
+                d.assigned_to = $('#assigned-filter').val();
+            }
+        },
+        columns: [
+            { data: 'ticket_number', name: 'ticket_number', className: 'text-nowrap' },
+            { data: 'contact_name', name: 'contact_name' },
+            { data: 'email', name: 'email' },
+            { data: 'company_name', name: 'company_name' },
+            { data: 'product_name', name: 'product_name' },
+            { data: 'serial_number', name: 'serial_number' },
+            { data: 'subject', name: 'subject' },
+            { data: 'created_at', name: 'created_at', className: 'text-nowrap' },
+            { data: 'status', name: 'status' },
+            { data: 'assigned_to', name: 'assigned_to' },
+            { data: 'actions', name: 'actions', orderable: false, searchable: false, className: 'text-center text-nowrap' }
+        ],
+        order: [[7, 'desc']],
+    });
 
-            // Optimistically mark current value as "prev" for revert on error
-            this.dataset.prev = value;
+    // Refresh table when status or assigned_to filters change (server-side filter)
+    $('#status-filter, #assigned-filter').on('change', function() {
+        table.draw();
+    });
 
-            fetch(url, {
-                method : 'POST',
-                headers: {
-                    'Content-Type' : 'application/x-www-form-urlencoded',
-                    'X-CSRF-TOKEN' : csrf,
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept'       : 'application/json',
-                },
-                body: new URLSearchParams({ assigned_to: value, _token: csrf }),
-            })
-            .then(r => r.json())
-            .then(data => {
-                showAssignToast(data.status, data.message);
-                if (data.status === 'error') {
-                    // Revert selection on hard error
-                    select.value = prev;
-                }
-            })
-            .catch(() => {
-                showAssignToast('error', 'An error occurred. Please try again.');
-                select.value = prev;
-            });
-        });
+    // Stat cards click filter handler
+    $('.stat-card').on('click', function() {
+        var statusVal = $(this).data('status');
+        $('#status-filter').val(statusVal).trigger('change');
+    });
+
+    // Reset filters button
+    $('#btn-reset-filters').on('click', function() {
+        $('#status-filter').val('');
+        if ($('#assigned-filter').length) {
+            $('#assigned-filter').val('');
+        }
+        table.search('').draw();
     });
 });
 </script>

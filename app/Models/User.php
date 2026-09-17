@@ -46,6 +46,7 @@ class User extends Authenticatable
         'currency',
         'terms_check',
         'marketing_check',
+        'is_credit_approve',
     ];
 
     /**
@@ -66,7 +67,8 @@ class User extends Authenticatable
      * @var array
      */
     protected $casts = [
-        'email_verified_at' => 'datetime',
+        'email_verified_at'  => 'datetime',
+        'is_credit_approve'  => 'boolean',
     ];
 
     /**

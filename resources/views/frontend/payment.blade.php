@@ -54,15 +54,16 @@
                         <!-- Method tabs -->
                         <div class="d-flex border-bottom" id="payment-method-tabs">
                             <button type="button" id="tab-po"
-                                    class="btn btn-block payment-tab-btn active py-3 px-4"
+                                    class="btn btn-block payment-tab-btn {{ $isCreditApproved ? '' : 'disabled-tab' }} py-3 px-4"
                                     data-method="po"
-                                    style="border-radius:0; border-right:1px solid #dee2e6;">
+                                    {{ !$isCreditApproved ? 'disabled' : '' }}
+                                    style="border-radius:0; border-right:1px solid #dee2e6; {{ !$isCreditApproved ? 'opacity:.55; cursor:not-allowed;' : '' }}">
                                 <i class="icon-file-invoice mr-2 text-secondary"></i>
                                 <strong>Purchase Order</strong>
-                                <div class="small text-muted mt-1">Upload PO document</div>
+                                <div class="small text-muted mt-1">{{ !$isCreditApproved ? 'Credit Approval Pending - Please Pay via Card' : 'Upload PO document' }}</div>
                             </button>
                             <button type="button" id="tab-online"
-                                    class="btn btn-block payment-tab-btn py-3 px-4"
+                                    class="btn btn-block payment-tab-btn py-3 px-4 {{ $isCreditApproved ? '' : 'active' }}"
                                     data-method="online"
                                     style="border-radius:0;">
                                 <i class="icon-cc-stripe mr-2 text-primary"></i>
@@ -114,56 +115,78 @@
 
                         <!-- PURCHASE ORDER PANEL -->
                         <div id="panel-po" class="p-4">
-                            <form id="po-form" enctype="multipart/form-data">
-                                @csrf
-                                <input type="hidden" name="order_id" value="{{ $order->id }}">
-
-                                <div class="form-group">
-                                    <label class="font-weight-bold">PO Number</label>
-                                    <input type="text" name="purchaseno" class="form-control"
-                                           placeholder="Enter your Purchase Order number"
-                                           value="{{ $order->purchaseno }}">
-                                </div>
-
-                                <div class="form-group">
-                                    <label class="font-weight-bold">PO Document <small class="text-muted">(PDF, DOC, DOCX – max 5MB)</small></label>
-                                    <div class="file-upload-wrapper">
-                                        <label for="po-doc-upload" class="file-upload-label p-3 d-block text-center"
-                                               style="border:2px dashed #ced4da; border-radius:8px; cursor:pointer;">
-                                            <i class="icon-cloud-upload-alt fa-2x mb-2 text-muted d-block"></i>
-                                            <span class="d-block text-muted">Click to choose file or drag here</span>
-                                            <span class="d-block small text-muted">PDF, DOC, DOCX</span>
-                                        </label>
-                                        <input type="file" name="purchasedoc" id="po-doc-upload"
-                                               accept=".pdf,.doc,.docx" style="display:none;">
-                                        <div id="po-file-preview"></div>
+                            @if(!$isCreditApproved)
+                                {{-- Non-approved: show lock message --}}
+                                <div class="text-center py-4">
+                                    <div class="mb-3">
+                                        <span style="display:inline-flex;align-items:center;justify-content:center;
+                                                     width:64px;height:64px;border-radius:50%;
+                                                     background:rgba(245,158,11,.12);">
+                                            <i class="icon-lock" style="font-size:1.8rem;color:#f59e0b;"></i>
+                                        </span>
                                     </div>
+                                    <h6 class="font-weight-bold text-dark mb-2">Purchase Order Unavailable</h6>
+                                    <div class="alert alert-warning d-inline-block text-left" style="max-width:420px;border-radius:8px;">
+                                        <i class="icon-exclamation-triangle mr-2"></i>
+                                        <strong>Credit Approval Pending</strong> – Please Pay via Card
+                                    </div>
+                                    <p class="text-muted small mt-2 mb-0">
+                                        Once your credit is approved by our team, Purchase Order payment will be enabled for your account.
+                                    </p>
                                 </div>
+                            @else
+                                {{-- Approved: show normal PO form --}}
+                                <form id="po-form" enctype="multipart/form-data">
+                                    @csrf
+                                    <input type="hidden" name="order_id" value="{{ $order->id }}">
 
-                                <div class="form-check mb-2">
-                                    <input class="form-check-input" type="checkbox" id="accept-po">
-                                    <label class="form-check-label small" for="accept-po">
-                                        I have read and agree to the
-                                        <a href="{{ route('termsandconditions') }}" target="_blank">Terms &amp; Conditions</a>
-                                        and <a href="{{ route('privacypolicy') }}" target="_blank">Privacy Policy</a> *
-                                    </label>
-                                </div>
+                                    <div class="form-group">
+                                        <label class="font-weight-bold">PO Number</label>
+                                        <input type="text" name="purchaseno" class="form-control"
+                                               placeholder="Enter your Purchase Order number"
+                                               value="{{ $order->purchaseno }}">
+                                    </div>
 
-                                {{-- PO / terms errors: directly under the checkbox so users see what to fix --}}
-                                <div id="po-message" class="alert d-none mb-3" role="alert"></div>
+                                    <div class="form-group">
+                                        <label class="font-weight-bold">PO Document <small class="text-muted">(PDF, DOC, DOCX – max 5MB)</small></label>
+                                        <div class="file-upload-wrapper">
+                                            <label for="po-doc-upload" class="file-upload-label p-3 d-block text-center"
+                                                   style="border:2px dashed #ced4da; border-radius:8px; cursor:pointer;">
+                                                <i class="icon-cloud-upload-alt fa-2x mb-2 text-muted d-block"></i>
+                                                <span class="d-block text-muted">Click to choose file or drag here</span>
+                                                <span class="d-block small text-muted">PDF, DOC, DOCX</span>
+                                            </label>
+                                            <input type="file" name="purchasedoc" id="po-doc-upload"
+                                                   accept=".pdf,.doc,.docx" style="display:none;">
+                                            <div id="po-file-preview"></div>
+                                        </div>
+                                    </div>
 
-                                <button type="submit" id="btn-submit-po"
-                                        class="btn btn-success btn-block py-3"
-                                        style="border-radius:8px; font-size:1rem; font-weight:600;">
-                                    <span id="btn-po-text">
-                                        <i class="icon-check mr-2"></i>Place Order with PO
-                                    </span>
-                                    <span id="btn-po-spinner" style="display:none;">
-                                        <span class="spinner-border spinner-border-sm mr-2"></span>
-                                        Submitting…
-                                    </span>
-                                </button>
-                            </form>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="accept-po">
+                                        <label class="form-check-label small" for="accept-po">
+                                            I have read and agree to the
+                                            <a href="{{ route('termsandconditions') }}" target="_blank">Terms &amp; Conditions</a>
+                                            and <a href="{{ route('privacypolicy') }}" target="_blank">Privacy Policy</a> *
+                                        </label>
+                                    </div>
+
+                                    {{-- PO / terms errors --}}
+                                    <div id="po-message" class="alert d-none mb-3" role="alert"></div>
+
+                                    <button type="submit" id="btn-submit-po"
+                                            class="btn btn-success btn-block py-3"
+                                            style="border-radius:8px; font-size:1rem; font-weight:600;">
+                                        <span id="btn-po-text">
+                                            <i class="icon-check mr-2"></i>Place Order with PO
+                                        </span>
+                                        <span id="btn-po-spinner" style="display:none;">
+                                            <span class="spinner-border spinner-border-sm mr-2"></span>
+                                            Submitting…
+                                        </span>
+                                    </button>
+                                </form>
+                            @endif
                         </div>
 
                     </div>
@@ -474,7 +497,11 @@
        INIT
     ================================================================ */
     $(document).ready(function () {
-        activateTab('po'); // default to Purchase Order
+        @if($isCreditApproved)
+            activateTab('po'); // credit-approved: default to Purchase Order
+        @else
+            activateTab('online'); // not approved: default to Pay Online
+        @endif
 
         // Wire JsValidator's submitHandler to our AJAX function so the
         // form is never submitted natively; JsValidator still shows

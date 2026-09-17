@@ -35,7 +35,10 @@
         </div>
     </li>
     @empty
-    <li class="text-center p-3">Your cart is empty</li>
+    <li class="text-center p-4">
+        <p class="mb-2 text-muted">Your cart is empty</p>
+        <a href="{{ route('cart') }}" class="btn btn-sm btn-primary rounded-pill px-3">Shop now</a>
+    </li>
     @endforelse
 </ul>
 @if(count($cartItems) > 0)

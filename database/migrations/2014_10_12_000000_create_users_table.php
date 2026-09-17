@@ -33,6 +33,7 @@ class CreateUsersTable extends Migration
             $table->string('account_type')->nullable();
             $table->tinyInteger('status')->default(2)->comment('2: pending, 1: active, 0: inactive');
             $table->tinyInteger('actionstatus')->nullable()->default(1);
+            $table->boolean('is_credit_approve')->default(false)->comment('Credit approval status for Purchase Order payment');
             $table->timestamps();
             $table->softDeletes();
         });

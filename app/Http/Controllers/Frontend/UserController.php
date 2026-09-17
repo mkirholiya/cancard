@@ -78,23 +78,118 @@ class UserController extends Controller
 
     public function myorders(Request $request)
     {
-        $user   = auth()->user();
-        $search = $request->input('search_order');
+        $user = auth()->user();
+        if (!$user) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['error' => 'Unauthenticated'], 401);
+            }
+            return redirect()->route('login');
+        }
 
-        $orderlist = Order::where(function ($q) use ($user) {
+        if ($request->ajax() || $request->wantsJson()) {
+            $baseQuery = Order::where(function ($q) use ($user) {
                 $q->where('user_id', $user->id)
-                ->orWhere('email', $user->email);
-            })
-            ->when($search, function ($q) use ($search) {
-                $q->where(function ($q) use ($search) {
-                    $q->where('orderno', 'like', '%' . $search . '%')
-                    ->orWhere('purchaseno', 'like', '%' . $search . '%');
-                });
-            })
-            ->latest()
-            ->paginate(config('app.pagination_size'));
+                  ->orWhere('email', $user->email);
+            });
 
-        return view('frontend.myaccount.orders', compact('orderlist'));
+            $totalRecords = (clone $baseQuery)->count();
+
+            $query = clone $baseQuery;
+
+            // Search filter
+            $searchValue = trim($request->input('search.value', ''));
+            if ($searchValue !== '') {
+                $cleanSearch = ltrim($searchValue, '#');
+                $query->where(function ($q) use ($searchValue, $cleanSearch) {
+                    $q->where('orderno', 'like', '%' . $searchValue . '%')
+                      ->orWhere('orderno', 'like', '%' . $cleanSearch . '%')
+                      ->orWhere('purchaseno', 'like', '%' . $searchValue . '%')
+                      ->orWhere('status', 'like', '%' . $searchValue . '%')
+                      ->orWhere('totalamount', 'like', '%' . $searchValue . '%')
+                      ->orWhere('order_date', 'like', '%' . $searchValue . '%')
+                      ->orWhere('created_at', 'like', '%' . $searchValue . '%');
+                });
+            }
+
+            $recordsFiltered = (clone $query)->count();
+
+            // Ordering
+            $orderColIdx = $request->input('order.0.column');
+            $orderDir    = strtolower($request->input('order.0.dir', 'desc')) === 'asc' ? 'asc' : 'desc';
+
+            if ($orderColIdx == 0) {
+                $query->orderBy('id', $orderDir);
+            } elseif ($orderColIdx == 1) {
+                $query->orderBy('orderno', $orderDir);
+            } elseif ($orderColIdx == 2) {
+                $query->orderBy('purchaseno', $orderDir);
+            } elseif ($orderColIdx == 3) {
+                $query->orderBy('status', $orderDir);
+            } elseif ($orderColIdx == 4) {
+                $query->orderBy('totalamount', $orderDir);
+            } else {
+                $query->orderBy('id', 'desc');
+            }
+
+            // Pagination
+            $start  = max(0, intval($request->input('start', 0)));
+            $length = intval($request->input('length', 10));
+
+            if ($length > 0) {
+                $orders = $query->skip($start)->take($length)->get();
+            } else {
+                $orders = $query->get();
+            }
+
+            $data = [];
+            foreach ($orders as $order) {
+                $rawDate = $order->order_date ?: $order->created_at;
+                $dateFormatted = $rawDate ? formatDate($rawDate) : '-';
+
+                $orderNumberClean = !empty($order->orderno) ? ltrim($order->orderno, '#') : $order->id;
+
+                $status = $order->status ?: 'Pending';
+                $statusLower = strtolower(str_replace([' ', '_', '-'], '', $status));
+
+                $badgeClass = 'badge-info';
+                if (in_array($statusLower, ['completed', 'delivered'])) {
+                    $badgeClass = 'badge-success';
+                } elseif (in_array($statusLower, ['pending', 'underreview', 'requestedreturn'])) {
+                    $badgeClass = 'badge-warning';
+                } elseif (in_array($statusLower, ['cancelled', 'notdelivered', 'failed', 'declined'])) {
+                    $badgeClass = 'badge-danger';
+                } elseif (in_array($statusLower, ['processing', 'shipped', 'received'])) {
+                    $badgeClass = 'badge-primary';
+                } elseif (in_array($statusLower, ['returned', 'refunded'])) {
+                    $badgeClass = 'badge-secondary';
+                }
+
+                $data[] = [
+                    'date'        => '<span class="text-nowrap">' . e($dateFormatted) . '</span>',
+                    'orderno'     => '<span class="font-weight-bold text-nowrap">#' . e($orderNumberClean) . '</span>',
+                    'purchaseno'  => '<span class="text-nowrap">' . e($order->purchaseno ?: '-') . '</span>',
+                    'status'      => '<span class="badge ' . $badgeClass . ' status-badge">' . e(ucfirst($status)) . '</span>',
+                    'totalamount' => '<span class="text-nowrap font-weight-bold text-primary">' . formatAmount($order->totalamount) . '</span>',
+                    'action'      => '<a href="' . route('orderdetail', $order->id) . '" class="btn btn-sm btn-outline-primary action-btn"><i class="icon-eye mr-1"></i>View</a>',
+                ];
+            }
+
+            return response()->json([
+                'draw'            => intval($request->input('draw')),
+                'recordsTotal'    => $totalRecords,
+                'recordsFiltered' => $recordsFiltered,
+                'data'            => $data,
+            ]);
+        }
+
+        $totalOrders = Order::where(function ($q) use ($user) {
+            $q->where('user_id', $user->id)
+              ->orWhere('email', $user->email);
+        })->count();
+
+        $orderlist = collect();
+
+        return view('frontend.myaccount.orders', compact('totalOrders', 'orderlist'));
     }
 
 
@@ -102,42 +197,64 @@ class UserController extends Controller
     {
         if (Auth::check()) {
             $user = Auth::user();
-            $userid = $user->id;
         } else {
             return redirect()->route('login');
         }
 
-        // Get order and ensure it belongs to the current user
-        $order = Order::where('id', $id)->where('user_id', $userid)->first();
+        // Get order and ensure it belongs to the current user (by user_id or email)
+        $order = Order::where('id', $id)
+            ->where(function ($q) use ($user) {
+                $q->where('user_id', $user->id)
+                  ->orWhere('email', $user->email);
+            })
+            ->first();
 
         if (!$order) {
             return redirect()->route('orders')->with('error', 'Order not found or access denied');
         }
 
-        $orderitems = array();
-        if ($order) {
-            $orderitems = OrderItem::with(['product'])
-                ->where('order_id', $id)
-                ->get();
-
+        // Keep order associated with current user if email matches
+        if ($order->user_id !== $user->id && $order->email === $user->email) {
+            $order->user_id = $user->id;
+            $order->save();
         }
-        $orderpaymentdetail = array();
 
-        if ($order->payment_id != NULL) {
+        $orderitems = OrderItem::with(['product'])
+            ->where('order_id', $id)
+            ->get();
+
+        $orderpaymentdetail = null;
+        if ($order->payment_id != null) {
             $orderpaymentdetail = OrderPayment::find($order->payment_id);
         }
+
         return view('frontend.myaccount.orderdetail', compact('order', 'orderitems', 'orderpaymentdetail'));
     }
 
     public function invoice($id)
     {
-        // echo "<pre>";
-        $order = Order::select('orders.*', 'users.name')
-            ->join('users', 'users.id', '=', 'orders.user_id')
-            ->with('order_items')->where('orders.id', $id)->first()->toArray();
-        // print_r($order);
-        // die;
-        return view('frontend.myaccount.invoice', compact('order'));
+        if (!Auth::check()) {
+            return redirect()->route('login');
+        }
+
+        $user = Auth::user();
+
+        $order = Order::where('id', $id)
+            ->where(function ($q) use ($user) {
+                $q->where('user_id', $user->id)
+                  ->orWhere('email', $user->email);
+            })
+            ->with('order_items')
+            ->first();
+
+        if (!$order) {
+            return redirect()->route('orders')->with('error', 'Invoice not found or access denied');
+        }
+
+        $orderData = $order->toArray();
+        $orderData['name'] = $order->user ? $order->user->name : ($order->bfirstname . ' ' . $order->blastname);
+
+        return view('frontend.myaccount.invoice', ['order' => $orderData]);
     }
     /**
      * Summary of myquotes

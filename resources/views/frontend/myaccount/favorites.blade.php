@@ -11,10 +11,10 @@
                 <div class="col-md-9">
                     <div class="right-con addresses-con">
                         <!-- Page Header -->
-                        <div class="page-header mb-3">
-                            <div class="d-flex justify-content-between align-items-center">
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-start">
                                 <div>
-                                    <h2 class="h4 mb-1 text-dark font-weight-bold">
+                                    <h2 class="h4 mb-0 text-dark font-weight-bold pt-0">
                                         <i class="icon-heart-o mr-2 text-danger"></i>My Favorites
                                     </h2>
                                     <small class="text-muted">Products you've saved for later</small>
@@ -92,7 +92,7 @@
                                     @else
                                         <div class="col-12">
                                             <div class="text-center py-4 bg-white rounded">
-                                                <i class="icon-heart-o fa-2x text-muted mb-3"></i>
+                                                <i class="icon-heart-o fa-2x text-muted mb-3 display-3"></i>
                                                 <h6 class="text-muted mb-2">No favorites yet</h6>
                                                 <small class="text-muted mb-3 d-block">Start adding products to your favorites to see them here!</small>
                                                 <a href="{{ route('store') }}" class="btn btn-primary btn-sm">
@@ -147,7 +147,7 @@
 
 .product-image {
     height: 200px;
-    object-fit: cover;
+    object-fit: contain;
     transition: transform 0.3s ease;
 }
 

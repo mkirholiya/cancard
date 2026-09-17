@@ -44,7 +44,7 @@ class AddToCartValidationTest extends FrontendFeatureTestCase
                 'expectedMessageFragment' => null,
             ],
             'qty_above_max' => [
-                'body' => ['qty' => 100000],
+                'body' => ['qty' => 100001],
                 'expectedMessageFragment' => null,
             ],
             'qty_not_integer' => [

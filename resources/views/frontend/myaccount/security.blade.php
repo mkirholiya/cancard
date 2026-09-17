@@ -11,16 +11,17 @@
                 <div class="col-md-9">
                     <div class="right-con address-profile-con">
                         <!-- Page Header -->
-                        <div class="page-header mb-3">
-                            <div class="d-flex justify-content-between align-items-center">
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-start">
                                 <div>
-                                    <h2 class="h4 mb-1 text-dark font-weight-bold">
+                                    <h2 class="h4 mb-1 text-dark font-weight-bold pt-0">
                                         <i class="icon-shield-alt mr-2 text-primary"></i>Security
                                     </h2>
                                     <small class="text-muted">Manage your account security settings</small>
                                 </div>
-                                <button type="button" class="btn btn-primary change-password-btn" data-toggle="modal" data-target="#myModal">
-                                    <i class="icon-key mr-1"></i> Change Password
+                                <button class="btn btn-primary btn-sm text-white header-service-tickets-btn" data-toggle="modal" data-target="#myModal">
+                                    <i class="icon-key mr-1"></i>
+                                    Change Password
                                 </button>
                             </div>
                         </div>
@@ -32,31 +33,21 @@
                                     <div class="row">
                                         <div class="col-md-6 mb-4">
                                             <div class="security-item p-3 bg-light rounded">
-                                                <div class="d-flex align-items-center">
-                                                    <i class="icon-lock fa-2x text-success mr-3"></i>
-                                                    <div>
-                                                        <h6 class="font-weight-bold mb-1">Password Protection</h6>
-                                                        <p class="text-muted mb-0 small">Your account is protected with a secure password</p>
-                                                    </div>
-                                                </div>
+                                                <h6 class="font-weight-bold mb-1"><i class="icon-lock fa-2x text-success mr-3"></i> Password Protection</h6>
+                                                <p class="text-muted mb-0 small">Your account is protected with a secure password</p>
                                             </div>
                                         </div>
                                         <div class="col-md-6 mb-4">
                                             <div class="security-item p-3 bg-light rounded">
-                                                <div class="d-flex align-items-center">
-                                                    <i class="icon-user-shield fa-2x text-info mr-3"></i>
-                                                    <div>
-                                                        <h6 class="font-weight-bold mb-1">Account Security</h6>
-                                                        <p class="text-muted mb-0 small">Last password change: {{ formatDate($customerdata->updated_at) }}</p>
-                                                    </div>
-                                                </div>
+                                                <h6 class="font-weight-bold mb-1"><i class="icon-user-shield fa-2x text-info mr-3"></i> Account Security</h6>
+                                                <p class="text-muted mb-0 small">Last password change: {{ formatDate($customerdata->updated_at) }}</p>
                                             </div>
                                         </div>
                                     </div>
 
                                     <div class="security-tips mt-4">
                                         <h6 class="font-weight-bold">
-                                            <i class="icon-info-circle mr-2 text-primary"></i>Security Tips
+                                            Security Tips
                                         </h6>
                                         <div class="row">
                                             <div class="col-md-12">

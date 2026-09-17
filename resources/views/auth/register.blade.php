@@ -684,29 +684,45 @@ $(function () {
             },
             dataType: 'json',
             success: function(response) {
-                if (response.success || response.status === 'success') {
-                    $succ.text(response.message || 'OTP sent successfully to your email.').show();
-                    let count = 60;
-                    otpTimerInterval = setInterval(function() {
-                        $btn.text(`Resend in ${count}s`);
-                        count--;
-                        if (count < 0) {
-                            clearInterval(otpTimerInterval);
-                            $btn.prop('disabled', false).text('Get OTP');
-                        }
-                    }, 1000);
-                } else {
-                    $err.text(response.message || 'Failed to send OTP.').show();
-                    $btn.prop('disabled', false).text('Get OTP');
-                }
+                successSpan.text(response.message || 'OTP sent successfully!').show();
+                
+                Swal.fire({
+                    icon: 'success',
+                    title: 'OTP Sent!',
+                    html: 'A 4-digit One Time Password (OTP) has been sent to <b>' + email + '</b>. Please check your inbox (including your spam/junk folder) and enter the code in the <b>Enter OTP</b> field.',
+                    confirmButtonColor: '#3085d6',
+                    confirmButtonText: 'OK'
+                });
+                
+                // 60 seconds cooldown
+                var cooldown = 60;
+                var interval = setInterval(function() {
+                    cooldown--;
+                    if (cooldown <= 0) {
+                        clearInterval(interval);
+                        isOtpCooldown = false;
+                        $btn.text('Verify OTP');
+                        checkEmailStatus();
+                    } else {
+                        $btn.text('Resend in ' + cooldown + 's');
+                    }
+                }, 1000);
             },
             error: function(xhr) {
                 let msg = 'Failed to send OTP. Please try again.';
                 if (xhr.responseJSON && xhr.responseJSON.message) {
                     msg = xhr.responseJSON.message;
                 }
-                $err.text(msg).show();
-                $btn.prop('disabled', false).text('Get OTP');
+                errorSpan.text(errorMsg).show();
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: errorMsg,
+                        confirmButtonColor: '#3085d6'
+                    });
+                }
+                checkEmailStatus();
             }
         });
     });

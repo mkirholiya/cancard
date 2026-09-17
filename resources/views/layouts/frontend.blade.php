@@ -690,8 +690,8 @@
         }
         .desktop-header .header-profile-menu .dropdown-item {
             color: #425f9d !important;
-            padding: 8px 16px;
-            font-size: 13px;
+            padding: 6px 16px;
+            font-size: 14px;
             font-weight: 500;
             transition: background-color 0.15s, color 0.15s;
             margin: 4px 0 !important;
@@ -1011,7 +1011,7 @@
                     <!-- Newsletter Subscription -->
                     <div class="col-md-6 mb-4 mb-md-0">
                         <div class="newsletter-box">
-                            <h3 class="newsletter-title mb-3">Join Our Newsletter</h3>
+                            <h3 class="newsletter-title mb-2">Join Our Newsletter</h3>
                             <form class="newsletter-form" route="{{ route('subscribe') }}" id="newsletter-form">
                                 @csrf
                                 <div class="input-group">
@@ -1068,7 +1068,7 @@
                     <!-- Need Help -->
                     <div class="col-md-6">
                         <div class="help-box">
-                            <h4 class="help-title mb-3">Need Help</h4>
+                            <h4 class="help-title mb-2">Need Help</h4>
                             <div class="">
                                 <div class="row">
                                     <div class="col-md-5">
@@ -1263,7 +1263,7 @@
                             <p class="d-block text-light mb-0">Canada (HQ)</p>
                             <span class="text-gray-300 contact-addresses">90 Nolan Court, Unit 14,<br>Markham, ON L3R4L9</span>
                         </div>
-                        <div class="col-6 col-md-12">
+                        <div class="col-6 col-md-12 mt-3">
                             <p class="d-block text-light mb-0">USA Office</p>
                             <span class="text-gray-300 contact-addresses">1350 Avenue of the Americas, <br>FL 2, New York, NY 10019</span>
                         </div>
@@ -1615,8 +1615,8 @@
             if (!Number.isFinite(q) || q < 1) {
                 q = 1;
             }
-            if (q > 999) {
-                q = 999;
+            if (q > 100000) {
+                q = 100000;
             }
             if ($qty.length) {
                 $qty.val(q);
@@ -1648,8 +1648,8 @@
             if (!Number.isFinite(safeQty) || safeQty < 1) {
                 safeQty = 1;
             }
-            if (safeQty > 999) {
-                safeQty = 999;
+            if (safeQty > 100000) {
+                safeQty = 100000;
             }
             var cartData = {
                     id,

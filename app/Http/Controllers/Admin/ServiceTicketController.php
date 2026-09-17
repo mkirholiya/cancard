@@ -8,6 +8,7 @@ use App\Models\ServiceTicket;
 use App\Models\ServiceTicketResponse;
 use App\Mail\ServiceTicketRepliedMail;
 use App\Mail\ServiceTicketAssignedMail;
+use App\Http\Requests\ServicePortal\TicketReplyRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
@@ -22,44 +23,124 @@ class ServiceTicketController extends Controller
         $admin = Auth::guard('admin')->user();
         $isSuperAdmin = $admin ? $admin->hasRole('superadmin') : false;
 
-        $query = ServiceTicket::with('assignedAdmin');
+        if ($request->ajax()) {
+            $query = ServiceTicket::with('assignedAdmin');
 
-        // Sub-admins see only tickets assigned to them
-        if (!$isSuperAdmin) {
-            $query->where('assigned_to', $admin->id);
-        } else {
-            // Super Admin optional filter by assigned sub-admin
-            if ($request->has('assigned_to') && $request->assigned_to !== '') {
-                if ($request->assigned_to === 'unassigned') {
-                    $query->whereNull('assigned_to');
-                } else {
-                    $query->where('assigned_to', $request->assigned_to);
+            if (!$isSuperAdmin) {
+                $query->where('assigned_to', $admin->id);
+            } else {
+                if ($request->filled('assigned_to')) {
+                    if ($request->assigned_to === 'unassigned') {
+                        $query->whereNull('assigned_to');
+                    } else {
+                        $query->where('assigned_to', $request->assigned_to);
+                    }
                 }
             }
-        }
 
-        // Filter by status if provided
-        if ($request->has('status') && $request->status !== '') {
-            $query->where('status', $request->status);
-        }
+            if ($request->filled('status')) {
+                $query->where('status', $request->status);
+            }
 
-        // Search term filter
-        if ($request->has('search') && $request->search !== '') {
-            $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('ticket_number', 'LIKE', "%{$search}%")
-                  ->orWhere('contact_name', 'LIKE', "%{$search}%")
-                  ->orWhere('email', 'LIKE', "%{$search}%")
-                  ->orWhere('subject', 'LIKE', "%{$search}%");
+            if ($request->has('search') && !empty($request->search['value'])) {
+                $search = $request->search['value'];
+                $query->where(function($q) use ($search) {
+                    $q->where('ticket_number', 'LIKE', "%{$search}%")
+                      ->orWhere('contact_name', 'LIKE', "%{$search}%")
+                      ->orWhere('email', 'LIKE', "%{$search}%")
+                      ->orWhere('company_name', 'LIKE', "%{$search}%")
+                      ->orWhere('product_name', 'LIKE', "%{$search}%")
+                      ->orWhere('serial_number', 'LIKE', "%{$search}%")
+                      ->orWhere('subject', 'LIKE', "%{$search}%");
+                });
+            }
+
+            $recordsTotal = ServiceTicket::when(!$isSuperAdmin, function($q) use ($admin) {
+                $q->where('assigned_to', $admin->id);
+            })->count();
+
+            $recordsFiltered = (clone $query)->count();
+
+            $columns = [
+                0 => 'ticket_number',
+                1 => 'contact_name',
+                2 => 'email',
+                3 => 'company_name',
+                4 => 'product_name',
+                5 => 'serial_number',
+                6 => 'subject',
+                7 => 'created_at',
+                8 => 'status',
+                9 => 'assigned_to',
+            ];
+
+            if ($request->has('order') && isset($columns[$request->order[0]['column']])) {
+                $orderColumn = $columns[$request->order[0]['column']];
+                $orderDir = $request->order[0]['dir'] ?? 'desc';
+                $query->orderBy($orderColumn, $orderDir);
+            } else {
+                $query->orderBy('created_at', 'desc');
+            }
+
+            $start = $request->input('start', 0);
+            $length = $request->input('length', 10);
+
+            $tickets = $query->skip($start)->take($length)->get();
+
+            $data = $tickets->map(function ($ticket) {
+                $badgeClass = 'bg-secondary';
+                if ($ticket->status === 'Open') $badgeClass = 'bg-primary';
+                elseif ($ticket->status === 'In Progress') $badgeClass = 'bg-warning text-dark';
+                elseif ($ticket->status === 'Pending') $badgeClass = 'bg-danger';
+                elseif ($ticket->status === 'Resolved') $badgeClass = 'bg-success';
+                elseif ($ticket->status === 'Closed') $badgeClass = 'bg-secondary';
+
+                $assignedHtml = $ticket->assignedAdmin
+                    ? '<span class="badge bg-info text-dark font-size-11"><i class="icon-mdi-account-check me-1"></i> '.e($ticket->assignedAdmin->name).'</span>'
+                    : '<span class="badge bg-light text-muted font-size-11 border">Unassigned</span>';
+
+                return [
+                    'ticket_number' => '<a href="'.route('admin.service-tickets.show', $ticket->id).'" class="fw-bold text-primary text-nowrap">'.e($ticket->ticket_number).'</a>',
+                    'contact_name'  => e($ticket->contact_name),
+                    'email'         => '<a href="mailto:'.e($ticket->email).'" class="text-body">'.e($ticket->email).'</a>',
+                    'company_name'  => e($ticket->company_name ?: '-'),
+                    'product_name'  => '<div class="text-truncate" style="max-width: 180px;" title="'.e($ticket->product_name).'">'.e(\Illuminate\Support\Str::limit($ticket->product_name, 30)).'</div>',
+                    'serial_number' => '<span class="font-monospace text-muted text-nowrap">'.e($ticket->serial_number).'</span>',
+                    'subject'       => '<div class="text-truncate" style="max-width: 200px;" title="'.e($ticket->subject).'">'.e(\Illuminate\Support\Str::limit($ticket->subject, 35)).'</div>',
+                    'created_at'    => '<span class="text-nowrap">'.$ticket->created_at->format('Y-m-d H:i').'</span>',
+                    'status'        => '<span class="badge '.$badgeClass.' font-size-11 text-nowrap">'.e($ticket->status).'</span>',
+                    'assigned_to'   => $assignedHtml,
+                    'actions'       => '<a href="'.route('admin.service-tickets.show', $ticket->id).'" class="btn btn-primary btn-sm px-3 text-nowrap waves-effect waves-light"><i class="icon-mdi-eye me-1"></i>View</a>',
+                ];
             });
+
+            return response()->json([
+                'draw'            => intval($request->input('draw')),
+                'recordsTotal'    => $recordsTotal,
+                'recordsFiltered' => $recordsFiltered,
+                'data'            => $data,
+            ]);
         }
 
-        $tickets = $query->orderBy('created_at', 'desc')->paginate(20)->withQueryString();
+        // Calculate status counts for metrics / filters
+        $baseQuery = ServiceTicket::query();
+        if (!$isSuperAdmin) {
+            $baseQuery->where('assigned_to', $admin->id);
+        }
+
+        $counts = [
+            'total'      => (clone $baseQuery)->count(),
+            'open'       => (clone $baseQuery)->where('status', 'Open')->count(),
+            'inprogress' => (clone $baseQuery)->where('status', 'In Progress')->count(),
+            'pending'    => (clone $baseQuery)->where('status', 'Pending')->count(),
+            'resolved'   => (clone $baseQuery)->where('status', 'Resolved')->count(),
+            'closed'     => (clone $baseQuery)->where('status', 'Closed')->count(),
+        ];
 
         // Get sub-admins/admins for assignment dropdown if super admin
         $subAdmins = $isSuperAdmin ? Admin::where('status', 'Active')->orderBy('name', 'asc')->get() : collect();
 
-        return view('admin.service_tickets.index', compact('tickets', 'isSuperAdmin', 'subAdmins'));
+        return view('admin.service_tickets.index', compact('isSuperAdmin', 'subAdmins', 'counts'));
     }
 
     /**
@@ -145,7 +226,7 @@ class ServiceTicketController extends Controller
     /**
      * Post a reply to the support ticket.
      */
-    public function reply(Request $request, $id)
+    public function reply(TicketReplyRequest $request, $id)
     {
         $admin = Auth::guard('admin')->user();
         $ticket = ServiceTicket::findOrFail($id);
@@ -154,12 +235,6 @@ class ServiceTicketController extends Controller
         if (!$isSuperAdmin && $ticket->assigned_to !== $admin->id) {
             abort(403, 'Unauthorized access. This service ticket is not assigned to you.');
         }
-
-        $request->validate([
-            'message' => 'required|string',
-            'file_attachment' => 'nullable|array',
-            'file_attachment.*' => 'nullable|file|max:30720',
-        ]);
 
         $filePaths = [];
         if ($request->has('file_attachment') || $request->hasFile('file_attachment')) {
@@ -184,8 +259,8 @@ class ServiceTicketController extends Controller
             'file_path' => !empty($filePaths) ? $filePaths : null,
         ]);
 
-        // Automatically change status to Pending Customer when admin replies
-        $ticket->update(['status' => 'Pending Customer']);
+        // Automatically change status to Pending when admin replies
+        $ticket->update(['status' => 'Pending']);
 
         // Notify Customer of Admin's Reply
         try {
@@ -220,7 +295,7 @@ class ServiceTicketController extends Controller
         }
 
         $request->validate([
-            'status' => 'required|string|in:Open,In Progress,Pending Customer,Resolved,Closed',
+            'status' => 'required|string|in:Open,In Progress,Pending,Resolved,Closed',
         ]);
 
         $oldStatus = $ticket->status;
