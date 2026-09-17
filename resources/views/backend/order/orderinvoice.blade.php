@@ -1,9 +1,14 @@
+@php
+    $isPO = ($order['payment_type'] ?? '') === 'Purchase Order' || !empty($order['purchaseno']) || !empty($order['purchasedoc']);
+    $isStripePaid = (!empty($order['stripe_status']) && strtolower($order['stripe_status']) === 'succeeded') || !empty($order['payment_id']);
+    $isPendingPO = $isPO && !$isStripePaid;
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Invoice {{ $order['invoice_no'] ?? $order['orderno'] }} – Cancard</title>
+<title>{{ !$isPO ? ('Invoice ' . ($order['invoice_no'] ?? $order['orderno'])) : ('Order ' . $order['orderno']) }} – Cancard</title>
 
 <style>
 /* ── Reset & Base ─────────────────────────────────── */
@@ -413,7 +418,11 @@ body {
     {{-- ── Action Bar ────────────────────────────────── --}}
     <div class="action-bar">
         <span>
-            Invoice&nbsp;<strong style="color:#fff;">{{ $order['invoice_no'] ?? $order['orderno'] }}</strong>
+            @if(!$isPO)
+                Invoice&nbsp;<strong style="color:#fff;">{{ $order['invoice_no'] ?? $order['orderno'] }}</strong>
+            @else
+                Order&nbsp;<strong style="color:#fff;">{{ $order['orderno'] }}</strong>
+            @endif
         </span>
         <div style="display:flex;gap:8px;">
             <a href="{{ url()->previous() }}" class="btn btn-back">
@@ -450,8 +459,10 @@ body {
             <div class="inv-title-block">
                 <div class="inv-title">Invoice</div>
                 <div class="inv-meta-grid">
+                    @if(!$isPO)
                     <span class="meta-label">Invoice No</span>
                     <span class="meta-value">{{ $order['invoice_no'] ?? $order['orderno'] }}</span>
+                    @endif
 
                     <span class="meta-label">Order No</span>
                     <span class="meta-value">{{ $order['orderno'] }}</span>
@@ -462,7 +473,17 @@ body {
                     <span class="meta-label">Currency</span>
                     <span class="meta-value">USD</span>
                 </div>
-                <span class="inv-badge">Remittance Copy</span>
+                @if($isPendingPO)
+                <div style="margin-top: 8px;">
+                    <span style="display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; background: #fef3c7; color: #b45309; border: 1px solid #fde68a; border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;">
+                        <span style="width: 6px; height: 6px; background: #d97706; border-radius: 50%; display: inline-block;"></span>
+                        Payment Pending
+                    </span>
+                </div>
+                @endif
+                <div style="margin-top: 10px; font-size: 11px; color: #6b7280; font-style: italic; max-width: 260px; line-height: 1.4; text-align: right;">
+                    This is a provisional copy. The final invoice will be mailed separately.
+                </div>
             </div>
 
         </div>
@@ -519,7 +540,12 @@ body {
             @if(!empty($order['payment_type']))
             <div>
                 <span class="cust-label">Payment</span>
-                <span class="cust-value">{{ $order['payment_type'] }}</span>
+                <span class="cust-value">
+                    {{ $order['payment_type'] }}
+                    @if($isPendingPO)
+                        <span style="color: #b45309; font-weight: 700; margin-left: 4px;">(Payment Pending)</span>
+                    @endif
+                </span>
             </div>
             @endif
         </div>
@@ -567,7 +593,7 @@ body {
                 </tr>
             </thead>
             <tbody>
-                @foreach($order['order_items'] as $item)
+                @foreach($order['order_items'] ?? [] as $item)
                 <tr>
                     <td style="font-size:12px; color:#6b7280;">{{ $item['id'] }}</td>
                     <td>
@@ -621,14 +647,17 @@ body {
                         <td>${{ number_format($order['subtotal'], 2) }}</td>
                     </tr>
                     @if(!empty($order['discountamount']) && $order['discountamount'] > 0)
+                    @php
+                        $subtotalAfterDiscount = max(0, (float)$order['subtotal'] - (float)$order['discountamount']);
+                    @endphp
                     <tr class="discount-row">
                         <td>
-                            Discount
+                            Discounted Amount <span style="color: var(--green); font-weight: 600;">(-${{ number_format($order['discountamount'], 2) }})</span>
                             @if(!empty($order['couponcode']))
                                 <span style="font-size:11px; color:#6b7280;">({{ $order['couponcode'] }})</span>
                             @endif
                         </td>
-                        <td>-${{ number_format($order['discountamount'], 2) }}</td>
+                        <td style="color: var(--ink); font-weight: 600;">${{ number_format($subtotalAfterDiscount, 2) }}</td>
                     </tr>
                     @endif
                     @if(!empty($order['shipping']) && $order['shipping'] > 0)
@@ -647,27 +676,32 @@ body {
                         <td>Total Due (USD)</td>
                         <td>${{ number_format($order['totalamount'], 2) }}</td>
                     </tr>
+                    @if($isPendingPO)
+                    <tr style="background: #fffbeb; border-top: 2px solid #f59e0b;">
+                        <td style="color: #92400e; font-weight: 700; font-size: 12.5px;">Payment Status</td>
+                        <td style="color: #b45309; font-weight: 700; font-size: 13px; text-align: right; text-transform: uppercase;">Payment Pending</td>
+                    </tr>
+                    @endif
                 </table>
             </div>
 
         </div>
 
-        {{-- ── Signature Row ── --}}
-        <div class="inv-sign-row">
-            <div class="inv-sign-box">
-                <div class="sign-line"></div>
-                <div class="sign-label">Authorized Signature</div>
+        @if($isPendingPO)
+        <div style="margin-top: 24px; padding: 12px 18px; background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #f59e0b; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <svg width="16" height="16" fill="#d97706" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+                </svg>
+                <span style="font-weight: 700; font-size: 13px; color: #92400e; text-transform: uppercase; letter-spacing: .4px;">Payment Pending</span>
             </div>
-            <div class="inv-sign-box">
-                <div class="sign-line"></div>
-                <div class="sign-label">Customer Signature</div>
-            </div>
-            <div class="inv-sign-box">
-                <div class="sign-line"></div>
-                <div class="sign-label">Date Received</div>
+            <div style="font-size: 12px; color: #b45309;">
+                Purchase Order payment has not been received.
             </div>
         </div>
+        @endif
 
+        {{-- ── End of Invoice ── --}}
     </div>{{-- /.invoice-body --}}
 </div>{{-- /.page-wrap --}}
 </body>

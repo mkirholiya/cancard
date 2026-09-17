@@ -627,6 +627,12 @@
             dataType:'json',
             success:function(data){
             miniCart();
+            try {
+                localStorage.setItem('cancard_cart_updated_at', Date.now().toString());
+            } catch (e) {}
+            if (window.location.pathname.replace(/\/+$/, '') === '/cart' || /\/cart\/?$/.test(window.location.pathname)) {
+                location.reload();
+            }
 
              // Start Message
                 const Toast = Swal.mixin({

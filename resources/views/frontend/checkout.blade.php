@@ -784,6 +784,20 @@
         }
     });
 
+    // Auto-reload checkout page if cart is updated from mini-cart or other tabs
+    window.addEventListener('storage', function (e) {
+        if (e.key === 'cancard_cart_updated_at') {
+            location.reload();
+        }
+    });
+
+    // Handle browser back/forward cache (bfcache)
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted || (window.performance && window.performance.getEntriesByType && window.performance.getEntriesByType('navigation')[0] && window.performance.getEntriesByType('navigation')[0].type === 'back_forward')) {
+            window.location.reload();
+        }
+    });
+
 })(jQuery);
 </script>
 @endsection

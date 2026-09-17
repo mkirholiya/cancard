@@ -11,7 +11,7 @@
                                 <h1 class="mb-0" style="font-size: 26px;">Sign in</h1>
                                 @if (Route::has('register'))
                                     <p class="text-muted small mb-3">
-                                        Don't have an account? <a href="{{ route('register') }}" class="font-weight-semibold">please register</a>.
+                                        Don't have an account? <a href="{{ route('register') }}" class="font-weight-semibold">Please register</a>.
                                     </p>
                                 @endif
                             </div>

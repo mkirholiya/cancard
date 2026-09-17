@@ -267,6 +267,15 @@ class UserController extends Controller
             return redirect()->route('orders')->with('error', 'Invoice not found or access denied');
         }
 
+        // PO orders: Invoice should ONLY be visible after payment
+        $isPO = ($order->payment_type === 'Purchase Order') || !empty($order->purchaseno) || !empty($order->purchasedoc);
+        $isPaid = (!empty($order->stripe_status) && strtolower($order->stripe_status) === 'succeeded')
+            || !empty($order->payment_id);
+
+        if ($isPO && !$isPaid) {
+            return redirect()->route('orderdetail', $order->id)->with('error', 'The invoice will be available once payment has been completed.');
+        }
+
         $orderData = $order->toArray();
         $orderData['name'] = $order->user ? $order->user->name : ($order->bfirstname . ' ' . $order->blastname);
 

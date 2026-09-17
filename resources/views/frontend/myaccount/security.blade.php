@@ -31,21 +31,21 @@
                                 <!-- Security Info Section -->
                                 <div class="security-info">
                                     <div class="row">
-                                        <div class="col-md-6 mb-4">
+                                        <div class="col-md-6 mb-0">
                                             <div class="security-item p-3 bg-light rounded">
-                                                <h6 class="font-weight-bold mb-1"><i class="icon-lock fa-2x text-success mr-3"></i> Password Protection</h6>
+                                                <h6 class="font-weight-bold mb-1"><i class="icon-lock fa-2x text-success mr-2"></i> Password Protection</h6>
                                                 <p class="text-muted mb-0 small">Your account is protected with a secure password</p>
                                             </div>
                                         </div>
-                                        <div class="col-md-6 mb-4">
+                                        <div class="col-md-6 mb-0">
                                             <div class="security-item p-3 bg-light rounded">
-                                                <h6 class="font-weight-bold mb-1"><i class="icon-user-shield fa-2x text-info mr-3"></i> Account Security</h6>
+                                                <h6 class="font-weight-bold mb-1"><i class="icon-user-shield fa-2x text-info mr-2"></i> Account Security</h6>
                                                 <p class="text-muted mb-0 small">Last password change: {{ formatDate($customerdata->updated_at) }}</p>
                                             </div>
                                         </div>
                                     </div>
 
-                                    <div class="security-tips mt-4">
+                                    <div class="security-item p-3 bg-light rounded pt-2">
                                         <h6 class="font-weight-bold">
                                             Security Tips
                                         </h6>

@@ -1,4 +1,9 @@
 @auth
+@php
+    $isPO = ($order['payment_type'] ?? '') === 'Purchase Order' || !empty($order['purchaseno']) || !empty($order['purchasedoc']);
+    $isStripePaid = (!empty($order['stripe_status']) && strtolower($order['stripe_status']) === 'succeeded') || !empty($order['payment_id']);
+    $isPendingPO = $isPO && !$isStripePaid;
+@endphp
 
 <!DOCTYPE html>
 <html>
@@ -56,16 +61,23 @@
             </div>
             <div class="col-3">
                 <h1 class="text-center mt-2">Invoice</h1>
-                <div class="row bg-light mt-2">
-                    <div class="col-6">Number</div>
+                <div class="row bg-light mt-2 font-weight-bold">
+                    <div class="col-6">{{ !$isPO ? 'Number' : '' }}</div>
                     <div class="col-6">Date</div>
                 </div>
 
                 <div class="row mt-2">
-                    <div class="col-6">{{$order['invoice_no']}}</div>
+                    <div class="col-6">{{ !$isPO ? $order['invoice_no'] : '' }}</div>
                     <div class="col-6">{{date('d-m-Y',strtotime($order['order_date']))}}</div>
                 </div>
-                <h5 class="text-center mt-2">REMITTANCE COPY</h5>
+                @if($isPendingPO)
+                <div class="text-center mt-2">
+                    <span class="badge badge-warning text-dark px-2 py-1" style="font-size: 11px;">Payment Pending</span>
+                </div>
+                @endif
+                <p class="text-center mt-2 text-muted font-italic font-weight-bold" style="font-size: 11.5px; line-height: 1.3;">
+                    This is a provisional copy. The final invoice will be mailed separately.
+                </p>
             </div>
         </div>
 
@@ -147,7 +159,7 @@
                         <th>EXT PRICE</th>
                     </tr>
 
-                    @foreach($order['order_items'] as $item)
+                    @foreach($order['order_items'] ?? [] as $item)
                         <tr>
                             <td>{{$item['id']}}</td>
                             <td colspan="4">{{strip_tags($item['productname'])}}
@@ -202,6 +214,12 @@
                     </tbody>
                 </table>
             </div>
+
+            @if($isPendingPO)
+            <div class="alert alert-warning text-center mt-3 font-weight-bold" style="border-left: 4px solid #f59e0b; background: #fffbeb; color: #92400e;">
+                <i class="icon-clock mr-1"></i> Payment Status: Payment Pending
+            </div>
+            @endif
         </div>
 
     </div>

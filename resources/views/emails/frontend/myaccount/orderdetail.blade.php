@@ -133,9 +133,15 @@
                         </div>
                         @endif
 
+                        @php
+                            $isPOEmail = ($order->payment_type === 'Purchase Order') || !empty($order->purchaseno) || !empty($order->purchasedoc);
+                            $isPaidEmail = (!empty($order->stripe_status) && strtolower($order->stripe_status) === 'succeeded') || !empty($order->payment_id);
+                        @endphp
+                        @if(!$isPOEmail || $isPaidEmail)
                         <div class="order-content col-md-2 col-sm-12">
                             <a href="{{route('invoice',$order->id)}}" style="display: table-cell;vertical-align: middle;" class="btn btn-outline-info">View/Print Invoice</a>
                         </div>
+                        @endif
 
 
 

@@ -78,7 +78,7 @@
             <p class="card-title mb-0 font-weight-bold text-truncate text-dark" style="font-size: 0.95rem; line-height: 1.25;" title="{{ $userName }}">
                 {{ $userName }}
             </p>
-            <span class="badge badge-light border text-muted mt-1 px-2 py-0" style="font-size: 0.68rem; font-weight: 600; letter-spacing: 0.3px;">
+            <span class="badge badge-light border text-muted mt-1 px-2 py-1" style="font-size: 0.68rem; font-weight: 600; letter-spacing: 0.3px;">
                 {{ (Auth::user()->account_type == 2) ? 'Corporate Account' : 'Individual Account' }}
             </span>
         </div>
@@ -180,7 +180,7 @@
                     <p class="card-title mb-0 font-weight-bold text-truncate text-dark" style="font-size: 0.92rem; line-height: 1.25;" title="{{ $userName }}">
                         {{ $userName }}
                     </p>
-                    <span class="badge badge-light border text-muted mt-1 px-2 py-0" style="font-size: 0.68rem; font-weight: 600; letter-spacing: 0.3px;">
+                    <span class="badge badge-light border text-muted mt-1 px-2 py-1" style="font-size: 0.68rem; font-weight: 600; letter-spacing: 0.3px;">
                         {{ (Auth::user()->account_type == 2) ? 'Corporate' : 'Individual' }}
                     </span>
                 </div>

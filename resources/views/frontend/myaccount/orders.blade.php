@@ -15,7 +15,7 @@
                             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                                 <div>
                                     <h2 class="h4 mb-1 text-dark font-weight-bold pt-0">
-                                        <i class="icon-sticky-note mr-2 text-primary"></i>My Orders
+                                        <i class="icon-box-open mr-2 text-primary"></i>My Orders
                                     </h2>
                                     <small class="text-muted">View and track your order history</small>
                                 </div>

@@ -832,10 +832,10 @@
                                 </span>
                             </button>
                             <div class="dropdown-menu dropdown-menu-right header-profile-menu" aria-labelledby="dropdownMenuButton">
+                                <a class="dropdown-item" href="{{route('orders')}}"> <i class="icon-box-open mr-2 fa-fw"></i> Orders</a>
                                 <a class="dropdown-item" href="{{route('profile')}}"> <i class="icon-user mr-2 fa-fw"></i> My Profile</a>
                                 <a class="dropdown-item" href="{{route('addresses')}}"> <i class="icon-map-marker-alt mr-2 fa-fw"></i> Addresses</a>
                                 <a class="dropdown-item" href="{{route('favorites')}}"> <i class="icon-heart-o mr-2 fa-fw"></i> Favorites</a>
-                                <a class="dropdown-item" href="{{route('orders')}}"> <i class="icon-sticky-note mr-2 fa-fw"></i> Orders</a>
                                 <a class="dropdown-item" href="{{route('myquotes')}}"> <i class="icon-quote-right mr-2 fa-fw"></i> Quotes</a>
                                 <a class="dropdown-item" href="{{route('paymentsetting')}}"> <i class="fas fa-fw icon-money-bill-1 mr-2 fa-fw"></i> Payment Settings</a>
                                 <a class="dropdown-item" href="{{route('security')}}"> <i class="icon-shield-alt mr-2 fa-fw"></i> Security</a>
@@ -1676,7 +1676,11 @@
                         toastr.error( data.message );
                     }
                     if (data.redirect) {
-                        window.location.href = data.redirect;
+                        if (/^\/(cart|checkout)(\/|$)/.test(window.location.pathname)) {
+                            location.reload();
+                        } else {
+                            window.location.href = data.redirect;
+                        }
                     }
                 },
                 error:function(xhr){
@@ -1688,11 +1692,14 @@
             })
         }
 
-        $(document).on('click', '.remove-cartitem', function(e) {
+        $(document).on('click', '.remove-cartitem, .remove-cart-item', function(e) {
             e.preventDefault();
-            var rowId = $(this).data('row-id');
+            var rowId = $(this).data('row-id') || $(this).data('id');
+            if (!rowId) {
+                return;
+            }
             var cartItem = $(this).closest('[data-cartproduct]');
-            var productId = cartItem.data('cartproduct');
+            var productId = cartItem.length ? cartItem.data('cartproduct') : null;
 
             $.ajax({
                 type: "GET",
@@ -1704,14 +1711,23 @@
                         toastr.success( data.success );
                         refreshcart(data);
 
-                        // Remove corresponding data-storeproduct element from store page
-                        $('[data-storeproduct="' + productId + '"]').remove();
+                        if (productId) {
+                            // Remove corresponding data-storeproduct element from store page
+                            $('[data-storeproduct="' + productId + '"]').remove();
 
-                        // Hide corresponding data-productdetailid element from product detail page
-                        $('[data-productdetailid="' + productId + '"]').hide();
+                            // Hide corresponding data-productdetailid element from product detail page
+                            $('[data-productdetailid="' + productId + '"]').hide();
+                        }
+
+                        if (/^\/(cart|checkout)(\/|$)/.test(window.location.pathname)) {
+                            location.reload();
+                        }
                     }else{
-                        toastr.error( data.error );
+                        toastr.error( data.error || 'Could not remove item' );
                     }
+                },
+                error: function(xhr) {
+                    toastr.error('Error occurred while removing item');
                 }
             })
         });
@@ -1749,7 +1765,7 @@
                                 }
                             }
                         });
-                        if (/\/cart\/?$/.test(window.location.pathname)) {
+                        if (/^\/(cart|checkout)(\/|$)/.test(window.location.pathname)) {
                             location.reload();
                         }
                     } else {
@@ -1768,6 +1784,9 @@
         function refreshcart(data) {
             $(".cart-count").html(data.cartCount);
             $('.cart-contents').load("{{ route('cart.contents') }}");
+            try {
+                localStorage.setItem('cancard_cart_updated_at', Date.now().toString());
+            } catch (e) {}
         }
 
         function myquotecount(){

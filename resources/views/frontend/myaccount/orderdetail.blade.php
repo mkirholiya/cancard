@@ -19,7 +19,9 @@ $sc = $statusConfig[strtolower($order->status)] ?? ['color' => 'secondary', 'ico
 $hasInvoice      = $order->invoice_type == 1 && !empty($order->invoice_uploaded_file);
 $hasSystemInvoice = $order->invoice_type == 2;
 $hasTracking     = !empty($order->trackingurl);
-$isPO            = $order->payment_type === 'Purchase Order';
+$isPO            = ($order->payment_type === 'Purchase Order') || !empty($order->purchaseno) || !empty($order->purchasedoc);
+$isPaid          = (!empty($order->stripe_status) && strtolower($order->stripe_status) === 'succeeded') || !empty($order->payment_id);
+$isPendingPO     = $isPO && !$isPaid;
 $isOnlinePaid    = $order->payment_type === 'Online Paid';
 $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exists('/uploads/orders/' . $order->purchasedoc);
 @endphp
@@ -66,7 +68,7 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                                             class="od-action-btn btn btn-outline-secondary btn-sm copy-stripe-link-btn"
                                             data-order-id="{{ $order->id }}"
                                             data-payment-link="{{ $order->stripe_payment_link ?? '' }}">
-                                        <i class="icon-copy mr-1"></i> Copy Link
+                                        <i class="icon-copy mr-1"></i> Copy Payment Link
                                     </button>
                                 @endif
                                 @if($hasTracking)
@@ -75,13 +77,22 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                                         <i class="icon-truck"></i> Track Package
                                     </a>
                                 @endif
-                                @if($hasInvoice)
+                                @if($isPendingPO)
+                                    <button type="button"
+                                            class="od-action-btn btn btn-outline-secondary btn-sm"
+                                            disabled
+                                            title="Invoice will be available once payment is completed"
+                                            style="cursor: not-allowed; opacity: 0.75;">
+                                        <i class="icon-file-invoice"></i> Invoice
+                                        <span class="badge badge-warning text-dark ml-1" style="font-size: 10px; font-weight: 700; vertical-align: middle;">Payment Pending</span>
+                                    </button>
+                                @elseif($hasInvoice)
                                     <a href="{{ Storage::disk()->url('uploads/invoice_file/' . $order->invoice_uploaded_file) }}"
                                        target="_blank"
                                        class="od-action-btn btn btn-outline-success btn-sm">
                                         <i class="icon-file-invoice"></i> Invoice
                                     </a>
-                                @elseif($hasSystemInvoice)
+                                @elseif($hasSystemInvoice || $isPaid)
                                     <a href="{{ route('invoice', $order->id) }}"
                                        class="od-action-btn btn btn-outline-success btn-sm">
                                         <i class="icon-file-invoice"></i> Invoice
@@ -131,7 +142,7 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                                         class="btn btn-outline-dark btn-sm px-3 copy-stripe-link-btn"
                                         data-order-id="{{ $order->id }}"
                                         data-payment-link="{{ $order->stripe_payment_link ?? '' }}">
-                                    <i class="icon-copy mr-1"></i> Copy Link
+                                    <i class="icon-copy mr-1"></i> Copy Payment Link
                                 </button>
                             </div>
                         </div>
@@ -377,7 +388,7 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
 
                                     @if($hasPODoc)
                                     <div class="od-info-row">
-                                        <span class="od-info-label">Document</span>
+                                        <span class="od-info-label">PO Document</span>
                                         <a href="{{ Storage::disk()->url('uploads/orders/' . $order->purchasedoc) }}"
                                            target="_blank"
                                            class="btn btn-outline-primary btn-sm od-action-btn"

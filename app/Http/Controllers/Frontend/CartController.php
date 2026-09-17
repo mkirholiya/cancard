@@ -795,7 +795,10 @@ class CartController extends Controller
     /// remove mini cart
     public function removeMiniCart($rowId)
     {
-        Cart::remove($rowId);
+        $cart = Cart::find($rowId);
+        if ($cart) {
+            $cart->delete();
+        }
         return response()->json(['success' => 'Product Remove from Cart']);
 
     } // end mehtod

@@ -15,7 +15,7 @@
                             <div class="d-flex justify-content-between align-items-start">
                                 <div>
                                     <h2 class="h4 mb-0 text-dark font-weight-bold pt-0">
-                                        <i class="icon-heart-o mr-2 text-danger"></i>My Favorites
+                                        <i class="icon-heart-o mr-2 text-primary"></i>My Favorites
                                     </h2>
                                     <small class="text-muted">Products you've saved for later</small>
                                 </div>

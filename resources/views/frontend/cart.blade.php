@@ -1606,6 +1606,9 @@ $(document).ready(function() {
             cancelButtonText: 'Cancel'
         }).then(function(result) {
             if (result.isConfirmed) {
+                try {
+                    localStorage.setItem('cancard_cart_updated_at', Date.now().toString());
+                } catch (e) {}
                 window.location.href = '{{ route("clearcart") }}';
             }
         });
@@ -2017,7 +2020,22 @@ $(document).ready(function() {
                 toastr.error(msg);
             });
     });
+
+    // Auto-reload cart page if cart is updated from mini-cart or other tabs
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'cancard_cart_updated_at') {
+            location.reload();
+        }
+    });
+
+    // Handle browser back/forward cache (bfcache)
+    window.addEventListener('pageshow', function(event) {
+        if (event.persisted || (window.performance && window.performance.getEntriesByType && window.performance.getEntriesByType('navigation')[0] && window.performance.getEntriesByType('navigation')[0].type === 'back_forward')) {
+            window.location.reload();
+        }
+    });
 });
 </script>
 @endpush
+
 

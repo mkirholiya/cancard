@@ -687,9 +687,9 @@ class OrderController extends Controller
 
     public function orderInvoice($id)
     {
-        $order = Order::select('orders.*', 'users.name')
-            ->join('users', 'users.id', '=', 'orders.user_id')
-            ->with('order_items')->where('orders.id', $id)->first()->toArray();
+        $orderModel = Order::with(['order_items', 'user'])->findOrFail($id);
+        $order = $orderModel->toArray();
+        $order['name'] = $orderModel->user ? $orderModel->user->name : trim(($orderModel->bfirstname ?? '') . ' ' . ($orderModel->blastname ?? ''));
         return view('backend.order.orderinvoice', compact('order'));
     }
 
