@@ -21,6 +21,8 @@ use Validator;
 use App\Models\OrderPayment;
 use App\Models\OrderStatus;
 use App\Services\ProductAccessoryService;
+use App\Services\PaymentService;
+use App\Mail\OrderPaymentLinkMail;
 use Mail;
 
 class OrderController extends Controller
@@ -33,6 +35,8 @@ class OrderController extends Controller
             'orderupdate',
             'adminOrderInvoiceTypeUpdate',
             'updatetrackingdetails',
+            'sendPaymentLink',
+            'getStripePaymentLink',
         ]);
 
         $this->middleware('permission:admin.quotes.index')->only(['myquotes']);
@@ -376,17 +380,34 @@ class OrderController extends Controller
     public function orderdetail($id, Request $request)
     {
         $order = DB::table('orders')->Where('id', '=', $id)->first();
-        $orderitems = array();
-        $orderpaymentdetail = array();
+        $orderpaymentdetail = null;
 
         if ($order) {
             $orderitems = OrderItem::with(['product'])
                 ->where('order_id', $id)
                 ->get();
-        }
 
-        if ($order->payment_id != NULL) {
-            $orderpaymentdetail = OrderPayment::find($order->payment_id);
+            if (!empty($order->payment_id)) {
+                $orderpaymentdetail = OrderPayment::find($order->payment_id);
+            }
+            if (empty($orderpaymentdetail) && !empty($order->payment_intent_id)) {
+                $orderpaymentdetail = OrderPayment::where('payment_intent_id', $order->payment_intent_id)
+                    ->orWhere('txn_id', $order->payment_intent_id)
+                    ->latest()
+                    ->first();
+            }
+
+            // Ensure single Stripe payment link exists for pending PO orders
+            if ($order->payment_type === 'Purchase Order' && in_array($order->status, ['pending', 'awaiting_payment']) && empty($order->stripe_payment_link)) {
+                try {
+                    $orderModelForLink = Order::find($id);
+                    if ($orderModelForLink) {
+                        $order->stripe_payment_link = app(PaymentService::class)->createStripeCheckoutSession($orderModelForLink);
+                    }
+                } catch (\Exception $e) {
+                    \Log::warning('Deferred stripe link generation: ' . $e->getMessage());
+                }
+            }
         }
 
         // Refund data
@@ -670,5 +691,71 @@ class OrderController extends Controller
             ->join('users', 'users.id', '=', 'orders.user_id')
             ->with('order_items')->where('orders.id', $id)->first()->toArray();
         return view('backend.order.orderinvoice', compact('order'));
+    }
+
+    /**
+     * Send Stripe payment link to customer via email.
+     */
+    public function sendPaymentLink(Request $request, $id, PaymentService $paymentService)
+    {
+        $order = Order::findOrFail($id);
+
+        if (!in_array($order->status, ['pending', 'awaiting_payment'])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This order is already processed or paid.',
+            ], 400);
+        }
+
+        try {
+            $paymentLink = $paymentService->createStripeCheckoutSession($order);
+
+            Mail::to($order->email)->send(new OrderPaymentLinkMail($order, $paymentLink));
+
+            return response()->json([
+                'success'      => true,
+                'message'      => 'Payment link sent successfully to ' . $order->email,
+                'payment_link' => $paymentLink,
+            ]);
+
+        } catch (\Exception $e) {
+            \Log::error('OrderController::sendPaymentLink failed', [
+                'order_id' => $id,
+                'error'    => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Unable to send payment link: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Get or create Stripe payment link for copying.
+     */
+    public function getStripePaymentLink(Request $request, $id, PaymentService $paymentService)
+    {
+        $order = Order::findOrFail($id);
+
+        try {
+            $paymentLink = $paymentService->createStripeCheckoutSession($order);
+
+            return response()->json([
+                'success'      => true,
+                'payment_link' => $paymentLink,
+            ]);
+
+        } catch (\Exception $e) {
+            \Log::error('OrderController::getStripePaymentLink failed', [
+                'order_id' => $id,
+                'error'    => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Unable to generate payment link: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 }

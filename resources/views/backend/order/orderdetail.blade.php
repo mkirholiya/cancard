@@ -496,6 +496,46 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                     </div>
                 </div>
 
+                {{-- ── STRIPE PAYMENT LINK (PO Orders) ── --}}
+                @if($order->payment_type === 'Purchase Order' && in_array($order->status, ['pending', 'awaiting_payment']))
+                <div class="card mb-4" style="border: 1px solid #f1b44c;">
+                    <div class="od-card-header" style="background: rgba(241, 180, 76, 0.08);">
+                        <h6 class="od-card-header-title" style="color: #b9770e;">
+                            <i class="icon-bx-credit-card" style="color: #f1b44c;"></i> Stripe Payment Link
+                        </h6>
+                        <span class="badge badge-soft-warning font-size-11">PO Pending</span>
+                    </div>
+                    <div class="card-body px-4 py-3">
+                        <p class="text-muted font-size-12 mb-3">
+                            Generate and share a secure Stripe payment link for this purchase order. Anyone with the link can pay via credit or debit card.
+                        </p>
+
+                        <div class="form-group mb-3">
+                            <label class="od-label">Sharable Stripe URL</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" id="stripePaymentLinkInput" class="form-control form-control-sm"
+                                       value="{{ $order->stripe_payment_link ?? '' }}"
+                                       placeholder="Click Copy or Send to generate link" readonly>
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-secondary btn-sm" id="btnCopyPaymentLink"
+                                            title="Copy Link to Clipboard">
+                                        <i class="icon-bx-copy mr-1"></i> Copy Link
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn-warning btn-sm btn-block waves-effect waves-light font-weight-600"
+                                id="btnSendPaymentLink">
+                            <i class="icon-bx-mail-send mr-1"></i> Send Payment Link to Customer
+                        </button>
+                        <small class="text-muted d-block text-center mt-2 font-size-11">
+                            <i class="icon-bx-envelope mr-1"></i> Will email to: <strong>{{ $order->email }}</strong>
+                        </small>
+                    </div>
+                </div>
+                @endif
+
                 {{-- ── ORDER SUMMARY ── --}}
                 <div class="card mb-4">
                     <div class="od-card-header">
@@ -553,9 +593,46 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                         <hr class="od-divider mt-3 mb-3">
 
                         <div class="od-meta d-flex justify-content-between align-items-center">
-                            <span class="od-meta-label">Payment Method</span>
+                            <span class="od-meta-label">Type</span>
                             <span class="od-meta-value">{{ $order->payment_type }}</span>
                         </div>
+
+                        @php
+                            $pmMethod = optional($orderpaymentdetail)->payment_method ?? ($order->payment_type === 'Online Paid' ? 'Stripe' : null);
+                            $pmTxnId  = optional($orderpaymentdetail)->txn_id ?? $order->payment_intent_id;
+                            $pmStatus = optional($orderpaymentdetail)->stripe_status ?? $order->stripe_status;
+                        @endphp
+
+                        @if(!empty($pmMethod))
+                        <div class="od-meta d-flex justify-content-between align-items-center">
+                            <span class="od-meta-label">Method</span>
+                            <span class="od-meta-value">{{ $pmMethod }}</span>
+                        </div>
+                        @endif
+
+                        @if(!empty($pmTxnId))
+                        <div class="od-meta d-flex justify-content-between align-items-center">
+                            <span class="od-meta-label">Transaction</span>
+                            <span class="od-meta-value text-break" style="font-family: SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace; font-size: 11.5px;">
+                                {{ $pmTxnId }}
+                                <a href="javascript:void(0);" onclick="navigator.clipboard.writeText('{{ $pmTxnId }}'); if(typeof toastr !== 'undefined'){ toastr.success('Transaction ID copied!'); }" class="text-muted ml-1" title="Copy Transaction ID">
+                                    <i class="icon-bx-copy"></i>
+                                </a>
+                            </span>
+                        </div>
+                        @endif
+
+                        @if(!empty($pmStatus))
+                        <div class="od-meta d-flex justify-content-between align-items-center">
+                            <span class="od-meta-label">Payment Status</span>
+                            @php
+                                $badgeColor = $pmStatus === 'succeeded' ? 'success' : ($pmStatus === 'failed' ? 'danger' : 'warning');
+                            @endphp
+                            <span class="badge badge-soft-{{ $badgeColor }} font-size-11">
+                                {{ ucfirst($pmStatus) }}
+                            </span>
+                        </div>
+                        @endif
 
                         @if($order->payment_type === 'Purchase Order' && $order->purchaseno)
                         <div class="od-meta d-flex justify-content-between align-items-center">
@@ -666,6 +743,106 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                 document.getElementById('invoice_file').disabled = (this.value !== '1');
             });
         });
+
+        // Stripe Payment Link handlers (Admin)
+        var btnCopy = document.getElementById('btnCopyPaymentLink');
+        var btnSend = document.getElementById('btnSendPaymentLink');
+        var inputLink = document.getElementById('stripePaymentLinkInput');
+
+        if (btnCopy) {
+            btnCopy.addEventListener('click', function () {
+                if (inputLink && inputLink.value) {
+                    navigator.clipboard.writeText(inputLink.value).then(function () {
+                        if (typeof toastr !== 'undefined') {
+                            toastr.success('Stripe payment link copied to clipboard!');
+                        } else {
+                            alert('Payment link copied to clipboard!');
+                        }
+                    }).catch(function () {
+                        inputLink.select();
+                        document.execCommand('copy');
+                        if (typeof toastr !== 'undefined') {
+                            toastr.success('Stripe payment link copied to clipboard!');
+                        }
+                    });
+                } else {
+                    var originalText = btnCopy.innerHTML;
+                    btnCopy.disabled = true;
+                    btnCopy.innerHTML = '<i class="icon-bx-loader bx-spin mr-1"></i> Generating...';
+                    fetch('{{ route('admin.order.get-payment-link', $order->id) }}', {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                    .then(function (res) { return res.json(); })
+                    .then(function (data) {
+                        btnCopy.disabled = false;
+                        btnCopy.innerHTML = originalText;
+                        if (data.success && data.payment_link) {
+                            inputLink.value = data.payment_link;
+                            navigator.clipboard.writeText(data.payment_link);
+                            if (typeof toastr !== 'undefined') {
+                                toastr.success('Stripe payment link generated and copied to clipboard!');
+                            }
+                        } else {
+                            if (typeof toastr !== 'undefined') {
+                                toastr.error(data.message || 'Could not generate payment link.');
+                            }
+                        }
+                    })
+                    .catch(function () {
+                        btnCopy.disabled = false;
+                        btnCopy.innerHTML = originalText;
+                        if (typeof toastr !== 'undefined') {
+                            toastr.error('Error generating payment link.');
+                        }
+                    });
+                }
+            });
+        }
+
+        if (btnSend) {
+            btnSend.addEventListener('click', function () {
+                var originalText = btnSend.innerHTML;
+                btnSend.disabled = true;
+                btnSend.innerHTML = '<i class="icon-bx-loader bx-spin mr-1"></i> Sending...';
+
+                fetch('{{ route('admin.order.send-payment-link', $order->id) }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    btnSend.disabled = false;
+                    btnSend.innerHTML = originalText;
+                    if (data.success) {
+                        if (inputLink && data.payment_link) {
+                            inputLink.value = data.payment_link;
+                        }
+                        if (typeof toastr !== 'undefined') {
+                            toastr.success(data.message || 'Payment link sent to customer successfully!');
+                        } else {
+                            alert('Payment link sent to customer successfully!');
+                        }
+                    } else {
+                        if (typeof toastr !== 'undefined') {
+                            toastr.error(data.message || 'Failed to send payment link.');
+                        } else {
+                            alert(data.message || 'Failed to send payment link.');
+                        }
+                    }
+                })
+                .catch(function () {
+                    btnSend.disabled = false;
+                    btnSend.innerHTML = originalText;
+                    if (typeof toastr !== 'undefined') {
+                        toastr.error('Error sending payment link.');
+                    }
+                });
+            });
+        }
     });
 })();
 </script>

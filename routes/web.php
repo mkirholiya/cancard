@@ -151,6 +151,8 @@ Route::get('/demostore', [IndexController::class, 'demostore'])->name('demostore
 Route::view('/service-support-maintenance', 'frontend.pages.servicesupport')->name('servicesupport');
 Route::post('/service-support-request', [IndexController::class, 'servicesupport'])->name('servicesupportrequest');
 
+Route::get('/order/{orderId}/stripe-success', [PaymentController::class, 'stripeSuccess'])->name('order.payment.stripe-success');
+
 Route::middleware(['auth:sanctum,web', 'verified'])->group(function () {
     Route::get('/checkout', [CheckoutController::class, 'checkoutdetail'])->name('checkout');
     Route::post('/checkout/place-predictions', [CheckoutController::class, 'getPlacePredictions'])->name('checkout.place-predictions');
@@ -162,6 +164,9 @@ Route::middleware(['auth:sanctum,web', 'verified'])->group(function () {
     Route::post('/checkout/payment/confirm', [PaymentController::class, 'confirm'])->name('checkout.payment.confirm');
     Route::post('/checkout/payment/{orderId}/failed', [PaymentController::class, 'failed'])->name('checkout.payment.failed');
     Route::post('/checkout/payment/purchase-order', [PaymentController::class, 'processPurchaseOrder'])->name('checkout.payment.po');
+
+    Route::get('/order/{orderId}/pay-now', [PaymentController::class, 'payNowStripe'])->name('order.pay-stripe');
+    Route::get('/order/{orderId}/stripe-link', [PaymentController::class, 'getStripePaymentLink'])->name('order.stripe-payment-link');
 
     Route::get('/shipping-address', [UserController::class, 'CustomerShippingAddress'])->name('shippingaddress');
     Route::post('/shipping-address', [UserController::class, 'CustomerShippingAddressUpdate'])->name('shippingaddress.update');

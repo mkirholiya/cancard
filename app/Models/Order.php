@@ -15,6 +15,8 @@ class Order extends Model
     'payment_id',
     'payment_intent_id',
     'stripe_status',
+    'stripe_session_id',
+    'stripe_payment_link',
     'companyname',
     'email',
     'phone',

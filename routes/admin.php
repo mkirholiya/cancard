@@ -188,6 +188,8 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->group(function (
     Route::get('orderdetail/{id}', [OrderController::class, 'orderdetail'])->name('adminorderdetail');
     Route::get('order-invoice/{id}', [OrderController::class, 'orderInvoice'])->name('admin.invoice');
     Route::post('orderupdate/{id}', [OrderController::class, 'orderupdate'])->name('adminorderupdate');
+    Route::post('order/{id}/send-payment-link', [OrderController::class, 'sendPaymentLink'])->name('admin.order.send-payment-link');
+    Route::get('order/{id}/get-payment-link', [OrderController::class, 'getStripePaymentLink'])->name('admin.order.get-payment-link');
 
     Route::get('refunds', [RefundController::class, 'index'])->name('admin.refunds.index');
     Route::get('refund/{orderId}', [RefundController::class, 'show'])->name('admin.refund.show');

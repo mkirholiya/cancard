@@ -20,6 +20,10 @@ class CreateOrdersTable extends Migration
             $table->unsignedBigInteger('district_id');
             $table->unsignedBigInteger('state_id');
             $table->unsignedBigInteger('payment_id')->nullable();
+            $table->string('payment_intent_id')->nullable()->index();
+            $table->string('stripe_status')->nullable();
+            $table->string('stripe_session_id')->nullable();
+            $table->text('stripe_payment_link')->nullable();
 
             // Basic info
             $table->string('companyname')->nullable();

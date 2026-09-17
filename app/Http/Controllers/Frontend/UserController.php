@@ -224,8 +224,24 @@ class UserController extends Controller
             ->get();
 
         $orderpaymentdetail = null;
-        if ($order->payment_id != null) {
+        if (!empty($order->payment_id)) {
             $orderpaymentdetail = OrderPayment::find($order->payment_id);
+        }
+        if (empty($orderpaymentdetail) && !empty($order->payment_intent_id)) {
+            $orderpaymentdetail = OrderPayment::where('payment_intent_id', $order->payment_intent_id)
+                ->orWhere('txn_id', $order->payment_intent_id)
+                ->latest()
+                ->first();
+        }
+
+        // Ensure single Stripe payment link exists for pending PO orders
+        if ($order->payment_type === 'Purchase Order' && in_array($order->status, ['pending', 'awaiting_payment']) && empty($order->stripe_payment_link)) {
+            try {
+                app(\App\Services\PaymentService::class)->createStripeCheckoutSession($order);
+                $order->refresh();
+            } catch (\Exception $e) {
+                \Log::warning('Deferred frontend stripe link generation: ' . $e->getMessage());
+            }
         }
 
         return view('frontend.myaccount.orderdetail', compact('order', 'orderitems', 'orderpaymentdetail'));

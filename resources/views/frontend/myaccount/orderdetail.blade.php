@@ -56,6 +56,19 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                                 </p>
                             </div>
                             <div class="d-flex flex-wrap align-items-center" style="gap:8px;">
+                                @if($isPO && in_array($order->status, ['pending', 'awaiting_payment']))
+                                    <a href="{{ !empty($order->stripe_payment_link) ? $order->stripe_payment_link : route('order.pay-stripe', $order->id) }}"
+                                       class="od-action-btn btn btn-warning btn-sm font-weight-bold shadow-sm"
+                                       style="background: #f59e0b; color: #111; border-color: #f59e0b;">
+                                        <i class="icon-credit-card mr-1"></i> Pay Now
+                                    </a>
+                                    <button type="button"
+                                            class="od-action-btn btn btn-outline-secondary btn-sm copy-stripe-link-btn"
+                                            data-order-id="{{ $order->id }}"
+                                            data-payment-link="{{ $order->stripe_payment_link ?? '' }}">
+                                        <i class="icon-copy mr-1"></i> Copy Link
+                                    </button>
+                                @endif
                                 @if($hasTracking)
                                     <a href="{{ $order->trackingurl }}" target="_blank"
                                        class="od-action-btn btn btn-outline-info btn-sm">
@@ -93,6 +106,34 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                         <div class="alert alert-danger alert-dismissible fade show" role="alert">
                             <i class="icon-exclamation-circle mr-2"></i>{{ session('error') }}
                             <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        </div>
+                    @endif
+
+                    @if($isPO && in_array($order->status, ['pending', 'awaiting_payment']))
+                        <div class="alert alert-warning border-0 shadow-sm p-3 mb-4 d-flex flex-wrap align-items-center justify-content-between"
+                             style="background: #fff8eb; border-left: 4px solid #f59e0b !important; border-radius: 8px;">
+                            <div class="d-flex align-items-center mb-2 mb-md-0">
+                                <div class="mr-3 text-warning" style="font-size: 26px;">
+                                    <i class="icon-clock"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1 font-weight-bold text-dark">This order was placed with a Purchase Order and is pending payment</h6>
+                                    <p class="mb-0 text-muted small">You can pay securely now with credit/debit card, or copy the sharable Stripe payment link for your accounts payable department.</p>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center" style="gap: 8px;">
+                                <a href="{{ !empty($order->stripe_payment_link) ? $order->stripe_payment_link : route('order.pay-stripe', $order->id) }}"
+                                   class="btn btn-warning text-dark font-weight-bold btn-sm px-3 shadow-sm"
+                                   style="background: #f59e0b; border-color: #f59e0b;">
+                                    <i class="icon-credit-card mr-1"></i> Pay Now
+                                </a>
+                                <button type="button"
+                                        class="btn btn-outline-dark btn-sm px-3 copy-stripe-link-btn"
+                                        data-order-id="{{ $order->id }}"
+                                        data-payment-link="{{ $order->stripe_payment_link ?? '' }}">
+                                    <i class="icon-copy mr-1"></i> Copy Link
+                                </button>
+                            </div>
                         </div>
                     @endif
 
@@ -372,6 +413,26 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                                     </div>
                                     @endif
                                     @endif
+
+                                    @if($isPO && in_array($order->status, ['pending', 'awaiting_payment']))
+                                    <div class="mt-3 pt-3 border-top">
+                                        <div class="small text-muted mb-2 font-weight-bold">
+                                            <i class="icon-credit-card mr-1 text-warning"></i> Pay Online via Stripe:
+                                        </div>
+                                        <a href="{{ !empty($order->stripe_payment_link) ? $order->stripe_payment_link : route('order.pay-stripe', $order->id) }}"
+                                           class="btn btn-warning btn-block font-weight-bold shadow-sm mb-2"
+                                           style="background: #f59e0b; color: #111; border-color: #f59e0b; font-size: 13px;">
+                                            <i class="icon-credit-card mr-1"></i> Pay Now with Card
+                                        </a>
+                                        <button type="button"
+                                                class="btn btn-outline-secondary btn-block font-weight-600 copy-stripe-link-btn"
+                                                data-order-id="{{ $order->id }}"
+                                                data-payment-link="{{ $order->stripe_payment_link ?? '' }}"
+                                                style="font-size: 13px;">
+                                            <i class="icon-copy mr-1"></i> Copy Stripe Payment Link
+                                        </button>
+                                    </div>
+                                    @endif
                                 </div>
                             </div>
 
@@ -518,6 +579,63 @@ $(function () {
             },
             complete: function () {
                 $btn.prop('disabled', false).html('<i class="icon-paper-plane mr-1"></i> Submit Review');
+            }
+        });
+    });
+
+    // ── Copy Stripe Payment Link ──────────────────────────
+    $('.copy-stripe-link-btn').on('click', function () {
+        const $btn = $(this);
+        const link = $btn.data('payment-link') || '{{ $order->stripe_payment_link ?? '' }}';
+
+        if (link) {
+            navigator.clipboard.writeText(link).then(function () {
+                if (typeof toastr !== 'undefined') {
+                    toastr.success('Stripe payment link copied to clipboard!');
+                } else if (typeof Swal !== 'undefined') {
+                    Swal.fire({ icon: 'success', title: 'Copied!', text: 'Payment link copied to clipboard.', timer: 2000, showConfirmButton: false });
+                } else {
+                    alert('Payment link copied to clipboard!');
+                }
+            }).catch(function () {
+                prompt('Copy this Stripe payment link:', link);
+            });
+            return;
+        }
+
+        const originalHtml = $btn.html();
+        $btn.prop('disabled', true).html('<i class="icon-spinner fa-spin mr-1"></i> Loading...');
+
+        $.ajax({
+            type: 'GET',
+            url: '{{ route('order.stripe-payment-link', $order->id) }}',
+            success: function (r) {
+                if (r.success && r.payment_link) {
+                    $('.copy-stripe-link-btn').data('payment-link', r.payment_link);
+                    navigator.clipboard.writeText(r.payment_link).then(function () {
+                        if (typeof toastr !== 'undefined') {
+                            toastr.success('Stripe payment link copied to clipboard!');
+                        } else if (typeof Swal !== 'undefined') {
+                            Swal.fire({ icon: 'success', title: 'Copied!', text: 'Payment link copied to clipboard.', timer: 2000, showConfirmButton: false });
+                        } else {
+                            alert('Payment link copied to clipboard!');
+                        }
+                    }).catch(function () {
+                        prompt('Copy this Stripe payment link:', r.payment_link);
+                    });
+                } else {
+                    if (typeof toastr !== 'undefined') {
+                        toastr.error(r.message || 'Unable to retrieve payment link.');
+                    }
+                }
+            },
+            error: function (xhr) {
+                if (typeof toastr !== 'undefined') {
+                    toastr.error(xhr.responseJSON?.message || 'Failed to retrieve payment link.');
+                }
+            },
+            complete: function () {
+                $btn.prop('disabled', false).html(originalHtml);
             }
         });
     });

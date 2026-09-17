@@ -63,11 +63,7 @@ class PaymentController extends Controller
             return response()->json(['success' => false, 'message' => 'Order not found.'], 404);
         }
 
-        if ($order->payment_type === 'Purchase Order') {
-            return response()->json(['success' => false, 'message' => 'This order is set to Purchase Order payment.'], 400);
-        }
-
-        if ($order->status !== 'pending') {
+        if ($order->status !== 'pending' && $order->status !== 'awaiting_payment') {
             return response()->json(['success' => false, 'message' => 'Order is already paid.'], 400);
         }
 
@@ -233,8 +229,8 @@ class PaymentController extends Controller
             $updateData = [
                 'payment_type' => 'Purchase Order',
                 'purchaseno'   => $request->purchaseno,
-                // PO is an offline payment method; align with checkout non-card orders (not card / Stripe).
-                'status'       => resolveOrderStatusFromSetting('default_offline_order_status', 'pending'),
+                // Orders placed with Purchase Order are pending payment
+                'status'       => 'pending',
             ];
 
             if ($request->hasFile('purchasedoc')) {
@@ -251,6 +247,13 @@ class PaymentController extends Controller
                 $this->inventoryService->decrementOrderStock($orderItems);
             });
 
+            // Generate single Stripe payment link for this PO order once
+            try {
+                $this->paymentService->createStripeCheckoutSession($order->fresh());
+            } catch (\Exception $e) {
+                Log::warning('PaymentController::processPurchaseOrder stripe link creation error: ' . $e->getMessage());
+            }
+
             // PO confirmed — clear cart now
             Cart::where('sessionid', Session::getId())->delete();
 
@@ -258,12 +261,9 @@ class PaymentController extends Controller
             try {
                 $orderItems = $order->order_items()->with('product')->get();
                 SendOrderEmailJob::dispatch($order->fresh(), $orderItems, null, 0);
-                SendOrderEmailJob::dispatch($order->fresh(), $orderItems, null, 1);
             } catch (\Exception $e) {
-                Log::error('PO email dispatch failed', ['error' => $e->getMessage()]);
+                Log::error('PaymentController::processPurchaseOrder mail error', ['error' => $e->getMessage()]);
             }
-
-            session()->flash('order_id', $order->id);
 
             return response()->json([
                 'success'  => true,
@@ -294,6 +294,93 @@ class PaymentController extends Controller
                 'message' => 'Could not process order: ' . $e->getMessage(),
             ], 500);
         }
+    }
+
+    /**
+     * Redirect customer directly to Stripe Checkout for paying a pending PO order.
+     */
+    public function payNowStripe(int $orderId)
+    {
+        $order = Order::findOrFail($orderId);
+
+        if (Auth::check() && !auth('admin')->check() && $order->user_id && $order->user_id !== Auth::id()) {
+            abort(403, 'Unauthorized access to order.');
+        }
+
+        if (!in_array($order->status, ['pending', 'awaiting_payment'])) {
+            return redirect()->route('orderdetail', $order->id)
+                ->with('error', 'This order is already processed or paid.');
+        }
+
+        try {
+            $stripeUrl = $this->paymentService->createStripeCheckoutSession($order);
+            return redirect()->away($stripeUrl);
+        } catch (\Exception $e) {
+            Log::error('PaymentController::payNowStripe failed', [
+                'order_id' => $orderId,
+                'error'    => $e->getMessage(),
+            ]);
+
+            return redirect()->route('orderdetail', $order->id)
+                ->with('error', 'Unable to initiate Stripe payment: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Return the Stripe payment link as JSON for clipboard copying.
+     */
+    public function getStripePaymentLink(int $orderId)
+    {
+        $order = Order::findOrFail($orderId);
+
+        if (Auth::check() && !auth('admin')->check() && $order->user_id && $order->user_id !== Auth::id()) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        try {
+            $stripeUrl = $this->paymentService->createStripeCheckoutSession($order);
+            return response()->json([
+                'success'      => true,
+                'payment_link' => $stripeUrl,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Handle return from Stripe Checkout upon successful payment.
+     */
+    public function stripeSuccess(Request $request, int $orderId)
+    {
+        $order = Order::findOrFail($orderId);
+
+        $sessionId = $request->query('session_id');
+
+        if ($sessionId && in_array($order->status, ['pending', 'awaiting_payment'])) {
+            try {
+                $this->paymentService->confirmStripeCheckoutSession($order, $sessionId);
+            } catch (\Exception $e) {
+                Log::error('PaymentController::stripeSuccess confirmation error', [
+                    'order_id'   => $orderId,
+                    'session_id' => $sessionId,
+                    'error'      => $e->getMessage(),
+                ]);
+            }
+        }
+
+        $order->refresh();
+
+        if (Auth::check() && Auth::id() === $order->user_id) {
+            return redirect()->route('orderdetail', $order->id)
+                ->with('success', 'Thank you! Your payment of $' . number_format($order->totalamount, 2) . ' ' . strtoupper($order->currency ?? 'CAD') . ' was processed successfully.');
+        }
+
+        return redirect()->route('order.success')
+            ->with('success', 'Payment successful! Order #' . $order->orderno . ' has been updated to Processing.');
     }
 
     // -------------------------------------------------------------------------
