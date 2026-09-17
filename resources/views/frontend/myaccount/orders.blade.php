@@ -59,7 +59,8 @@
                                                     <th class="text-nowrap">Date</th>
                                                     <th class="text-nowrap">Order ID</th>
                                                     <th class="text-nowrap">PO</th>
-                                                    <th class="text-nowrap">Status</th>
+                                                    <th class="text-nowrap">Order Status</th>
+                                                    <th class="text-nowrap">Payment Status</th>
                                                     <th class="text-nowrap">Total</th>
                                                     <th class="text-nowrap text-center">Actions</th>
                                                 </tr>
@@ -261,6 +262,51 @@
     font-weight: 600;
     letter-spacing: 0.3px;
     text-transform: capitalize;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.status-badge.badge-soft-primary,
+.status-badge.badge-primary {
+    background-color: rgba(15, 46, 90, 0.1) !important;
+    color: #0f2e5a !important;
+    border: 1px solid rgba(15, 46, 90, 0.18) !important;
+}
+
+.status-badge.badge-soft-success,
+.status-badge.badge-success {
+    background-color: rgba(16, 185, 129, 0.12) !important;
+    color: #059669 !important;
+    border: 1px solid rgba(16, 185, 129, 0.22) !important;
+}
+
+.status-badge.badge-soft-warning,
+.status-badge.badge-warning {
+    background-color: rgba(245, 158, 11, 0.14) !important;
+    color: #b45309 !important;
+    border: 1px solid rgba(245, 158, 11, 0.25) !important;
+}
+
+.status-badge.badge-soft-danger,
+.status-badge.badge-danger {
+    background-color: rgba(239, 68, 68, 0.12) !important;
+    color: #dc2626 !important;
+    border: 1px solid rgba(239, 68, 68, 0.22) !important;
+}
+
+.status-badge.badge-soft-info,
+.status-badge.badge-info {
+    background-color: rgba(14, 165, 233, 0.12) !important;
+    color: #0284c7 !important;
+    border: 1px solid rgba(14, 165, 233, 0.22) !important;
+}
+
+.status-badge.badge-soft-secondary,
+.status-badge.badge-secondary {
+    background-color: rgba(100, 116, 139, 0.12) !important;
+    color: #475569 !important;
+    border: 1px solid rgba(100, 116, 139, 0.22) !important;
 }
 
 .action-btn {
@@ -436,6 +482,7 @@ $(document).ready(function() {
             { data: 'orderno', name: 'orderno' },
             { data: 'purchaseno', name: 'purchaseno' },
             { data: 'status', name: 'status' },
+            { data: 'payment_status', name: 'payment_status' },
             { data: 'totalamount', name: 'totalamount' },
             { data: 'action', name: 'action', orderable: false, searchable: false, className: 'text-center text-nowrap' }
         ],

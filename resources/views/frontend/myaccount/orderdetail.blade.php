@@ -51,9 +51,12 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                                     <i class="icon-calendar-alt"></i>
                                     Placed on {{ formatDate($order->order_date) }}
                                     &nbsp;&bull;&nbsp;
-                                    <span class="od-status-pill badge-{{ $sc['color'] }}" style="display:inline-flex; vertical-align:middle;">
-                                        <i class="icon {{ $sc['icon'] }}"></i>
-                                        {{ $sc['label'] }}
+                                    <span class="text-nowrap" style="display:inline-flex; align-items:center; vertical-align:middle; gap:6px;">
+                                        <span class="text-muted font-weight-normal">Order Status:</span>
+                                        <span class="od-status-pill badge-{{ $sc['color'] }}">
+                                            <i class="icon {{ $sc['icon'] }}"></i>
+                                            {{ $sc['label'] }}
+                                        </span>
                                     </span>
                                 </p>
                             </div>

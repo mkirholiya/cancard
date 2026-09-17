@@ -138,10 +138,13 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                             {{ $order->bfirstname }} {{ $order->blastname }}
                         </p>
                     </div>
-                    <span class="od-status-badge badge-soft-{{ $statusMeta['color'] }} ms-5">
-                        <i class="bx {{ $statusMeta['icon'] }}"></i>
-                        {{ ucfirst(str_replace('_', ' ', $order->status)) }}
-                    </span>
+                    <div class="ms-4 d-inline-flex align-items-center">
+                        <span class="text-muted font-size-12 me-2">Order Status:</span>
+                        <span class="od-status-badge badge-soft-{{ $statusMeta['color'] }}">
+                            <i class="bx {{ $statusMeta['icon'] }}"></i>
+                            {{ ucfirst(str_replace('_', ' ', $order->status)) }}
+                        </span>
+                    </div>
                 </div>
 
                 <div class="page-title-right d-flex align-items-center" style="gap:8px;">

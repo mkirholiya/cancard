@@ -217,15 +217,22 @@ $(function () {
             /* 1: Company */
             {
                 data: 'company',
-                name: 'users.company',
-                render: function (data) {
-                    return `<span class="fw-semibold text-secondary">${data || '—'}</span>`;
+                name: 'company_name',
+                render: function (data, type, row) {
+                    let html = `<span class="fw-semibold text-secondary">${data || '—'}</span>`;
+                    if (row.title && row.title !== '—') {
+                        html += `<div class="small text-muted font-size-11"><i class="mdi mdi-briefcase-outline me-1"></i>${row.title}</div>`;
+                    }
+                    if (row.role && row.role !== '—') {
+                        html += `<div class="small text-primary font-size-11"><i class="mdi mdi-account-badge-outline me-1"></i>${row.role}</div>`;
+                    }
+                    return html;
                 }
             },
             /* 2: Contact & Address */
             {
                 data: 'email',
-                name: 'users.email',
+                name: 'email',
                 render: function (data, type, row) {
                     return `<div>
                         <div><i class="icon-mdi-email-outline text-muted me-1"></i>${data}</div>
@@ -249,7 +256,7 @@ $(function () {
             /* 4: Credit Status */
             {
                 data: 'status',
-                name: 'users.is_credit_approve',
+                name: 'status',
                 render: function (data, type, row) {
                     if (data === 'approved') {
                         return `<span class="badge badge-soft-success px-2 py-1"><i class="mdi mdi-check-circle me-1"></i>Approved</span>`;

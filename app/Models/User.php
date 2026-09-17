@@ -72,34 +72,56 @@ class User extends Authenticatable
         'credit_revoked_at'  => 'datetime',
     ];
 
+    /**
+     * Relationship to CreditApproval (1-to-1: one user can have only single credit approvals row)
+     */
+    public function creditApproval()
+    {
+        return $this->hasOne(CreditApproval::class, 'user_id');
+    }
+
+    public function getCreditStatusAttribute(): string
+    {
+        return $this->creditApproval ? ($this->creditApproval->status ?? 'none') : 'none';
+    }
+
     public function isCreditApproved(): bool
     {
-        return $this->is_credit_approve === 'approved';
+        $credit = $this->creditApproval;
+        return $credit ? $credit->isApproved() : false;
     }
 
     public function isCreditRevoked(): bool
     {
-        return in_array($this->is_credit_approve, ['revoked', 'disabled'], true);
+        $credit = $this->creditApproval;
+        return $credit ? $credit->isRevoked() : false;
     }
 
     public function isCreditPending(): bool
     {
-        return $this->is_credit_approve === 'pending';
+        $credit = $this->creditApproval;
+        return $credit ? $credit->isPending() : false;
     }
 
     public function isCreditRejected(): bool
     {
-        return $this->is_credit_approve === 'rejected';
+        $credit = $this->creditApproval;
+        return $credit ? $credit->isRejected() : false;
     }
 
     public function canRequestCreditApproval(): bool
     {
-        return !$this->isCreditApproved() && !$this->isCreditPending() && !$this->isCreditRevoked();
+        $credit = $this->creditApproval;
+        if (!$credit || $credit->isNone()) {
+            return true;
+        }
+        return !$credit->isApproved() && !$credit->isPending() && !$credit->isRevoked();
     }
 
     public function hasCreditRevokeFlag(): bool
     {
-        return !is_null($this->credit_revoked_at);
+        $credit = $this->creditApproval;
+        return $credit ? $credit->hasRevokeFlag() : false;
     }
 
     /**

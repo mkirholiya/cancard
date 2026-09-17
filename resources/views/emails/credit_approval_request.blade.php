@@ -9,17 +9,21 @@
 
 A customer has submitted a credit approval request to pay via Purchase Order.
 
-### Customer Details:
+### Application Details:
 - **Company Name:** {{ $data['company_name'] ?? 'N/A' }}
 - **Contact Name:** {{ $data['contact_name'] ?? 'N/A' }}
+@if(!empty($data['title']))
+- **Title:** {{ $data['title'] }}
+@endif
+@if(!empty($data['role']))
+- **Role:** {{ $data['role'] }}
+@endif
 - **Email:** {{ $data['email'] ?? 'N/A' }}
 - **Phone:** {{ $data['phone'] ?? 'N/A' }}
 - **Customer Number:** {{ $data['customerno'] ?? 'N/A' }}
 
-### Company Address:
-{{ $data['address'] ?? ($data['address1'] ?? '') }}<br>
-{{ $data['city'] ?? '' }}@if(!empty($data['province'])), {{ $data['province'] }}@endif {{ $data['postcode'] ?? '' }}<br>
-{{ $data['country'] ?? '' }}
+### Billing Address:
+{{ $data['billing_address'] ?? ($data['address'] ?? 'N/A') }}
 
 @if(!empty($data['orderno']))
 ### Order Information:

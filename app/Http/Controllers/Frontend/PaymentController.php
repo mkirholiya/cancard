@@ -8,6 +8,7 @@ use App\Http\Requests\Frontend\PaymentRequest;
 use App\Http\Requests\Frontend\PurchaseOrderRequest;
 use App\Jobs\SendOrderEmailJob;
 use App\Models\Cart;
+use App\Models\CreditApproval;
 use App\Models\Order;
 use App\Models\OrderPayment;
 use App\Services\InventoryService;
@@ -397,11 +398,19 @@ class PaymentController extends Controller
 
     /**
      * Customer requests credit approval from the checkout payment page.
+     * Information entered here is stored in credit_approvals table only
+     * and does NOT alter customer profile.
      */
     public function requestCreditApproval(Request $request)
     {
         $validated = $request->validate([
-            'order_id' => 'required|integer|exists:orders,id',
+            'order_id'        => 'required|integer|exists:orders,id',
+            'company_name'    => 'required|string|max:255',
+            'email'           => 'required|email|max:255',
+            'phone'           => 'required|string|max:50',
+            'title'           => 'nullable|string|max:100',
+            'billing_address' => 'required|string|max:1000',
+            'role'            => 'nullable|string|max:100',
         ]);
 
         $order = $this->findUserOrder((int) $validated['order_id']);
@@ -415,44 +424,49 @@ class PaymentController extends Controller
         // Check if customer has a revoke flag (Red Flag indicator)
         $hasRevokeFlag = $user->hasCreditRevokeFlag();
 
-        // 1. Update user credit status to pending (preserves credit_revoked_at if already revoked)
+        // 1. One user can have only a single credit approvals row (updateOrCreate by user_id)
+        $creditApproval = CreditApproval::updateOrCreate(
+            ['user_id' => $user->id],
+            [
+                'order_id'        => $order->id,
+                'company_name'    => $validated['company_name'],
+                'email'           => $validated['email'],
+                'phone'           => $validated['phone'],
+                'title'           => $validated['title'] ?? null,
+                'billing_address' => $validated['billing_address'],
+                'role'            => $validated['role'] ?? null,
+                'status'          => 'pending',
+            ]
+        );
+
+        // 2. Keep user credit status synced without modifying profile data (name, company, email, phone, address untouched)
         $user->is_credit_approve = 'pending';
         $user->save();
 
-        // 2. Verified details from order & user
-        $companyName    = $order->companyname ?: ($user->company ?? 'N/A');
-        $contactName    = trim(($order->bfirstname ?? '') . ' ' . ($order->blastname ?? '')) ?: ($user->name ?? 'N/A');
-        $companyAddress = $order->bstreetaddress1 ?: ($user->bill_address1 ?? ($user->corporateaddress ?? 'N/A'));
-        $email          = $order->email ?: ($user->email ?? '');
-        $phone          = $order->phone ?: ($user->phoneno ?? '');
-        $city           = $order->bcity ?: ($user->city ?? '');
-        $province       = $order->bprovince_id ?: ($user->province ?? '');
-        $postcode       = $order->bpostcode ?: ($user->zipcode ?? '');
-        $country        = $order->bcountry ?: ($user->country ?? '');
-
-        // 3. Notification payload (excluding Suite/Unit)
+        // 3. Notification payload using credit approval application details
+        $contactName = trim(($order->bfirstname ?? '') . ' ' . ($order->blastname ?? '')) ?: ($user->name ?? 'N/A');
         $details = [
             'user_id'         => $user->id,
+            'credit_id'       => $creditApproval->id,
             'customerno'      => $user->customerno ?: $user->customer_id,
             'order_id'        => $order->id,
             'orderno'         => $order->orderno,
             'order_total'     => formatAmount($order->totalamount, 2) . ' ' . $order->currency,
-            'company_name'    => $companyName,
+            'company_name'    => $creditApproval->company_name,
             'contact_name'    => $contactName,
-            'address'         => $companyAddress,
-            'city'            => $city,
-            'province'        => $province,
-            'postcode'        => $postcode,
-            'country'         => $country,
-            'email'           => $email,
-            'phone'           => $phone,
+            'title'           => $creditApproval->title,
+            'role'            => $creditApproval->role,
+            'address'         => $creditApproval->billing_address,
+            'billing_address' => $creditApproval->billing_address,
+            'email'           => $creditApproval->email,
+            'phone'           => $creditApproval->phone,
             'has_revoke_flag' => $hasRevokeFlag,
-            'revoked_date'    => $user->credit_revoked_at ? formatDate($user->credit_revoked_at) : null,
+            'revoked_date'    => ($creditApproval->credit_revoked_at ?? $user->credit_revoked_at) ? formatDate($creditApproval->credit_revoked_at ?? $user->credit_revoked_at) : null,
         ];
 
         $notification = new CreditApprovalRequestNotification($details);
 
-        // 5. Send via Database channel to all active admins
+        // 4. Send via Database channel to all active admins
         try {
             AdminNotifier::notifyAllActive($notification);
         } catch (\Exception $e) {
@@ -468,7 +482,7 @@ class PaymentController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Credit approval request has been sent to sales@cancard.com. Our team will review your account.',
+            'message' => 'Credit approval request has been sent to sales@cancard.com. Our team will review your credit application. You can continue to buy via credit card.',
             'status'  => 'pending',
             'order_address' => [
                 'name'    => $order->bfirstname . ' ' . $order->blastname,

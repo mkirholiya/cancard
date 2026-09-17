@@ -126,6 +126,8 @@ class UserController extends Controller
             } elseif ($orderColIdx == 3) {
                 $query->orderBy('status', $orderDir);
             } elseif ($orderColIdx == 4) {
+                $query->orderBy('stripe_status', $orderDir);
+            } elseif ($orderColIdx == 5) {
                 $query->orderBy('totalamount', $orderDir);
             } else {
                 $query->orderBy('id', 'desc');
@@ -151,26 +153,35 @@ class UserController extends Controller
                 $status = $order->status ?: 'Pending';
                 $statusLower = strtolower(str_replace([' ', '_', '-'], '', $status));
 
-                $badgeClass = 'badge-info';
+                $badgeClass = 'badge-soft-info';
                 if (in_array($statusLower, ['completed', 'delivered'])) {
-                    $badgeClass = 'badge-success';
+                    $badgeClass = 'badge-soft-success';
                 } elseif (in_array($statusLower, ['pending', 'underreview', 'requestedreturn'])) {
-                    $badgeClass = 'badge-warning';
+                    $badgeClass = 'badge-soft-warning';
                 } elseif (in_array($statusLower, ['cancelled', 'notdelivered', 'failed', 'declined'])) {
-                    $badgeClass = 'badge-danger';
+                    $badgeClass = 'badge-soft-danger';
                 } elseif (in_array($statusLower, ['processing', 'shipped', 'received'])) {
-                    $badgeClass = 'badge-primary';
+                    $badgeClass = 'badge-soft-primary';
                 } elseif (in_array($statusLower, ['returned', 'refunded'])) {
-                    $badgeClass = 'badge-secondary';
+                    $badgeClass = 'badge-soft-secondary';
                 }
 
+                $isPaid = (!empty($order->stripe_status) && in_array(strtolower($order->stripe_status), ['succeeded', 'success'], true))
+                    || !empty($order->payment_id)
+                    || (strtolower($order->payment_type ?? '') === 'online paid');
+
+                $paymentBadge = $isPaid
+                    ? '<span class="badge badge-soft-success status-badge">Success</span>'
+                    : '<span class="badge badge-soft-warning status-badge">Pending</span>';
+
                 $data[] = [
-                    'date'        => '<span class="text-nowrap">' . e($dateFormatted) . '</span>',
-                    'orderno'     => '<span class="font-weight-bold text-nowrap">#' . e($orderNumberClean) . '</span>',
-                    'purchaseno'  => '<span class="text-nowrap">' . e($order->purchaseno ?: '-') . '</span>',
-                    'status'      => '<span class="badge ' . $badgeClass . ' status-badge">' . e(ucfirst($status)) . '</span>',
-                    'totalamount' => '<span class="text-nowrap font-weight-bold text-primary">' . formatAmount($order->totalamount) . '</span>',
-                    'action'      => '<a href="' . route('orderdetail', $order->id) . '" class="btn btn-sm btn-outline-primary action-btn"><i class="icon-eye mr-1"></i>View</a>',
+                    'date'           => '<span class="text-nowrap">' . e($dateFormatted) . '</span>',
+                    'orderno'        => '<span class="font-weight-bold text-nowrap">#' . e($orderNumberClean) . '</span>',
+                    'purchaseno'     => '<span class="text-nowrap">' . e($order->purchaseno ?: '-') . '</span>',
+                    'status'         => '<span class="badge ' . $badgeClass . ' status-badge">' . e(ucfirst($status)) . '</span>',
+                    'payment_status' => $paymentBadge,
+                    'totalamount'    => '<span class="text-nowrap font-weight-bold text-primary">' . formatAmount($order->totalamount) . '</span>',
+                    'action'         => '<a href="' . route('orderdetail', $order->id) . '" class="btn btn-sm btn-outline-primary action-btn"><i class="icon-eye mr-1"></i>View</a>',
                 ];
             }
 

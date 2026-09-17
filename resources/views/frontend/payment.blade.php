@@ -346,10 +346,48 @@
                 @csrf
                 <input type="hidden" name="order_id" value="{{ $order->id }}">
 
+                @php
+                    $user = auth()->user();
+                    $existingCredit = $user ? $user->creditApproval : null;
+
+                    $defaultCompany = $existingCredit->company_name ?? ($order->companyname ?: ($user->company ?? ''));
+                    $defaultEmail   = $existingCredit->email ?? ($order->email ?: ($user->email ?? ''));
+                    $defaultPhone   = $existingCredit->phone ?? ($order->phone ?: ($user->phoneno ?? ''));
+                    $defaultTitle   = $existingCredit->title ?? ($user->title ?? '');
+                    $defaultRole    = $existingCredit->role ?? ($user->role ?? '');
+
+                    if (!empty($existingCredit->billing_address)) {
+                        $defaultBillingAddress = $existingCredit->billing_address;
+                    } elseif (!empty($order->bstreetaddress1)) {
+                        $defaultBillingAddress = implode(', ', array_filter([
+                            $order->bstreetaddress1,
+                            $order->bstreetaddress2,
+                            $order->bcity,
+                            $order->bprovince_id,
+                            $order->bpostcode,
+                            $order->bcountry
+                        ]));
+                    } else {
+                        $defaultBillingAddress = implode(', ', array_filter([
+                            $user->bill_address1 ?? null,
+                            $user->bill_address2 ?? null,
+                            $user->bill_city ?? null,
+                            $user->bill_state ?? null,
+                            $user->bill_zipcode ?? null,
+                            $user->bill_country ?? null,
+                        ]));
+                    }
+                @endphp
+
                 <div class="modal-body p-4">
                     <div class="alert alert-info py-2 px-3 mb-3 small d-flex align-items-center">
                         <i class="icon-info-circle mr-2 text-primary fa-lg"></i>
-                        <span>Review your company details below. Clicking <strong>Submit Request</strong> will dispatch your request to <strong>sales@cancard.com</strong> for Purchase Order credit review.</span>
+                        <span>Review and complete your company details below. Clicking <strong>Submit Request</strong> will dispatch your request to <strong>sales@cancard.com</strong> for Purchase Order credit review.</span>
+                    </div>
+
+                    <div class="alert alert-light border small text-muted mb-3 py-2 px-3">
+                        <i class="icon-shield-alt mr-1 text-secondary"></i>
+                        <em>Note: Information entered here is stored exclusively for credit approval and will not change your customer profile.</em>
                     </div>
 
                     <div id="credit-modal-alert" class="alert d-none mb-3"></div>
@@ -358,31 +396,55 @@
                         <!-- Company Name -->
                         <div class="col-12 col-md-6 mb-3">
                             <label class="font-weight-bold small text-secondary mb-1">
-                                Company Name <small class="text-muted font-italic">(Read-only)</small>
+                                Company Name <span class="text-danger">*</span>
                             </label>
                             <input type="text" name="company_name" class="form-control"
-                                   value="{{ $order->companyname ?: (auth()->user()->company ?? '') }}"
-                                   readonly tabindex="-1" style="background-color:#f1f5f9; border-color:#cbd5e1; color:#334155; pointer-events:none;">
+                                   value="{{ $defaultCompany }}" placeholder="e.g. Acme Corp" required>
                         </div>
 
-                        <!-- Contact Name -->
+                        <!-- Title -->
                         <div class="col-12 col-md-6 mb-3">
                             <label class="font-weight-bold small text-secondary mb-1">
-                                Contact Name <small class="text-muted font-italic">(Read-only)</small>
+                                Title
                             </label>
-                            <input type="text" name="contact_name" class="form-control"
-                                   value="{{ trim(($order->bfirstname ?? '') . ' ' . ($order->blastname ?? '')) ?: (auth()->user()->name ?? '') }}"
-                                   readonly tabindex="-1" style="background-color:#f1f5f9; border-color:#cbd5e1; color:#334155; pointer-events:none;">
+                            <input type="text" name="title" class="form-control"
+                                   value="{{ $defaultTitle }}" placeholder="e.g. Purchasing Manager, Director">
                         </div>
 
-                        <!-- Company Address -->
+                        <!-- Email -->
+                        <div class="col-12 col-md-6 mb-3">
+                            <label class="font-weight-bold small text-secondary mb-1">
+                                Email <span class="text-danger">*</span>
+                            </label>
+                            <input type="email" name="email" class="form-control"
+                                   value="{{ $defaultEmail }}" placeholder="finance@company.com" required>
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="col-12 col-md-6 mb-3">
+                            <label class="font-weight-bold small text-secondary mb-1">
+                                Phone <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="phone" class="form-control"
+                                   value="{{ $defaultPhone }}" placeholder="(555) 000-0000" required>
+                        </div>
+
+                        <!-- Role -->
+                        <div class="col-12 col-md-6 mb-3">
+                            <label class="font-weight-bold small text-secondary mb-1">
+                                Role
+                            </label>
+                            <input type="text" name="role" class="form-control"
+                                   value="{{ $defaultRole }}" placeholder="e.g. Buyer, AP Specialist, Department Head">
+                        </div>
+
+                        <!-- Billing Address -->
                         <div class="col-12 mb-3">
                             <label class="font-weight-bold small text-secondary mb-1">
-                                Company Address <small class="text-muted font-italic">(Read-only)</small>
+                                Billing Address <span class="text-danger">*</span>
                             </label>
-                            <input type="text" name="company_address" class="form-control"
-                                   value="{{ $order->bstreetaddress1 }}" placeholder="Company Address"
-                                   readonly tabindex="-1" style="background-color:#f1f5f9; border-color:#cbd5e1; color:#334155; pointer-events:none;">
+                            <textarea name="billing_address" class="form-control" rows="2"
+                                      placeholder="Street Address, City, Province/State, Postal/Zip Code, Country" required>{{ $defaultBillingAddress }}</textarea>
                         </div>
                     </div>
                 </div>

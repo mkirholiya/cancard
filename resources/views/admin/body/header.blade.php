@@ -238,10 +238,16 @@
                     @endcan
 
                     @canany(['admin.customers.index', 'admin.customertype.index', 'admin.customers.import'])
+                        @php
+                            $_pendingCreditCount = \App\Models\CreditApproval::where('status', 'pending')->count() ?: \App\Models\User::where('is_credit_approve', 'pending')->count();
+                        @endphp
                         <li class="{{ $isCustomers ? 'mm-active' : '' }}">
                             <a href="javascript: void(0);" class="has-arrow waves-effect">
                                 <i class="icon-mdi-account-group-outline sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Customers</span>
+                                @if($_pendingCreditCount > 0)
+                                    <span class="badge rounded-pill bg-warning text-dark font-size-11" style="margin-left: 8px; vertical-align: middle;">{{ $_pendingCreditCount }}</span>
+                                @endif
                             </a>
                             <ul class="sub-menu" aria-expanded="{{ $isCustomers ? 'true' : 'false' }}">
                                 @can('admin.customers.index')
@@ -249,15 +255,7 @@
                                         <a href="{{ route('allcustomers') }}">All customers</a>
                                     </li>
                                     <li class="{{ in_array($route, ['admin.credit-approvals.index'], true) ? 'mm-active' : '' }}">
-                                        <a href="{{ route('admin.credit-approvals.index') }}" class="d-flex align-items-center justify-content-between">
-                                            <span>Credit Approvals</span>
-                                            @php
-                                                $_pendingCreditCount = \App\Models\User::where('is_credit_approve', 'pending')->count();
-                                            @endphp
-                                            @if($_pendingCreditCount > 0)
-                                                <span class="badge rounded-pill bg-warning text-dark font-size-11">{{ $_pendingCreditCount }}</span>
-                                            @endif
-                                        </a>
+                                        <a href="{{ route('admin.credit-approvals.index') }}">Credit Approvals</a>
                                     </li>
                                 @endcan
                                 @can('admin.customertype.index')
