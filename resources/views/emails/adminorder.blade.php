@@ -34,6 +34,13 @@ You have received an order from {{$order->email}}.
 **Phone:** {{$order->phone}}
 [Order {{$orderno}}] ({{ $orderdate }})
 
+@if(!empty($order->ordernotes))
+@component('mail::panel')
+**Customer Order Notes / Instructions:**  
+{{ $order->ordernotes }}
+@endcomponent
+@endif
+
 #Items
 @component('mail::table')
 

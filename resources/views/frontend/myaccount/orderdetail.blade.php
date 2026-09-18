@@ -319,6 +319,19 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                                 </div>
                             </div>
 
+                            @if(!empty($order->ordernotes))
+                            <div class="od-card">
+                                <div class="od-card-header">
+                                    <h6 class="od-card-header-title">
+                                        <i class="icon-comment-alt"></i> Order Notes
+                                    </h6>
+                                </div>
+                                <div class="od-card-body">
+                                    <p class="mb-0 text-dark font-size-13" style="white-space: pre-wrap; line-height: 1.6;">{{ $order->ordernotes }}</p>
+                                </div>
+                            </div>
+                            @endif
+
                         </div>{{-- /col-lg-8 --}}
 
                         {{-- ── Right column - Summary ── --}}

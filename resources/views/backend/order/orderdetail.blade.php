@@ -316,6 +316,28 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                         </div>
                     </div>
                 </div>
+
+            {{-- ── CUSTOMER ORDER NOTES ── --}}
+            <div class="card mb-4" @if(!empty($order->ordernotes)) style="border-left: 4px solid #f1b44c;" @endif>
+                <div class="od-card-header" @if(!empty($order->ordernotes)) style="background: rgba(241, 180, 76, 0.08);" @endif>
+                    <h6 class="od-card-header-title" @if(!empty($order->ordernotes)) style="color: #b9770e;" @endif>
+                        <i class="icon-bx-comment-detail" @if(!empty($order->ordernotes)) style="color: #f1b44c;" @endif></i> Customer Order Notes
+                    </h6>
+                    @if(!empty($order->ordernotes))
+                        <span class="badge badge-soft-warning font-size-11">Special Instructions</span>
+                    @else
+                        <span class="badge badge-soft-secondary font-size-11">None</span>
+                    @endif
+                </div>
+                <div class="card-body px-4 py-3">
+                    @if(!empty($order->ordernotes))
+                        <div class="p-3 bg-light rounded text-dark font-size-13" style="white-space: pre-wrap; line-height: 1.6; border: 1px solid #e9ebec;">{{ $order->ordernotes }}</div>
+                    @else
+                        <p class="text-muted font-size-13 mb-0 fst-italic">No order notes provided by customer.</p>
+                    @endif
+                </div>
+            </div>
+
             {{-- ── TRACKING DETAILS ── --}}
             <div class="card mb-4">
                 <div class="od-card-header">
@@ -490,6 +512,12 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                                 <label class="od-label">Spier Order Number</label>
                                 <input type="text" name="spier_order_number" class="form-control form-control-sm"
                                        value="{{ $order->spier_order_number ?? '' }}">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="od-label">Customer Order Notes</label>
+                                <textarea name="ordernotes" class="form-control form-control-sm" rows="3"
+                                          placeholder="Order notes or instructions...">{{ $order->ordernotes }}</textarea>
                             </div>
 
                             <button class="btn btn-primary btn-sm btn-block waves-effect waves-light">

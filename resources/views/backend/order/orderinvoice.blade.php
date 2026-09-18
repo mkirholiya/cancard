@@ -633,6 +633,12 @@ body {
         <div class="inv-footer-row">
 
             <div class="inv-notes">
+                @if(!empty($order['ordernotes']))
+                    <div style="margin-bottom: 14px; padding: 10px 14px; background: #fffdf5; border: 1px solid #fef3c7; border-radius: 6px;">
+                        <strong style="color: #92400e; margin-bottom: 4px; display: block; font-size: 12.5px;">Customer Order Notes:</strong>
+                        <span style="color: #1f2937; white-space: pre-wrap; font-size: 12px; line-height: 1.5;">{{ $order['ordernotes'] }}</span>
+                    </div>
+                @endif
                 <strong>Notes</strong>
                 Thank you for your business with Cancard.<br>
                 Please include the invoice number on your payment.<br><br>

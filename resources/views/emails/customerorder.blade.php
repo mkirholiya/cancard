@@ -29,6 +29,13 @@ $orderpaymentdetailcheck=1;
 You have received an order from {{$order->email}}.
 [Order {{$orderno}}] ({{ $orderdate }})
 
+@if(!empty($order->ordernotes))
+@component('mail::panel')
+**Order Notes / Instructions:**  
+{{ $order->ordernotes }}
+@endcomponent
+@endif
+
 #Items
 @component('mail::table')
 

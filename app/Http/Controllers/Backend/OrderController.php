@@ -91,8 +91,9 @@ class OrderController extends Controller
 
             $data = [];
             foreach ($orders as $order) {
+                $notesBadge = !empty($order->ordernotes) ? ' <span class="badge badge-soft-warning ms-1" title="' . e($order->ordernotes) . '"><i class="icon-mdi-comment-text-outline"></i> Note</span>' : '';
                 $nestedData['id'] = $order->id;
-                $nestedData['orderno'] = '<a target="_blank" href="' . route('adminorderdetail', $order->id) . '">' . $order->orderno . '</a>';
+                $nestedData['orderno'] = '<a target="_blank" href="' . route('adminorderdetail', $order->id) . '">' . $order->orderno . '</a>' . $notesBadge;
                 $nestedData['total_amount'] = '$' . number_format($order->totalamount, 2);
                 $badgeClass = $this->getStatusBadge($order->status);
                 $nestedData['status'] = '<span class="badge bg-' . $badgeClass . '">' . e(ucfirst($order->status)) . '</span>';
@@ -262,15 +263,16 @@ class OrderController extends Controller
 
             $data = [];
             foreach ($orders as $order) {
+                $notesBadge = !empty($order->ordernotes) ? ' <span class="badge badge-soft-warning ms-1" title="' . e($order->ordernotes) . '"><i class="icon-mdi-comment-text-outline"></i> Note</span>' : '';
                 $data[] = [
-                    'orderno' => $order->orderno . ($order->status == 'pending' ? '<span class="badge badge-soft-success">New</span>' : ''),
+                    'orderno' => $order->orderno . ($order->status == 'pending' ? ' <span class="badge badge-soft-success">New</span>' : '') . $notesBadge,
                     'email' => $order->email,
                     'name' => $order->bfirstname . ' ' . $order->blastname,
                     'date' => formatDate($order->created_at),
                     'status' => ucfirst($order->status),
                     'total' => '$' . number_format($order->totalamount, 2),
                     'actions' => '<div class="d-flex gap-3">' .
-                        '<a href="' . route('adminorderdetail', $order->id) . '" class="btn btn-success waves-effect waves-light btn-sm">' .
+                        '<a href="' . route('adminorderdetail', $order->id) . '" class="btn btn-success waves-effect waves-light btn-sm" title="View Order">' .
                         '<i class="icon-mdi-pencil"></i></a></div>'
                 ];
             }
@@ -292,6 +294,9 @@ class OrderController extends Controller
         $orderdetail->spier_order_number = $request->spier_order_number;
         $orderdetail->purchaseno = $request->po_no;
         $orderdetail->totalamount = $request->price;
+        if ($request->has('ordernotes')) {
+            $orderdetail->ordernotes = $request->ordernotes;
+        }
         $status = $request->status;
         $purchasedoc = $request->purchasedoc ?? null;
         $email = $request->email;
