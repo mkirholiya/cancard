@@ -737,12 +737,12 @@
                             <div class="ps-shopping__price" translate="no">$ ${data.subtotal}</div>
                         </div>
                         <div class="ps-shopping__row">
-                                    <div class="ps-shopping__label">Coupon (${data.coupon_name})</div>
-                                    <div class="ps-shopping__price" translate="no">$${data.discount_amount}</div>
+                            <div class="ps-shopping__label">Discounted <span class="badge badge-light border ml-1 text-dark" style="font-size:11px;">${data.coupon_name}</span> <span class="text-success font-weight-bold ml-1">(-$${data.discount_amount})</span></div>
+                            <div class="ps-shopping__price" translate="no">$ ${(parseFloat(data.subtotal) - parseFloat(data.discount_amount)).toFixed(2)}</div>
                         </div>
                         <div class="ps-shopping__row">
-                                    <div class="ps-shopping__label">Total Amount</div>
-                                    <div class="ps-shopping__price" translate="no">$ ${data.total_amount}</div>
+                            <div class="ps-shopping__label">Total Amount</div>
+                            <div class="ps-shopping__price" translate="no">$ ${data.total_amount}</div>
                         </div>`
                 )
 

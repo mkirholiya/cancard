@@ -290,9 +290,20 @@
                         </div>
 
                         @if($order->discountamount > 0)
-                        <div class="d-flex justify-content-between py-2 small text-success">
-                            <span>Discount{{ $order->couponcode ? ' (' . $order->couponcode . ')' : '' }}</span>
-                            <span>-{{ formatAmount($order->discountamount, 2) }}</span>
+                        @php
+                            $subtotalAfterDiscount = max(0, (float)$order->subtotal - (float)$order->discountamount);
+                        @endphp
+                        <div class="d-flex justify-content-between py-2 small">
+                            <span>
+                                Discounted
+                                @if(!empty($order->couponcode))
+                                    <span class="badge badge-light border ml-1 text-dark" style="font-size:11px;">
+                                        {{ $order->couponcode }}
+                                    </span>
+                                @endif
+                                <span class="text-success font-weight-bold ml-1">(-{{ formatAmount($order->discountamount, 2) }})</span>
+                            </span>
+                            <span><strong>{{ formatAmount($subtotalAfterDiscount, 2) }}</strong></span>
                         </div>
                         @endif
 

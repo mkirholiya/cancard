@@ -392,22 +392,27 @@ class CartController extends Controller
         if (Session::has('coupon')) {
             $couponname = session('coupon.coupon_name');
             $discount_amount = session('coupon.discount_amount');
+            $subtotalAfterDiscount = max(0, (float)$subtotalamount - (float)$discount_amount);
             $totalamount = session('coupon.total_amount') + $taxamount;
+
+            $couponBadge = !empty($couponname) ? '<span class="badge badge-light border ml-1 text-dark" style="font-size:11px;">' . e($couponname) . '</span>' : '';
 
             $totals_html = '
                 <div class="d-flex justify-content-between mb-2">
                     <span>Subtotal</span>
                     <strong>' . formatAmount($subtotalamount) . '</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>
+                        Discounted ' . $couponBadge . ' <span class="text-success font-weight-bold ml-1">(-' . formatAmount($discount_amount) . ')</span>
+                    </span>
+                    <strong>' . formatAmount($subtotalAfterDiscount) . '</strong>
                 </div>' .
                 ($showTax ? '
                 <div class="d-flex justify-content-between mb-2">
                     <span>Tax</span>
                     <strong>' . formatAmount($taxamount) . '</strong>
-                </div>' : '') . '
-                <div class="d-flex justify-content-between mb-2 text-success">
-                    <span>Coupon (' . $couponname . ')</span>
-                    <strong>- ' . formatAmount($discount_amount) . '</strong>
-                </div>' .
+                </div>' : '') .
                 $cartShippingTaxNotice . '
                 <hr>
                 <div class="d-flex justify-content-between font-weight-bold">

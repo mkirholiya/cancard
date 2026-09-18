@@ -219,13 +219,22 @@
 
                                 @if(Session::has('coupon'))
                                     @php
-                                        $couponname      = session('coupon.coupon_name');
-                                        $discount_amount = session('coupon.discount_amount');
-                                        $totalamount     = session('coupon.total_amount');
+                                        $couponname            = session('coupon.coupon_name');
+                                        $discount_amount       = session('coupon.discount_amount');
+                                        $subtotalAfterDiscount = max(0, (float)$subtotalamount - (float)$discount_amount);
+                                        $totalamount           = session('coupon.total_amount');
                                     @endphp
-                                    <div class="d-flex justify-content-between mb-2 text-success">
-                                        <span>Coupon ({{ $couponname }})</span>
-                                        <strong>- {{ formatAmount($discount_amount) }}</strong>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>
+                                            Discounted
+                                            @if(!empty($couponname))
+                                                <span class="badge badge-light border ml-1 text-dark" style="font-size:11px;">
+                                                    {{ $couponname }}
+                                                </span>
+                                            @endif
+                                            <span class="text-success font-weight-bold ml-1">(-{{ formatAmount($discount_amount) }})</span>
+                                        </span>
+                                        <strong>{{ formatAmount($subtotalAfterDiscount) }}</strong>
                                     </div>
                                 @endif
 

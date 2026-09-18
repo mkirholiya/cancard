@@ -77,10 +77,19 @@
             <strong>{{ formatAmount($subtotal) }}</strong>
         </div>
 
-        @if(Session::has('coupon'))
-            <div class="d-flex justify-content-between mb-2 text-success">
-                <span class="small">Coupon ({{ $coupon_name }})</span>
-                <strong class="small">-{{ formatAmount($discount_amount) }}</strong>
+        @if(Session::has('coupon') && !empty($discount_amount) && $discount_amount > 0)
+            @php
+                $subtotalAfterDiscount = max(0, (float)$subtotal - (float)$discount_amount);
+            @endphp
+            <div class="d-flex justify-content-between mb-2">
+                <span class="small">
+                    Discounted
+                    @if(!empty($coupon_name))
+                        <span class="badge badge-light border ml-1 text-dark" style="font-size:10px;">{{ $coupon_name }}</span>
+                    @endif
+                    <span class="text-success font-weight-bold ml-1">(-{{ formatAmount($discount_amount) }})</span>
+                </span>
+                <strong class="small">{{ formatAmount($subtotalAfterDiscount) }}</strong>
             </div>
         @endif
 

@@ -375,10 +375,13 @@
                                 <div class="ps-product__price">{{ formatAmount($carttotals['subtotal'])}}</div>
                             </div> -->
 
-                           @if(Session::has('coupon'))
+                            @if(Session::has('coupon') && !empty($carttotals['discount_amount']) && $carttotals['discount_amount'] > 0)
+                                @php
+                                    $subtotalAfterDiscount = max(0, (float)$carttotals['subtotal'] - (float)$carttotals['discount_amount']);
+                                @endphp
                                 <div class="ps-checkout__row">
-                                    <div class="ps-title">Coupon({{$carttotals['coupon_name']}})</div>
-                                    <div class="ps-product__price" translate="no">{{ formatAmount($carttotals['discount_amount'])}}</div>
+                                    <div class="ps-title">Discounted {{ $carttotals['coupon_name'] }} (-{{ formatAmount($carttotals['discount_amount']) }})</div>
+                                    <div class="ps-product__price" translate="no">{{ formatAmount($subtotalAfterDiscount) }}</div>
                                 </div>
                             @endif
 

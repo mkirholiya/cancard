@@ -162,14 +162,14 @@
                                 </div>
                                 @if(Session::has('coupon'))
                                     @php
-                                        $couponname=session()->get('coupon' )['coupon_name'];
-                                        $discount_amount=session()->get('coupon' )['discount_amount'];
-                                        $totalamount=session()->get('coupon' )['total_amount'];
+                                        $couponname            = session()->get('coupon')['coupon_name'];
+                                        $discount_amount       = session()->get('coupon')['discount_amount'];
+                                        $subtotalAfterDiscount = max(0, (float)$subtotalamount - (float)$discount_amount);
+                                        $totalamount           = session()->get('coupon')['total_amount'];
                                     @endphp
                                     <div class="ps-shopping__row">
-                                    <div class="ps-shopping__label">Coupon ({{$couponname}})</div>
-                                    <div class="ps-shopping__price" translate="no">{{ formatAmount($discount_amount) }}</div>
-
+                                        <div class="ps-shopping__label">Discounted {{ $couponname }} (-{{ formatAmount($discount_amount) }})</div>
+                                        <div class="ps-shopping__price" translate="no">{{ formatAmount($subtotalAfterDiscount) }}</div>
                                     </div>
                                 @endif
                                 <!--<div class="ps-shopping__row">

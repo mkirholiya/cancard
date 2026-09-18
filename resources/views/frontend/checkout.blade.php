@@ -205,11 +205,28 @@
                                     </div>
                                 @endforeach
 
+                                {{-- Subtotal --}}
+                                <div class="d-flex justify-content-between py-2 border-top">
+                                    <div>Subtotal</div>
+                                    <div><strong>{{ formatAmount($carttotals['subtotal']) }}</strong></div>
+                                </div>
+
                                 {{-- Coupon discount --}}
-                                @if(Session::has('coupon'))
-                                    <div class="d-flex justify-content-between py-2 text-success small">
-                                        <div>Coupon ({{ $carttotals['coupon_name'] }})</div>
-                                        <div>-{{ formatAmount($carttotals['discount_amount']) }}</div>
+                                @if(Session::has('coupon') && !empty($carttotals['discount_amount']) && $carttotals['discount_amount'] > 0)
+                                    @php
+                                        $subtotalAfterDiscount = max(0, (float)$carttotals['subtotal'] - (float)$carttotals['discount_amount']);
+                                    @endphp
+                                    <div class="d-flex justify-content-between py-2">
+                                        <div>
+                                            Discounted
+                                            @if(!empty($carttotals['coupon_name']))
+                                                <span class="badge badge-light border ml-1 text-dark" style="font-size:11px;">
+                                                    {{ $carttotals['coupon_name'] }}
+                                                </span>
+                                            @endif
+                                            <span class="text-success font-weight-bold ml-1">(-{{ formatAmount($carttotals['discount_amount']) }})</span>
+                                        </div>
+                                        <div><strong>{{ formatAmount($subtotalAfterDiscount) }}</strong></div>
                                     </div>
                                 @endif
 

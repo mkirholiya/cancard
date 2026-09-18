@@ -74,10 +74,20 @@
                                     <div class="col-4 text-right">${{ $order->shipping ? number_format($order->shipping, 2) : '0.00' }}</div>
                                 </div>
 
-                                @if($order->coupon_discount && $order->coupon_discount > 0)
+                                @php
+                                    $orderDiscount = (float) (!empty($order->discountamount) ? $order->discountamount : ($order->coupon_discount ?? 0));
+                                    $subtotalAfterDiscount = max(0, (float)$order->subtotal - $orderDiscount);
+                                @endphp
+                                @if($orderDiscount > 0)
                                 <div class="row mb-2">
-                                    <div class="col-8">Coupon Discount:</div>
-                                    <div class="col-4 text-right text-success">-${{ number_format($order->coupon_discount, 2) }}</div>
+                                    <div class="col-8">
+                                        Discounted
+                                        @if(!empty($order->couponcode))
+                                            <span class="badge badge-light border ml-1 text-dark" style="font-size:11px;">{{ $order->couponcode }}</span>
+                                        @endif
+                                        <span class="text-success font-weight-bold ml-1">(-${{ number_format($orderDiscount, 2) }})</span>:
+                                    </div>
+                                    <div class="col-4 text-right font-weight-bold">${{ number_format($subtotalAfterDiscount, 2) }}</div>
                                 </div>
                                 @endif
                                 <div class="row pt-3 border-top">
