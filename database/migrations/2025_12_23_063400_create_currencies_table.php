@@ -22,6 +22,7 @@ class CreateCurrenciesTable extends Migration
             $table->string('code', 20)->unique();
             $table->enum('status', ['active', 'inactive'])->default('active')->nullable();
             $table->boolean('is_default')->default(false);
+            $table->integer('sort_order')->nullable();
             $table->text('description')->nullable();
             $table->json('metadata')->nullable();
             $table->timestamps();

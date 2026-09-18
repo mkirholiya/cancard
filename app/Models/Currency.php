@@ -17,6 +17,7 @@ class Currency extends Model
         'code',
         'status',
         'is_default',
+        'sort_order',
         'description',
         'metadata'
     ];
@@ -25,6 +26,7 @@ class Currency extends Model
         'exchange_rate' => 'decimal:4',
         'decimal_numbers' => 'integer',
         'is_default' => 'boolean',
+        'sort_order' => 'integer',
         'metadata' => 'array',
     ];
 
@@ -42,6 +44,14 @@ class Currency extends Model
     public function scopeDefault($query)
     {
         return $query->where('is_default', true);
+    }
+
+    /**
+     * Scope a query to order currencies by sort_order then currency_name.
+     */
+    public function scopeOrdered($query)
+    {
+        return $query->orderByRaw('(sort_order IS NULL), sort_order ASC')->orderBy('currency_name', 'asc');
     }
 
     /**

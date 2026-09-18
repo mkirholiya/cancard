@@ -26,6 +26,7 @@ class CurrencySeeder extends Seeder
                 'decimal_numbers' => 2,
                 'status' => 'active',
                 'is_default' => true, // USD must always be default
+                'sort_order' => 1,
                 'description' => 'United States Dollar - Default currency (cannot be changed)',
             ],
             [
@@ -36,6 +37,7 @@ class CurrencySeeder extends Seeder
                 'decimal_numbers' => 2,
                 'status' => 'active',
                 'is_default' => false,
+                'sort_order' => 3,
                 'description' => 'Euro - European Union currency',
             ],
             [
@@ -46,6 +48,7 @@ class CurrencySeeder extends Seeder
                 'decimal_numbers' => 2,
                 'status' => 'active',
                 'is_default' => false,
+                'sort_order' => 4,
                 'description' => 'British Pound Sterling',
             ],
             [
@@ -56,6 +59,7 @@ class CurrencySeeder extends Seeder
                 'decimal_numbers' => 2,
                 'status' => 'active',
                 'is_default' => false,
+                'sort_order' => 2,
                 'description' => 'Canadian Dollar',
             ],
             [
@@ -66,6 +70,7 @@ class CurrencySeeder extends Seeder
                 'decimal_numbers' => 2,
                 'status' => 'active',
                 'is_default' => false,
+                'sort_order' => 5,
                 'description' => 'Australian Dollar',
             ],
             [
@@ -76,6 +81,7 @@ class CurrencySeeder extends Seeder
                 'decimal_numbers' => 0,
                 'status' => 'active',
                 'is_default' => false,
+                'sort_order' => 6,
                 'description' => 'Japanese Yen',
             ],
             [
@@ -86,6 +92,7 @@ class CurrencySeeder extends Seeder
                 'decimal_numbers' => 2,
                 'status' => 'active',
                 'is_default' => false,
+                'sort_order' => 7,
                 'description' => 'Chinese Yuan Renminbi',
             ],
             [
@@ -96,6 +103,7 @@ class CurrencySeeder extends Seeder
                 'decimal_numbers' => 2,
                 'status' => 'active',
                 'is_default' => false,
+                'sort_order' => 8,
                 'description' => 'Indian Rupee',
             ],
         ];

@@ -75,6 +75,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->group(function (
         Route::resource('testimonials', TestimonialController::class);
         Route::resource('coupons', CouponController::class)->except(['create', 'show', 'edit']);
         Route::resource('subscribers', SubscriberController::class);
+        Route::post('currencies/reorder', [CurrencyController::class, 'reorder'])->name('currencies.reorder');
         Route::resource('currencies', CurrencyController::class);
         Route::post('order-statuses/reorder', [OrderStatusController::class, 'reorder'])->name('order-statuses.reorder');
         Route::resource('order-statuses', OrderStatusController::class)->except(['show', 'create', 'edit']);

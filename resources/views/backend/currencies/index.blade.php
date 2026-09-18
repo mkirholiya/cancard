@@ -49,11 +49,15 @@
             <table class="table table-bordered dt-responsive nowrap w-100" id="currencies-datatable">
                 <thead>
                     <tr>
+                        <th class="text-center" style="width: 40px;" title="Drag to reorder">
+                            <i class="icon-mdi-drag-vertical text-muted font-size-18"></i>
+                        </th>
                         <th>Currency Name</th>
                         <th>Code</th>
                         <th>Symbol</th>
                         <th>Exchange Rate</th>
                         <th>Decimal Places</th>
+                        <th>Sort Order</th>
                         <th>Status</th>
                         <th>Default</th>
                         <th>Actions</th>
@@ -107,7 +111,7 @@
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <div class="mb-3">
                                 <label for="decimal_numbers" class="form-label">Decimal Numbers</label>
                                 <select class="form-select" id="decimal_numbers" name="decimal_numbers" >
@@ -119,7 +123,13 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="sort_order" class="form-label">Sort Order</label>
+                                <input type="number" min="0" max="99999" class="form-control" id="sort_order" name="sort_order" placeholder="e.g. 1">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
                             <div class="mb-3">
                                 <label for="status" class="form-label">Status</label>
                                 <select class="form-select" id="state" name="status" >
@@ -162,11 +172,73 @@
 </div>
 @endsection
 
+@push('styles')
+<style>
+    .currency-drag-handle { cursor: grab; user-select: none; display: inline-flex; align-items: center; justify-content: center; padding: 4px; border-radius: 4px; }
+    .currency-drag-handle:active { cursor: grabbing; }
+    .currency-drag-handle:hover { background-color: rgba(0, 0, 0, 0.06); color: #212529 !important; }
+    #currencies-datatable tbody tr { background: #fff; }
+    .sortable-ghost { background-color: #f1f5f7 !important; opacity: 0.6; }
+    .sortable-chosen { background-color: #eef2f7 !important; }
+</style>
+@endpush
+
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 <script type="text/javascript" src="{{ asset('vendor/jsvalidation/js/jsvalidation.js')}}"></script>
 {!! JsValidator::formRequest('App\Http\Requests\Backend\CurrencyRequest', '#currency-form') !!}
 <script>
 $(document).ready(function() {
+    var sortableInstance = null;
+
+    function initSortable() {
+        var tbody = document.querySelector('#currencies-datatable tbody');
+        if (!tbody) return;
+        if (sortableInstance) {
+            sortableInstance.destroy();
+            sortableInstance = null;
+        }
+        sortableInstance = new Sortable(tbody, {
+            handle: '.currency-drag-handle',
+            animation: 150,
+            ghostClass: 'sortable-ghost',
+            chosenClass: 'sortable-chosen',
+            onEnd: function(evt) {
+                if (evt.oldIndex === evt.newIndex) return;
+
+                var ids = [];
+                $('#currencies-datatable tbody tr').each(function() {
+                    var id = $(this).attr('data-id');
+                    if (id) ids.push(id);
+                });
+
+                if (ids.length === 0) return;
+
+                $.ajax({
+                    url: '{{ route("admin.currencies.reorder") }}',
+                    type: 'POST',
+                    data: {
+                        _token: '{{ csrf_token() }}',
+                        order: ids
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            toastr.success(response.message);
+                            dataTable.ajax.reload(null, false);
+                        } else {
+                            toastr.error(response.message || 'Could not save order.');
+                            dataTable.ajax.reload(null, false);
+                        }
+                    },
+                    error: function() {
+                        toastr.error('Could not save order.');
+                        dataTable.ajax.reload(null, false);
+                    }
+                });
+            }
+        });
+    }
+
     var dataTable = $('#currencies-datatable').DataTable({
         processing: true,
         serverSide: true,
@@ -180,16 +252,27 @@ $(document).ready(function() {
             }
         },
         columns: [
+            {
+                data: 'drag',
+                name: 'drag',
+                orderable: false,
+                searchable: false,
+                className: 'text-center align-middle',
+                render: function(data) {
+                    return data || '<span class="currency-drag-handle text-muted" title="Drag to reorder"><i class="icon-mdi-drag-vertical font-size-18"></i></span>';
+                }
+            },
             { data: 'currency_name', name: 'currency_name' },
             { data: 'code', name: 'code' },
             { data: 'currency_symbol', name: 'currency_symbol' },
             { data: 'exchange_rate', name: 'exchange_rate' },
             { data: 'decimal_numbers', name: 'decimal_numbers' },
+            { data: 'sort_order', name: 'sort_order' },
             { data: 'status', name: 'status', orderable: false },
             { data: 'default', name: 'default', orderable: false },
             { data: 'actions', name: 'actions', orderable: false, searchable: false }
         ],
-        order: [[0, 'desc']], // Order by first column (id) descending for latest records first
+        order: [[6, 'asc']], // Order by Sort Order ascending
         pageLength: {{ config('app.pagination_size') }},
         responsive: true,
         language: {
@@ -198,8 +281,12 @@ $(document).ready(function() {
                 next: "<i class='icon-mdi-chevron-right'>"
             }
         },
-        drawCallback() {
+        createdRow: function(row, data) {
+            $(row).attr('data-id', data.id);
+        },
+        drawCallback: function() {
             $(".dataTables_paginate > .pagination").addClass("pagination-rounded");
+            initSortable();
         }
     });
 
@@ -220,12 +307,6 @@ $(document).ready(function() {
         var button = $(e.relatedTarget);
         var id = button.data('id');
 
-        // Prevent opening modal if button is disabled (USD)
-        if (button.hasClass('disabled')) {
-            e.preventDefault();
-            return false;
-        }
-
         if (id) {
             $('#currencyModalLabel').text('Edit Currency');
             $('#currency-form').attr('action', '{{ route("admin.currencies.update", "") }}/' + id);
@@ -242,8 +323,17 @@ $(document).ready(function() {
             $('#currency_symbol').val(button.data('currency_symbol'));
             $('#exchange_rate').val(button.data('exchange_rate'));
             $('#decimal_numbers').val(button.data('decimal_numbers'));
+            $('#sort_order').val(button.data('sort_order') !== undefined ? button.data('sort_order') : '');
             $('#is_default').prop('checked', button.data('default') == 1);
             $('#state').val(button.data('status'));
+
+            if (button.data('code') === 'USD') {
+                $('#code').prop('readonly', true);
+                $('#exchange_rate').prop('readonly', true);
+            } else {
+                $('#code').prop('readonly', false);
+                $('#exchange_rate').prop('readonly', false);
+            }
         } else {
             $('#currencyModalLabel').text('Add Currency');
             $('#currency-form').attr('action', '{{ route("admin.currencies.store") }}');
@@ -251,6 +341,9 @@ $(document).ready(function() {
             $('#currency-form').find('input[name="_method"]').remove();
             $('#currency-form')[0].reset();
             $('#currency-id').val('');
+            $('#sort_order').val('');
+            $('#code').prop('readonly', false);
+            $('#exchange_rate').prop('readonly', false);
         }
     });
 

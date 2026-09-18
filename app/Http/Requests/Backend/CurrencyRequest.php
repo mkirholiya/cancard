@@ -33,6 +33,7 @@ class CurrencyRequest extends FormRequest
             'decimal_numbers' => 'required|integer|min:0|max:4',
             'status' => 'required|in:active,inactive',
             'is_default' => 'boolean',
+            'sort_order' => 'nullable|integer|min:0|max:99999',
             'description' => 'nullable|string',
         ];
     }

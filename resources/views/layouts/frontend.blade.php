@@ -2127,7 +2127,7 @@
     </script>
 
     <script>
-        var currencies = {!! json_encode(\App\Models\Currency::select('code', 'currency_symbol', 'exchange_rate')->get()) !!};
+        var currencies = {!! json_encode(\App\Models\Currency::active()->ordered()->select('code', 'currency_symbol', 'exchange_rate')->get()) !!};
         function formatAmount(amount) {
             var currencyCode = $('#currency-selector').val();
             var currency = currencies.find(function(currency) {

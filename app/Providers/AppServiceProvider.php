@@ -36,7 +36,7 @@ class AppServiceProvider extends ServiceProvider
         // Queries run inside the composer so PHPUnit can bootstrap before migrations (e.g. sqlite :memory:).
         View::composer('*', function ($view) {
             $headerindustries = Application::where('status', '1')->latest()->get();
-            $currencies = Currency::active()->orderBy('currency_name')->get();
+            $currencies = Currency::active()->ordered()->get();
             $currentCurrency = CurrencyController::getCurrentCurrency();
 
             // Build base queries (no application filtering)
