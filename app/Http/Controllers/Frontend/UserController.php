@@ -86,17 +86,16 @@ class UserController extends Controller
             return redirect()->route('login');
         }
 
-        if ($request->ajax() || $request->wantsJson()) {
+        // Legacy DataTables fallback
+        if ($request->ajax() && $request->has('draw')) {
             $baseQuery = Order::where(function ($q) use ($user) {
                 $q->where('user_id', $user->id)
                   ->orWhere('email', $user->email);
             });
 
             $totalRecords = (clone $baseQuery)->count();
-
             $query = clone $baseQuery;
 
-            // Search filter
             $searchValue = trim($request->input('search.value', ''));
             if ($searchValue !== '') {
                 $cleanSearch = ltrim($searchValue, '#');
@@ -113,7 +112,6 @@ class UserController extends Controller
 
             $recordsFiltered = (clone $query)->count();
 
-            // Ordering
             $orderColIdx = $request->input('order.0.column');
             $orderDir    = strtolower($request->input('order.0.dir', 'desc')) === 'asc' ? 'asc' : 'desc';
 
@@ -133,7 +131,6 @@ class UserController extends Controller
                 $query->orderBy('id', 'desc');
             }
 
-            // Pagination
             $start  = max(0, intval($request->input('start', 0)));
             $length = intval($request->input('length', 10));
 
@@ -147,9 +144,7 @@ class UserController extends Controller
             foreach ($orders as $order) {
                 $rawDate = $order->order_date ?: $order->created_at;
                 $dateFormatted = $rawDate ? formatDate($rawDate) : '-';
-
                 $orderNumberClean = !empty($order->orderno) ? ltrim($order->orderno, '#') : $order->id;
-
                 $status = $order->status ?: 'Pending';
                 $statusLower = strtolower(str_replace([' ', '_', '-'], '', $status));
 
@@ -193,14 +188,102 @@ class UserController extends Controller
             ]);
         }
 
-        $totalOrders = Order::where(function ($q) use ($user) {
-            $q->where('user_id', $user->id)
-              ->orWhere('email', $user->email);
-        })->count();
+        // Base Query for User Orders
+        $baseQuery = Order::with(['order_items.product', 'payment'])
+            ->where(function ($q) use ($user) {
+                $q->where('user_id', $user->id)
+                  ->orWhere('email', $user->email);
+            });
 
-        $orderlist = collect();
+        // Search Filter
+        $search = trim($request->input('search', ''));
+        if ($search !== '') {
+            $cleanSearch = ltrim($search, '#');
+            $baseQuery->where(function ($q) use ($search, $cleanSearch) {
+                $q->where('orderno', 'like', '%' . $search . '%')
+                  ->orWhere('orderno', 'like', '%' . $cleanSearch . '%')
+                  ->orWhere('purchaseno', 'like', '%' . $search . '%')
+                  ->orWhere('status', 'like', '%' . $search . '%')
+                  ->orWhereHas('order_items', function ($itemQ) use ($search) {
+                      $itemQ->where('productname', 'like', '%' . $search . '%')
+                            ->orWhereHas('product', function ($pq) use ($search) {
+                                $pq->where('productname', 'like', '%' . $search . '%');
+                            });
+                  });
+            });
+        }
 
-        return view('frontend.myaccount.orders', compact('totalOrders', 'orderlist'));
+        // Status Tabs: orders, not_shipped, cancelled, buy_again
+        $statusTab = $request->input('tab', 'orders');
+        if ($statusTab === 'not_shipped') {
+            $baseQuery->whereIn('status', ['pending', 'processing', 'awaiting_payment', 'underreview', 'received']);
+        } elseif ($statusTab === 'cancelled') {
+            $baseQuery->whereIn('status', ['cancelled', 'notdelivered', 'failed', 'declined']);
+        }
+
+        // Time Period Filter
+        $timeFilter = $request->input('time_filter', 'all');
+        if ($timeFilter === '3months') {
+            $baseQuery->where('created_at', '>=', now()->subMonths(3));
+        } elseif (is_numeric($timeFilter) && strlen($timeFilter) === 4) {
+            $baseQuery->where(function ($q) use ($timeFilter) {
+                $q->whereYear('created_at', $timeFilter)
+                  ->orWhereYear('order_date', $timeFilter);
+            });
+        }
+
+        // Available order years for dropdown
+        $availableYears = Order::where(function ($q) use ($user) {
+                $q->where('user_id', $user->id)
+                  ->orWhere('email', $user->email);
+            })
+            ->selectRaw('DISTINCT YEAR(created_at) as yr')
+            ->orderBy('yr', 'desc')
+            ->pluck('yr')
+            ->filter()
+            ->values();
+
+        $orders = $baseQuery->orderBy('id', 'desc')->paginate(10)->withQueryString();
+        $totalOrders = $orders->total();
+
+        // Buy Again items when on buy_again tab
+        $buyAgainProducts = collect();
+        if ($statusTab === 'buy_again') {
+            $orderItems = DB::table('order_items')
+                ->join('orders', 'order_items.order_id', '=', 'orders.id')
+                ->where(function ($q) use ($user) {
+                    $q->where('orders.user_id', $user->id)
+                      ->orWhere('orders.email', $user->email);
+                })
+                ->whereNotIn('orders.status', ['cancelled', 'declined', 'failed'])
+                ->orderByDesc('orders.id')
+                ->select('order_items.product_id', 'order_items.qty', 'orders.orderno', 'orders.order_date', 'orders.id as order_id')
+                ->limit(200)
+                ->get();
+
+            $pids = $orderItems->pluck('product_id')->unique()->filter()->values();
+            if ($pids->isNotEmpty()) {
+                $products = Product::whereIn('id', $pids)->where('status', 1)->get();
+                foreach ($products as $p) {
+                    $itemMeta = $orderItems->firstWhere('product_id', $p->id);
+                    if ($itemMeta) {
+                        $itemMeta->last_qty = max(1, (int) ($itemMeta->qty ?? 1));
+                    }
+                    $p->buy_again_meta = $itemMeta;
+                    $buyAgainProducts->push($p);
+                }
+            }
+        }
+
+        return view('frontend.myaccount.orders', compact(
+            'orders',
+            'totalOrders',
+            'search',
+            'statusTab',
+            'timeFilter',
+            'availableYears',
+            'buyAgainProducts'
+        ));
     }
 
 

@@ -9,13 +9,15 @@
 <div class="ps-shopping">
 
     <!-- HERO -->
-    <section class="hero-banner py-5 text-center"
-        style="background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),url({{ URL::asset('frontend/img/slide1.jpg') }});background-size:cover;background-position:center;">
-        <div class="container">
-            <h1 class="text-white font-weight-bold mb-1">Shopping cart</h1>
-            <p class="text-light mb-0">Buy, check out, and manage your items here</p>
-        </div>
-    </section>
+     {{--
+        <section class="hero-banner py-5 text-center"
+            style="background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),url({{ URL::asset('frontend/img/slide1.jpg') }});background-size:cover;background-position:center;">
+            <div class="container">
+                <h1 class="text-white font-weight-bold mb-1">Shopping cart</h1>
+                <p class="text-light mb-0">Buy, check out, and manage your items here</p>
+            </div>
+        </section>
+    --}}
 
     <div class="container py-5">
 
@@ -1677,8 +1679,8 @@ $(document).ready(function() {
                     toastr.error(response.message || 'Error applying coupon');
                 }
             },
-            error: function() {
-                toastr.error('Error occurred while applying coupon');
+            error: function(e) {
+                toastr.error(e.responseJSON.message || 'Error occurred while applying coupon');
             }
         });
     });

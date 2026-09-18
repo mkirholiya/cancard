@@ -117,6 +117,49 @@
     @stack('styles')
     @stack('markup')
     <style>
+        /* Frontend Common Responsive Breakpoints: Reduce side container space */
+        @media (min-width: 1200px) {
+            .container {
+                max-width: 1180px;
+            }
+        }
+        @media (min-width: 1280px) {
+            .container {
+                max-width: 1240px;
+            }
+        }
+        @media (min-width: 1366px) {
+            .container {
+                max-width: 1320px;
+            }
+        }
+        @media (min-width: 1440px) {
+            .container {
+                max-width: 1390px;
+            }
+        }
+        @media (min-width: 1536px) {
+            .container {
+                max-width: 1470px;
+            }
+        }
+        @media (min-width: 1600px) {
+            .container {
+                max-width: 1540px;
+            }
+        }
+        @media (min-width: 1920px) {
+            .container {
+                max-width: 1680px;
+            }
+        }
+
+        /* User account blocks: Ensure right content takes full column width */
+        .myaccount-content-block .right-con {
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+
         .header-contact-widget {
             gap: 16px;
         }
@@ -402,6 +445,18 @@
                         </li>
                     @endauth
                 </ul>
+                @if(isset($currencies) && $currencies->count() > 0)
+                    <div class="border-top pt-3 pb-2 mb-2">
+                        <label class="small text-muted font-weight-bold mb-2 d-block" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">Select Currency</label>
+                        <select class="form-control form-control-sm rounded-pill mobile-curr-select" style="font-size: 13px; height: 38px; padding: 0 14px; background-color: #f8fafc; border-color: #e2e8f0; font-weight: 500;">
+                            @foreach($currencies as $currency)
+                                <option value="{{ $currency->code }}" {{ (isset($currentCurrency) && $currentCurrency->code == $currency->code) ? 'selected' : '' }}>
+                                    {{ $currency->code }} - {{ $currency->currency_name }} ({{ $currency->currency_symbol }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endif
                 @guest
                     <div class="border-top pt-3">
                         <a href="{{ route('login') }}" class="d-inline-flex align-items-center mb-2">
@@ -430,7 +485,7 @@
                     <div id="google_translate_element2"></div>
                     <a href="#" id="mobileSearchToggle" class="pl-2" aria-controls="mobileSearch"
                         aria-expanded="false"><img src="{{ asset('/assets/images/icons/search.svg') }}" alt="Search" width="18" height="18"></a>
-                    <a href="{{ route('login') }}" class="pl-2" title="Sign in" aria-label="Sign in"><img src="{{ asset('assets/images/icons/User.svg') }}" alt="" width="22" height="22"></a>
+                    <a href="{{ route('login') }}" class="pl-2" id="mobile-profile-btn" title="Sign in" aria-label="Sign in"><img src="{{ asset('assets/images/icons/User.svg') }}" alt="" width="22" height="22"></a>
                     <button type="button" class="open-sidebar position-relative btn btn-link pl-2 pr-1" aria-label="Open shopping cart">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" class="size-6" style="stroke: black; width: 20px; height: 20px;">
                             <path d="M4 8 H10 L16 40 H54 L59 16 H18" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -572,7 +627,7 @@
 
         /* Language Selector Redesign & Polish */
         .desktop-header .header-lang-dropdown {
-            margin: 0 8px;
+            margin: 0 4px;
             display: inline-block;
         }
         .desktop-header .header-lang-toggle {
@@ -640,6 +695,154 @@
         .desktop-header .header-lang-menu .dropdown-item:hover {
             background-color: #eff6ff;
             color: #0b5cab;
+        }
+
+        /* Currency Selector Redesign & Polish */
+        .desktop-header .header-curr-dropdown {
+            margin: 0 4px;
+            display: inline-block;
+            position: relative;
+        }
+        .desktop-header .header-curr-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 38px;
+            padding: 0 12px;
+            background-color: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: 50px;
+            color: #1f2937 !important;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none !important;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .desktop-header .header-curr-toggle:hover, 
+        .desktop-header .header-curr-toggle:focus {
+            background-color: #e5e7eb;
+            border-color: #d1d5db;
+            color: #0b5cab !important;
+        }
+        .desktop-header .header-curr-toggle::after {
+            display: none !important;
+        }
+        .desktop-header .header-curr-symbol-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 4px;
+            font-size: 11px;
+            font-weight: 700;
+            background-color: #e2e8f0;
+            color: #334155;
+            border-radius: 10px;
+            line-height: 1;
+            transition: all 0.2s ease;
+        }
+        .desktop-header .header-curr-toggle:hover .header-curr-symbol-badge {
+            background-color: #dbeafe;
+            color: #0b5cab;
+        }
+        .desktop-header .header-curr-label {
+            letter-spacing: 0.2px;
+        }
+        .desktop-header .header-curr-caret {
+            font-size: 9px;
+            color: #9ca3af;
+            margin-left: 2px;
+            transition: transform 0.2s ease;
+        }
+        .desktop-header .header-curr-dropdown.show .header-curr-caret {
+            transform: rotate(180deg);
+        }
+        .desktop-header .header-curr-menu {
+            min-width: 210px;
+            max-width: 240px;
+            padding: 4px 0;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.09);
+            margin-top: 6px !important;
+        }
+        .desktop-header .header-curr-menu-scroll {
+            max-height: 240px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+        .desktop-header .header-curr-menu-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .desktop-header .header-curr-menu-scroll::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 4px;
+        }
+        .desktop-header .header-curr-menu .dropdown-item {
+            width: 100%;
+            background: none;
+            border: none;
+            font-size: 13px;
+            font-weight: 500;
+            color: #4b5563;
+            padding: 7px 14px;
+            text-align: left;
+            transition: background-color 0.15s, color 0.15s;
+            cursor: pointer;
+        }
+        .desktop-header .header-curr-menu .dropdown-item:hover {
+            background-color: #eff6ff;
+            color: #0b5cab;
+        }
+        .desktop-header .header-curr-menu .dropdown-item.active {
+            background-color: #eff6ff;
+            color: #0b5cab;
+            font-weight: 600;
+        }
+        .desktop-header .header-curr-item-symbol {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 24px;
+            height: 20px;
+            padding: 0 4px;
+            font-size: 11px;
+            font-weight: 700;
+            background-color: #f1f5f9;
+            color: #475569;
+            border-radius: 4px;
+            margin-right: 8px;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+        }
+        .desktop-header .header-curr-menu .dropdown-item:hover .header-curr-item-symbol,
+        .desktop-header .header-curr-menu .dropdown-item.active .header-curr-item-symbol {
+            background-color: #dbeafe;
+            color: #0b5cab;
+        }
+        .desktop-header .header-curr-item-code {
+            font-weight: 700;
+            font-size: 13px;
+            margin-right: 6px;
+        }
+        .desktop-header .header-curr-item-name {
+            font-size: 12px;
+            color: #6b7280;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 90px;
+        }
+        .desktop-header .header-curr-check-icon {
+            color: #0b5cab;
+            flex-shrink: 0;
+        }
+        @keyframes currSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
         }
 
         /* Sign In Button Style */
@@ -809,6 +1012,42 @@
                                 <button type="button" data-lang="fr" class="dropdown-item btn btn-link nturl notranslate locale text-left py-1">Français</button>
                             </div>
                         </div>
+
+                        @if(isset($currencies) && $currencies->count() > 0)
+                        <div class="dropdown header-curr-dropdown">
+                            <a class="dropdown-toggle header-curr-toggle" href="#" role="button" id="currencyDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Select Currency">
+                                <span class="header-curr-symbol-badge">{{ $currentCurrency->currency_symbol ?? '$' }}</span>
+                                <span id="current-curr-label" class="header-curr-label">{{ $currentCurrency->code ?? 'USD' }}</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="header-curr-caret" width="10" height="10">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                                </svg>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right header-curr-menu" aria-labelledby="currencyDropdown">
+                                <div class="px-3 py-1 text-muted small font-weight-bold border-bottom" style="font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase;">
+                                    Currency
+                                </div>
+                                <div class="header-curr-menu-scroll">
+                                    @foreach($currencies as $currency)
+                                        @php
+                                            $isCurrActive = (isset($currentCurrency) && $currentCurrency->code == $currency->code);
+                                        @endphp
+                                        <button type="button" data-currency="{{ $currency->code }}" class="dropdown-item header-curr-item d-flex align-items-center justify-content-between {{ $isCurrActive ? 'active' : '' }}">
+                                            <div class="d-flex align-items-center overflow-hidden">
+                                                <span class="header-curr-item-symbol">{{ $currency->currency_symbol }}</span>
+                                                <span class="header-curr-item-code">{{ $currency->code }}</span>
+                                                <span class="header-curr-item-name" title="{{ $currency->currency_name }}">{{ $currency->currency_name }}</span>
+                                            </div>
+                                            @if($isCurrActive)
+                                                <svg class="header-curr-check-icon ml-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" width="14" height="14">
+                                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                                </svg>
+                                            @endif
+                                        </button>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+                        @endif
 
                         @guest
                         <a href="{{ route('login') }}" class="header-signin-btn" title="Sign in">
@@ -1813,16 +2052,9 @@
             @endif
 
             $('#currency-selector').val(currentCurrencyCode);
+            $('.mobile-curr-select').val(currentCurrencyCode);
 
-            // Handle currency change
-            $(document).on('change', '#currency-selector', function() {
-                var currencyCode = $(this).val();
-
-                // Show loading state
-                var $select = $(this);
-                var originalText = $select.find('option:selected').text();
-                $select.find('option:selected').text('Loading...');
-
+            function switchCurrencyAjax(currencyCode, errorCallback) {
                 $.ajax({
                     url: "{{ route('currency.switch') }}",
                     method: 'POST',
@@ -1833,17 +2065,13 @@
                     dataType: 'json',
                     success: function(response) {
                         if (response.success) {
-                            // Show success message
                             toastr.success('Currency switched to ' + response.currency.code);
-
-                            // Reload page to update all prices
                             setTimeout(function() {
                                 location.reload();
-                            }, 500);
+                            }, 400);
                         } else {
                             toastr.error(response.message || 'Failed to switch currency');
-                            // Restore original text on error
-                            $select.find('option[value="' + currencyCode + '"]').text(originalText);
+                            if (typeof errorCallback === 'function') errorCallback();
                         }
                     },
                     error: function(xhr) {
@@ -1854,9 +2082,45 @@
                             errorMessage = Object.values(xhr.responseJSON.errors).join(', ');
                         }
                         toastr.error(errorMessage);
-                        // Restore original text on error
-                        $select.find('option[value="' + currencyCode + '"]').text(originalText);
+                        if (typeof errorCallback === 'function') errorCallback();
                     }
+                });
+            }
+
+            // Handle header currency dropdown item click
+            $(document).on('click', '.header-curr-item', function(e) {
+                e.preventDefault();
+                var currencyCode = $(this).data('currency');
+                var currentCode = $('#current-curr-label').text().trim();
+
+                if (currencyCode === currentCode) {
+                    $('#currencyDropdown').dropdown('toggle');
+                    return;
+                }
+
+                var originalLabel = $('#current-curr-label').html();
+                $('#current-curr-label').html('<svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="animation: currSpin 0.7s linear infinite; display: inline-block; vertical-align: middle;"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>');
+
+                switchCurrencyAjax(currencyCode, function() {
+                    $('#current-curr-label').html(originalLabel);
+                });
+            });
+
+            // Handle mobile drawer currency change
+            $(document).on('change', '.mobile-curr-select', function() {
+                var currencyCode = $(this).val();
+                switchCurrencyAjax(currencyCode);
+            });
+
+            // Handle footer currency change
+            $(document).on('change', '#currency-selector', function() {
+                var currencyCode = $(this).val();
+                var $select = $(this);
+                var originalText = $select.find('option:selected').text();
+                $select.find('option:selected').text('Loading...');
+
+                switchCurrencyAjax(currencyCode, function() {
+                    $select.find('option[value="' + currencyCode + '"]').text(originalText);
                 });
             });
         });

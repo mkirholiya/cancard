@@ -687,7 +687,7 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                                        name="invoice_type" id="inv_upload"
                                        {{ $order->invoice_type == '1' ? 'checked' : '' }}>
                                 <label class="custom-control-label" for="inv_upload" style="font-size:13px;">
-                                    Upload BV Invoice
+                                    Upload Invoice
                                     @if($order->invoice_type == '1')
                                         <span class="badge badge-soft-success ml-1">Active</span>
                                     @endif

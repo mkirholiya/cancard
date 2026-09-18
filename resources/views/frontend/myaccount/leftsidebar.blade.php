@@ -654,6 +654,7 @@ $(function () {
     var $offcanvas = $('#accountOffcanvasDrawer');
     var $backdrop = $('#accountOffcanvasBackdrop');
     var $openBtn = $('#accountMobileMenuTrigger');
+    var $profileBtn = $('#mobile-profile-btn');
     var $closeBtn = $('#accountOffcanvasClose');
 
     function openAccountOffcanvas() {
@@ -669,6 +670,11 @@ $(function () {
     }
 
     $openBtn.on('click', function(e) {
+        e.preventDefault();
+        openAccountOffcanvas();
+    });
+
+    $profileBtn.on('click', function(e) {
         e.preventDefault();
         openAccountOffcanvas();
     });
