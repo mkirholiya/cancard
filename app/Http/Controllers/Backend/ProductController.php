@@ -501,9 +501,10 @@ class ProductController extends Controller
         return response()->json(['slug' => $slug]);
     }
 
-     public function exportproducts(){
-        return Excel::download(new ProductsExport, 'Products.xlsx');
-    }
+     public function exportproducts()
+     {
+        return Excel::download(new ProductsExport, "Products_".date('Ymd\THi').".xlsx", \Maatwebsite\Excel\Excel::XLSX);
+     }
 
     function csvToArray($filename = '', $delimiter = ',')
     {

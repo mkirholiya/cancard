@@ -252,4 +252,12 @@ class Product extends Model
     {
         return $this->hasMany(ProductAccessoryGroup::class, 'product_id')->orderBy('sort_order');
     }
+
+    /**
+     * Alias for productsku
+     */
+    public function getSkuAttribute(): ?string
+    {
+        return $this->productsku;
+    }
 }
