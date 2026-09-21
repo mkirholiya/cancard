@@ -22,7 +22,10 @@ use App\Models\Address;
 use App\Models\CreditApproval;
 use App\Http\Requests\Backend\CustomerRequest;
 use App\Notifications\CreditApprovedCustomerNotification;
+use App\Mail\CustomerWelcomeMail;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class CustomerController extends Controller
 {
@@ -158,13 +161,44 @@ class CustomerController extends Controller
         $applications=Application::where('status', '1')->latest()->get();
         return view('backend.customer.addcustomer',compact('customertypes','applications'));
     }
+    /**
+     * Generate a cryptographically secure random temporary password.
+     * Guaranteed to contain uppercase, lowercase, numbers, and special characters.
+     */
+    protected function generateSecureTemporaryPassword(int $length = 14): string
+    {
+        $upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+        $lower = 'abcdefghjkmnpqrstuvwxyz';
+        $numbers = '23456789';
+        $special = '!@#$%&*?';
+
+        $chars = [
+            $upper[random_int(0, strlen($upper) - 1)],
+            $upper[random_int(0, strlen($upper) - 1)],
+            $lower[random_int(0, strlen($lower) - 1)],
+            $lower[random_int(0, strlen($lower) - 1)],
+            $numbers[random_int(0, strlen($numbers) - 1)],
+            $numbers[random_int(0, strlen($numbers) - 1)],
+            $special[random_int(0, strlen($special) - 1)],
+            $special[random_int(0, strlen($special) - 1)],
+        ];
+
+        $all = $upper . $lower . $numbers . $special;
+        while (count($chars) < $length) {
+            $chars[] = $all[random_int(0, strlen($all) - 1)];
+        }
+
+        shuffle($chars);
+        return implode('', $chars);
+    }
+
     public function storecustomer(CustomerRequest $request){
-        if(!isset($request['new_password']) || $request['new_password']==''){
-            $password=Hash::make('customer123$');
-        }
-        else{
-            $password=Hash::make($request['new_password']);
-        }
+        $sendWelcomeEmail = $request->boolean('send_welcome_email', true);
+
+        // Generate a secure random temporary password. Admin never sees or knows it.
+        $temporaryPassword = $this->generateSecureTemporaryPassword(14);
+        $hashedPassword = Hash::make($temporaryPassword);
+
         if($request['customertype']!=''){
             $customertype=$request['customertype'];
         }
@@ -184,7 +218,7 @@ class CustomerController extends Controller
             $status=0;
         }
 
-        // Create user without address fields
+        // Create user with secure temporary password valid for 30 days
         $user = User::create([
             'email' => $request['email'],
             'name' => $request['name'],
@@ -193,7 +227,8 @@ class CustomerController extends Controller
             'company' => $request['company'],
             'customertype' => $customertype,
             'status' => $status,
-            'password' => $password,
+            'password' => $hashedPassword,
+            'temporary_password_expires_at' => now()->addDays(30),
             'discount' => $discount,
             'is_credit_approve' => $request->boolean('is_credit_approve') ? 'approved' : 'none',
         ]);
@@ -237,6 +272,23 @@ class CustomerController extends Controller
             $user->applications()->attach($request->applications);
         }
 
+        // Send welcome email with temporary password only if enabled
+        if ($sendWelcomeEmail) {
+            try {
+                Mail::to($user->email)->send(new CustomerWelcomeMail($user, $temporaryPassword, 30));
+            } catch (\Throwable $e) {
+                // Log failure without exposing plain-text password
+                Log::error('Failed to send customer welcome email', [
+                    'user_id' => $user->id,
+                    'customer_email' => $user->email,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
+
+        // Immediately discard plain-text password from memory
+        unset($temporaryPassword);
+
         if ($request->ajax()) {
             return response()->json([
                 'success' => true,
@@ -259,6 +311,7 @@ class CustomerController extends Controller
         if(isset($request['new_password']) && !empty($request['new_password'])){
             User::findorfail($customerid)->update([
                 'password' => Hash::make($request['new_password']),
+                'temporary_password_expires_at' => null,
             ]);
         }
 

@@ -43,6 +43,7 @@ class User extends Authenticatable
         'company',
         'email',
         'password',
+        'temporary_password_expires_at',
         'currency',
         'terms_check',
         'marketing_check',
@@ -68,9 +69,60 @@ class User extends Authenticatable
      * @var array
      */
     protected $casts = [
-        'email_verified_at'  => 'datetime',
-        'credit_revoked_at'  => 'datetime',
+        'email_verified_at'              => 'datetime',
+        'credit_revoked_at'              => 'datetime',
+        'temporary_password_expires_at'  => 'datetime',
     ];
+
+    /**
+     * Check if the user's temporary password has expired.
+     * If temporary_password_expires_at is null/empty, password does not expire.
+     */
+    public function hasExpiredTemporaryPassword(): bool
+    {
+        return $this->temporary_password_expires_at !== null
+            && now()->greaterThan($this->temporary_password_expires_at);
+    }
+
+    /**
+     * Check if user currently has an active temporary password that has not expired.
+     */
+    public function hasActiveTemporaryPassword(): bool
+    {
+        return $this->temporary_password_expires_at !== null
+            && now()->lessThanOrEqualTo($this->temporary_password_expires_at);
+    }
+
+    /**
+     * Check if user is eligible for a temporary password reminder (remaining time is 3 days or 2 days).
+     * Returns remaining days (3 or 2) if eligible, or null if not eligible.
+     */
+    public function getPasswordExpiryReminderDaysRemaining(): ?int
+    {
+        if (!$this->hasActiveTemporaryPassword()) {
+            return null;
+        }
+
+        $nowDate = now()->startOfDay();
+        $expiryDate = $this->temporary_password_expires_at->copy()->startOfDay();
+        $daysRemaining = (int) $nowDate->diffInDays($expiryDate, false);
+
+        // Check if temporary_password_expires_at remaining time is 3 days or 2 days
+        if ($daysRemaining === 3 || $daysRemaining === 2) {
+            return $daysRemaining;
+        }
+
+        return null;
+    }
+
+    /**
+     * Mark password as permanent and remove temporary password expiration.
+     */
+    public function markPasswordAsPermanent(): void
+    {
+        $this->temporary_password_expires_at = null;
+        $this->save();
+    }
 
     /**
      * Relationship to CreditApproval (1-to-1: one user can have only single credit approvals row)

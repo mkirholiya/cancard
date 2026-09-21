@@ -302,56 +302,53 @@
                     </div>
                 </div>
 
-                {{-- 3. Security Credentials --}}
+                {{-- 3. Account Access & Welcome Email --}}
                 <div class="card border shadow-sm mb-3" style="border-radius:.75rem;">
                     <div class="card-header bg-white border-bottom py-3 px-4 d-flex align-items-center gap-2">
                         <span class="rounded d-inline-flex align-items-center justify-content-center"
-                              style="width:1.75rem;height:1.75rem;background:rgba(245,158,11,.1);color:#f59e0b;">
-                            <i class="icon-mdi-shield-key-outline font-size-14"></i>
+                              style="width:1.75rem;height:1.75rem;background:rgba(9,88,163,.1);color:#0958a3;">
+                            <i class="icon-mdi-shield-check-outline font-size-14"></i>
                         </span>
                         <div>
-                            <h6 class="mb-0 fw-bold" style="color:#0f172a; font-size:.95rem;">Password & Security</h6>
-                            <small class="text-muted">Account login credentials</small>
+                            <h6 class="mb-0 fw-bold" style="color:#0f172a; font-size:.95rem;">Account Access & Welcome Email</h6>
+                            <small class="text-muted">Automated secure credentials & onboarding</small>
                         </div>
                     </div>
                     <div class="card-body p-4">
-                        <div class="p-2 px-3 mb-3" style="background:#f8fafc; border:1px solid #e2e8f0; font-size:.82rem; color:#475569;">
-                            <i class="icon-mdi-information-outline text-primary me-1"></i>
-                            <strong>Note:</strong> If left empty, default password <code>customer123$</code> will automatically be assigned.
+                        <div class="d-flex align-items-start gap-3 p-3 mb-3" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:.5rem;">
+                            <div class="form-check form-switch mb-0 mt-1">
+                                <input class="form-check-input" type="checkbox" role="switch"
+                                       id="send_welcome_email"
+                                       name="send_welcome_email"
+                                       value="1"
+                                       style="width:2.5em; height:1.3em; cursor:pointer;"
+                                       {{ old('send_welcome_email', '1') == '1' ? 'checked' : '' }}>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex align-items-center gap-2">
+                                    <label for="send_welcome_email" class="form-label fw-bold mb-0 text-dark" style="cursor:pointer; font-size:.92rem;">
+                                        Send Welcome Email
+                                    </label>
+                                    <span id="welcome-email-status-badge" class="badge badge-soft-primary" style="font-size:.72rem;">
+                                        Enabled by default
+                                    </span>
+                                </div>
+                                <p class="small text-muted mb-0 mt-1" id="welcome-email-desc" style="line-height:1.45;">
+                                    When enabled, a secure temporary password is automatically generated and sent to the customer's email with login instructions.
+                                </p>
+                            </div>
                         </div>
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label for="new_password" class="form-label fw-semibold small text-secondary">Password</label>
-                                <div class="input-group">
-                                    <span class="input-group-text bg-light border-end-0 text-muted" style="border-color:#cbd5e1;">
-                                        <i class="icon-mdi-lock-outline"></i>
-                                    </span>
-                                    <input id="new_password" name="new_password" type="password"
-                                           class="form-control border-start-0 border-end-0 ps-0"
-                                           style="border-color:#cbd5e1;"
-                                           placeholder="Enter password (min 6 characters)">
-                                    <button type="button" class="input-group-text bg-white border-start-0 toggle-password-btn text-muted"
-                                            style="border-color:#cbd5e1;" data-target="#new_password">
-                                        <i class="icon-mdi-eye-outline"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <label for="new_password_confirmation" class="form-label fw-semibold small text-secondary">Confirm Password</label>
-                                <div class="input-group">
-                                    <span class="input-group-text bg-light border-end-0 text-muted" style="border-color:#cbd5e1;">
-                                        <i class="icon-mdi-lock-outline"></i>
-                                    </span>
-                                    <input id="new_password_confirmation" name="new_password_confirmation" type="password"
-                                           class="form-control border-start-0 border-end-0 ps-0"
-                                           style="border-color:#cbd5e1;"
-                                           placeholder="Confirm entered password">
-                                    <button type="button" class="input-group-text bg-white border-start-0 toggle-password-btn text-muted"
-                                            style="border-color:#cbd5e1;" data-target="#new_password_confirmation">
-                                        <i class="icon-mdi-eye-outline"></i>
-                                    </button>
-                                </div>
-                            </div>
+
+                        <div class="border rounded p-3" style="background:#ffffff; border-color:#e2e8f0;">
+                            <h6 class="fw-semibold text-secondary small mb-2 d-flex align-items-center gap-1">
+                                <i class="icon-mdi-information-outline text-primary"></i>
+                                Password Security Policy
+                            </h6>
+                            <ul class="text-muted small mb-0 ps-3" style="line-height:1.6;">
+                                <li><strong>Automated & Confidential:</strong> A cryptographically strong temporary password is generated automatically. To protect customer privacy, administrators cannot view this password.</li>
+                                <li><strong>30-Day Validity:</strong> The temporary password remains active for 30 days from customer creation. Once logged in, customers can set their permanent password in Account Security.</li>
+                                <li><strong>Self-Service Recovery:</strong> If the temporary password expires after 30 days, or if the welcome email is unchecked, the customer can securely initialize/retrieve their credentials anytime using the <em>Forgot Password</em> flow.</li>
+                            </ul>
                         </div>
                     </div>
                 </div>
@@ -614,19 +611,13 @@
             }
         });
 
-        // Password Show/Hide Toggle
-        $('.toggle-password-btn').on('click', function () {
-            const target = $(this).data('target');
-            const input = $(target);
-            const icon = $(this).find('i');
-
-            if (input.attr('type') === 'password') {
-                input.attr('type', 'text');
-                icon.removeClass('icon-mdi-eye-outline').addClass('icon-mdi-eye-off-outline');
-            } else {
-                input.attr('type', 'password');
-                icon.removeClass('icon-mdi-eye-off-outline').addClass('icon-mdi-eye-outline');
-            }
+        // Send Welcome Email Switch UI update
+        $('#send_welcome_email').on('change', function () {
+            const checked = $(this).is(':checked');
+            $('#welcome-email-status-badge')
+                .removeClass('badge-soft-primary badge-soft-secondary')
+                .addClass(checked ? 'badge-soft-primary' : 'badge-soft-secondary')
+                .text(checked ? 'Will send credentials' : 'No email will be sent');
         });
     });
 </script>

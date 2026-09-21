@@ -631,7 +631,7 @@
 
 .user-sidebar-card.is-collapsed .nav-menu-item {
     justify-content: center !important;
-    padding: 6px 0 !important;
+    padding: 2px 0 !important;
     margin: 3px 6px !important;
     text-align: center;
 }

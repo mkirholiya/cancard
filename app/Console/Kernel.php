@@ -27,6 +27,7 @@ class Kernel extends ConsoleKernel
         // $schedule->command('inspire')->hourly();
         // * * * * * php /home/customer/www/staging2.cancard.com/public_html/artisan schedule:run >> /home/customer/cron.log 2>&1
         $schedule->command('queue:work --stop-when-empty')->everyMinute();
+        $schedule->command('auth:send-password-expiry-reminders')->daily();
     }
 
     /**

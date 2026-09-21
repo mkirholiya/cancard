@@ -493,6 +493,14 @@ class UserController extends Controller
             ]);
         }
 
+        if ($user->hasExpiredTemporaryPassword() && Hash::check($password, $user->password)) {
+            return response()->json([
+                'errors' => 'Your temporary password has expired after 30 days. Please use the password reset flow to set a new password.',
+                'password_expired' => true,
+                'reset_url' => route('password.request'),
+            ]);
+        }
+
         $previousSessionId = Session::getId();
 
         $auth = Auth::attempt(['email' => $email, 'password' => $password]) ||
@@ -699,6 +707,20 @@ class UserController extends Controller
             }
 
             return back()->withErrors('User email and password do not match')->withInput();
+        }
+
+        if ($user->hasExpiredTemporaryPassword()) {
+            $expiredMsg = 'Your temporary password has expired after 30 days. Please use the password reset flow to set a new password.';
+            if ($wantsJson) {
+                return response()->json([
+                    'success' => false,
+                    'password_expired' => true,
+                    'reset_url' => route('password.request'),
+                    'message' => $expiredMsg,
+                ], 422);
+            }
+
+            return redirect()->route('password.request')->withErrors(['email' => $expiredMsg])->withInput();
         }
 
         $previousSessionId = Session::getId();
@@ -1015,6 +1037,7 @@ class UserController extends Controller
         if (!empty($user)) {
             if (Hash::check($request['current_password'], $user->password)) {
                 $user->password = Hash::make(trim($request['new_password']));
+                $user->temporary_password_expires_at = null;
                 $user->save();
                 return redirect()->route('user.logout')->with('message', 'Password Changed Successfully');
             } else {
