@@ -16,9 +16,9 @@ class CreateOrdersTable extends Migration
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('user_id');
-            $table->unsignedBigInteger('division_id');
-            $table->unsignedBigInteger('district_id');
-            $table->unsignedBigInteger('state_id');
+            $table->unsignedBigInteger('division_id')->nullable();
+            $table->unsignedBigInteger('district_id')->nullable();
+            $table->unsignedBigInteger('state_id')->nullable();
             $table->unsignedBigInteger('payment_id')->nullable();
             $table->string('payment_intent_id')->nullable()->index();
             $table->string('stripe_status')->nullable();
@@ -27,9 +27,9 @@ class CreateOrdersTable extends Migration
 
             // Basic info
             $table->string('companyname')->nullable();
-            $table->string('name');
+            $table->string('name')->nullable();
             $table->string('email');
-            $table->string('phone');
+            $table->string('phone')->nullable();
 
             // Billing address
             $table->string('bfirstname')->nullable();
@@ -62,10 +62,12 @@ class CreateOrdersTable extends Migration
             $table->string('payment_method')->nullable();
             $table->string('transaction_id')->nullable();
             $table->string('currency');
+            $table->string('delivery_method', 50)->default('shipping');
+            $table->unsignedBigInteger('pickup_outlet_id')->nullable();
 
             // Amounts
             $table->double('subtotal')->nullable();
-            $table->float('amount', 8, 2);
+            $table->float('amount', 8, 2)->nullable();
             $table->double('totalamount')->nullable();
             $table->double('tax')->nullable();
             $table->double('shipping')->nullable();

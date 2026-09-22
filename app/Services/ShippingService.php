@@ -102,6 +102,18 @@ class ShippingService
                 $data['rate_response']['invalid_rates'] ?? []
             );
 
+            // Apply shipping rate multiplier from .env / config
+            $multiplier = $this->getRateMultiplier();
+            if ($multiplier > 0 && $multiplier != 1.0) {
+                foreach ($allRates as &$rate) {
+                    if (isset($rate['shipping_amount']['amount'])) {
+                        $rate['original_shipping_amount'] = $rate['shipping_amount']['amount'];
+                        $rate['shipping_amount']['amount'] = round((float) $rate['shipping_amount']['amount'] * $multiplier, 2);
+                    }
+                }
+                unset($rate);
+            }
+
             return [
                 'rate_response' => [
                     'rates' => $allRates, // Return all rates (valid + invalid)
@@ -297,5 +309,14 @@ class ShippingService
             'height' => round($heightInInches, 2),
             'weight' => $totalWeightInPounds
         ];
+    }
+
+    /**
+     * Get configured shipping rate multiplier from config or environment.
+     */
+    public function getRateMultiplier(): float
+    {
+        $multiplier = config('shipping.rate_multiplier', env('SHIPPING_RATE_MULTIPLIER', 1.0));
+        return (float) ($multiplier > 0 ? $multiplier : 1.0);
     }
 }

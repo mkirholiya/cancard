@@ -384,7 +384,7 @@ class OrderController extends Controller
     }
     public function orderdetail($id, Request $request)
     {
-        $order = DB::table('orders')->Where('id', '=', $id)->first();
+        $order = Order::with('pickupOutlet')->find($id);
         $orderpaymentdetail = null;
 
         if ($order) {

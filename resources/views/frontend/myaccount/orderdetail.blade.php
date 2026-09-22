@@ -280,10 +280,15 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
 
                             {{-- ── Addresses ── --}}
                             <div class="od-card">
-                                <div class="od-card-header">
-                                    <h6 class="od-card-header-title">
-                                        <i class="icon-map-marker-alt"></i> Shipping &amp; Billing
+                                <div class="od-card-header d-flex justify-content-between align-items-center">
+                                    <h6 class="od-card-header-title mb-0">
+                                        <i class="icon-map-marker-alt"></i> {{ ($order->delivery_method ?? 'shipping') === 'pickup' ? 'Billing & Pickup Location' : 'Shipping & Billing' }}
                                     </h6>
+                                    @if(($order->delivery_method ?? 'shipping') === 'pickup')
+                                        <span class="badge badge-success text-white" style="font-size: 11px; padding: 4px 8px;">
+                                            <i class="icon-map-pin mr-1"></i> Store Pickup
+                                        </span>
+                                    @endif
                                 </div>
                                 <div class="od-card-body">
                                     <div class="row">
@@ -304,16 +309,72 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                                             </address>
                                         </div>
                                         <div class="col-sm-6 od-address-block pl-sm-4">
-                                            <div class="od-address-type">Shipping Address</div>
-                                            <div class="od-address-name">{{ $order->sfirstname }} {{ $order->slastname }}</div>
-                                            <address class="mt-1">
-                                                {{ $order->sstreetaddress1 }}
-                                                @if(!empty($order->sstreetaddress2))
-                                                    <br>{{ $order->sstreetaddress2 }}
+                                            @if(($order->delivery_method ?? 'shipping') === 'pickup')
+                                                @php
+                                                    $outlet = null;
+                                                    if ($order instanceof \App\Models\Order) {
+                                                        $outlet = $order->pickupOutlet;
+                                                    } elseif (!empty($order->pickup_outlet_id)) {
+                                                        $outlet = \App\Models\PickupOutlet::find($order->pickup_outlet_id);
+                                                    }
+                                                    $details = !empty($order->shipping_details)
+                                                        ? (is_array($order->shipping_details) ? $order->shipping_details : json_decode($order->shipping_details, true))
+                                                        : [];
+                                                @endphp
+                                                <div class="od-address-type text-success font-weight-bold">
+                                                    <i class="icon-map-pin mr-1"></i> Pickup Location
+                                                </div>
+                                                @if($outlet)
+                                                    <div class="od-address-name">{{ $outlet->name }}</div>
+                                                    <address class="mt-1">
+                                                        {{ $outlet->address }}
+                                                        <br>{{ $outlet->city }}@if(!empty($outlet->state)), {{ $outlet->state }}@endif {{ $outlet->postcode }}
+                                                        <br>{{ $outlet->country }}
+                                                        @if(!empty($outlet->phone))
+                                                            <br><i class="icon-phone" style="font-size:11px; color:#74788d;"></i>
+                                                            <span style="font-size:13px;">{{ $outlet->phone }}</span>
+                                                        @endif
+                                                        @if(!empty($outlet->operating_hours))
+                                                            <br><i class="icon-clock" style="font-size:11px; color:#74788d;"></i>
+                                                            <span style="font-size:13px;">{{ $outlet->operating_hours }}</span>
+                                                        @endif
+                                                    </address>
+                                                @elseif(!empty($details['outlet_name']))
+                                                    <div class="od-address-name">{{ $details['outlet_name'] }}</div>
+                                                    <address class="mt-1">
+                                                        {{ $details['outlet_address'] ?? '' }}
+                                                        @if(!empty($details['phone']))
+                                                            <br><i class="icon-phone" style="font-size:11px; color:#74788d;"></i>
+                                                            <span style="font-size:13px;">{{ $details['phone'] }}</span>
+                                                        @endif
+                                                        @if(!empty($details['operating_hours']))
+                                                            <br><i class="icon-clock" style="font-size:11px; color:#74788d;"></i>
+                                                            <span style="font-size:13px;">{{ $details['operating_hours'] }}</span>
+                                                        @endif
+                                                    </address>
+                                                @else
+                                                    <div class="od-address-name">{{ $order->sfirstname ?? '' }} {{ $order->slastname ?? '' }}</div>
+                                                    <address class="mt-1">
+                                                        {{ $order->sstreetaddress1 ?? '' }}
+                                                        @if(!empty($order->sstreetaddress2))
+                                                            <br>{{ $order->sstreetaddress2 }}
+                                                        @endif
+                                                        <br>{{ $order->scity ?? '' }}@if(!empty($order->spostcode)), {{ $order->spostcode }}@endif
+                                                        <br>{{ $order->scountry ?? '' }}
+                                                    </address>
                                                 @endif
-                                                <br>{{ $order->scity }}@if(!empty($order->spostcode)), {{ $order->spostcode }}@endif
-                                                <br>{{ $order->scountry }}
-                                            </address>
+                                            @else
+                                                <div class="od-address-type">Shipping Address</div>
+                                                <div class="od-address-name">{{ $order->sfirstname }} {{ $order->slastname }}</div>
+                                                <address class="mt-1">
+                                                    {{ $order->sstreetaddress1 }}
+                                                    @if(!empty($order->sstreetaddress2))
+                                                        <br>{{ $order->sstreetaddress2 }}
+                                                    @endif
+                                                    <br>{{ $order->scity }}@if(!empty($order->spostcode)), {{ $order->spostcode }}@endif
+                                                    <br>{{ $order->scountry }}
+                                                </address>
+                                            @endif
                                         </div>
                                     </div>
                                 </div>
@@ -355,7 +416,7 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                                     @endphp
                                     <div class="od-summary-row">
                                         <span>
-                                            Discounted
+                                            Discount
                                             @if(!empty($order->couponcode))
                                                 <span class="badge badge-light border ml-1" style="font-size:11px; color:#495057;">
                                                     {{ $order->couponcode }}
@@ -372,13 +433,17 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                                         <strong>{{ formatAmount($order->tax) }}</strong>
                                     </div>
                                     @endif
-                                    @if(!empty($order->shipping) && $order->shipping > 0)
+                                    @if(($order->delivery_method ?? 'shipping') === 'pickup')
+                                    <div class="od-summary-row">
+                                        <span>Delivery</span>
+                                        <strong class="text-success">FREE (Store Pickup)</strong>
+                                    </div>
+                                    @elseif(!empty($order->shipping) && $order->shipping > 0)
                                     <div class="od-summary-row">
                                         <span>Shipping</span>
                                         <strong>{{ formatAmount($order->shipping) }}</strong>
                                     </div>
                                     @endif
-                                    <hr class="od-divider my-2">
                                     <div class="od-summary-row total">
                                         <span>Total</span>
                                         <span class="text-primary">{{ formatAmount($order->totalamount) }}</span>
@@ -473,7 +538,7 @@ $hasPODoc        = $isPO && !empty($order->purchasedoc) && Storage::disk()->exis
                                     <i class="icon-headset" style="font-size:28px; color:#005dab; margin-bottom:8px;"></i>
                                     <p class="mb-2" style="font-size:14px; font-weight:600; color:#1a2332;">Need help with this order?</p>
                                     <p class="mb-3" style="font-size:13px; color:#74788d; line-height:1.5;">
-                                        Contact our support team and we'll be happy to assist you.
+                                        Contact support team. We'll be happy to assist you.
                                     </p>
                                     <a href="{{ route('contactus') }}"
                                        class="btn btn-outline-primary btn-sm od-action-btn" style="justify-content:center; width:100%;">
@@ -761,7 +826,7 @@ $(function () {
     .od-items-table tbody td {
         font-size: 13.5px;
         vertical-align: middle;
-        padding: 13px 14px;
+        padding: 4px 14px;
         border-color: #f0f2f5;
         color: #343a40;
     }
@@ -803,7 +868,7 @@ $(function () {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 9px 0;
+        padding: 4px 0;
         font-size: 14px;
         border-bottom: 1px solid #f0f2f5;
         color: #495057;
@@ -813,7 +878,6 @@ $(function () {
         font-size: 16px;
         font-weight: 800;
         color: #1a2332;
-        padding-top: 12px;
     }
     .od-summary-row.discount { color: #198754; }
 
@@ -842,7 +906,6 @@ $(function () {
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
-        padding: 8px 0;
         font-size: 13.5px;
         border-bottom: 1px solid #f0f2f5;
         color: #495057;

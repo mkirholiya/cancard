@@ -58,7 +58,9 @@ return [
     'shipengine' => [
         'api_url' => env('SHIPENGINE_API_URL', 'https://api.shipengine.com'),
         'api_key' => env('SHIPENGINE_API_KEY'),
-        'carrier_ids' => env('SHIPENGINE_CARRIER_IDS') ? explode(',', env('SHIPENGINE_CARRIER_IDS')) : [],
+        'carrier_ids' => env('SHIPENGINE_CARRIER_IDS')
+            ? array_values(array_filter(array_map('trim', explode(',', env('SHIPENGINE_CARRIER_IDS')))))
+            : [],
     ],
 
     'google' => [

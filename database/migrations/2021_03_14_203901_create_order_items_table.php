@@ -18,10 +18,15 @@ class CreateOrderItemsTable extends Migration
             $table->unsignedBigInteger('order_id');
             $table->foreign('order_id')->references('id')->on('orders')->onDelete('cascade');
             $table->unsignedBigInteger('product_id');
+            $table->string('productname')->nullable();
+            $table->string('optionname')->nullable();
             $table->string('color')->nullable();
             $table->string('size')->nullable();
             $table->string('qty');
             $table->float('price',8,2);
+            $table->decimal('qty_discount_percent', 5, 2)->nullable();
+            $table->decimal('unit_price_before_qty_discount', 10, 2)->nullable();
+            $table->text('accessories_json')->nullable();
             $table->timestamps();
         }); 
     }

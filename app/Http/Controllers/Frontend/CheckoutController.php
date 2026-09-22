@@ -63,9 +63,28 @@ class CheckoutController extends Controller
         $freeThreshold = getSetting('free_shipping_threshold', 'float', 0);
 
         /* ── cart ── */
-        $cartItems = Cart::where('sessionid', $sessionid)->get();
+        $cartQuery = Cart::query();
+        if (Auth::check()) {
+            $cartQuery->where(function ($q) use ($sessionid) {
+                $q->where('sessionid', $sessionid)->orWhere('userid', Auth::id());
+            });
+        } else {
+            $cartQuery->where('sessionid', $sessionid);
+        }
+        $cartItems = $cartQuery->get();
         if ($cartItems->isEmpty()) {
             return response()->json(['success' => false, 'message' => 'Your cart is empty.'], 400);
+        }
+
+        /* ── local pickup check ── */
+        if ($request->input('delivery_method') === 'pickup') {
+            Session::put('shipping_amount', 0);
+            return response()->json([
+                'success'       => true,
+                'free_shipping' => true,
+                'is_pickup'     => true,
+                'message'       => 'Store pickup selected (Free shipping)',
+            ]);
         }
 
         /* ── free-shipping threshold ── */
@@ -274,6 +293,10 @@ class CheckoutController extends Controller
      */
     private function calculateShippingAmount($shipping): float
     {
+        if (request()->input('delivery_method') === 'pickup') {
+            return 0.0;
+        }
+
         $fallbackRate = getSetting('shipping_fallback_rate', 'float', 15.0);
 
         $selectedRateId = request()->input('shipping_rate');
@@ -469,7 +492,15 @@ class CheckoutController extends Controller
     private function getCartItems()
     {
         $sessionid = Session::getId();
-        $cartitems = Cart::with('product')->where('sessionid', $sessionid)->get();
+        $query = Cart::with('product');
+        if (Auth::check()) {
+            $query->where(function ($q) use ($sessionid) {
+                $q->where('sessionid', $sessionid)->orWhere('userid', Auth::id());
+            });
+        } else {
+            $query->where('sessionid', $sessionid);
+        }
+        $cartitems = $query->get();
 
         ProductLinePricingService::hydrateAndAttachLinePricing($cartitems, Auth::guest());
 
@@ -575,8 +606,9 @@ class CheckoutController extends Controller
         }
 
         $countries = Country::active()->orderBy('title')->get();
+        $pickupOutlets = \App\Models\PickupOutlet::active()->orderBy('is_default', 'DESC')->orderBy('name')->get();
 
-        return view('frontend.checkout', compact('cartitems', 'carttotals', 'customerdata', 'payment_methods', 'addresses', 'billingAddresses', 'default_address', 'billingAddr', 'shippingAddr', 'countries'));
+        return view('frontend.checkout', compact('cartitems', 'carttotals', 'customerdata', 'payment_methods', 'addresses', 'billingAddresses', 'default_address', 'billingAddr', 'shippingAddr', 'countries', 'pickupOutlets'));
     }
 
     public function getCheckoutSingleAddress(Request $request)
@@ -741,7 +773,14 @@ class CheckoutController extends Controller
                     ]);
                 }
 
-                if ($userid && !$request->same_as_billing && !$request->shipping_address_id && !empty($shipping->address1)) {
+                /* ------------------------------
+                | Delivery method & Pickup details
+                ------------------------------*/
+                $deliveryMethod = $request->input('delivery_method', 'shipping');
+                $pickupOutletId = $deliveryMethod === 'pickup' ? (int)$request->input('pickup_outlet_id') : null;
+                $pickupOutlet   = $pickupOutletId ? \App\Models\PickupOutlet::find($pickupOutletId) : null;
+
+                if ($userid && $deliveryMethod !== 'pickup' && !$request->same_as_billing && !$request->shipping_address_id && !empty($shipping->address1)) {
                     Address::where('user_id', $userid)->where('address_type', 'shipping')
                         ->update(['is_default' => 0]);
 
@@ -761,7 +800,7 @@ class CheckoutController extends Controller
                 }
 
                 /* ------------------------------
-                | Resolve country names
+                | Resolve country names & Delivery info
                 ------------------------------*/
                 $bcountry_name = '';
                 $scountry_name = '';
@@ -783,6 +822,40 @@ class CheckoutController extends Controller
                     }
                 }
 
+                if ($deliveryMethod === 'pickup' && $pickupOutlet) {
+                    $sfirstname          = 'Store Pickup';
+                    $slastname           = $pickupOutlet->name;
+                    $sstreetaddress1     = $pickupOutlet->address;
+                    $sstreetaddress2     = '';
+                    $scity               = $pickupOutlet->city;
+                    $spostcode           = $pickupOutlet->postcode ?? '';
+                    $scountry_name       = $pickupOutlet->country ?? 'CA';
+                    $ship_via            = 'Store Pickup - ' . $pickupOutlet->name;
+                    $finalShippingAmount = 0.0;
+                    $shippingDetailsJson = json_encode([
+                        'type'             => 'pickup',
+                        'delivery_method'  => 'pickup',
+                        'outlet_id'        => $pickupOutlet->id,
+                        'pickup_outlet_id' => $pickupOutlet->id,
+                        'outlet_name'      => $pickupOutlet->name,
+                        'outlet_address'   => $pickupOutlet->full_address,
+                        'phone'            => $pickupOutlet->phone,
+                        'operating_hours'  => $pickupOutlet->operating_hours,
+                        'instructions'     => $pickupOutlet->instructions,
+                        'amount'           => 0,
+                    ]);
+                } else {
+                    $sfirstname          = $shipping->firstname ?? '';
+                    $slastname           = $shipping->lastname ?? '';
+                    $sstreetaddress1     = $shipping->address1 ?? '';
+                    $sstreetaddress2     = $shipping->address2 ?? '';
+                    $scity               = $shipping->city ?? '';
+                    $spostcode           = $shipping->zipcode ?? '';
+                    $ship_via            = null;
+                    $finalShippingAmount = $validatedAmounts['shipping_amount'];
+                    $shippingDetailsJson = json_encode($this->getSelectedShippingDetails());
+                }
+
                 /* ------------------------------
                 | Contact info
                 ------------------------------*/
@@ -802,6 +875,10 @@ class CheckoutController extends Controller
                     'companyname'      => $request->companyname,
                     'ordernotes'       => $request->ordernotes,
 
+                    'delivery_method'  => $deliveryMethod,
+                    'pickup_outlet_id' => $pickupOutletId,
+                    'ship_via'         => $ship_via,
+
                     'bfirstname'       => $billing->firstname,
                     'blastname'        => $billing->lastname,
                     'bstreetaddress1'  => $billing->address1,
@@ -810,10 +887,12 @@ class CheckoutController extends Controller
                     'bpostcode'        => $billing->zipcode,
                     'bcountry'         => $bcountry_name,
 
-                    'sstreetaddress1'  => $shipping->address1,
-                    'sstreetaddress2'  => $shipping->address2,
-                    'scity'            => $shipping->city,
-                    'spostcode'        => $shipping->zipcode,
+                    'sfirstname'       => $sfirstname,
+                    'slastname'        => $slastname,
+                    'sstreetaddress1'  => $sstreetaddress1,
+                    'sstreetaddress2'  => $sstreetaddress2,
+                    'scity'            => $scity,
+                    'spostcode'        => $spostcode,
                     'scountry'         => $scountry_name,
 
                     'purchaseno'       => $request->purchaseno,
@@ -825,10 +904,10 @@ class CheckoutController extends Controller
                     'currency'         => 'USD',
                     'subtotal'         => $validatedAmounts['subtotal'],
                     'tax'              => $validatedAmounts['tax_amount'],
-                    'shipping'         => $validatedAmounts['shipping_amount'],
+                    'shipping'         => $finalShippingAmount,
                     'totalamount'      => $validatedAmounts['total_amount'],
 
-                    'shipping_details' => json_encode($this->getSelectedShippingDetails()),
+                    'shipping_details' => $shippingDetailsJson,
 
                     'invoice_no'       => 'CC' . mt_rand(10000000, 99999999),
                     'order_date'       => now()->format('d F Y'),
@@ -917,6 +996,7 @@ class CheckoutController extends Controller
 
                     return response()->json([
                         'success'  => true,
+                        'order_id' => $orderId,
                         'message'  => 'Your order has been placed successfully.',
                         'redirect' => route('order.success'),
                     ]);
@@ -926,6 +1006,7 @@ class CheckoutController extends Controller
                 // PaymentController::confirm() and processPurchaseOrder() clear it on success.
                 return response()->json([
                     'success'  => true,
+                    'order_id' => $orderId,
                     'message'  => 'Redirecting to payment...',
                     'redirect' => route('checkout.payment', $orderId),
                 ]);

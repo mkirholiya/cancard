@@ -23,7 +23,9 @@ class CheckoutRequest extends FormRequest
         $this->merge([
             'billing_address_id'  => $this->billing_address_id && $this->billing_address_id !== '' ? (int)$this->billing_address_id : null,
             'shipping_address_id' => $this->shipping_address_id && $this->shipping_address_id !== '' ? (int)$this->shipping_address_id : null,
-            'same_as_billing' => filter_var($this->same_as_billing, FILTER_VALIDATE_BOOLEAN),
+            'pickup_outlet_id'    => $this->pickup_outlet_id && $this->pickup_outlet_id !== '' ? (int)$this->pickup_outlet_id : null,
+            'delivery_method'     => in_array($this->delivery_method, ['shipping', 'pickup']) ? $this->delivery_method : 'shipping',
+            'same_as_billing'     => filter_var($this->same_as_billing, FILTER_VALIDATE_BOOLEAN),
         ]);
     }
 
@@ -34,8 +36,14 @@ class CheckoutRequest extends FormRequest
      */
     public function rules()
     {
+        $isShippingRequired = ($this->delivery_method !== 'pickup') && !$this->same_as_billing && !$this->shipping_address_id;
+
         return [
             'email' => 'required|email|max:255',
+
+            // Delivery method & Pickup outlet
+            'delivery_method'  => 'required|string|in:shipping,pickup',
+            'pickup_outlet_id' => 'required_if:delivery_method,pickup|nullable|integer|exists:pickup_outlets,id',
 
             // Billing address - either selected from list OR form filled with all required fields
             'billing_address_id' => 'nullable|integer',
@@ -77,7 +85,7 @@ class CheckoutRequest extends FormRequest
                 Rule::requiredIf(is_null($this->billing_address_id)),
             ],
 
-            // Shipping address fields
+            // Shipping address fields (only required when delivery_method is shipping and not same as billing)
             'shipping_address_id' => 'nullable|integer',
             'same_as_billing'     => 'nullable',
 
@@ -85,7 +93,7 @@ class CheckoutRequest extends FormRequest
                 'nullable',
                 'string',
                 'max:255',
-                Rule::requiredIf(!$this->same_as_billing && !$this->shipping_address_id),
+                Rule::requiredIf($isShippingRequired),
             ],
 
             'sstreetaddress2' => 'nullable|string|max:255',
@@ -94,28 +102,28 @@ class CheckoutRequest extends FormRequest
                 'nullable',
                 'string',
                 'max:255',
-                Rule::requiredIf(!$this->same_as_billing && !$this->shipping_address_id),
+                Rule::requiredIf($isShippingRequired),
             ],
 
             'scountry_id' => [
                 'nullable',
                 'integer',
-                Rule::requiredIf(!$this->same_as_billing && !$this->shipping_address_id),
+                Rule::requiredIf($isShippingRequired),
             ],
 
             'sprovince_id' => [
                 'nullable',
                 'integer',
-                Rule::requiredIf(!$this->same_as_billing && !$this->shipping_address_id),
+                Rule::requiredIf($isShippingRequired),
             ],
 
             'spostcode'  => [
                 'nullable',
                 'string',
                 'max:255',
-                Rule::requiredIf(!$this->same_as_billing && !$this->shipping_address_id),
+                Rule::requiredIf($isShippingRequired),
                 Rule::when(
-                    !$this->same_as_billing && !$this->shipping_address_id,
+                    $isShippingRequired,
                     [new ZipCodeRule($this->scountry_id, $this->same_as_billing)]
                 ),
             ],
@@ -137,7 +145,8 @@ class CheckoutRequest extends FormRequest
     public function messages()
     {
         return [
-            'email.required' => 'Email address is required',
+            'email.required'            => 'Email address is required',
+            'pickup_outlet_id.required_if' => 'Please select an available pickup outlet for store pickup.',
             'email.email' => 'Please enter a valid email address',
             'email.max' => 'Email address is too long',
 

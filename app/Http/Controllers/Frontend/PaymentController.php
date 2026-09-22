@@ -391,7 +391,8 @@ class PaymentController extends Controller
 
     private function findUserOrder(int $orderId): ?Order
     {
-        return Order::where('id', $orderId)
+        return Order::with('pickupOutlet')
+            ->where('id', $orderId)
             ->where('user_id', Auth::id())
             ->first();
     }

@@ -135,7 +135,7 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                             Placed on {{ formatDate($order->created_at) }}
                             &nbsp;&bull;&nbsp;
                             <i class="icon-bx-user mr-1"></i>
-                            {{ $order->bfirstname }} {{ $order->blastname }}
+                            {{ $order->bfirstname ?? '' }} {{ $order->blastname ?? '' }}
                         </p>
                     </div>
                     <div class="ms-4 d-inline-flex align-items-center">
@@ -281,10 +281,15 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
             </div>
 {{-- ── ADDRESSES ── --}}
                 <div class="card mb-4">
-                    <div class="od-card-header">
-                        <h6 class="od-card-header-title">
-                            <i class="icon-bx-map-pin"></i> Addresses
+                    <div class="od-card-header d-flex justify-content-between align-items-center">
+                        <h6 class="od-card-header-title mb-0">
+                            <i class="icon-bx-map-pin"></i> {{ ($order->delivery_method ?? 'shipping') === 'pickup' ? 'Billing & Pickup Location' : 'Addresses' }}
                         </h6>
+                        @if(($order->delivery_method ?? 'shipping') === 'pickup')
+                            <span class="badge badge-soft-success font-size-12"><i class="icon-bx-store mr-1"></i>Local Pickup</span>
+                        @else
+                            <span class="badge badge-soft-primary font-size-12"><i class="icon-bx-package mr-1"></i>Standard Shipping</span>
+                        @endif
                     </div>
                     <div class="card-body px-4 py-3">
                         <div class="row">
@@ -292,26 +297,86 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                                 <div class="od-address-section">
                                     <p class="od-address-label">Billing Address</p>
                                     <address>
-                                        <strong>{{ $order->bfirstname }} {{ $order->blastname }}</strong><br>
-                                        {{ $order->bstreetaddress1 }}<br>
-                                        @if($order->bstreetaddress2){{ $order->bstreetaddress2 }}<br>@endif
-                                        {{ $order->bcity }}@if($order->bpostcode), {{ $order->bpostcode }}@endif<br>
-                                        {{ $order->bcountry }}<br>
-                                        <a href="mailto:{{ $order->email }}" class="text-primary">{{ $order->email }}</a>
+                                        <strong>{{ $order->bfirstname ?? '' }} {{ $order->blastname ?? '' }}</strong><br>
+                                        {{ $order->bstreetaddress1 ?? '' }}<br>
+                                        @if(!empty($order->bstreetaddress2)){{ $order->bstreetaddress2 }}<br>@endif
+                                        {{ $order->bcity ?? '' }}@if(!empty($order->bpostcode)), {{ $order->bpostcode }}@endif<br>
+                                        {{ $order->bcountry ?? '' }}<br>
+                                        @if(!empty($order->email))
+                                            <a href="mailto:{{ $order->email }}" class="text-primary">{{ $order->email }}</a>
+                                        @endif
                                     </address>
                                 </div>
                             </div>
                             <div class="col-md-6">
-                                <div class="od-address-section">
-                                    <p class="od-address-label">Shipping Address</p>
-                                    <address>
-                                        <strong>{{ $order->sfirstname }} {{ $order->slastname }}</strong><br>
-                                        {{ $order->sstreetaddress1 }}<br>
-                                        @if($order->sstreetaddress2){{ $order->sstreetaddress2 }}<br>@endif
-                                        {{ $order->scity }}@if($order->spostcode), {{ $order->spostcode }}@endif<br>
-                                        {{ $order->scountry }}
-                                    </address>
-                                </div>
+                                @if(($order->delivery_method ?? 'shipping') === 'pickup')
+                                    @php
+                                        $outlet = null;
+                                        if ($order instanceof \App\Models\Order) {
+                                            $outlet = $order->pickupOutlet;
+                                        } elseif (!empty($order->pickup_outlet_id)) {
+                                            $outlet = \App\Models\PickupOutlet::find($order->pickup_outlet_id);
+                                        }
+                                        $details = !empty($order->shipping_details)
+                                            ? (is_array($order->shipping_details) ? $order->shipping_details : json_decode($order->shipping_details, true))
+                                            : [];
+                                    @endphp
+                                    <div class="od-address-section">
+                                        <p class="od-address-label text-success">
+                                            <i class="icon-bx-store mr-1"></i>Pickup Outlet Location
+                                        </p>
+                                        @if($outlet)
+                                            <address>
+                                                <strong>{{ $outlet->name }}</strong><br>
+                                                {{ $outlet->address }}<br>
+                                                {{ $outlet->city }}@if($outlet->state), {{ $outlet->state }}@endif {{ $outlet->postcode }}<br>
+                                                {{ $outlet->country }}<br>
+                                                @if($outlet->phone)
+                                                    <span class="text-muted"><i class="icon-bx-phone mr-1"></i>{{ $outlet->phone }}</span><br>
+                                                @endif
+                                                @if($outlet->operating_hours)
+                                                    <span class="text-muted"><i class="icon-bx-time mr-1"></i>Hours: {{ $outlet->operating_hours }}</span><br>
+                                                @endif
+                                                @if($outlet->instructions)
+                                                    <span class="text-info font-size-11"><i class="icon-bx-info-circle mr-1"></i>{{ $outlet->instructions }}</span>
+                                                @endif
+                                            </address>
+                                        @elseif(!empty($details['outlet_name']))
+                                            <address>
+                                                <strong>{{ $details['outlet_name'] }}</strong><br>
+                                                {{ $details['outlet_address'] ?? '' }}<br>
+                                                @if(!empty($details['phone']))
+                                                    <span class="text-muted"><i class="icon-bx-phone mr-1"></i>{{ $details['phone'] }}</span><br>
+                                                @endif
+                                                @if(!empty($details['operating_hours']))
+                                                    <span class="text-muted"><i class="icon-bx-time mr-1"></i>Hours: {{ $details['operating_hours'] }}</span><br>
+                                                @endif
+                                                @if(!empty($details['instructions']))
+                                                    <span class="text-info font-size-11"><i class="icon-bx-info-circle mr-1"></i>{{ $details['instructions'] }}</span>
+                                                @endif
+                                            </address>
+                                        @else
+                                            <address>
+                                                <strong>{{ $order->sfirstname ?? '' }} {{ $order->slastname ?? '' }}</strong><br>
+                                                {{ $order->sstreetaddress1 ?? '' }}<br>
+                                                @if(!empty($order->sstreetaddress2)){{ $order->sstreetaddress2 }}<br>@endif
+                                                {{ $order->scity ?? '' }}@if(!empty($order->spostcode)), {{ $order->spostcode }}@endif<br>
+                                                {{ $order->scountry ?? '' }}
+                                            </address>
+                                        @endif
+                                    </div>
+                                @else
+                                    <div class="od-address-section">
+                                        <p class="od-address-label">Shipping Address</p>
+                                        <address>
+                                            <strong>{{ $order->sfirstname }} {{ $order->slastname }}</strong><br>
+                                            {{ $order->sstreetaddress1 }}<br>
+                                            @if($order->sstreetaddress2){{ $order->sstreetaddress2 }}<br>@endif
+                                            {{ $order->scity }}@if($order->spostcode), {{ $order->spostcode }}@endif<br>
+                                            {{ $order->scountry }}
+                                        </address>
+                                    </div>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -586,7 +651,7 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                         @endphp
                         <div class="od-meta d-flex justify-content-between align-items-center">
                             <span class="od-meta-label">
-                                Discounted
+                                Discount
                                 @if(!empty($order->couponcode))
                                     <span class="badge badge-soft-success font-size-10 ml-1">{{ $order->couponcode }}</span>
                                 @endif
@@ -603,7 +668,12 @@ address { font-size: 13px; line-height: 1.7; color: #495057; margin: 0; }
                         </div>
                         @endif
 
-                        @if($order->shipping)
+                        @if(($order->delivery_method ?? 'shipping') === 'pickup')
+                        <div class="od-meta d-flex justify-content-between align-items-center">
+                            <span class="od-meta-label">Delivery</span>
+                            <span class="badge badge-soft-success font-size-11">FREE (Store Pickup)</span>
+                        </div>
+                        @elseif($order->shipping)
                         <div class="od-meta d-flex justify-content-between align-items-center">
                             <span class="od-meta-label">Shipping</span>
                             <span class="od-meta-value">${{ number_format($order->shipping, 2) }}</span>

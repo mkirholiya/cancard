@@ -6,13 +6,13 @@
 <div class="ps-shopping">
 
     <!-- HERO -->
-    <section class="hero-banner py-4 text-center"
+    <!-- <section class="hero-banner py-4 text-center"
         style="background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),url({{ URL::asset('frontend/img/slide1.jpg') }});background-size:cover;background-position:center;">
         <div class="container">
             <h1 class="text-white font-weight-bold mb-1">Payment</h1>
             <p class="text-white-50 mb-0">Complete your order</p>
         </div>
-    </section>
+    </section> -->
 
     <div class="container py-5">
         <div class="row justify-content-center">
@@ -30,18 +30,60 @@
                     <div class="alert alert-success">{{ session('alertsuccess') }}</div>
                 @endif
 
-                <!-- Address summary -->
+                <!-- Delivery / Address summary -->
                 <div class="card shadow-sm mb-4">
-                    <div class="card-header bg-light border py-2 px-4">
-                        <small class="text-white font-weight-bold"><i class="icon-map-marker mr-1"></i>SHIPPING TO</small>
-                        <a href="{{ route('checkout') }}" class="float-right small text-primary">Change</a>
-                    </div>
-                    <div class="card-body py-2 px-4 small">
-                        {{ $order->bfirstname }} {{ $order->blastname }} &mdash;
-                        {{ $order->sstreetaddress1 }}@if($order->sstreetaddress2), {{ $order->sstreetaddress2 }}@endif,
-                        {{ $order->scity }}, {{ $order->scountry }}
-                        @if($order->spostcode) {{ $order->spostcode }}@endif
-                    </div>
+                    @if(($order->delivery_method ?? 'shipping') === 'pickup')
+                        <div class="card-header bg-light border py-2 px-4 d-flex justify-content-between align-items-center">
+                            <small class="font-weight-bold">
+                                <i class="icon-map-pin mr-1 text-success"></i>PICKUP LOCATION
+                                <span class="badge badge-success text-white ml-2" style="font-size:10px; padding:3px 6px;">FREE STORE PICKUP</span>
+                            </small>
+                            <a href="{{ route('checkout') }}" class="small text-primary">Change</a>
+                        </div>
+                        <div class="card-body py-3 px-4 small">
+                            @php
+                                $outlet = $order->pickupOutlet;
+                                $details = is_array($order->shipping_details) ? $order->shipping_details : json_decode($order->shipping_details, true);
+                                $outletName = $outlet->name ?? ($details['outlet_name'] ?? ($order->slastname ?: 'Cancard Pickup Outlet'));
+                                $outletAddr = $outlet->full_address ?? ($details['outlet_address'] ?? ($order->sstreetaddress1 . ($order->scity ? ', ' . $order->scity : '') . ($order->scountry ? ', ' . $order->scountry : '')));
+                                $outletPhone = $outlet->phone ?? ($details['phone'] ?? null);
+                                $outletHours = $outlet->operating_hours ?? ($details['operating_hours'] ?? null);
+                                $outletInstructions = $outlet->instructions ?? ($details['instructions'] ?? null);
+                            @endphp
+                            <div class="font-weight-bold text-dark font-size-14 mb-1">
+                                <i class="icon-store mr-1 text-success"></i>{{ $outletName }}
+                            </div>
+                            <div class="text-muted mb-1">
+                                <i class="icon-map-marker mr-1"></i>{{ $outletAddr }}
+                            </div>
+                            @if($outletPhone || $outletHours)
+                                <div class="text-muted mb-1">
+                                    @if($outletPhone)
+                                        <span class="mr-3"><i class="icon-phone mr-1"></i>{{ $outletPhone }}</span>
+                                    @endif
+                                    @if($outletHours)
+                                        <span><i class="icon-clock mr-1"></i>{{ $outletHours }}</span>
+                                    @endif
+                                </div>
+                            @endif
+                            @if($outletInstructions)
+                                <div class="alert alert-info py-1 px-2 mb-0 mt-2">
+                                    <i class="icon-info-circle mr-1"></i>{{ $outletInstructions }}
+                                </div>
+                            @endif
+                        </div>
+                    @else
+                        <div class="card-header bg-light border py-2 px-4 d-flex justify-content-between align-items-center">
+                            <small class="font-weight-bold"><i class="icon-map-marker mr-1 text-primary"></i>SHIPPING TO</small>
+                            <a href="{{ route('checkout') }}" class="small text-primary">Change</a>
+                        </div>
+                        <div class="card-body py-2 px-4 small">
+                            {{ $order->sfirstname ?: $order->bfirstname }} {{ $order->slastname ?: $order->blastname }} &mdash;
+                            {{ $order->sstreetaddress1 }}@if($order->sstreetaddress2), {{ $order->sstreetaddress2 }}@endif,
+                            {{ $order->scity }}, {{ $order->scountry }}
+                            @if($order->spostcode) {{ $order->spostcode }}@endif
+                        </div>
+                    @endif
                 </div>
 
                 <!-- Payment Method Selector -->
@@ -136,8 +178,7 @@
                             </div>
 
                             <button id="btn-pay-online" type="button"
-                                    class="btn btn-primary btn-block py-3"
-                                    style="border-radius:8px; font-size:1rem; font-weight:600;">
+                                    class="btn btn-primary btn-block py-3">
                                 <span id="btn-pay-text">
                                     <i class="icon-lock mr-2"></i>
                                     Pay {{ number_format($order->totalamount, 2) }} {{ $order->currency }}
@@ -233,8 +274,7 @@
                                     <div id="po-message" class="alert d-none mb-3" role="alert"></div>
 
                                     <button type="submit" id="btn-submit-po"
-                                            class="btn btn-success btn-block py-3"
-                                            style="border-radius:8px; font-size:1rem; font-weight:600;">
+                                            class="btn btn-success btn-block py-2">
                                         <span id="btn-po-text">
                                             <i class="icon-check mr-2"></i>Place Order with PO
                                         </span>
@@ -269,6 +309,14 @@
                             <span>Order #</span>
                             <strong>{{ $order->orderno }}</strong>
                         </div>
+                        @if(($order->delivery_method ?? 'shipping') === 'pickup')
+                        <div class="d-flex justify-content-between mb-2 small text-muted">
+                            <span>Delivery</span>
+                            <span class="badge badge-success text-white">
+                                Local Pickup
+                            </span>
+                        </div>
+                        @endif
                         <hr class="my-2">
 
                         {{-- Items --}}
@@ -314,7 +362,12 @@
                         </div>
                         @endif
 
-                        @if($order->shipping > 0)
+                        @if(($order->delivery_method ?? 'shipping') === 'pickup')
+                        <div class="d-flex justify-content-between py-2 small">
+                            <span>Delivery</span>
+                            <span class="text-success font-weight-bold">FREE (Store Pickup)</span>
+                        </div>
+                        @elseif($order->shipping > 0)
                         <div class="d-flex justify-content-between py-2 small">
                             <span>Shipping</span>
                             <span>{{ formatAmount($order->shipping, 2) }}</span>
@@ -329,7 +382,7 @@
                         <hr class="my-2">
                         <div class="text-center">
                             <a href="{{ route('checkout') }}" class="small text-muted">
-                                <i class="icon-arrow-left mr-1"></i>Back to address
+                                <i class="icon-arrow-left mr-1"></i>Back to Checkout
                             </a>
                         </div>
 

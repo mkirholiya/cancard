@@ -42,9 +42,12 @@ class Order extends Model
     'payment_method',
     'transaction_id',
     'currency',
+    'delivery_method',
+    'pickup_outlet_id',
     'subtotal',
     'tax',
     'shipping',
+    'shipping_details',
     'totalamount',
     'couponcode',
     'discountamount',
@@ -76,8 +79,17 @@ class Order extends Model
   ];
   protected $table = 'orders';
 
+  protected $casts = [
+    'shipping_details' => 'array',
+  ];
+
   public function user(){
     return $this->belongsTo(User::class,'user_id','id');
+  }
+
+  public function pickupOutlet()
+  {
+    return $this->belongsTo(PickupOutlet::class, 'pickup_outlet_id');
   }
 
   public function order_items()

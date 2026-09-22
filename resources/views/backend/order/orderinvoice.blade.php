@@ -248,7 +248,6 @@ body {
     padding: 9px 10px;
     text-align: center;
     border-right: 1px solid var(--border);
-    white-space: nowrap;
 }
 .inv-order-meta td:last-child { border-right: none; }
 .inv-order-meta td.bold { font-weight: 700; }

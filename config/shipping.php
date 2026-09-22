@@ -41,5 +41,16 @@ return [
     | origin is configured. Defaults to Canada.
     |
     */
-    'default_origin' => 'CA'
+    'default_origin' => 'CA',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Shipping Rate Multiplier
+    |--------------------------------------------------------------------------
+    |
+    | Multiplier applied to ShipEngine rate responses to equalize carrier
+    | quotes with actual real-world shipping costs.
+    |
+    */
+    'rate_multiplier' => (float) env('SHIPPING_RATE_MULTIPLIER', 1.0),
 ];

@@ -264,7 +264,7 @@
                     ============================= -->
                     <div class="col-12 col-md-5 col-lg-4">
                         <div class="card shadow-sm" style="top:130px; position:sticky;">
-                            <div class="card-header bg-primary border font-weight-bold px-4 py-2">
+                            <div class="card-header bg-primary border font-weight-bold px-4 py-3">
                                 <h5 class="mb-0 text-white">
                                     <i class="icon-shopping-cart mr-2"></i>Your Order
                                 </h5>
