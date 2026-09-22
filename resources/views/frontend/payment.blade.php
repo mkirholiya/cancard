@@ -46,7 +46,7 @@
 
                 <!-- Payment Method Selector -->
                 <div class="card shadow-sm mb-0">
-                    <div class="card-header bg-light border font-weight-bold px-4 py-3">
+                    <div class="card-header bg-light border font-weight-bold px-4 py-2">
                         <h5 class="mb-0 text-white"><i class="icon-credit-card mr-2"></i>Payment Method</h5>
                     </div>
                     <div class="card-body border p-0">
@@ -295,7 +295,7 @@
                         @endphp
                         <div class="d-flex justify-content-between py-2 small">
                             <span>
-                                Discounted
+                                Discount
                                 @if(!empty($order->couponcode))
                                     <span class="badge badge-light border ml-1 text-dark" style="font-size:11px;">
                                         {{ $order->couponcode }}

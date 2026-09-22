@@ -4,13 +4,13 @@
 <div class="ps-shopping">
 
     <!-- HERO -->
-    <section class="hero-banner py-4 text-center"
+    <!-- <section class="hero-banner py-4 text-center"
         style="background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),url({{ URL::asset('frontend/img/slide1.jpg') }});background-size:cover;background-position:center;">
         <div class="container">
             <h1 class="text-white font-weight-bold mb-1">Checkout</h1>
             <p class="text-white-50 mb-0">Review your order &amp; shipping details</p>
         </div>
-    </section>
+    </section> -->
 
     <div class="container py-5">
         <div class="my-2">
@@ -38,7 +38,7 @@
 
                         <!-- BILLING ADDRESS -->
                         <div class="cart-item-card shadow-sm mb-4">
-                            <div class="card-header bg-light border font-weight-bold px-4 py-3">
+                            <div class="card-header bg-light border font-weight-bold px-4 py-2">
                                 <h5 class="mb-0"><i class="icon-user mr-2"></i>Billing Address</h5>
                             </div>
                             <div class="card-body border">
@@ -88,79 +88,167 @@
                             </div>
                         </div>
 
-                        <!-- SAME AS BILLING -->
-                        <div class="custom-control custom-checkbox mb-3">
-                            <input type="checkbox" class="custom-control-input" id="same-as-billing"
-                                   name="same_as_billing" value="1" checked>
-                            <label class="custom-control-label" for="same-as-billing">
-                                Shipping address is the same as billing address
-                            </label>
-                        </div>
-
-                        <!-- SHIPPING ADDRESS -->
-                        <div id="shipping-address-card" class="cart-item-card shadow-sm mb-4" style="display:none;">
-                            <div class="card-header bg-light border font-weight-bold px-4 py-3">
-                                <h5 class="mb-0"><i class="icon-truck mr-2"></i>Shipping Address</h5>
+                        <!-- DELIVERY OPTION -->
+                        <div class="cart-item-card shadow-sm mb-4">
+                            <div class="card-header bg-light border font-weight-bold px-4 py-2">
+                                <h5 class="mb-0"><i class="icon-truck mr-2"></i>Delivery Option</h5>
                             </div>
                             <div class="card-body border">
-                                @auth
-                                    @php $shippingAddresses = $addresses->where('address_type','shipping'); @endphp
-                                    @if($shippingAddresses->isEmpty())
-                                        {{-- No shipping addresses: show form directly --}}
-                                        <fieldset id="shipping-form-fieldset">
-                                            @include('frontend.checkout-partials.shipping-address-form')
-                                        </fieldset>
-                                    @else
-                                        <div class="mb-3 btn-group-toggle" data-toggle="buttons">
-                                            <label class="btn btn-sm rounded-pill mr-2 btn-primary"
-                                                   id="lbl-shipping-select">
-                                                <input type="radio" name="shipping_address_type"
-                                                       value="select" checked>
-                                                <i class="icon-check-circle mr-1"></i>Saved Address
-                                            </label>
-                                            <label class="btn btn-sm rounded-pill btn-outline-primary"
-                                                   id="lbl-shipping-new">
-                                                <input type="radio" name="shipping_address_type" value="new">
-                                                <i class="icon-plus mr-1"></i>Add New
-                                            </label>
+                                <div class="row">
+                                    <div class="col-12 col-sm-6 mb-2 mb-sm-0">
+                                        <div class="p-3 border rounded delivery-method-choice" id="choice-shipping" style="cursor:pointer; border-width:2px !important; border-color:#dee2e6; background-color:#fff;">
+                                            <div class="custom-control custom-radio">
+                                                <input type="radio" class="custom-control-input" id="delivery_method_shipping" name="delivery_method" value="shipping">
+                                                <label class="custom-control-label font-weight-bold w-100" for="delivery_method_shipping" style="cursor:pointer;">
+                                                    <i class="icon-box mr-1 text-primary"></i> Ship to Address
+                                                    <div class="text-muted small font-weight-normal mt-1">Direct delivery to your address via standard carrier</div>
+                                                </label>
+                                            </div>
                                         </div>
+                                    </div>
+                                    <div class="col-12 col-sm-6">
+                                        <div class="p-3 border rounded delivery-method-choice active-delivery" id="choice-pickup" style="cursor:pointer; border-width:2px !important; border-color:#28a745 !important; background-color:#f4fbf7;">
+                                            <div class="custom-control custom-radio">
+                                                <input type="radio" class="custom-control-input" id="delivery_method_pickup" name="delivery_method" value="pickup" checked>
+                                                <label class="custom-control-label font-weight-bold w-100" for="delivery_method_pickup" style="cursor:pointer;">
+                                                    <span class="badge badge-success float-right text-white" style="font-size:11px; padding:4px 8px;">FREE</span>
+                                                    <i class="icon-map-pin mr-1 text-success"></i> Local Pickup
+                                                    <div class="text-muted small font-weight-normal mt-1">Collect your order directly from an outlet location</div>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
-                                        <div id="shipping-select-section">
-                                            <fieldset>
-                                                @foreach($shippingAddresses as $addr)
-                                                    <label class="custom-control custom-radio d-block mb-2">
-                                                        <input type="radio" name="shipping_address_id"
-                                                               value="{{ $addr->id }}"
-                                                               class="custom-control-input"
-                                                               {{ $addr->is_default ? 'checked' : ($loop->first ? 'checked' : '') }}>
-                                                        <span class="custom-control-label">
-                                                            {{ $addr->address1 }}@if($addr->address2), {{ $addr->address2 }}@endif,
-                                                            {{ $addr->city }}
-                                                            @if($addr->province), {{ $addr->province->title }}@endif,
-                                                            {{ $addr->zipcode }}
-                                                        </span>
+                        <!-- LOCAL PICKUP OUTLETS SECTION (Default selected) -->
+                        <div id="pickup-outlets-card" class="cart-item-card shadow-sm mb-4">
+                            <div class="card-header bg-light border font-weight-bold px-4 py-2">
+                                <h5 class="mb-0"><i class="icon-map-pin mr-2 text-success"></i>Select Pickup Outlet</h5>
+                            </div>
+                            <div class="card-body border">
+                                @if(isset($pickupOutlets) && $pickupOutlets->count() > 0)
+                                    <div class="pickup-outlets-list">
+                                        @foreach($pickupOutlets as $outlet)
+                                            <div class="border rounded p-3 mb-3 pickup-outlet-box {{ $outlet->is_default || $loop->first ? 'active-outlet border-success' : '' }}"
+                                                 style="cursor:pointer; transition: all .2s ease-in-out; {{ $outlet->is_default || $loop->first ? 'background-color:#f4fbf7;' : 'background-color:#fff;' }}">
+                                                <div class="custom-control custom-radio">
+                                                    <input type="radio" class="custom-control-input outlet-radio" id="outlet_{{ $outlet->id }}"
+                                                           name="pickup_outlet_id" value="{{ $outlet->id }}"
+                                                           {{ $outlet->is_default || $loop->first ? 'checked' : '' }}>
+                                                    <label class="custom-control-label w-100" for="outlet_{{ $outlet->id }}" style="cursor:pointer;">
+                                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                                            <strong class="text-dark font-size-15">{{ $outlet->name }}</strong>
+                                                            @if($outlet->is_default)
+                                                                <span class="badge badge-info" style="font-size:11px;">Primary Location</span>
+                                                            @endif
+                                                        </div>
+                                                        <div class="text-muted small mb-1">
+                                                            <i class="icon-map-marker mr-1 text-danger"></i>{{ $outlet->full_address }}
+                                                        </div>
+                                                        <div class="d-flex flex-wrap text-muted small" style="gap:15px;">
+                                                            @if(!empty($outlet->phone))
+                                                                <div><i class="icon-phone mr-1"></i>{{ $outlet->phone }}</div>
+                                                            @endif
+                                                            @if(!empty($outlet->operating_hours))
+                                                                <div><i class="icon-clock mr-1"></i><strong>Hours:</strong> {{ $outlet->operating_hours }}</div>
+                                                            @endif
+                                                        </div>
+                                                        @if(!empty($outlet->instructions))
+                                                            <div class="text-info small mt-2 p-2 rounded bg-light border">
+                                                                <i class="icon-info-circle mr-1"></i>{{ $outlet->instructions }}
+                                                            </div>
+                                                        @endif
                                                     </label>
-                                                @endforeach
-                                            </fieldset>
-                                        </div>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <div class="alert alert-warning mb-0">
+                                        <i class="icon-alert-triangle mr-1"></i>No pickup locations are currently available. Please select standard shipping.
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
 
-                                        <div id="shipping-new-section" style="display:none;">
+                        <!-- SHIPPING ADDRESS WRAPPER (Hidden by default when Local Pickup is selected) -->
+                        <div id="shipping-address-wrapper" style="display:none;">
+                            <!-- SAME AS BILLING -->
+                            <div class="custom-control custom-checkbox mb-3" id="same-as-billing-container">
+                                <input type="checkbox" class="custom-control-input" id="same-as-billing"
+                                       name="same_as_billing" value="1" checked>
+                                <label class="custom-control-label" for="same-as-billing">
+                                    Shipping address is the same as billing address
+                                </label>
+                            </div>
+
+                            <!-- SHIPPING ADDRESS -->
+                            <div id="shipping-address-card" class="cart-item-card shadow-sm mb-4" style="display:none;">
+                                <div class="card-header bg-light border font-weight-bold px-4 py-2">
+                                    <h5 class="mb-0"><i class="icon-truck mr-2"></i>Shipping Address</h5>
+                                </div>
+                                <div class="card-body border">
+                                    @auth
+                                        @php $shippingAddresses = $addresses->where('address_type','shipping'); @endphp
+                                        @if($shippingAddresses->isEmpty())
+                                            {{-- No shipping addresses: show form directly --}}
                                             <fieldset id="shipping-form-fieldset">
                                                 @include('frontend.checkout-partials.shipping-address-form')
                                             </fieldset>
-                                        </div>
-                                    @endif
-                                @else
-                                    <fieldset id="shipping-form-fieldset">
-                                        @include('frontend.checkout-partials.shipping-address-form')
-                                    </fieldset>
-                                @endauth
+                                        @else
+                                            <div class="mb-3 btn-group-toggle" data-toggle="buttons">
+                                                <label class="btn btn-sm rounded-pill mr-2 btn-primary"
+                                                       id="lbl-shipping-select">
+                                                    <input type="radio" name="shipping_address_type"
+                                                           value="select" checked>
+                                                    <i class="icon-check-circle mr-1"></i>Saved Address
+                                                </label>
+                                                <label class="btn btn-sm rounded-pill btn-outline-primary"
+                                                       id="lbl-shipping-new">
+                                                    <input type="radio" name="shipping_address_type" value="new">
+                                                    <i class="icon-plus mr-1"></i>Add New
+                                                </label>
+                                            </div>
+
+                                            <div id="shipping-select-section">
+                                                <fieldset>
+                                                    @foreach($shippingAddresses as $addr)
+                                                        <label class="custom-control custom-radio d-block mb-2">
+                                                            <input type="radio" name="shipping_address_id"
+                                                                   value="{{ $addr->id }}"
+                                                                   class="custom-control-input"
+                                                                   {{ $addr->is_default ? 'checked' : ($loop->first ? 'checked' : '') }}>
+                                                            <span class="custom-control-label">
+                                                                {{ $addr->address1 }}@if($addr->address2), {{ $addr->address2 }}@endif,
+                                                                {{ $addr->city }}
+                                                                @if($addr->province), {{ $addr->province->title }}@endif,
+                                                                {{ $addr->zipcode }}
+                                                            </span>
+                                                        </label>
+                                                    @endforeach
+                                                </fieldset>
+                                            </div>
+
+                                            <div id="shipping-new-section" style="display:none;">
+                                                <fieldset id="shipping-form-fieldset">
+                                                    @include('frontend.checkout-partials.shipping-address-form')
+                                                </fieldset>
+                                            </div>
+                                        @endif
+                                    @else
+                                        <fieldset id="shipping-form-fieldset">
+                                            @include('frontend.checkout-partials.shipping-address-form')
+                                        </fieldset>
+                                    @endauth
+                                </div>
                             </div>
                         </div>
 
                         <!-- ADDITIONAL INFORMATION -->
                         <div class="cart-item-card shadow-sm mb-4">
-                            <div class="card-header bg-light border font-weight-bold px-4 py-3">
+                            <div class="card-header bg-light border font-weight-bold px-4 py-2">
                                 <h5 class="mb-0"><i class="icon-comment mr-2"></i>Additional Information</h5>
                             </div>
                             <div class="card-body border">
@@ -176,7 +264,7 @@
                     ============================= -->
                     <div class="col-12 col-md-5 col-lg-4">
                         <div class="card shadow-sm" style="top:130px; position:sticky;">
-                            <div class="card-header bg-primary border font-weight-bold px-4 py-3">
+                            <div class="card-header bg-primary border font-weight-bold px-4 py-2">
                                 <h5 class="mb-0 text-white">
                                     <i class="icon-shopping-cart mr-2"></i>Your Order
                                 </h5>
@@ -218,7 +306,7 @@
                                     @endphp
                                     <div class="d-flex justify-content-between py-2">
                                         <div>
-                                            Discounted
+                                            Discount
                                             @if(!empty($carttotals['coupon_name']))
                                                 <span class="badge badge-light border ml-1 text-dark" style="font-size:11px;">
                                                     {{ $carttotals['coupon_name'] }}
@@ -277,8 +365,7 @@
 
                                 {{-- Proceed button --}}
                                 <button type="submit" id="proceed-btn"
-                                        class="btn btn-primary btn-block mt-3 py-3"
-                                        style="border-radius:8px; font-weight:600; font-size:1rem;">
+                                        class="btn btn-primary btn-block mt-3 py-2">
                                     <span id="proceed-btn-text">
                                         <i class="icon-arrow-right mr-2"></i>Proceed to Payment
                                     </span>
@@ -517,6 +604,18 @@
        SHIPPING CALCULATION
     ================================================================ */
     function calculateShippingRates() {
+        const deliveryMethod = $('input[name="delivery_method"]:checked').val() || 'shipping';
+        if (deliveryMethod === 'pickup') {
+            $('#shipping-rates-list').html(
+                `<input type="hidden" name="shipping_rate" value="0">`
+            );
+            $('#shipping-options').show();
+            currentShipping = 0;
+            $('#shipping-amount').html('<span class="text-success font-weight-bold">FREE (Store Pickup)</span>');
+            calculateTax();
+            return;
+        }
+
         const sameAsBilling = $('#same-as-billing').is(':checked');
 
         // Determine which address to use
@@ -706,6 +805,63 @@
     });
 
     /* ================================================================
+       DELIVERY METHOD TOGGLES (Shipping vs Local Pickup)
+    ================================================================ */
+    $('input[name="delivery_method"]').on('change', function () {
+        const method = $(this).val();
+        if (method === 'pickup') {
+            $('#choice-shipping').removeClass('active-delivery').css({ 'border-color': '#dee2e6', 'background-color': '#fff' });
+            $('#choice-pickup').addClass('active-delivery').css({ 'border-color': '#28a745', 'background-color': '#f4fbf7' });
+            $('#shipping-address-wrapper').slideUp(200);
+            $('#pickup-outlets-card').slideDown(200);
+
+            // Disable shipping inputs so client-side validation skips them
+            $('#shipping-address-wrapper :input').prop('disabled', true);
+            $('#pickup-outlets-card :input').prop('disabled', false);
+
+            currentShipping = 0;
+            $('#shipping-rates-list').html(
+                `<input type="hidden" name="shipping_rate" value="0">`
+            );
+            $('#shipping-options').show();
+            $('#shipping-amount').html('<span class="text-success font-weight-bold">FREE (Store Pickup)</span>');
+            calculateTax();
+        } else {
+            $('#choice-pickup').removeClass('active-delivery').css({ 'border-color': '#dee2e6', 'background-color': '#fff' });
+            $('#choice-shipping').addClass('active-delivery').css({ 'border-color': '#007bff', 'background-color': '#f8faff' });
+            $('#pickup-outlets-card').slideUp(200);
+            $('#shipping-address-wrapper').slideDown(200);
+
+            // Re-enable shipping inputs
+            $('#shipping-address-wrapper :input').prop('disabled', false);
+            if ($('#same-as-billing').is(':checked')) {
+                $('#shipping-address-card').hide();
+                $('#shipping-address-card :input').prop('disabled', true);
+            } else {
+                $('#shipping-address-card').show();
+            }
+
+            resetTaxShipping();
+            debounceAll();
+        }
+    });
+
+    $('.delivery-method-choice').on('click', function () {
+        $(this).find('input[type="radio"]').prop('checked', true).trigger('change');
+    });
+
+    $(document).on('change', 'input[name="pickup_outlet_id"]', function () {
+        $('.pickup-outlet-box').removeClass('active-outlet border-success').css('background-color', '#fff');
+        $(this).closest('.pickup-outlet-box').addClass('active-outlet border-success').css('background-color', '#f4fbf7');
+    });
+
+    $(document).on('click', '.pickup-outlet-box', function (e) {
+        if (!$(e.target).is('input[type="radio"]')) {
+            $(this).find('input[name="pickup_outlet_id"]').prop('checked', true).trigger('change');
+        }
+    });
+
+    /* ================================================================
        ADDRESS FIELD CHANGE LISTENERS
     ================================================================ */
     function resetTaxShipping() {
@@ -794,6 +950,9 @@
        PAGE INIT
     ================================================================ */
     $(document).ready(function () {
+        // Initialize delivery method state (Store Pickup default: disable shipping inputs, set FREE pickup summary)
+        $('input[name="delivery_method"]:checked').trigger('change');
+
         // Initial calculation only if address is already populated (saved address)
         const billingReady = getBillingAddressPayload().ready;
         if (billingReady) {

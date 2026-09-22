@@ -168,7 +168,7 @@
                                         $totalamount           = session()->get('coupon')['total_amount'];
                                     @endphp
                                     <div class="ps-shopping__row">
-                                        <div class="ps-shopping__label">Discounted {{ $couponname }} (-{{ formatAmount($discount_amount) }})</div>
+                                        <div class="ps-shopping__label">Discount {{ $couponname }} (-{{ formatAmount($discount_amount) }})</div>
                                         <div class="ps-shopping__price" translate="no">{{ formatAmount($subtotalAfterDiscount) }}</div>
                                     </div>
                                 @endif

@@ -380,7 +380,7 @@
                                     $subtotalAfterDiscount = max(0, (float)$carttotals['subtotal'] - (float)$carttotals['discount_amount']);
                                 @endphp
                                 <div class="ps-checkout__row">
-                                    <div class="ps-title">Discounted {{ $carttotals['coupon_name'] }} (-{{ formatAmount($carttotals['discount_amount']) }})</div>
+                                    <div class="ps-title">Discount {{ $carttotals['coupon_name'] }} (-{{ formatAmount($carttotals['discount_amount']) }})</div>
                                     <div class="ps-product__price" translate="no">{{ formatAmount($subtotalAfterDiscount) }}</div>
                                 </div>
                             @endif

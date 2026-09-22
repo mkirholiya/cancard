@@ -81,7 +81,7 @@
                                 @if($orderDiscount > 0)
                                 <div class="row mb-2">
                                     <div class="col-8">
-                                        Discounted
+                                        Discount
                                         @if(!empty($order->couponcode))
                                             <span class="badge badge-light border ml-1 text-dark" style="font-size:11px;">{{ $order->couponcode }}</span>
                                         @endif

@@ -61,7 +61,7 @@ $configCell = \App\Services\ProductAccessoryService::orderItemConfigurationSumma
 |Subtotal  |{{ formatAmount($subtotal) }}   |
 @if(!empty($discountamount) && $discountamount > 0)
 @php $subtotalAfterDiscount = max(0, (float)$subtotal - (float)$discountamount); @endphp
-|Discounted {{ $couponcode ? $couponcode : '' }} (-{{ formatAmount($discountamount) }})  |{{ formatAmount($subtotalAfterDiscount) }}   |
+|Discount {{ $couponcode ? $couponcode : '' }} (-{{ formatAmount($discountamount) }})  |{{ formatAmount($subtotalAfterDiscount) }}   |
 @endif
 @if(isset($order->tax) && $order->tax > 0)
 |Tax  |{{ formatAmount($order->tax) }}   |

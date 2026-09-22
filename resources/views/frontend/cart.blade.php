@@ -226,7 +226,7 @@
                                     @endphp
                                     <div class="d-flex justify-content-between mb-2">
                                         <span>
-                                            Discounted
+                                            Discount
                                             @if(!empty($couponname))
                                                 <span class="badge badge-light border ml-1 text-dark" style="font-size:11px;">
                                                     {{ $couponname }}

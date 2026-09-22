@@ -404,7 +404,7 @@ class CartController extends Controller
                 </div>
                 <div class="d-flex justify-content-between mb-2">
                     <span>
-                        Discounted ' . $couponBadge . ' <span class="text-success font-weight-bold ml-1">(-' . formatAmount($discount_amount) . ')</span>
+                        Discount ' . $couponBadge . ' <span class="text-success font-weight-bold ml-1">(-' . formatAmount($discount_amount) . ')</span>
                     </span>
                     <strong>' . formatAmount($subtotalAfterDiscount) . '</strong>
                 </div>' .
