@@ -16,9 +16,6 @@ class CreateOrdersTable extends Migration
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('user_id');
-            $table->unsignedBigInteger('division_id')->nullable();
-            $table->unsignedBigInteger('district_id')->nullable();
-            $table->unsignedBigInteger('state_id')->nullable();
             $table->unsignedBigInteger('payment_id')->nullable();
             $table->string('payment_intent_id')->nullable()->index();
             $table->string('stripe_status')->nullable();

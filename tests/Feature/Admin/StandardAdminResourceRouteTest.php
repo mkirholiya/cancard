@@ -297,9 +297,6 @@ class StandardAdminResourceRouteTest extends AdminFeatureTestCase
 
         DB::table('orders')->insert([
             'user_id' => $user->id,
-            'division_id' => 1,
-            'district_id' => 1,
-            'state_id' => 1,
             'name' => 'Test Customer',
             'email' => 'order-test@example.test',
             'phone' => '5550100',
