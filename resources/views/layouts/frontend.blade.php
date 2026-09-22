@@ -401,6 +401,11 @@
                             </ul>
                         </li>
                     @endforeach
+                    <li class="mb-2">
+                        <a href="{{ route('categorydetail', $category->slug) }}" class="d-block py-2">
+                            Metal Tags
+                        </a>
+                    </li>
 
                     <li class="mb-2">
                         <a href="{{ route('elevate') }}" class="d-flex justify-content-between align-items-center py-2 font-weight-medium">
@@ -1191,7 +1196,9 @@
                             </div>
                         </li>
                     @endforeach
-
+                    <li class="nav-item">
+                        <a class="nav-link {{ Request::routeIs('categorydetail') && Request::segment(2) == 'metal-tags' ? 'menuactive' : '' }}" href="{{ url('/category/metal-tags') }}">Metal Tags</a>
+                    </li>
                     <li class="nav-item">
                         <a class="nav-link {{ Request::routeIs('elevate') ? 'menuactive' : '' }}" href="{{ route('elevate') }}">Elevate</a>
                     </li>
@@ -1206,10 +1213,6 @@
 
                     <li class="nav-item">
                         <a class="nav-link {{ Request::routeIs('store') ? 'menuactive' : '' }}" href="{{ route('store') }}">E-Store</a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link {{ Request::routeIs('categorydetail') && Request::segment(2) == 'metal-tags' ? 'menuactive' : '' }}" href="{{ url('/category/metal-tags') }}">Metal Tags</a>
                     </li>
 
                     <li class="nav-item">
