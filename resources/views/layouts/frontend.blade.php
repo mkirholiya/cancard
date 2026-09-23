@@ -402,7 +402,7 @@
                         </li>
                     @endforeach
                     <li class="mb-2">
-                        <a href="{{ route('categorydetail', $category->slug) }}" class="d-block py-2">
+                        <a href="{{ route('categorydetail', 'metal-tags') }}" class="d-block py-2">
                             Metal Tags
                         </a>
                     </li>

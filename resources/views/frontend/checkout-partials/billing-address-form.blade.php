@@ -60,7 +60,18 @@
 
 <div class="col-12 col-md-6">
     <div class="form-group">
-        <label class="form-label font-weight-bold">Postal code *</label>
+        <label class="form-label font-weight-bold d-inline-flex align-items-center">
+            Postal code *
+            <a href="javascript:void(0);" class="text-info ml-1 postcode-tooltip-trigger"
+               data-toggle="tooltip"
+               data-html="true"
+               data-placement="top"
+               data-trigger="click hover"
+               title="<div class='text-left py-1'><div><strong>Canada:</strong> A1A 2B2</div><div><strong>USA:</strong> 12345</div></div>"
+               style="text-decoration: none; cursor: pointer;">
+                <i class="icon-info-circle" style="font-size: 15px;"></i>
+            </a>
+        </label>
         <input class="form-control" type="text" name="bpostcode" id="bpostcode" value="">
     </div>
 </div>
@@ -81,21 +92,22 @@ $(document).ready(function() {
     var googleGeocodeEnabled = '{{ config("services.google.geocode_api_key") }}' !== '';
 
     // Handle country change for billing form
-    $('#b_country{{ $isGuest ? "_guest" : "" }}').change(function(event, selectedProvinceId) {
+    $(document).on('change', '#b_country{{ $isGuest ? "_guest" : "" }}', function(event, selectedProvinceId) {
         $('#bpostcode').val('');
         var countryId = $(this).val();
         var provinceSelect = $('#b_province{{ $isGuest ? "_guest" : "" }}');
 
-        // Clear current provinces
-        provinceSelect.html('<option value="">Select Province</option>');
-
         if (countryId) {
+            // Show processing status
+            provinceSelect.prop('disabled', true).html('<option value="">Processing...</option>');
+
             // Load provinces via AJAX using existing API route
             $.ajax({
                 url: '/api/provinces',
                 method: 'GET',
                 data: { country_id: countryId },
                 success: function(response) {
+                    provinceSelect.html('<option value="">Select Province</option>');
                     if (response && response.length > 0) {
                         $.each(response, function(key, province) {
                             var selected = (province.id == selectedProvinceId) ? ' selected' : '';
@@ -107,9 +119,14 @@ $(document).ready(function() {
                     }
                 },
                 error: function(xhr, status, error) {
-                    provinceSelect.append('<option value="">Error loading provinces</option>');
+                    provinceSelect.html('<option value="">Error loading provinces</option>');
+                },
+                complete: function() {
+                    provinceSelect.prop('disabled', false);
                 }
             });
+        } else {
+            provinceSelect.prop('disabled', false).html('<option value="">Select Province</option>');
         }
     });
 
@@ -194,7 +211,7 @@ $(document).ready(function() {
 
                             // Set postal code after country change (country change clears it)
                             if (data.postcode) {
-                                $('#bpostcode').val(data.postcode);
+                                $('#bpostcode').val(data.postcode).trigger('input');
                             }
                         }
 

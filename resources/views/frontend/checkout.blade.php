@@ -392,6 +392,7 @@
 {{-- JS Validator (address fields only, no payment fields) --}}
 {!! JsValidator::formRequest('App\Http\Requests\Frontend\CheckoutRequest', '#checkout-form')->ignore(':hidden, [disabled]') !!}
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
 <script>
 /* ===================================================================
    CHECKOUT STEP 1 – Address & Shipping
@@ -448,20 +449,22 @@
     }
 
     function getBillingAddressPayload() {
-        // Saved address selected?
-        const bid = $('input[name="billing_address_id"]:checked').val();
-        if (bid) return { address_id: bid, ready: true };
+        const billingType = $('input[name="billing_address_type"]:checked').val();
+        if (billingType !== 'new') {
+            const $checked = $('input[name="billing_address_id"]:checked:not(:disabled)');
+            if ($checked.length) return { address_id: $checked.val(), ready: true };
+        }
 
         // Form fields
-        const country  = $('[name="bcountry_id"]').val();
-        const postcode = $('[name="bpostcode"]').val();
-        const city     = $('[name="bcity"]').val();
-        const street1  = $('[name="bstreetaddress1"]').val();
+        const country  = $('[name="bcountry_id"]:not(:disabled)').val();
+        const postcode = $('[name="bpostcode"]:not(:disabled)').val();
+        const city     = $('[name="bcity"]:not(:disabled)').val();
+        const street1  = $('[name="bstreetaddress1"]:not(:disabled)').val();
 
         if (!country || !postcode || !city || !street1) return { ready: false };
 
-        const countryIso = ($('[name="bcountry_id"] option:selected').data('iso') || '').toString().trim();
-        const provinceIso = ($('[name="bprovince_id"] option:selected').data('iso') || '').toString().trim();
+        const countryIso = ($('[name="bcountry_id"]:not(:disabled) option:selected').data('iso') || '').toString().trim();
+        const provinceIso = ($('[name="bprovince_id"]:not(:disabled) option:selected').data('iso') || '').toString().trim();
 
         return {
             ready: true,
@@ -469,11 +472,11 @@
             to_zip:       postcode,
             to_state:     stateCodeFromProvinceIso(provinceIso),
             to_city:      city,
-            to_street:    street1 + ($('[name="bstreetaddress2"]').val() ? ' ' + $('[name="bstreetaddress2"]').val() : ''),
+            to_street:    street1 + ($('[name="bstreetaddress2"]:not(:disabled)').val() ? ' ' + $('[name="bstreetaddress2"]:not(:disabled)').val() : ''),
             countryId:    country,
-            provinceId:   $('[name="bprovince_id"]').val() || '',
-            firstname:    $('[name="bfirstname"]').val() || '',
-            lastname:     $('[name="blastname"]').val() || '',
+            provinceId:   $('[name="bprovince_id"]:not(:disabled)').val() || '',
+            firstname:    $('[name="bfirstname"]:not(:disabled)').val() || '',
+            lastname:     $('[name="blastname"]:not(:disabled)').val() || '',
         };
     }
 
@@ -484,26 +487,28 @@
             return getBillingAddressPayload();
         }
 
-        // Saved shipping address?
-        const sid = $('input[name="shipping_address_id"]:checked').val();
-        if (sid) return { address_id: sid, ready: true };
+        const shippingType = $('input[name="shipping_address_type"]:checked').val();
+        if (shippingType !== 'new') {
+            const $checked = $('input[name="shipping_address_id"]:checked:not(:disabled)');
+            if ($checked.length) return { address_id: $checked.val(), ready: true };
+        }
 
         // Shipping form
-        const country  = $('[name="scountry_id"]').val();
-        const postcode = $('[name="spostcode"]').val();
-        const city     = $('[name="scity"]').val();
-        const street1  = $('[name="sstreetaddress1"]').val();
+        const country  = $('[name="scountry_id"]:not(:disabled)').val();
+        const postcode = $('[name="spostcode"]:not(:disabled)').val();
+        const city     = $('[name="scity"]:not(:disabled)').val();
+        const street1  = $('[name="sstreetaddress1"]:not(:disabled)').val();
 
         if (!country || !postcode || !city || !street1) return { ready: false };
 
         return {
             ready: true,
             countryId:  country,
-            provinceId: $('[name="sprovince_id"]').val() || '',
-            firstname:  $('[name="sfirstname"]').val() || '',
-            lastname:   $('[name="slastname"]').val() || '',
+            provinceId: $('[name="sprovince_id"]:not(:disabled)').val() || '',
+            firstname:  $('[name="sfirstname"]:not(:disabled)').val() || '',
+            lastname:   $('[name="slastname"]:not(:disabled)').val() || '',
             street1:    street1,
-            street2:    $('[name="sstreetaddress2"]').val() || '',
+            street2:    $('[name="sstreetaddress2"]:not(:disabled)').val() || '',
             city:       city,
             postcode:   postcode,
         };
@@ -769,39 +774,150 @@
     });
 
     /* ================================================================
-       ADDRESS TYPE TOGGLES (billing)
+       ADDRESS SELECTION & TOGGLES (Billing & Shipping)
     ================================================================ */
-    $(document).on('change', 'input[name="billing_address_type"]', function () {
-        if ($(this).val() === 'select') {
+    function updateBillingAddressState(forceType) {
+        const hasSaved = $('input[name="billing_address_type"]').length > 0;
+        if (!hasSaved) {
+            // Guest or user without saved billing addresses: always show and enable form
+            $('#billing-select-section').hide();
+            $('#billing-new-section').show();
+            $('#billing-form-fieldset').prop('disabled', false);
+            $('#billing-new-section :input').prop('disabled', false);
+            $('[name="billing_address_id"]').prop('disabled', true);
+            return;
+        }
+
+        // Always re-enable billing address type selector buttons and radios
+        $('input[name="billing_address_type"]').prop('disabled', false);
+        $('#lbl-billing-select, #lbl-billing-new').removeClass('disabled').prop('disabled', false);
+
+        const type = forceType || $('input[name="billing_address_type"]:checked').val() || 'select';
+        if (type === 'select') {
+            $('input[name="billing_address_type"][value="select"]').prop('checked', true);
             $('#billing-select-section').show();
             $('#billing-new-section').hide();
             $('[name="billing_address_id"]').prop('disabled', false);
+            $('#billing-new-section :input').prop('disabled', true);
+            $('#lbl-billing-select').addClass('btn-primary active').removeClass('btn-outline-primary');
+            $('#lbl-billing-new').addClass('btn-outline-primary').removeClass('btn-primary active');
         } else {
+            $('input[name="billing_address_type"][value="new"]').prop('checked', true);
             $('#billing-select-section').hide();
             $('#billing-new-section').show();
+            $('#billing-form-fieldset').prop('disabled', false);
             $('[name="billing_address_id"]').prop('disabled', true);
+            $('#billing-new-section :input').prop('disabled', false);
+            $('#lbl-billing-new').addClass('btn-primary active').removeClass('btn-outline-primary');
+            $('#lbl-billing-select').addClass('btn-outline-primary').removeClass('btn-primary active');
+            initPostalCodeMasks();
         }
+    }
+
+    function updateShippingAddressState(forceType) {
+        const isDeliveryPickup = $('input[name="delivery_method"]:checked').val() === 'pickup';
+        if (isDeliveryPickup) {
+            $('#shipping-address-wrapper :input').prop('disabled', true);
+            return;
+        }
+
+        // Delivery is shipping: make sure same-as-billing checkbox itself is enabled
+        $('#same-as-billing').prop('disabled', false);
+
+        const sameAsBilling = $('#same-as-billing').is(':checked');
+        if (sameAsBilling) {
+            $('#shipping-address-card').hide();
+            // Disable all shipping address fields when same as billing
+            $('#shipping-address-card :input').prop('disabled', true);
+        } else {
+            $('#shipping-address-card').show();
+
+            const hasSaved = $('input[name="shipping_address_type"]').length > 0;
+            if (!hasSaved) {
+                // Guest or user with no saved shipping addresses: show and enable shipping form
+                $('#shipping-select-section').hide();
+                $('#shipping-new-section').show();
+                $('#shipping-form-fieldset').prop('disabled', false);
+                $('#shipping-address-card :input').prop('disabled', false);
+                $('[name="shipping_address_id"]').prop('disabled', true);
+                initPostalCodeMasks();
+            } else {
+                // CRITICAL: Always re-enable the shipping address type radio buttons and labels
+                $('input[name="shipping_address_type"]').prop('disabled', false);
+                $('#lbl-shipping-select, #lbl-shipping-new').removeClass('disabled').prop('disabled', false);
+
+                const type = forceType || $('input[name="shipping_address_type"]:checked').val() || 'select';
+                if (type === 'select') {
+                    $('input[name="shipping_address_type"][value="select"]').prop('checked', true);
+                    $('#shipping-select-section').show();
+                    $('#shipping-new-section').hide();
+                    $('[name="shipping_address_id"]').prop('disabled', false);
+                    $('#shipping-new-section :input').prop('disabled', true);
+                    $('#lbl-shipping-select').addClass('btn-primary active').removeClass('btn-outline-primary');
+                    $('#lbl-shipping-new').addClass('btn-outline-primary').removeClass('btn-primary active');
+                } else {
+                    $('input[name="shipping_address_type"][value="new"]').prop('checked', true);
+                    $('#shipping-select-section').hide();
+                    $('#shipping-new-section').show();
+                    $('#shipping-form-fieldset').prop('disabled', false);
+                    $('[name="shipping_address_id"]').prop('disabled', true);
+                    $('#shipping-new-section :input').prop('disabled', false);
+                    $('#lbl-shipping-new').addClass('btn-primary active').removeClass('btn-outline-primary');
+                    $('#lbl-shipping-select').addClass('btn-outline-primary').removeClass('btn-primary active');
+                    initPostalCodeMasks();
+                }
+            }
+        }
+    }
+
+    /* Direct click listeners on toggle pill buttons */
+    $(document).on('click', '#lbl-billing-select', function (e) {
+        e.preventDefault();
+        updateBillingAddressState('select');
         resetTaxShipping();
+        debounceAll();
+    });
+
+    $(document).on('click', '#lbl-billing-new', function (e) {
+        e.preventDefault();
+        updateBillingAddressState('new');
+        resetTaxShipping();
+        debounceAll();
+    });
+
+    $(document).on('click', '#lbl-shipping-select', function (e) {
+        e.preventDefault();
+        updateShippingAddressState('select');
+        resetTaxShipping();
+        debounceAll();
+    });
+
+    $(document).on('click', '#lbl-shipping-new', function (e) {
+        e.preventDefault();
+        updateShippingAddressState('new');
+        resetTaxShipping();
+        debounceAll();
+    });
+
+    /* Address type toggles (billing) */
+    $(document).on('change', 'input[name="billing_address_type"]', function () {
+        updateBillingAddressState($(this).val());
+        resetTaxShipping();
+        debounceAll();
     });
 
     /* Address type toggles (shipping) */
     $(document).on('change', 'input[name="shipping_address_type"]', function () {
-        if ($(this).val() === 'select') {
-            $('#shipping-select-section').show();
-            $('#shipping-new-section').hide();
-            $('[name="shipping_address_id"]').prop('disabled', false);
-        } else {
-            $('#shipping-select-section').hide();
-            $('#shipping-new-section').show();
-            $('[name="shipping_address_id"]').prop('disabled', true);
-        }
+        updateShippingAddressState($(this).val());
         resetTaxShipping();
+        debounceAll();
     });
 
     /* Same-as-billing toggle */
-    $('#same-as-billing').on('change', function () {
-        $('#shipping-address-card').toggle(!$(this).is(':checked'));
-        debounceShipping();
+    $(document).on('change', '#same-as-billing', function () {
+        updateShippingAddressState();
+        resetTaxShipping();
+        debounceAll();
     });
 
     /* ================================================================
@@ -832,14 +948,8 @@
             $('#pickup-outlets-card').slideUp(200);
             $('#shipping-address-wrapper').slideDown(200);
 
-            // Re-enable shipping inputs
-            $('#shipping-address-wrapper :input').prop('disabled', false);
-            if ($('#same-as-billing').is(':checked')) {
-                $('#shipping-address-card').hide();
-                $('#shipping-address-card :input').prop('disabled', true);
-            } else {
-                $('#shipping-address-card').show();
-            }
+            $('#pickup-outlets-card :input').prop('disabled', true);
+            updateShippingAddressState();
 
             resetTaxShipping();
             debounceAll();
@@ -947,11 +1057,112 @@
     });
 
     /* ================================================================
+       POSTAL / ZIP CODE MASKING
+    ================================================================ */
+    function updatePostalCodeMask($input, $countrySelect) {
+        if (!$input || !$input.length) {
+            return;
+        }
+
+        var $selectedOption = $countrySelect && $countrySelect.length ? $countrySelect.find('option:selected') : null;
+        var isoCode = $selectedOption ? ($selectedOption.data('iso') || '').toString().toUpperCase() : '';
+        var countryText = $selectedOption ? ($selectedOption.text() || '').trim().toLowerCase() : '';
+        var countryVal = $countrySelect && $countrySelect.length ? ($countrySelect.val() || '').toString() : '';
+
+        // Canada if ISO is CA, title is Canada, or ID is 1
+        var isCanada = (isoCode === 'CA' || countryText === 'canada' || countryVal === '1');
+
+        // Unmask first before applying new mask
+        $input.unmask();
+
+        if (isCanada) {
+            $input.mask('A0A 0A0', {
+                translation: {
+                    'A': { pattern: /[A-Za-z]/ },
+                    '0': { pattern: /[0-9]/ }
+                },
+                onKeyPress: function (val, e, field) {
+                    field.val(val.toUpperCase());
+                }
+            });
+            $input.attr('placeholder', 'A1A 2B2');
+        } else {
+            $input.mask('00000', {
+                translation: {
+                    '0': { pattern: /[0-9]/ }
+                }
+            });
+            $input.attr('placeholder', '12345');
+        }
+
+        if (isCanada && $input.val()) {
+            $input.val($input.val().toUpperCase());
+        }
+    }
+
+    function initPostalCodeMasks() {
+        updatePostalCodeMask($('input[name="bpostcode"]'), $('select[name="bcountry_id"]'));
+        updatePostalCodeMask($('input[name="spostcode"]'), $('select[name="scountry_id"]'));
+    }
+
+    // Dynamic country change listeners
+    $(document).on('change', 'select[name="bcountry_id"]', function () {
+        updatePostalCodeMask($('input[name="bpostcode"]'), $(this));
+    });
+
+    $(document).on('change', 'select[name="scountry_id"]', function () {
+        updatePostalCodeMask($('input[name="spostcode"]'), $(this));
+    });
+
+    // Ensure uppercase as user types or pastes
+    $(document).on('input', 'input[name="bpostcode"], input[name="spostcode"]', function () {
+        var isBilling = $(this).attr('name') === 'bpostcode';
+        var $countrySelect = isBilling ? $('select[name="bcountry_id"]') : $('select[name="scountry_id"]');
+        var isoCode = ($countrySelect.find('option:selected').data('iso') || '').toString().toUpperCase();
+        var countryText = ($countrySelect.find('option:selected').text() || '').trim().toLowerCase();
+        var countryVal = ($countrySelect.val() || '').toString();
+
+        if (isoCode === 'CA' || countryText === 'canada' || countryVal === '1') {
+            var val = $(this).val();
+            if (val !== val.toUpperCase()) {
+                $(this).val(val.toUpperCase());
+            }
+        }
+    });
+
+    // Re-check masks when user toggles to "Add New" address
+    $(document).on('click', '#lbl-billing-new, #lbl-shipping-new', function () {
+        setTimeout(initPostalCodeMasks, 50);
+    });
+
+    /* ================================================================
        PAGE INIT
     ================================================================ */
     $(document).ready(function () {
+        // Initialize billing address state (saved vs new)
+        updateBillingAddressState();
+
+        // Initialize shipping address state (same-as-billing vs saved vs new)
+        updateShippingAddressState();
+
         // Initialize delivery method state (Store Pickup default: disable shipping inputs, set FREE pickup summary)
         $('input[name="delivery_method"]:checked').trigger('change');
+
+        // Initialize postal / zip code masks based on selected country
+        initPostalCodeMasks();
+
+        // Initialize postal code info tooltip
+        $('.postcode-tooltip-trigger').tooltip({
+            html: true,
+            trigger: 'click hover'
+        });
+
+        // Dismiss tooltip on click outside
+        $(document).on('click', function (e) {
+            if (!$(e.target).closest('.postcode-tooltip-trigger, .tooltip').length) {
+                $('.postcode-tooltip-trigger').tooltip('hide');
+            }
+        });
 
         // Initial calculation only if address is already populated (saved address)
         const billingReady = getBillingAddressPayload().ready;
@@ -984,5 +1195,9 @@
 .btn-group-toggle .btn { cursor: pointer; transition: .15s; }
 .btn-group-toggle input[type="radio"] { position:absolute; clip:rect(0,0,0,0); }
 #proceed-btn { letter-spacing:.02em; }
+input[name="bpostcode"], input[name="spostcode"] { text-transform: uppercase; }
+.postcode-tooltip-trigger { color: #007bff; transition: color .2s; line-height: 1; vertical-align: middle; }
+.postcode-tooltip-trigger:hover, .postcode-tooltip-trigger:focus { color: #0056b3; outline: none; }
+.tooltip-inner { max-width: 260px; font-size: 13px; line-height: 1.5; padding: 8px 12px; }
 </style>
 @endpush
