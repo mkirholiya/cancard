@@ -245,38 +245,146 @@ class IndexController extends Controller
             'activeindustryid' => $activeindustryid,
         ]);
     }
+    /**
+     * Detect if Algolia matched typo variations and determine the intended search terms.
+     */
+    private function detectTypoCorrection(string $query, array $rawResponse): ?string
+    {
+        $queryTokens = preg_split('/\s+/', trim($query));
+        if (empty($queryTokens) || empty($rawResponse['hits'])) {
+            return null;
+        }
+
+        $corrections = [];
+
+        foreach ($rawResponse['hits'] as $hit) {
+            $highlights = $hit['_highlightResult'] ?? [];
+            foreach (['productname', 'producttags', 'category_name', 'shortdescription'] as $field) {
+                if (empty($highlights[$field]['value'])) {
+                    continue;
+                }
+                $val = $highlights[$field]['value'];
+                if (preg_match_all('/<em>(.*?)<\/em>/i', $val, $matches)) {
+                    foreach ($matches[1] as $highlightedWord) {
+                        $cleanWord = trim(strip_tags($highlightedWord), " \t\n\r\0\x0B.,!?\"'()[]{}");
+                        if ($cleanWord === '') {
+                            continue;
+                        }
+
+                        foreach ($queryTokens as $qIdx => $token) {
+                            $cleanToken = trim($token, " \t\n\r\0\x0B.,!?\"'()[]{}");
+                            $tokenLower = strtolower($cleanToken);
+                            $cleanLower = strtolower($cleanWord);
+
+                            // If not exact match, check edit distance (1 or 2 typos)
+                            if ($tokenLower !== '' && $tokenLower !== $cleanLower) {
+                                $dist = levenshtein($tokenLower, $cleanLower);
+                                if ($dist > 0 && $dist <= 2 && abs(strlen($tokenLower) - strlen($cleanLower)) <= 2) {
+                                    $corrections[$qIdx][$cleanLower] = ($corrections[$qIdx][$cleanLower] ?? 0) + 1;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (empty($corrections)) {
+            return null;
+        }
+
+        $suggestedTokens = $queryTokens;
+        $hasCorrection = false;
+
+        foreach ($queryTokens as $qIdx => $token) {
+            if (!empty($corrections[$qIdx])) {
+                arsort($corrections[$qIdx]);
+                $bestWord = array_key_first($corrections[$qIdx]);
+                $cleanToken = trim($token, " \t\n\r\0\x0B.,!?\"'()[]{}");
+                if ($bestWord && strtolower($cleanToken) !== $bestWord) {
+                    $suggestedTokens[$qIdx] = $bestWord;
+                    $hasCorrection = true;
+                }
+            }
+        }
+
+        return $hasCorrection ? implode(' ', $suggestedTokens) : null;
+    }
+
     public function ProductSearch(Request $request){
 
 		$request->validate(["search" => "required"]);
 
 		$item = $request->search;
 		$searchterm = $request->search;
-		// echo "$item";
-                $categories = Category::where('status', '1')->orderBy('name','ASC')->get();
-                $catids=array();
-                $categoriessearch = Category::where('name','LIKE',"%$item%")->orderBy('name','ASC')->select('id','parentid')->get();
-                //print_r($categoriessearch);exit;
-                if($categoriessearch->count()>0){
-                    foreach($categoriessearch as $catgory){
-                        if($catgory->parentid==null){
-                            $subcatid=Category::where('parentid',$catgory->id)->pluck('id')->toArray();
-                            array_push($catids, $catgory->id);
-                            if(count($subcatid)>0)
+		$categories = Category::where('status', '1')->orderBy('name','ASC')->get();
+        $isExact = (bool) $request->filled('exact');
+        $correction = null;
+
+        try {
+            if ($isExact) {
+                // User explicitly clicked "Search instead for ..." so disable typo tolerance
+                $products = Product::search($item, function ($algolia, $query, $options) {
+                    $options['typoTolerance'] = false;
+                    return $algolia->search($query, $options);
+                })->paginate(24);
+            } else {
+                $raw = Product::search($item)->raw();
+                $correction = $this->detectTypoCorrection($item, $raw);
+                $products = Product::search($item)->paginate(24);
+            }
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Algolia product search failed, falling back to database query: ' . $e->getMessage());
+
+            $catids = [];
+            $categoriessearch = Category::where('name','LIKE',"%$item%")->orderBy('name','ASC')->select('id','parentid')->get();
+            if($categoriessearch->count() > 0){
+                foreach($categoriessearch as $catgory){
+                    if($catgory->parentid == null){
+                        $subcatid = Category::where('parentid', $catgory->id)->pluck('id')->toArray();
+                        array_push($catids, $catgory->id);
+                        if(count($subcatid) > 0) {
                             array_push($catids, $subcatid);
                         }
-                        else{
-                            array_push($catids, $catgory->id);
-                        }
+                    } else {
+                        array_push($catids, $catgory->id);
                     }
                 }
-                //print_r($catids);exit;
-                if(count($catids)>0)
-		$products = Product::where('productname','LIKE',"%$item%")->orWhereIn('catids', $catids)->orWhere('producttags', 'LIKE', '%' . $item . '%')->paginate(24);
-                else
-		$products = Product::where('productname','LIKE',"%$item%")->orWhere('producttags', 'LIKE', '%' . $item . '%')->paginate(24);
+            }
 
-                $products->appends($request->only('search'))->links();
-		return view('frontend.search.search',compact('products','categories','searchterm'));
+            if(count($catids) > 0) {
+                $products = Product::where('status', '1')
+                    ->where(function($q) use ($item, $catids) {
+                        $q->where('productname','LIKE',"%$item%")
+                          ->orWhereIn('catids', $catids)
+                          ->orWhere('producttags', 'LIKE', '%' . $item . '%');
+                    })
+                    ->orderBy('istopproduct', 'desc')
+                    ->orderBy('order', 'asc')
+                    ->paginate(24);
+            } else {
+                $products = Product::where('status', '1')
+                    ->where(function($q) use ($item) {
+                        $q->where('productname','LIKE',"%$item%")
+                          ->orWhere('producttags', 'LIKE', '%' . $item . '%');
+                    })
+                    ->orderBy('istopproduct', 'desc')
+                    ->orderBy('order', 'asc')
+                    ->paginate(24);
+            }
+        }
+
+        $featuredProducts = collect();
+        if ($products->isEmpty()) {
+            $featuredProducts = Product::where('status', '1')
+                ->where('istopproduct', '1')
+                ->orderBy('order', 'asc')
+                ->take(4)
+                ->get();
+        }
+
+        $products->appends($request->only(['search', 'exact']));
+		return view('frontend.search.search', compact('products', 'categories', 'searchterm', 'correction', 'isExact', 'featuredProducts'));
 
 	} // end method
 
@@ -286,13 +394,27 @@ class IndexController extends Controller
 	public function SearchProduct(Request $request){
 		$request->validate(["search" => "required"]);
 		$item = $request->search;
-		$products = Product::where(function ($query) use ($item) {
-            $query->where('productname','LIKE',"%$item%")
-            ->orWhere('producttags', 'LIKE', '%' . $item . '%');
-        })
-        ->where('status', '1')
-        ->limit(4)
-        ->get();
+        $searchterm = $item;
+        $correction = null;
+
+        try {
+            $raw = Product::search($item)->take(4)->raw();
+            $correction = $this->detectTypoCorrection($item, $raw);
+            $products = Product::search($item)
+                ->take(4)
+                ->get();
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Algolia live search failed, falling back to database query: ' . $e->getMessage());
+            $products = Product::where(function ($query) use ($item) {
+                $query->where('productname','LIKE',"%$item%")
+                ->orWhere('producttags', 'LIKE', '%' . $item . '%');
+            })
+            ->where('status', '1')
+            ->orderBy('istopproduct', 'desc')
+            ->orderBy('order', 'asc')
+            ->limit(4)
+            ->get();
+        }
 
         if (!auth('web')->check()) {
             foreach ($products as $product) {
@@ -301,7 +423,7 @@ class IndexController extends Controller
             }
         }
 
-		return view('frontend.search.search_product',compact('products'));
+		return view('frontend.search.search_product', compact('products', 'searchterm', 'correction'));
 	}
 
         public function UserLogout(){

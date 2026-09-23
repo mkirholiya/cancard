@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Cviebrock\EloquentSluggable\Sluggable;
+use Laravel\Scout\Searchable;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +12,7 @@ class Product extends Model
 {
     use HasFactory;
     use Sluggable;
+    use Searchable;
 
     protected $guarded = [];
     protected $table = 'products';
@@ -259,5 +261,44 @@ class Product extends Model
     public function getSkuAttribute(): ?string
     {
         return $this->productsku;
+    }
+
+    /**
+     * Get the name of the index associated with the model.
+     */
+    public function searchableAs(): string
+    {
+        return 'products_index';
+    }
+
+    /**
+     * Determine if the model should be searchable.
+     */
+    public function shouldBeSearchable(): bool
+    {
+        return (int) $this->status === 1;
+    }
+
+    /**
+     * Get the indexable data array for the model.
+     */
+    public function toSearchableArray(): array
+    {
+        return [
+            'id' => (int) $this->id,
+            'productname' => (string) $this->productname,
+            'productsku' => (string) $this->productsku,
+            'producttags' => (string) $this->producttags,
+            'shortdescription' => strip_tags((string) $this->shortdescription),
+            'slug' => (string) $this->slug,
+            'productimage' => (string) $this->productimage,
+            'price' => (float) ($this->getRawOriginal('price') ?? 0),
+            'discountprice' => (float) ($this->getRawOriginal('discountprice') ?? 0),
+            'category_name' => $this->category ? (string) $this->category->name : '',
+            'catids' => $this->catids,
+            'status' => (int) $this->status,
+            'istopproduct' => (int) ($this->istopproduct ?? 0),
+            'order' => (int) ($this->order ?? 0),
+        ];
     }
 }

@@ -303,15 +303,26 @@
             <div class="drawer-body px-3 pb-4">
                 <form method="POST" action="{{ route('product.search') }}" class="form-inline mb-3" id="drawer-searchform">
                     @csrf
-                    <div class="input-group product-search pt-3">
+                    <div class="input-group product-search has-voice pt-3 w-100">
                         <div class="input-group-prepend">
                             <span class="input-group-text bg-white" id="drawer-search">
                                 <img src="{{ asset('/assets/images/icons/search.svg')}}" alt="search" width="18" height="18" />
                             </span>
                         </div>
-                        <input type="text" class="form-control rounded-pill bg-white" placeholder="Search for products"
+                        <input type="text" class="form-control bg-white" placeholder="Search for products..."
                             name="search" id="drawer-searchinput" value="{{ !empty($searchterm) ? $searchterm : '' }}"
                             aria-label="Search">
+                        <div class="input-group-append">
+                            <span class="input-group-text bg-white">
+                                <button type="button" class="header-search-voice-btn" id="drawerVoiceSearchBtn" data-toggle="tooltip" data-placement="bottom" title="Search by voice" aria-label="Search by voice">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                                        <line x1="12" x2="12" y1="19" y2="22"/>
+                                    </svg>
+                                </button>
+                            </span>
+                        </div>
                     </div>
                 </form>
 
@@ -511,14 +522,25 @@
             <div class="mobile-search collapse" id="mobileSearch">
                 <form method="POST" action="{{ route('product.search') }}" class="form-inline mb-2" id="mobile-searchform">
                     @csrf
-                    <div class="input-group product-search w-100">
+                    <div class="input-group product-search has-voice w-100">
                         <div class="input-group-prepend">
                             <span class="input-group-text bg-white"><img src="{{ asset('/assets/images/icons/search.svg') }}"
                                     alt="search" width="18" height="18" /></span>
                         </div>
-                        <input type="text" class="form-control rounded-pill bg-white" placeholder="Search for products"
+                        <input type="text" class="form-control bg-white" placeholder="Search for products..."
                             name="search" id="mobile-searchinput" value="{{ !empty($searchterm) ? $searchterm : '' }}"
                             aria-label="Search">
+                        <div class="input-group-append">
+                            <span class="input-group-text bg-white">
+                                <button type="button" class="header-search-voice-btn" id="mobileVoiceSearchBtn" data-toggle="tooltip" data-placement="bottom" title="Search by voice" aria-label="Search by voice">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                                        <line x1="12" x2="12" y1="19" y2="22"/>
+                                    </svg>
+                                </button>
+                            </span>
+                        </div>
                     </div>
                 </form>
             </div>
@@ -597,37 +619,205 @@
             stroke: currentColor;
         }
         
-        /* Search Form Restructuring */
+        /* Search Form Restructuring & Expansion */
         .desktop-header .header-search-form {
             flex-grow: 1;
-            max-width: 210px;
+            max-width: 250px;
+            transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .desktop-header .header-search-form:focus-within {
+            max-width: 270px;
         }
         .desktop-header .header-search-icon-wrapper {
             left: 14px;
             top: 50%;
             transform: translateY(-50%);
             z-index: 5;
-            color: #4b5563;
+            color: #6b7280;
+            pointer-events: none;
+            transition: color 0.2s ease;
+        }
+        .desktop-header .header-search-form:focus-within .header-search-icon-wrapper {
+            color: #0b5cab;
         }
         .desktop-header .header-search-icon-wrapper svg {
-            width: 18px;
-            height: 18px;
+            width: 17px;
+            height: 17px;
         }
         .desktop-header .header-search-input {
             background-color: #f3f4f6;
-            border: none;
+            border: 1.5px solid transparent;
             border-radius: 50px;
             height: 42px;
-            font-size: 14px;
-            padding-left: 42px;
-            padding-right: 12px;
+            font-size: 13.5px;
+            padding-left: 38px;
+            padding-right: 70px;
             color: #1f2937;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        .desktop-header .header-search-clear-btn {
-            right: 14px;
+        .desktop-header .header-search-input::placeholder {
+            color: #9ca3af;
+            font-size: 13px;
+        }
+        .desktop-header .header-search-input:focus {
+            background-color: #ffffff;
+            border-color: #0b5cab;
+            box-shadow: 0 0 0 3.5px rgba(11, 92, 171, 0.12), 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        .desktop-header .header-search-actions {
+            right: 8px;
             top: 50%;
             transform: translateY(-50%);
             z-index: 5;
+            gap: 2px;
+        }
+        .header-search-spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #e5e7eb;
+            border-top-color: #0b5cab;
+            border-radius: 50%;
+            animation: searchSpin 0.65s linear infinite;
+            margin-right: 2px;
+        }
+        @keyframes searchSpin {
+            to { transform: rotate(360deg); }
+        }
+        .header-search-clear-btn {
+            background: transparent;
+            border: none;
+            width: 22px;
+            height: 22px;
+            padding: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            color: #9ca3af;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+            font-size: 12px;
+            line-height: 1;
+        }
+        .header-search-clear-btn:hover {
+            color: #374151;
+            background-color: rgba(0, 0, 0, 0.06);
+        }
+        .header-search-voice-btn {
+            background: transparent;
+            border: none;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #6b7280;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+            outline: none !important;
+        }
+        .header-search-voice-btn:hover {
+            color: #0b5cab;
+            background-color: rgba(11, 92, 171, 0.08);
+        }
+        .header-search-voice-btn.listening {
+            color: #dc2626 !important;
+            background-color: rgba(220, 38, 38, 0.15);
+            animation: voicePulse 1.4s infinite ease-in-out;
+        }
+        @keyframes voicePulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 0 8px rgba(220, 38, 38, 0);
+                transform: scale(1.15);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+                transform: scale(1);
+            }
+        }
+        /* Voice Search & Header Tooltip Styling */
+        .tooltip {
+            pointer-events: none;
+            z-index: 1080 !important;
+        }
+        .tooltip .tooltip-inner {
+            font-size: 12px;
+            font-weight: 500;
+            padding: 5px 11px;
+            border-radius: 6px;
+            background-color: #1f2937;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+            letter-spacing: 0.2px;
+            font-family: inherit;
+        }
+        .tooltip.bs-tooltip-bottom .arrow::before,
+        .tooltip.bs-tooltip-auto[x-placement^="bottom"] .arrow::before {
+            border-bottom-color: #1f2937;
+        }
+        .tooltip.bs-tooltip-top .arrow::before,
+        .tooltip.bs-tooltip-auto[x-placement^="top"] .arrow::before {
+            border-top-color: #1f2937;
+        }
+        .ps-search--result {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            width: 680px;
+            max-width: min(680px, 90vw);
+            background-color: #fff;
+            z-index: 1050;
+            border-radius: 14px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+            overflow: hidden;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* Transparent bridge to prevent gap flickers when moving mouse to dropdown */
+        .ps-search--result::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 0;
+            right: 0;
+            height: 10px;
+        }
+        .ps-search--result .ps-product--horizontal {
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            border: 1px solid #f1f3f5;
+            background: #fff;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+        .ps-search--result .ps-product--horizontal:hover,
+        .ps-search--result .search-result-item.keyboard-selected .ps-product--horizontal {
+            border-color: #0b5cab;
+            background-color: #f4f8fc;
+            box-shadow: 0 3px 10px rgba(11, 92, 171, 0.08);
+            transform: translateY(-1px);
+        }
+        .quick-search-tag {
+            transition: all 0.2s ease;
+            font-size: 12px;
+            font-weight: 500;
+            color: #4b5563;
+            border: 1px solid #e5e7eb;
+            background-color: #f9fafb;
+            cursor: pointer;
+        }
+        .quick-search-tag:hover {
+            background-color: #e9f2fa !important;
+            border-color: #0b5cab !important;
+            color: #0b5cab !important;
         }
 
         /* Language Selector Redesign & Polish */
@@ -949,15 +1139,23 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.602 10.602Z" />
                                 </svg>
                             </span>
-                            <input type="text" class="form-control w-100 header-search-input" placeholder="Search for products"
+                            <input type="text" class="form-control w-100 header-search-input" placeholder="Search for products..."
                                 name="search" id="searchinput" value="{{ !empty($searchterm) ? $searchterm : '' }}"
                                 aria-label="Search" autocomplete="off">
                             <input type="hidden" value="{{ url('/') }}" id="getbaseurlpath" name="getbaseurlpath">
-                            @if(!empty($searchterm))
-                                <a class="position-absolute header-search-clear-btn" title="clear search" href="{{ url('/') }}">
-                                    <i class="icon-times text-muted"></i>
-                                </a>
-                            @endif
+                            <div class="header-search-actions position-absolute d-flex align-items-center">
+                                <div class="header-search-spinner" id="searchSpinner" title="Searching..."></div>
+                                <button type="button" class="header-search-clear-btn" id="searchClearBtn" title="Clear search" aria-label="Clear search" style="{{ !empty($searchterm) ? 'display: inline-flex;' : 'display: none;' }}">
+                                    <i class="icon-times"></i>
+                                </button>
+                                <button type="button" class="header-search-voice-btn" id="voiceSearchBtn" data-toggle="tooltip" data-placement="bottom" title="Search by voice" aria-label="Search by voice">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                                        <line x1="12" x2="12" y1="19" y2="22"/>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
                         <div class="ps-search--result">
                             <div class="ps-result__content"></div>
@@ -1632,49 +1830,308 @@
                 });
             }
 
-            // Live search on keyup with debounce
+            // Popular searches suggestions template
+            const popularSuggestionsHtml = `
+                <div class="ps-quick-suggestions p-3">
+                    <div class="text-muted small font-weight-bold text-uppercase mb-2 d-flex align-items-center" style="font-size: 11px; letter-spacing: 0.5px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-danger mr-1" style="vertical-align: -2px;"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 3z"/></svg>
+                        Popular Searches
+                    </div>
+                    <div class="d-flex flex-wrap" style="gap: 6px;">
+                        <button type="button" class="btn btn-sm rounded-pill quick-search-tag" data-query="Card Printer">Card Printer</button>
+                        <button type="button" class="btn btn-sm rounded-pill quick-search-tag" data-query="Embosser">Embosser</button>
+                        <button type="button" class="btn btn-sm rounded-pill quick-search-tag" data-query="Wristbands">Wristbands</button>
+                        <button type="button" class="btn btn-sm rounded-pill quick-search-tag" data-query="Workstation Cart">Workstation Cart</button>
+                        <button type="button" class="btn btn-sm rounded-pill quick-search-tag" data-query="Ribbon">Ribbon</button>
+                    </div>
+                </div>
+            `;
+
+            // Live search on keyup with debounce & spinner
             let debounceTimer;
-            $("#searchinput").on("change paste keyup", function () {
-                // Clear existing debounce timer
-                clearTimeout(debounceTimer);
+            let currentSearchXhr = null;
+
+            $("#searchinput").on("input change paste keyup", function (e) {
+                // Ignore navigation keys
+                if (['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape'].includes(e.key)) {
+                    return;
+                }
 
                 const searchValue = $(this).val().trim();
 
+                // Toggle dynamic clear button
+                if (searchValue.length > 0) {
+                    $('#searchClearBtn').css('display', 'inline-flex');
+                } else {
+                    $('#searchClearBtn').hide();
+                    $('#searchSpinner').hide();
+                    $('.ps-result__content').html(popularSuggestionsHtml);
+                    $('.ps-search--result').addClass('active');
+                    return;
+                }
+
+                // Clear existing debounce timer and pending AJAX
+                clearTimeout(debounceTimer);
+                if (currentSearchXhr) {
+                    currentSearchXhr.abort();
+                }
+
+                // Show spinner
+                $('#searchSpinner').show();
+
                 // Set new debounce timer
                 debounceTimer = setTimeout(function() {
-                    if (searchValue.length > 0) {
+                    var searchtext = $("#searchinput").val();
+                    var getbaseurlpath = $("#getbaseurlpath").val();
+
+                    currentSearchXhr = $.ajax({
+                        data: $('#searchform').serialize(),
+                        url: getbaseurlpath + "/search-product",
+                        method: 'post',
+                        success: function(result) {
+                            $(".ps-result__content").html(result);
+                            $('.ps-search--result').addClass('active');
+                        },
+                        complete: function() {
+                            $('#searchSpinner').hide();
+                        }
+                    });
+                }, 280);
+            });
+
+            // Dynamic clear button handler
+            $('#searchClearBtn').on('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                $('#searchinput').val('').focus();
+                $(this).hide();
+                $('#searchSpinner').hide();
+                $('.ps-result__content').html(popularSuggestionsHtml);
+                $('.ps-search--result').addClass('active');
+            });
+
+            // Quick search tags click
+            $(document).on('click', '.quick-search-tag', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const query = $(this).data('query');
+                $('#searchinput').val(query).trigger('input').focus();
+            });
+
+            // Re-open dropdown on focus or click
+            $("#searchinput").on("focus click", function () {
+                const val = $(this).val().trim();
+                if (val.length > 0) {
+                    if ($(".ps-result__content").children().length > 0) {
                         $('.ps-search--result').addClass('active');
-                        var searchtext = $("#searchinput").val();
-                        var getbaseurlpath = $("#getbaseurlpath").val();
-
-                        $.ajax({
-                            data: $('#searchform').serialize(),
-                            url: getbaseurlpath + "/search-product",
-                            method: 'post',
-                            success: function(result) {
-                                $(".ps-result__content").html(result);
-                            }
-                        });
                     } else {
-                        $('.ps-search--result').removeClass('active');
+                        $(this).trigger('input');
                     }
-                }, 300); // 300ms debounce delay
+                } else {
+                    $('.ps-result__content').html(popularSuggestionsHtml);
+                    $('.ps-search--result').addClass('active');
+                }
             });
 
-            // Hide results when mouse leaves
-            $('.ps-search--result').on('mouseleave', function (e) {
-                $(this).removeClass('active');
+            // Close search dropdown on click outside
+            $(document).on("click", function (e) {
+                if (!$(e.target).closest("#searchform, .ps-search--result").length) {
+                    $('.ps-search--result').removeClass('active');
+                    $('.search-result-item').removeClass('keyboard-selected');
+                }
             });
 
-            // Submit form on Enter key
-            $("#searchinput").on('keypress', function(e) {
+            // Keyboard navigation (ArrowDown, ArrowUp, Enter, Escape)
+            $("#searchinput").on("keydown", function (e) {
+                const isDropdownActive = $('.ps-search--result').hasClass('active');
+                const items = $('.ps-search--result .search-result-item');
+
+                if (e.key === 'Escape' || e.key === 'Esc') {
+                    $('.ps-search--result').removeClass('active');
+                    items.removeClass('keyboard-selected');
+                    return;
+                }
+
+                if (isDropdownActive && items.length > 0) {
+                    let currentIndex = items.index(items.filter('.keyboard-selected'));
+
+                    if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        items.removeClass('keyboard-selected');
+                        currentIndex = (currentIndex + 1 < items.length) ? currentIndex + 1 : 0;
+                        const selectedItem = items.eq(currentIndex);
+                        selectedItem.addClass('keyboard-selected');
+                        if (selectedItem[0]) {
+                            selectedItem[0].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                        }
+                        return;
+                    }
+
+                    if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        items.removeClass('keyboard-selected');
+                        currentIndex = (currentIndex - 1 >= 0) ? currentIndex - 1 : items.length - 1;
+                        const selectedItem = items.eq(currentIndex);
+                        selectedItem.addClass('keyboard-selected');
+                        if (selectedItem[0]) {
+                            selectedItem[0].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                        }
+                        return;
+                    }
+
+                    if (e.key === 'Enter' || e.keyCode === 13) {
+                        const selected = items.filter('.keyboard-selected');
+                        if (selected.length > 0 && selected.attr('href')) {
+                            e.preventDefault();
+                            window.location.href = selected.attr('href');
+                            return;
+                        }
+                    }
+                }
+
+                // If Enter pressed and no item is selected, submit the form normally
                 if (e.key === 'Enter' || e.keyCode === 13) {
-                    e.preventDefault();
                     if ($(this).val().trim() !== '') {
+                        e.preventDefault();
                         $('#searchform').submit();
                     }
                 }
             });
+
+            // Voice Search Implementation
+            function initVoiceSearch(btnSelector, inputSelector, formSelector) {
+                const btn = document.querySelector(btnSelector);
+                const input = document.querySelector(inputSelector);
+                const form = document.querySelector(formSelector);
+                if (!btn || !input) return;
+
+                const $btn = $(btn);
+                if (typeof $btn.tooltip === 'function') {
+                    $btn.tooltip({
+                        placement: 'bottom',
+                        trigger: 'hover',
+                        container: 'body'
+                    });
+                }
+
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+                if (!SpeechRecognition) {
+                    btn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        toastr.info('Voice search is not supported by your browser. Please try Google Chrome or Microsoft Edge.');
+                    });
+                    return;
+                }
+
+                let recognition;
+                try {
+                    recognition = new SpeechRecognition();
+                } catch (e) {
+                    return;
+                }
+
+                recognition.continuous = false;
+                recognition.interimResults = true;
+                recognition.lang = document.documentElement.lang || 'en-US';
+
+                let isListening = false;
+                const originalPlaceholder = input.getAttribute('placeholder') || 'Search for products';
+
+                function stopListening() {
+                    if (isListening) {
+                        try {
+                            recognition.stop();
+                        } catch (err) {}
+                        isListening = false;
+                        btn.classList.remove('listening');
+                        input.setAttribute('placeholder', originalPlaceholder);
+                        if (typeof $btn.tooltip === 'function') {
+                            $btn.attr('data-original-title', 'Search by voice');
+                        }
+                    }
+                }
+
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    if (typeof $btn.tooltip === 'function') {
+                        $btn.tooltip('hide');
+                    }
+
+                    if (isListening) {
+                        stopListening();
+                        return;
+                    }
+
+                    try {
+                        recognition.start();
+                        isListening = true;
+                        btn.classList.add('listening');
+                        input.setAttribute('placeholder', 'Listening... Speak now');
+                        if (typeof $btn.tooltip === 'function') {
+                            $btn.attr('data-original-title', 'Listening... Click to stop');
+                        }
+                        input.focus();
+                    } catch (err) {
+                        stopListening();
+                    }
+                });
+
+                recognition.onresult = function(event) {
+                    let interimTranscript = '';
+                    let finalTranscript = '';
+
+                    for (let i = event.resultIndex; i < event.results.length; ++i) {
+                        if (event.results[i].isFinal) {
+                            finalTranscript += event.results[i][0].transcript;
+                        } else {
+                            interimTranscript += event.results[i][0].transcript;
+                        }
+                    }
+
+                    const transcript = finalTranscript || interimTranscript;
+                    if (transcript) {
+                        input.value = transcript;
+                        $(input).trigger('keyup');
+                    }
+
+                    if (finalTranscript && finalTranscript.trim() !== '') {
+                        stopListening();
+                        setTimeout(function() {
+                            if (form && input.value.trim() !== '') {
+                                form.submit();
+                            }
+                        }, 500);
+                    }
+                };
+
+                recognition.onspeechend = function() {
+                    stopListening();
+                };
+
+                recognition.onerror = function(event) {
+                    stopListening();
+                    if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+                        if (typeof toastr !== 'undefined') {
+                            toastr.warning('Microphone access was denied. Please allow microphone access in your browser settings.');
+                        } else {
+                            alert('Microphone access was denied. Please allow microphone access in your browser settings.');
+                        }
+                    }
+                };
+
+                recognition.onend = function() {
+                    stopListening();
+                };
+            }
+            window.initVoiceSearch = initVoiceSearch;
+
+            // Initialize Voice Search for Desktop, Drawer, and Mobile
+            initVoiceSearch('#voiceSearchBtn', '#searchinput', '#searchform');
+            initVoiceSearch('#drawerVoiceSearchBtn', '#drawer-searchinput', '#drawer-searchform');
+            initVoiceSearch('#mobileVoiceSearchBtn', '#mobile-searchinput', '#mobile-searchform');
 
             // Make search icon clickable to submit form
             const searchForms = document.querySelectorAll('#searchform, #drawer-searchform, #mobile-searchform');

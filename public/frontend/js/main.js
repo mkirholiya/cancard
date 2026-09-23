@@ -115,33 +115,6 @@
             $('.ps-noti').hide();
         });
 
-        $("#searchinput").on("change paste keyup", function () {
-            if ($(this).val()) {
-                $('.ps-search--result').addClass('active');
-                var searchtext = $("#searchinput").val();
-                var getbaseurlpath = $("#getbaseurlpath").val();
-                // console.log(text);
-                if (searchtext.length > 0) {
-
-                    $.ajax({
-                        data:$('#searchform').serialize(),
-                        url : getbaseurlpath + "/search-product",
-                        method : 'post',
-                        success:function(result){
-                            $(".ps-result__content").html(result);
-                        }
-
-                    }); // end ajax
-
-                } // end if
-            } else {
-                $('.ps-search--result').removeClass('active');
-            }
-        });
-
-        $('.ps-search--result').on('mouseleave', function (e) {
-            $(this).removeClass('active');
-        });
 
         $('.open-search').on('click', function (event) {
             event.preventDefault();
