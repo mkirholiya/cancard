@@ -18,24 +18,76 @@ class SettingController extends Controller
             abort(403);
         }
 
-        $sectionIds = Setting::distinctGroupNames()->all();
         $allSettings = Setting::query()->orderBy('key')->get();
+
+        $preferredOrder = ['general', 'security', 'tax_shipping', 'orders', 'shop_messages'];
+        $dbGroups = Setting::distinctGroupNames()->all();
+        $sectionIds = array_values(array_unique(array_merge(
+            array_intersect($preferredOrder, $dbGroups),
+            $dbGroups
+        )));
+
         $settingsBySection = [];
         foreach ($sectionIds as $sectionId) {
             $settingsBySection[$sectionId] = $allSettings->where('group_name', $sectionId)->values();
         }
 
+        $sectionMeta = [
+            'general' => [
+                'title' => 'General Settings',
+                'icon' => 'icon-mdi-cog-outline',
+                'badge' => 'primary',
+                'description' => 'System-wide preferences, download behaviors, and lead capture controls.',
+            ],
+            'security' => [
+                'title' => 'Security & Verification',
+                'icon' => 'icon-mdi-shield-check-outline',
+                'badge' => 'danger',
+                'description' => 'Device verification, multi-device sessions, and customer login authentication controls.',
+            ],
+            'tax_shipping' => [
+                'title' => 'Tax & Shipping',
+                'icon' => 'icon-mdi-truck-fast-outline',
+                'badge' => 'info',
+                'description' => 'Fallback flat rates, rate multipliers, and tax calculations for fulfillment.',
+            ],
+            'orders' => [
+                'title' => 'Order Configuration',
+                'icon' => 'icon-mdi-cart-outline',
+                'badge' => 'warning',
+                'description' => 'Default status assignments for online store orders and offline purchase orders.',
+            ],
+            'shop_messages' => [
+                'title' => 'Shop Messages & Notices',
+                'icon' => 'icon-mdi-message-text-outline',
+                'badge' => 'success',
+                'description' => 'Storefront messages for in-stock delivery, out of stock notices, and backorders.',
+            ],
+        ];
+
         $settingsSections = [];
         foreach ($sectionIds as $id) {
             $settingsSections[$id] = [
-                'title' => Setting::groupLabel($id),
+                'title' => $sectionMeta[$id]['title'] ?? Setting::groupLabel($id),
+                'icon' => $sectionMeta[$id]['icon'] ?? 'icon-mdi-tune',
+                'badge' => $sectionMeta[$id]['badge'] ?? 'secondary',
+                'description' => $sectionMeta[$id]['description'] ?? 'Manage application configuration for this section.',
             ];
         }
+
+        $orderStatuses = \App\Models\OrderStatus::query()
+            ->orderBy('sort_order')
+            ->select('id', 'code', 'label')
+            ->get();
+
+        $baseCurrency = \App\Models\Currency::getDefault();
 
         return view('backend.settings.index', [
             'settingsSections' => $settingsSections,
             'settingsBySection' => $settingsBySection,
             'formGroupNames' => Setting::formGroupNames(),
+            'orderStatuses' => $orderStatuses,
+            'baseCurrency' => $baseCurrency,
         ]);
     }
 

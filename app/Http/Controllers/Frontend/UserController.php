@@ -37,6 +37,8 @@ use App\Models\PaymentSetting;
 use App\Models\Address;
 use App\Models\Cart;
 use App\Models\POupload;
+use App\Models\UserDevice;
+use App\Services\DeviceService;
 use Illuminate\Support\Facades\Session;
 
 class UserController extends Controller
@@ -517,10 +519,53 @@ class UserController extends Controller
             session(['user_currency' => $user->currency]);
         }
 
+        $deviceService = app(DeviceService::class);
+        $deviceResult = $deviceService->findOrCreateDevice($user, $request);
+        $device = $deviceResult['device'];
+        $isNewDevice = $deviceResult['is_new'];
+        $deviceUuid = $deviceResult['device_uuid'];
+
+        $deviceCookie = cookie(
+            DeviceService::COOKIE_NAME,
+            $deviceUuid,
+            DeviceService::COOKIE_LIFETIME_MINUTES
+        );
+
+        $isVerificationEnabled = DeviceService::isDeviceVerificationEnabled();
+
+        if ($isVerificationEnabled && $isNewDevice) {
+            session([
+                'device_verified' => false,
+                'pending_device_id' => $device->id,
+                'current_device_uuid' => $deviceUuid,
+            ]);
+
+            return response()->json([
+                'success' => 'New device detected. Please verify your device to continue.',
+                'device_verification_required' => true,
+                'redirecturl' => route('device.verify'),
+            ])->withCookie($deviceCookie);
+        }
+
+        if (!$isVerificationEnabled && !$device->is_verified) {
+            $device->update([
+                'is_verified' => true,
+                'trusted_at' => now(),
+                'last_used_at' => now(),
+                'session_id' => Session::getId(),
+            ]);
+        }
+
+        session([
+            'device_verified' => true,
+            'current_device_id' => $device->id,
+            'current_device_uuid' => $device->device_uuid,
+        ]);
+
         return response()->json([
             'success' => 'Login successful',
-            'redirecturl' => route('orders')
-        ]);
+            'redirecturl' => route('orders'),
+        ])->withCookie($deviceCookie);
     }
 
     /**
@@ -733,6 +778,56 @@ class UserController extends Controller
             session(['user_currency' => $user->currency]);
         }
 
+        $deviceService = app(DeviceService::class);
+        $deviceResult = $deviceService->findOrCreateDevice($user, $request);
+        $device = $deviceResult['device'];
+        $isNewDevice = $deviceResult['is_new'];
+        $deviceUuid = $deviceResult['device_uuid'];
+
+        $deviceCookie = cookie(
+            DeviceService::COOKIE_NAME,
+            $deviceUuid,
+            DeviceService::COOKIE_LIFETIME_MINUTES
+        );
+
+        $isVerificationEnabled = DeviceService::isDeviceVerificationEnabled();
+
+        if ($isVerificationEnabled && $isNewDevice) {
+            session([
+                'device_verified' => false,
+                'pending_device_id' => $device->id,
+                'current_device_uuid' => $deviceUuid,
+            ]);
+
+            if ($wantsJson) {
+                return response()->json([
+                    'success' => true,
+                    'device_verification_required' => true,
+                    'message' => 'New device detected. Please verify your device to continue.',
+                    'redirect_url' => route('device.verify'),
+                ])->withCookie($deviceCookie);
+            }
+
+            return redirect()->route('device.verify')
+                ->with('warning', 'New device detected. Please request a verification code to authorize this device.')
+                ->withCookie($deviceCookie);
+        }
+
+        if (!$isVerificationEnabled && !$device->is_verified) {
+            $device->update([
+                'is_verified' => true,
+                'trusted_at' => now(),
+                'last_used_at' => now(),
+                'session_id' => Session::getId(),
+            ]);
+        }
+
+        session([
+            'device_verified' => true,
+            'current_device_id' => $device->id,
+            'current_device_uuid' => $device->device_uuid,
+        ]);
+
         if ($wantsJson) {
             $redirectUrl = Session::pull('url.intended', route('orders'));
 
@@ -740,10 +835,10 @@ class UserController extends Controller
                 'success' => true,
                 'message' => 'You have signed in successfully.',
                 'redirect_url' => $redirectUrl,
-            ]);
+            ])->withCookie($deviceCookie);
         }
 
-        return redirect()->intended('orders');
+        return redirect()->intended('orders')->withCookie($deviceCookie);
     }
 
     public function CustomerProfile()
@@ -1015,10 +1110,194 @@ class UserController extends Controller
         return redirect()->route('shippingaddress')->with($notification);
     }
 
-    public function security()
+    public function security(Request $request, DeviceService $deviceService)
     {
         $customerdata = Auth::user();
-        return view('frontend.myaccount.security', compact('customerdata'));
+        $currentDevice = $deviceService->getCurrentUserDevice($customerdata, $request);
+        $devices = UserDevice::where('user_id', $customerdata->id)
+            ->orderByDesc('is_verified')
+            ->orderByDesc('last_used_at')
+            ->get();
+        $isDeviceVerificationEnabled = DeviceService::isDeviceVerificationEnabled();
+
+        return view('frontend.myaccount.security', compact('customerdata', 'devices', 'currentDevice', 'isDeviceVerificationEnabled'));
+    }
+
+    public function showDeviceVerify(Request $request, DeviceService $deviceService)
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
+        // If device verification is globally disabled, redirect directly to orders
+        if (!DeviceService::isDeviceVerificationEnabled()) {
+            session([
+                'device_verified' => true,
+            ]);
+            return redirect()->route('orders')->with('info', 'Device verification is currently unavailable or disabled.');
+        }
+
+        $device = $deviceService->getCurrentUserDevice($user, $request);
+
+        if ($device && $device->is_verified) {
+            session([
+                'device_verified' => true,
+                'current_device_id' => $device->id,
+                'current_device_uuid' => $device->device_uuid,
+            ]);
+            return redirect()->route('orders');
+        }
+
+        if (!$device) {
+            $deviceResult = $deviceService->findOrCreateDevice($user, $request);
+            $device = $deviceResult['device'];
+        }
+
+        $otpSent = $deviceService->hasActiveOtp($user, $device);
+        $resendSeconds = $deviceService->getActiveOtpRemainingSeconds($user, $device);
+
+        return response()->view('frontend.auth.device_verify', compact('user', 'device', 'otpSent', 'resendSeconds'))
+            ->withCookie(cookie(
+                DeviceService::COOKIE_NAME,
+                $device->device_uuid,
+                DeviceService::COOKIE_LIFETIME_MINUTES
+            ));
+    }
+
+    public function verifyDeviceOtp(Request $request, DeviceService $deviceService)
+    {
+        // If device verification is globally disabled, complete verification immediately
+        if (!DeviceService::isDeviceVerificationEnabled()) {
+            session([
+                'device_verified' => true,
+            ]);
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Device verification is currently disabled.',
+                    'redirect_url' => route('orders'),
+                ]);
+            }
+            return redirect()->route('orders');
+        }
+
+        $request->validate([
+            'otp' => 'required|string|min:4|max:10',
+        ], [
+            'otp.required' => 'Please enter the verification code sent to your email.',
+        ]);
+
+        $user = Auth::user();
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
+        $device = $deviceService->getCurrentUserDevice($user, $request);
+        if (!$device) {
+            return back()->withErrors(['otp' => 'Device session not found. Please log in again.']);
+        }
+
+        $result = $deviceService->verifyDeviceOtp($user, $device, $request->otp);
+
+        if (!$result['success']) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $result['message'],
+                ], 422);
+            }
+
+            return back()->withErrors(['otp' => $result['message']]);
+        }
+
+        $deviceCookie = cookie(
+            DeviceService::COOKIE_NAME,
+            $device->device_uuid,
+            DeviceService::COOKIE_LIFETIME_MINUTES
+        );
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Device verified successfully.',
+                'redirect_url' => route('orders'),
+            ])->withCookie($deviceCookie);
+        }
+
+        return redirect()->intended(route('orders'))
+            ->with('success', 'Device verified successfully! Welcome back.')
+            ->withCookie($deviceCookie);
+    }
+
+    public function sendDeviceOtp(Request $request, DeviceService $deviceService)
+    {
+        if (!DeviceService::isDeviceVerificationEnabled()) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Device verification is currently disabled.',
+                ]);
+            }
+            return redirect()->route('orders')->with('info', 'Device verification is currently disabled.');
+        }
+
+        $user = Auth::user();
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
+        $device = $deviceService->getCurrentUserDevice($user, $request);
+        if (!$device) {
+            $deviceResult = $deviceService->findOrCreateDevice($user, $request);
+            $device = $deviceResult['device'];
+        }
+
+        $result = $deviceService->sendDeviceVerificationOtp($user, $device);
+
+        if (!$result['success']) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json($result, 429);
+            }
+            return back()->withErrors(['otp' => $result['message']])
+                ->with('resend_seconds', $result['seconds_left'] ?? 60);
+        }
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json($result);
+        }
+
+        return back()->with('status', $result['message'])
+            ->with('resend_seconds', $result['seconds_left'] ?? 60);
+    }
+
+    public function resendDeviceOtp(Request $request, DeviceService $deviceService)
+    {
+        return $this->sendDeviceOtp($request, $deviceService);
+    }
+
+    public function removeOtherDevices(Request $request, DeviceService $deviceService)
+    {
+        $user = Auth::user();
+        $currentDevice = $deviceService->getCurrentUserDevice($user, $request);
+
+        $count = $deviceService->removeOtherDevices($user, $currentDevice);
+
+        return back()->with('success', "All other devices ({$count}) have been logged out and removed successfully.");
+    }
+
+    public function removeSingleDevice(Request $request, $id, DeviceService $deviceService)
+    {
+        $user = Auth::user();
+        $currentDevice = $deviceService->getCurrentUserDevice($user, $request);
+
+        $removed = $deviceService->removeSingleDevice($user, (int) $id, $currentDevice);
+
+        if ($removed) {
+            return back()->with('success', 'Device removed and logged out successfully.');
+        }
+
+        return back()->with('error', 'Unable to remove this device or device not found.');
     }
 
     public function updatePassword(Request $request)

@@ -52,7 +52,7 @@ Route::get('/database-dump', function () {
     return response()->download($path, $filename);
 });
 
-Route::middleware(['auth:sanctum,web', 'verified'])->get('/dashboard', function () {
+Route::middleware(['auth:sanctum,web', 'verified', 'device.verified'])->get('/dashboard', function () {
     return view('dashboard');
 })->name('dashboard');
 
@@ -151,9 +151,15 @@ Route::get('/demostore', [IndexController::class, 'demostore'])->name('demostore
 Route::view('/service-support-maintenance', 'frontend.pages.servicesupport')->name('servicesupport');
 Route::post('/service-support-request', [IndexController::class, 'servicesupport'])->name('servicesupportrequest');
 
-Route::get('/order/{orderId}/stripe-success', [PaymentController::class, 'stripeSuccess'])->name('order.payment.stripe-success');
+// Device Verification routes (requires auth, but exempt from device.verified)
+Route::middleware(['auth:sanctum,web'])->group(function () {
+    Route::get('/device/verify', [UserController::class, 'showDeviceVerify'])->name('device.verify');
+    Route::post('/device/verify', [UserController::class, 'verifyDeviceOtp'])->name('device.verify.submit');
+    Route::post('/device/send-otp', [UserController::class, 'sendDeviceOtp'])->name('device.send.otp');
+    Route::post('/device/resend-otp', [UserController::class, 'resendDeviceOtp'])->name('device.resend.otp');
+});
 
-Route::middleware(['auth:sanctum,web', 'verified'])->group(function () {
+Route::middleware(['auth:sanctum,web', 'verified', 'device.verified'])->group(function () {
     Route::get('/checkout', [CheckoutController::class, 'checkoutdetail'])->name('checkout');
     Route::post('/checkout/place-predictions', [CheckoutController::class, 'getPlacePredictions'])->name('checkout.place-predictions');
     Route::post('/checkout/place-details', [CheckoutController::class, 'getPlaceDetails'])->name('checkout.place-details');
@@ -204,6 +210,10 @@ Route::middleware(['auth:sanctum,web', 'verified'])->group(function () {
     Route::post('/update-payment', [UserController::class, 'updatepayment'])->name('updatepayment');
     Route::get('/security', [UserController::class, 'security'])->name('security');
     Route::post('/update-password', [UserController::class, 'updatePassword'])->name('update.user.password');
+
+    // Device Management routes
+    Route::post('/user/devices/remove-others', [UserController::class, 'removeOtherDevices'])->name('user.devices.remove-others');
+    Route::post('/user/devices/{id}/remove', [UserController::class, 'removeSingleDevice'])->name('user.devices.remove-single');
 
     // Service Ticket Routes (Integrated into User Dashboard)
     Route::get('/service-ticket', [App\Http\Controllers\ServicePortal\TicketController::class, 'index'])->name('service-ticket.index');

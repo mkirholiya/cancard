@@ -5,8 +5,11 @@ namespace Tests\Feature;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Mail\CustomerWelcomeMail;
 use App\Models\User;
+use App\Models\UserDevice;
+use App\Services\DeviceService;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Tests\Feature\Admin\AdminFeatureTestCase;
 
 class CustomerTemporaryPasswordTest extends AdminFeatureTestCase
@@ -17,6 +20,19 @@ class CustomerTemporaryPasswordTest extends AdminFeatureTestCase
     {
         parent::setUp();
         $this->admin = $this->makeSuperAdmin();
+    }
+
+    protected function createVerifiedDevice(User $user): string
+    {
+        $deviceUuid = (string) Str::uuid();
+        UserDevice::create([
+            'user_id' => $user->id,
+            'device_uuid' => $deviceUuid,
+            'name' => 'Test Verified Device',
+            'is_verified' => true,
+            'trusted_at' => now(),
+        ]);
+        return $deviceUuid;
     }
 
     public function test_customer_creation_generates_temporary_password_and_sends_welcome_email_when_checked()
@@ -96,7 +112,8 @@ class CustomerTemporaryPasswordTest extends AdminFeatureTestCase
         $this->assertTrue($user->hasActiveTemporaryPassword());
 
         // Custom login
-        $response = $this->post(route('customlogin'), [
+        $deviceUuid = $this->createVerifiedDevice($user);
+        $response = $this->withCookie(DeviceService::COOKIE_NAME, $deviceUuid)->post(route('customlogin'), [
             'email'    => $user->email,
             'password' => $temporaryPassword,
         ]);
@@ -180,7 +197,8 @@ class CustomerTemporaryPasswordTest extends AdminFeatureTestCase
         $this->assertTrue(Hash::check('NewPermanent123!', $user->password));
 
         // User can now log in successfully
-        $response = $this->post(route('customlogin'), [
+        $deviceUuid = $this->createVerifiedDevice($user);
+        $response = $this->withCookie(DeviceService::COOKIE_NAME, $deviceUuid)->post(route('customlogin'), [
             'email'    => $user->email,
             'password' => 'NewPermanent123!',
         ]);
@@ -199,7 +217,11 @@ class CustomerTemporaryPasswordTest extends AdminFeatureTestCase
             'temporary_password_expires_at' => now()->addDays(15),
         ]);
 
-        $this->actingAs($user)->post(route('update.user.password'), [
+        $deviceUuid = $this->createVerifiedDevice($user);
+        $this->actingAs($user)
+            ->withCookie(DeviceService::COOKIE_NAME, $deviceUuid)
+            ->withSession(['device_verified' => true])
+            ->post(route('update.user.password'), [
             'user_id'               => $user->id,
             'current_password'      => $currentPassword,
             'new_password'          => 'PermanentPass987!',

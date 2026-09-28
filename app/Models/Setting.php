@@ -9,8 +9,10 @@ class Setting extends Model
 {
     protected $fillable = [
         'key',
+        'title',
         'group_name',
         'value',
+        'details',
         'is_default',
     ];
 
@@ -25,7 +27,10 @@ class Setting extends Model
      */
     public static function formGroupNames(): array
     {
-        return ['general', 'tax_shipping', 'orders'];
+        $builtInGroups = ['general', 'security', 'tax_shipping', 'orders', 'shop_messages'];
+        $dbGroups = static::distinctGroupNames()->all();
+
+        return array_values(array_unique(array_merge($builtInGroups, $dbGroups)));
     }
 
     /**
@@ -51,6 +56,14 @@ class Setting extends Model
             return '—';
         }
 
-        return ucwords(str_replace('_', ' ', $groupName));
+        $labels = [
+            'general' => 'General Settings',
+            'security' => 'Security & Verification',
+            'tax_shipping' => 'Tax & Shipping',
+            'orders' => 'Orders',
+            'shop_messages' => 'Shop Messages',
+        ];
+
+        return $labels[$groupName] ?? ucwords(str_replace('_', ' ', $groupName));
     }
 }

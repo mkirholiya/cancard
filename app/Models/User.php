@@ -212,4 +212,8 @@ class User extends Authenticatable
         return $this->belongsToMany(Application::class, 'user_application')->withTimestamps();
     }
 
+    public function devices()
+    {
+        return $this->hasMany(UserDevice::class);
+    }
 }

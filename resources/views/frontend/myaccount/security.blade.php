@@ -26,7 +26,9 @@
                             </div>
                         </div>
 
-                        <div class="card border-0 shadow-sm" style="border-radius: 8px;">
+
+
+                        <div class="card border-0 shadow-sm mb-4" style="border-radius: 8px;">
                             <div class="card-body">
                                 <!-- Security Info Section -->
                                 <div class="security-info">
@@ -45,7 +47,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="security-item p-3 bg-light rounded pt-2">
+                                    <div class="security-item p-3 bg-light rounded pt-2 mt-3">
                                         <h6 class="font-weight-bold">
                                             Security Tips
                                         </h6>
@@ -79,6 +81,130 @@
                                 </div>
                             </div>
                         </div>
+
+                        <!-- Connected Devices & Active Sessions Card -->
+                        <div class="card border-0 shadow-sm" style="border-radius: 8px;">
+                            <div class="card-header bg-white border-0 pt-4 pb-2 px-4 d-flex justify-content-between align-items-center flex-wrap">
+                                <div>
+                                    <h5 class="font-weight-bold text-dark mb-1 d-flex align-items-center flex-wrap">
+                                        <span><i class="icon-laptop text-primary mr-2"></i>Connected Devices & Active Sessions</span>
+                                        @if(isset($isDeviceVerificationEnabled) && $isDeviceVerificationEnabled)
+                                            <span class="badge badge-success text-white ml-2" style="font-size: 11px; font-weight: 500; padding: 4px 8px;">
+                                                <i class="icon-shield-check mr-1"></i>Verification Available
+                                            </span>
+                                        @elseif(isset($isDeviceVerificationEnabled) && !$isDeviceVerificationEnabled)
+                                            <span class="badge badge-secondary text-white ml-2" style="font-size: 11px; font-weight: 500; padding: 4px 8px;">
+                                                <i class="icon-shield-alt mr-1"></i>Verification Unavailable
+                                            </span>
+                                        @endif
+                                    </h5>
+                                    <small class="text-muted">Devices authorized to access your account. You can log out other devices at any time.</small>
+                                </div>
+
+                                @php
+                                    $otherDevicesCount = isset($devices) ? $devices->where('id', '!=', optional($currentDevice)->id)->count() : 0;
+                                @endphp
+
+                                @if($otherDevicesCount > 0)
+                                    <form method="POST" action="{{ route('user.devices.remove-others') }}" class="mt-2 mt-sm-0" onsubmit="return confirm('Are you sure you want to log out all other devices? All other sessions will be terminated immediately.');">
+                                        @csrf
+                                        <button type="submit" class="btn btn-outline-danger btn-sm font-weight-semibold" style="border-radius: 6px;">
+                                            <i class="icon-power-off mr-1"></i>Remove Other Devices (Logout All)
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+
+                            @if(isset($isDeviceVerificationEnabled) && !$isDeviceVerificationEnabled)
+                                <div class="alert alert-light border text-muted py-2 px-3 mx-4 mb-2 d-flex align-items-center" style="font-size: 12px; border-radius: 6px; background-color: #f8f9fa;">
+                                    <i class="icon-info-circle mr-2 text-secondary" style="font-size: 16px;"></i>
+                                    <span>Device verification is currently unavailable. New sign-ins are authorized automatically.</span>
+                                </div>
+                            @endif
+
+                            <div class="card-body px-4 pt-2 pb-4">
+                                @if(isset($devices) && $devices->count() > 0)
+                                    <div class="list-group list-group-flush">
+                                        @foreach($devices as $device)
+                                            @php
+                                                $isCurrent = $currentDevice && $device->id === $currentDevice->id;
+                                                $deviceIcon = 'icon-laptop';
+                                                if ($device->device_type === 'mobile') {
+                                                    $deviceIcon = 'icon-phone';
+                                                } elseif ($device->device_type === 'tablet') {
+                                                    $deviceIcon = 'icon-tablet';
+                                                }
+                                            @endphp
+                                            <div class="list-group-item px-3 py-3 mb-2 rounded border {{ $isCurrent ? 'border-success' : 'border-light' }}" style="background: {{ $isCurrent ? '#f6fdf8' : '#fcfcfc' }};">
+                                                <div class="d-flex justify-content-between align-items-center flex-wrap">
+                                                    <div class="d-flex align-items-center mb-2 mb-sm-0">
+                                                        <div class="mr-3 text-center" style="width: 44px; height: 44px; border-radius: 8px; background: {{ $isCurrent ? '#e6f7ec' : '#f0f4f8' }}; display: flex; align-items: center; justify-content: center; font-size: 22px; color: {{ $isCurrent ? '#198754' : '#005dab' }};">
+                                                            <i class="{{ $deviceIcon }}"></i>
+                                                        </div>
+                                                        <div>
+                                                            <div class="d-flex align-items-center flex-wrap">
+                                                                <h6 class="mb-0 font-weight-bold text-dark mr-2">
+                                                                    {{ $device->name ?: ($device->browser . ' on ' . $device->platform) }}
+                                                                </h6>
+                                                                @if($isCurrent)
+                                                                    <span class="badge badge-success text-white px-2 py-1 mr-1" style="font-size: 11px;">
+                                                                        <i class="icon-check-circle mr-1"></i>This Device (Current)
+                                                                    </span>
+                                                                @endif
+                                                                @if($device->is_verified)
+                                                                    <span class="badge badge-primary text-white px-2 py-1" style="font-size: 11px;">
+                                                                        <i class="icon-shield-check mr-1"></i>Verified via Email OTP
+                                                                    </span>
+                                                                @else
+                                                                    @if(isset($isDeviceVerificationEnabled) && !$isDeviceVerificationEnabled)
+                                                                        <span class="badge badge-secondary text-white px-2 py-1" style="font-size: 11px;">
+                                                                            Standard Device
+                                                                        </span>
+                                                                    @else
+                                                                        <span class="badge badge-warning text-dark px-2 py-1" style="font-size: 11px;">
+                                                                            Pending Verification
+                                                                        </span>
+                                                                    @endif
+                                                                @endif
+                                                            </div>
+                                                            <div class="text-muted small mt-1">
+                                                                <span><strong>IP:</strong> {{ $device->last_ip ?: 'Unknown' }}</span>
+                                                                <span class="mx-2">•</span>
+                                                                <span><strong>Last Active:</strong> {{ $device->last_used_at ? $device->last_used_at->diffForHumans() : 'Recently' }}</span>
+                                                                @if($device->trusted_at)
+                                                                    <span class="mx-2">•</span>
+                                                                    <span><strong>Verified:</strong> {{ formatDate($device->trusted_at) }}</span>
+                                                                @endif
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div>
+                                                        @if(!$isCurrent)
+                                                            <form method="POST" action="{{ route('user.devices.remove-single', $device->id) }}" class="d-inline" onsubmit="return confirm('Remove and log out this device?');">
+                                                                @csrf
+                                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove & Log Out">
+                                                                    <i class="icon-trash mr-1"></i>Log Out
+                                                                </button>
+                                                            </form>
+                                                        @else
+                                                            <span class="text-success small font-weight-semibold">
+                                                                <i class="icon-circle mr-1" style="font-size: 8px;"></i>Active Now
+                                                            </span>
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <div class="text-center py-4 text-muted">
+                                        <i class="icon-laptop text-muted mb-2" style="font-size: 36px; display: block;"></i>
+                                        No registered devices found.
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -95,6 +221,22 @@
 
     <script>
         $(document).ready(function(){
+            @if (session('success'))
+                if (typeof toastr !== 'undefined') { toastr.success("{{ session('success') }}"); }
+            @endif
+            @if (session('error'))
+                if (typeof toastr !== 'undefined') { toastr.error("{{ session('error') }}"); }
+            @endif
+            @if (session('status'))
+                if (typeof toastr !== 'undefined') { toastr.success("{{ session('status') }}"); }
+            @endif
+            @if (session('warning'))
+                if (typeof toastr !== 'undefined') { toastr.warning("{{ session('warning') }}"); }
+            @endif
+            @if (session('info'))
+                if (typeof toastr !== 'undefined') { toastr.info("{{ session('info') }}"); }
+            @endif
+
             // Single function to toggle password visibility
             function togglePasswordVisibility(passwordFieldId) {
                 var passwordField = $('#' + passwordFieldId);

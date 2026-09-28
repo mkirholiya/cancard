@@ -30,10 +30,13 @@ class SettingRequest extends FormRequest
             $valueRules = ['required', 'string', Rule::exists('order_statuses', 'code')];
         }
 
-        $groupRules = ['required', 'string', 'max:64', Rule::in(Setting::formGroupNames())];
+        $groupRules = ['string', 'max:64', Rule::in(Setting::formGroupNames())];
+        array_unshift($groupRules, $setting ? 'sometimes' : 'required');
 
         return [
             'key' => $keyRules,
+            'title' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'details' => ['sometimes', 'nullable', 'string', 'max:1000'],
             'group_name' => $groupRules,
             'value' => $valueRules,
         ];
