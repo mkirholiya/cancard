@@ -36,7 +36,7 @@
 
                             <li><a class="ps-header__item" href="{{ route('cart') }}" id="cart-mini"><i class="icon-cart-empty"></i><span class="badge" id="cartitemcount">
                                 @php
-                                    $cartCount = \App\Models\Cart::where('sessionid', session()->getId())->sum('qty');
+                                    $cartCount = \App\Models\Cart::forUserOrSession()->sum('qty');
                                     echo $cartCount ?? 0;
                                 @endphp
                             </span></a>

@@ -1,7 +1,10 @@
 
 @php
+    if (\Illuminate\Support\Facades\Auth::check()) {
+        \App\Models\Cart::syncSessionCartToUser(\Illuminate\Support\Facades\Auth::id(), Session::getId());
+    }
     $cartItems = \App\Models\Cart::with('product')
-        ->where('sessionid', Session::getId())
+        ->forUserOrSession()
         ->get();
 
     \App\Services\ProductLinePricingService::hydrateAndAttachLinePricing($cartItems, auth()->guest());

@@ -498,7 +498,7 @@ class CheckoutController extends Controller
     }
     public function checkoutdetail(Request $request)
     {
-        $reconcileMsgs = $this->inventoryService->reconcileCartForAvailability(Session::getId());
+        $reconcileMsgs = $this->inventoryService->reconcileCartForAvailability(Session::getId(), Auth::id());
         if (!empty($reconcileMsgs)) {
             Session::flash('stock_warning', implode(' ', $reconcileMsgs));
         }
@@ -616,7 +616,7 @@ class CheckoutController extends Controller
     }
     public function checkoutStore(CheckoutRequest $request)
     {
-        $reconcileMsgs = $this->inventoryService->reconcileCartForAvailability(Session::getId());
+        $reconcileMsgs = $this->inventoryService->reconcileCartForAvailability(Session::getId(), Auth::id());
         if (!empty($reconcileMsgs)) {
             Session::flash('stock_warning', implode(' ', $reconcileMsgs));
         }

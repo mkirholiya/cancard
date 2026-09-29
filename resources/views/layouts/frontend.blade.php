@@ -509,7 +509,7 @@
                             <circle cx="48" cy="54" r="4" stroke="#000000" stroke-width="4"/>
                         </svg>
                         @php
-                            $mobileCartCount = \App\Models\Cart::where('sessionid', session()->getId())->count();
+                            $mobileCartCount = \App\Models\Cart::forUserOrSession()->sum('qty');
                         @endphp
                         @if ($mobileCartCount > 0)
                         <span class="cart-count count-primary mini-cart-count">
@@ -1293,7 +1293,7 @@
                                 <circle cx="48" cy="54" r="4" stroke="currentColor" stroke-width="4"/>
                             </svg>
                             @php
-                                $desktopCartCount = \App\Models\Cart::where('sessionid', session()->getId())->sum('qty');
+                                $desktopCartCount = \App\Models\Cart::forUserOrSession()->sum('qty');
                             @endphp
                             @if ($desktopCartCount > 0)
                             <span class="cart-count count-primary mini-cart-count">
@@ -2481,12 +2481,56 @@
         });
 
         function refreshcart(data) {
-            $(".cart-count").html(data.cartCount);
+            var count = parseInt(data.cartCount, 10) || 0;
+            $(".cart-count").html(count);
+            if (count > 0) {
+                $(".cart-count").show();
+            } else {
+                $(".cart-count").hide();
+            }
+            if ($('#cartitemcount').length) {
+                if (count > 0) {
+                    $('#cartitemcount').text(count).show();
+                } else {
+                    $('#cartitemcount').hide();
+                }
+            }
             $('.cart-contents').load("{{ route('cart.contents') }}");
             try {
                 localStorage.setItem('cancard_cart_updated_at', Date.now().toString());
             } catch (e) {}
         }
+
+        // Cross-device / cross-browser sync on window focus (e.g. Chrome <-> Firefox / Mobile)
+        var lastKnownCartCount = parseInt($(".cart-count").first().text().trim(), 10) || 0;
+        function syncCartOnFocus() {
+            $.ajax({
+                type: 'GET',
+                url: "{{ route('cart.count') }}",
+                dataType: 'json',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                success: function(res) {
+                    if (res && res.count !== undefined) {
+                        var serverCount = parseInt(res.count, 10) || 0;
+                        if (serverCount !== lastKnownCartCount) {
+                            lastKnownCartCount = serverCount;
+                            refreshcart({ cartCount: serverCount });
+                            if (/^\/(cart|checkout)(\/|$)/.test(window.location.pathname)) {
+                                location.reload();
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        $(window).on('focus', syncCartOnFocus);
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'visible') {
+                syncCartOnFocus();
+            }
+        });
 
         function myquotecount(){
             $.ajax({

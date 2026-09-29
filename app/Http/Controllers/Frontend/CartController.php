@@ -73,6 +73,10 @@ class CartController extends Controller
 
     public function getCartContents()
     {
+        $sessionid = Session::getId();
+        if (Auth::check()) {
+            Cart::syncSessionCartToUser(Auth::id(), $sessionid);
+        }
         return view('partials.sidebar-cart-contents')->render();
     }
 
