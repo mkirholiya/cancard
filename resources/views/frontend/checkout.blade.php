@@ -28,6 +28,9 @@
                 {{-- payment_type is always ONLINE here; user picks PO/Online on the next step --}}
                 <input type="hidden" name="payment_type" value="ONLINE">
                 <input type="hidden" name="acceptance" value="1">
+                @auth
+                    <input type="hidden" name="email" id="auth-checkout-email" value="{{ auth()->user()->email }}">
+                @endauth
 
                 <div class="row">
 

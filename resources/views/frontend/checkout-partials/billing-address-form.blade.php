@@ -7,11 +7,9 @@
     <div class="col-12">
         <div class="form-group">
             <label class="form-label font-weight-bold">Email address *</label>
-            <input class="form-control" type="email" name="email" value="">
+            <input class="form-control" type="email" name="email" value="{{ old('email') }}">
         </div>
     </div>
-@else
-    <input type="hidden" name="email" value="{{ $customerdata->email }}">
 @endif
 
 <div class="col-12">

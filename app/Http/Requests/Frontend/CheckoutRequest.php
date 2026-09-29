@@ -34,14 +34,23 @@ class CheckoutRequest extends FormRequest
             $spostcode = substr($spostcode, 0, 3) . ' ' . substr($spostcode, 3);
         }
 
-        // Phone fallback (phoneno or bphoneno)
+        // Phone fallback (phoneno or bphoneno or auth user)
         $phone = $this->phoneno ?? $this->bphoneno ?? null;
+        if (empty($phone) && auth()->check() && !empty(auth()->user()->phoneno)) {
+            $phone = auth()->user()->phoneno;
+        }
         if ($phone) {
             $phone = trim($phone);
         }
 
+        // Email fallback to auth user if not supplied
+        $email = $this->email ? trim(strtolower($this->email)) : null;
+        if (empty($email) && auth()->check() && !empty(auth()->user()->email)) {
+            $email = trim(strtolower(auth()->user()->email));
+        }
+
         $this->merge([
-            'email'               => $this->email ? trim(strtolower($this->email)) : null,
+            'email'               => $email,
             'billing_address_id'  => $this->billing_address_id && $this->billing_address_id !== '' ? (int)$this->billing_address_id : null,
             'shipping_address_id' => $this->shipping_address_id && $this->shipping_address_id !== '' ? (int)$this->shipping_address_id : null,
             'pickup_outlet_id'    => $this->pickup_outlet_id && $this->pickup_outlet_id !== '' ? (int)$this->pickup_outlet_id : null,
@@ -73,9 +82,15 @@ class CheckoutRequest extends FormRequest
     public function rules()
     {
         $isShippingRequired = ($this->delivery_method !== 'pickup') && !$this->same_as_billing && !$this->shipping_address_id;
+        $isEmailRequired    = !auth()->check() || empty(auth()->user()->email);
 
         return [
-            'email' => 'required|email:filter|max:255',
+            'email' => [
+                Rule::requiredIf($isEmailRequired),
+                'nullable',
+                'email:filter',
+                'max:255',
+            ],
 
             // Delivery method & Pickup outlet
             'delivery_method'  => 'required|string|in:shipping,pickup',
