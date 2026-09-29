@@ -136,7 +136,7 @@ class PaymentController extends Controller
             });
 
             // Payment confirmed — now safe to clear the cart
-            Cart::where('sessionid', Session::getId())->delete();
+            Cart::clearForUserOrSession($order->user_id ?? Auth::id(), Session::getId());
 
             // Send emails
             try {
@@ -259,7 +259,7 @@ class PaymentController extends Controller
             }
 
             // PO confirmed — clear cart now
-            Cart::where('sessionid', Session::getId())->delete();
+            Cart::clearForUserOrSession($order->user_id ?? Auth::id(), Session::getId());
 
             // Send confirmation emails
             try {

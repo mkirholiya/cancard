@@ -97,21 +97,21 @@ class InventoryService
      *
      * @return int Rows deleted
      */
-    public function removeNonPositiveCartLines(string $sessionId): int
+    public function removeNonPositiveCartLines(?string $sessionId = null, ?int $userId = null): int
     {
-        return (int) Cart::where('sessionid', $sessionId)->where('qty', '<', 1)->delete();
+        return (int) Cart::forUserOrSession($userId, $sessionId)->where('qty', '<', 1)->delete();
     }
 
-    public function reconcileCartForAvailability(string $sessionId): array
+    public function reconcileCartForAvailability(?string $sessionId = null, ?int $userId = null): array
     {
         $messages = [];
 
-        $removedInvalid = $this->removeNonPositiveCartLines($sessionId);
+        $removedInvalid = $this->removeNonPositiveCartLines($sessionId, $userId);
         if ($removedInvalid > 0) {
             $messages[] = 'Items with invalid quantity were removed from your cart.';
         }
 
-        $items = Cart::with('product')->where('sessionid', $sessionId)->orderBy('id')->get();
+        $items = Cart::with('product')->forUserOrSession($userId, $sessionId)->orderBy('id')->get();
 
         foreach ($items as $item) {
             $product = $item->product;
@@ -125,7 +125,7 @@ class InventoryService
             }
         }
 
-        $items = Cart::with('product')->where('sessionid', $sessionId)->orderBy('id')->get();
+        $items = Cart::with('product')->forUserOrSession($userId, $sessionId)->orderBy('id')->get();
 
         $linesByProduct = [];
         foreach ($items as $line) {

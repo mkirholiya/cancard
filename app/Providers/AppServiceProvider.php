@@ -10,6 +10,7 @@ use App\Models\Cart;
 use App\Models\Quoteitem;
 use App\Models\Currency;
 use App\Http\Controllers\Frontend\CurrencyController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\View;
 use Validator;
@@ -48,9 +49,13 @@ class AppServiceProvider extends ServiceProvider
 
             // Get cart items dynamically for this request
             $sessionid = Session::getId();
+            if (Auth::check()) {
+                Cart::syncSessionCartToUser(Auth::id(), $sessionid);
+            }
             $globalcartitems = Cart::with('product')
-                ->where('sessionid', $sessionid)
+                ->forUserOrSession()
                 ->get();
+
 
             // Get quote items dynamically for this request
             $globalquoteitems = Quoteitem::with('product')

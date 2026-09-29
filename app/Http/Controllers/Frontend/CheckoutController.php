@@ -63,15 +63,10 @@ class CheckoutController extends Controller
         $freeThreshold = getSetting('free_shipping_threshold', 'float', 0);
 
         /* ── cart ── */
-        $cartQuery = Cart::query();
         if (Auth::check()) {
-            $cartQuery->where(function ($q) use ($sessionid) {
-                $q->where('sessionid', $sessionid)->orWhere('userid', Auth::id());
-            });
-        } else {
-            $cartQuery->where('sessionid', $sessionid);
+            Cart::syncSessionCartToUser(Auth::id(), $sessionid);
         }
-        $cartItems = $cartQuery->get();
+        $cartItems = Cart::with('product')->forUserOrSession()->get();
         if ($cartItems->isEmpty()) {
             return response()->json(['success' => false, 'message' => 'Your cart is empty.'], 400);
         }
@@ -492,15 +487,10 @@ class CheckoutController extends Controller
     private function getCartItems()
     {
         $sessionid = Session::getId();
-        $query = Cart::with('product');
         if (Auth::check()) {
-            $query->where(function ($q) use ($sessionid) {
-                $q->where('sessionid', $sessionid)->orWhere('userid', Auth::id());
-            });
-        } else {
-            $query->where('sessionid', $sessionid);
+            Cart::syncSessionCartToUser(Auth::id(), $sessionid);
         }
-        $cartitems = $query->get();
+        $cartitems = Cart::with('product')->forUserOrSession()->get();
 
         ProductLinePricingService::hydrateAndAttachLinePricing($cartitems, Auth::guest());
 
@@ -981,7 +971,7 @@ class CheckoutController extends Controller
                 ------------------------------*/
                 if ($request->payment_type !== 'ONLINE') {
                     // Cart is safe to clear now — order is fully confirmed without payment step
-                    Cart::where('sessionid', Session::getId())->delete();
+                    Cart::clearForUserOrSession(Auth::id(), Session::getId());
 
                     try {
                         $order      = Order::find($orderId);

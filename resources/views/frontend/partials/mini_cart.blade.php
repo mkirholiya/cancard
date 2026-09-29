@@ -2,17 +2,20 @@
     @forelse($cartItems as $item)
     <li class="ps-cart__item">
         <div class="ps-product--mini-cart">
-            <a class="ps-product__thumbnail" href="{{ route('product.details', $item->product->slug) }}">
-                @php
-                    $imagePath = 'storage/uploads/product/' . $item->product->productimage;
-                    $thumbnailPath = 'storage/uploads/product-thumbnail/' . $item->product->productimage;
-                    $image = file_exists(public_path($thumbnailPath)) ? $thumbnailPath : $imagePath;
-                @endphp
-                <img src="{{ asset($image) }}" alt="{{ $item->product->productname }}">
+            @php
+                $slug = $item->product ? $item->product->slug : '#';
+                $prodUrl = $item->product ? route('productdetail', $slug) : '#';
+                $prodName = $item->product ? $item->product->productname : 'Product';
+                $imagePath = $item->product ? 'storage/uploads/product/' . $item->product->productimage : '';
+                $thumbnailPath = $item->product ? 'storage/uploads/product-thumbnail/' . $item->product->productimage : '';
+                $image = (!empty($thumbnailPath) && file_exists(public_path($thumbnailPath))) ? $thumbnailPath : ((!empty($imagePath) && file_exists(public_path($imagePath))) ? $imagePath : 'frontend/img/no-image-placeholder.svg');
+            @endphp
+            <a class="ps-product__thumbnail" href="{{ $prodUrl }}">
+                <img src="{{ asset($image) }}" alt="{{ $prodName }}">
             </a>
             <div class="ps-product__content">
-                <a class="ps-product__name" href="{{ route('product.details', $item->product->slug) }}">
-                    {{ $item->product->productname }}
+                <a class="ps-product__name" href="{{ $prodUrl }}">
+                    {{ $prodName }}
                 </a>
                 <p class="ps-product__meta">
                     <span class="ps-product__price">{{ formatAmount($item->unit_price_effective ?? 0) }}</span>
@@ -28,7 +31,7 @@
                     <i class="icon-heart-o"></i>
                 </a>
                 @endauth
-                <a class="ps-product__remove remove-cart-item" data-id="{{ $item->id }}">
+                <a class="ps-product__remove remove-cart-item" data-id="{{ $item->id }}" href="javascript:void(0);">
                     <i class="icon-cross"></i>
                 </a>
             </div>

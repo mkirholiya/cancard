@@ -216,4 +216,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(UserDevice::class);
     }
+
+    public function carts()
+    {
+        return $this->hasMany(Cart::class, 'userid');
+    }
 }
+

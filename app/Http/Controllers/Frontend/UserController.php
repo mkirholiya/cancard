@@ -512,7 +512,7 @@ class UserController extends Controller
             return response()->json(['errors' => 'User email and password do not match']);
         }
 
-        Cart::mergeGuestSessionInto($previousSessionId, Session::getId());
+        Cart::mergeGuestSessionInto($previousSessionId, Session::getId(), Auth::id());
 
         // Set user's currency preference in session
         if ($user->currency) {
@@ -772,7 +772,7 @@ class UserController extends Controller
 
         Auth::login($user, $request->boolean('remember'));
 
-        Cart::mergeGuestSessionInto($previousSessionId, Session::getId());
+        Cart::mergeGuestSessionInto($previousSessionId, Session::getId(), $user->id);
 
         if ($user->currency) {
             session(['user_currency' => $user->currency]);
@@ -1210,6 +1210,8 @@ class UserController extends Controller
 
             return back()->withErrors(['otp' => $result['message']]);
         }
+
+        Cart::syncSessionCartToUser($user->id, Session::getId());
 
         $deviceCookie = cookie(
             DeviceService::COOKIE_NAME,

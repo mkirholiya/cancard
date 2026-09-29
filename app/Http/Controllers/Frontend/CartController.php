@@ -43,15 +43,21 @@ class CartController extends Controller
     public function getCartCount()
     {
         $sessionid = Session::getId();
-        $cartCount = Cart::where('sessionid', $sessionid)->sum('qty');
+        if (Auth::check()) {
+            Cart::syncSessionCartToUser(Auth::id(), $sessionid);
+        }
+        $cartCount = Cart::forUserOrSession()->sum('qty');
         return response()->json(['count' => $cartCount]);
     }
 
     public function getMiniCart()
     {
         $sessionid = Session::getId();
+        if (Auth::check()) {
+            Cart::syncSessionCartToUser(Auth::id(), $sessionid);
+        }
         $cartItems = Cart::with('product')
-            ->where('sessionid', $sessionid)
+            ->forUserOrSession()
             ->get();
 
         ProductLinePricingService::hydrateAndAttachLinePricing($cartItems, Auth::guest());
@@ -74,13 +80,19 @@ class CartController extends Controller
     {
         $cartItem = Cart::findOrFail($id);
 
-        // Check if the cart item belongs to the current session
-        if ($cartItem->sessionid === Session::getId()) {
+        // Check if the cart item belongs to the current user or current session
+        if (Cart::userOwnsItem($cartItem)) {
             $cartItem->delete();
+            $cartCount = Cart::forUserOrSession()->sum('qty');
+            if ($cartCount < 1) {
+                Session::forget('coupon');
+            } else {
+                $this->recalculateCoupon();
+            }
 
             return response()->json([
                 'success' => 'Item removed from cart',
-                'count' => Cart::where('sessionid', Session::getId())->sum('qty')
+                'count' => $cartCount
             ]);
         }
 
@@ -95,13 +107,38 @@ class CartController extends Controller
 
         $cartItem = Cart::findOrFail($id);
 
-        // Check if the cart item belongs to the current session
-        if ($cartItem->sessionid === Session::getId()) {
-            $cartItem->update(['qty' => $request->qty]);
+        // Check if the cart item belongs to the current user or current session
+        if (Cart::userOwnsItem($cartItem)) {
+            $qty = (int) $request->qty;
+            $product = Product::find($cartItem->productid);
+            if ($product && $this->inventoryService->isTracked($product) && !$product->allowsBackorders()) {
+                $othersQty = (int) Cart::forUserOrSession()
+                    ->where('productid', $product->id)
+                    ->where('id', '!=', $cartItem->id)
+                    ->sum('qty');
+                $cap = (int) $product->stock_quantity - $othersQty;
+                if ($cap < 1) {
+                    $cartItem->delete();
+                    $cartCount = Cart::forUserOrSession()->sum('qty');
+                    if ($cartCount < 1) {
+                        Session::forget('coupon');
+                    } else {
+                        $this->recalculateCoupon();
+                    }
+                    return response()->json([
+                        'success' => 'Item out of stock and removed',
+                        'count' => $cartCount,
+                    ]);
+                }
+                $qty = min($qty, $cap);
+            }
+
+            $cartItem->update(['qty' => $qty]);
+            $this->recalculateCoupon();
 
             return response()->json([
                 'success' => 'Cart updated successfully',
-                'count' => Cart::where('sessionid', Session::getId())->sum('qty')
+                'count' => Cart::forUserOrSession()->sum('qty')
             ]);
         }
 
@@ -111,7 +148,11 @@ class CartController extends Controller
     public function AddToCart(AddToCartRequest $request, $id)
     {
         $sessionid = Session::getId();
-        $this->inventoryService->removeNonPositiveCartLines($sessionid);
+        $userId = Auth::check() ? Auth::id() : null;
+        if ($userId) {
+            Cart::syncSessionCartToUser($userId, $sessionid);
+        }
+        $this->inventoryService->removeNonPositiveCartLines($sessionid, $userId);
         $qty = (int) $request->validated()['qty'];
         if (Session::has('coupon')) {
             Session::forget('coupon');
@@ -148,7 +189,7 @@ class CartController extends Controller
 
             // --- Stock availability check (respects allow_backorders) ---
             if ($this->inventoryService->isTracked($product) && !$product->allowsBackorders()) {
-                $existingCartQty = Cart::where('sessionid', $sessionid)
+                $existingCartQty = Cart::forUserOrSession($userId, $sessionid)
                     ->where('productid', $id)
                     ->sum('qty');
                 $requestedQty = $existingCartQty + $qty;
@@ -180,10 +221,12 @@ class CartController extends Controller
             if ($checkcartitem) {
 
                 $itemqty = (int) $checkcartitem->qty + $qty;
-                Cart::findorfail($checkcartitem->id)->update([
+                $checkcartitem->update([
                     'qty' => $itemqty,
+                    'userid' => $userId ?? $checkcartitem->userid,
+                    'sessionid' => $sessionid,
                 ]);
-                $cartCount = Cart::where('sessionid', $sessionid)->sum('qty');
+                $cartCount = Cart::forUserOrSession($userId, $sessionid)->sum('qty');
                 return response()->json([
                     'success' => true,
                     'message' => 'Item added to Cart',
@@ -199,12 +242,13 @@ class CartController extends Controller
                 Cart::create([
                     'productid' => $id,
                     'sessionid' => $sessionid,
+                    'userid' => $userId,
                     'qty' => $qty,
                     'optionid' => $optionid,
                     'accessories_json' => $accCanon,
                 ]);
 
-                $cartCount = Cart::where('sessionid', $sessionid)->sum('qty');
+                $cartCount = Cart::forUserOrSession($userId, $sessionid)->sum('qty');
                 return response()->json([
                     'success' => true,
                     'message' => 'Item added to Cart',
@@ -223,14 +267,18 @@ class CartController extends Controller
     public function GetCartProduct()
     {
         $sessionid = Session::getId();
+        $userId = Auth::check() ? Auth::id() : null;
+        if ($userId) {
+            Cart::syncSessionCartToUser($userId, $sessionid);
+        }
 
-        $removedInvalid = $this->inventoryService->removeNonPositiveCartLines($sessionid);
+        $removedInvalid = $this->inventoryService->removeNonPositiveCartLines($sessionid, $userId);
         if ($removedInvalid > 0) {
             Session::flash('stock_warning', 'Items with invalid quantity were removed from your cart.');
         }
 
         $cartitems = Cart::with('product')
-            ->where('sessionid', $sessionid)
+            ->forUserOrSession($userId, $sessionid)
             ->get();
 
         $sumByProduct = [];
@@ -239,6 +287,7 @@ class CartController extends Controller
             $sumByProduct[$pid] = ($sumByProduct[$pid] ?? 0) + (int) $it->qty;
         }
 
+        $subtotalamount = 0;
         $isGuest = Auth::guest();
         foreach ($cartitems as $item) {
             CartLineHydrationService::hydrateSaleLine($item);
@@ -253,7 +302,11 @@ class CartController extends Controller
                 && $p->isStockTracked()
                 && $p->allowsBackorders()
                 && (int) ($sumByProduct[(int) $p->id] ?? 0) > (int) $p->stock_quantity;
+
+            $subtotalamount += $pf['line_subtotal_usd'];
         }
+
+        $this->recalculateCoupon($subtotalamount, $cartitems);
 
         $savedItems = $this->getSavedForLaterItems();
         $buyAgainProducts = Auth::check() ? $this->getBuyAgainPaginator() : collect();
@@ -262,9 +315,7 @@ class CartController extends Controller
     } // end method
     public function getcartitems()
     {
-
-        $sessionid = Session::getId();
-        $cartitems = Cart::with('product')->where('sessionid', $sessionid)->get();
+        $cartitems = Cart::with('product')->forUserOrSession()->get();
 
         foreach ($cartitems as $item) {
             CartLineHydrationService::hydrateSaleLine($item);
@@ -275,15 +326,22 @@ class CartController extends Controller
 
     public function clearcart()
     {
-        $sessionid = Session::getId();
-        Cart::where('sessionid', $sessionid)->delete();
+        Cart::clearForUserOrSession();
+        Session::forget('coupon');
         return redirect()->route('cart');
     } // end method
     public function removecartitem(Request $request, $id)
     {
-
-        Cart::findorfail($id)->delete();
-        $cartCount = (int) Cart::where('sessionid', Session::getId())->sum('qty');
+        $cartItem = Cart::find($id);
+        if ($cartItem && Cart::userOwnsItem($cartItem)) {
+            $cartItem->delete();
+        }
+        $cartCount = (int) Cart::forUserOrSession()->sum('qty');
+        if ($cartCount < 1) {
+            Session::forget('coupon');
+        } else {
+            $this->recalculateCoupon();
+        }
 
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json([
@@ -299,7 +357,10 @@ class CartController extends Controller
     public function getTotals(Request $request)
     {
         $sessionid = Session::getId();
-        $cartitems = Cart::where('sessionid', $sessionid)->get();
+        $userId = Auth::check() ? Auth::id() : null;
+        if ($userId) {
+            Cart::syncSessionCartToUser($userId, $sessionid);
+        }
 
         // Check if tax should be shown (default to false for cart page)
         $showTax = $request->get('show_tax', false);
@@ -308,7 +369,7 @@ class CartController extends Controller
 
         // Use the same cart items with modified prices as GetCartProduct method
         $cartitems = Cart::with('product')
-            ->where('sessionid', $sessionid)
+            ->forUserOrSession($userId, $sessionid)
             ->get();
 
         $isGuest = Auth::guest();
@@ -317,6 +378,8 @@ class CartController extends Controller
             $pf = ProductLinePricingService::computeForHydratedLine($item, $isGuest);
             $subtotalamount += $pf['line_subtotal_usd'];
         }
+
+        $this->recalculateCoupon($subtotalamount, $cartitems);
 
         $totalamount = $subtotalamount;
         $taxamount = 0;
@@ -393,7 +456,7 @@ class CartController extends Controller
             $couponname = session('coupon.coupon_name');
             $discount_amount = session('coupon.discount_amount');
             $subtotalAfterDiscount = max(0, (float)$subtotalamount - (float)$discount_amount);
-            $totalamount = session('coupon.total_amount') + $taxamount;
+            $totalamount = $subtotalAfterDiscount + $taxamount;
 
             $couponBadge = !empty($couponname) ? '<span class="badge badge-light border ml-1 text-dark" style="font-size:11px;">' . e($couponname) . '</span>' : '';
 
@@ -485,10 +548,14 @@ class CartController extends Controller
     public function updatecart(Request $request)
     {
         $sessionid = Session::getId();
+        $userId = Auth::check() ? Auth::id() : null;
+        if ($userId) {
+            Cart::syncSessionCartToUser($userId, $sessionid);
+        }
         $itemqty   = $request->quantity ?? [];
 
         foreach ($itemqty as $key => $value) {
-            $checkcartitem = Cart::where('sessionid', $sessionid)->where('id', $key)->first();
+            $checkcartitem = Cart::forUserOrSession($userId, $sessionid)->where('id', $key)->first();
             if (!$checkcartitem) {
                 continue;
             }
@@ -497,7 +564,7 @@ class CartController extends Controller
 
             $product = Product::find($checkcartitem->productid);
             if ($product && $this->inventoryService->isTracked($product) && !$product->allowsBackorders()) {
-                $othersQty = (int) Cart::where('sessionid', $sessionid)
+                $othersQty = (int) Cart::forUserOrSession($userId, $sessionid)
                     ->where('productid', $product->id)
                     ->where('id', '!=', $checkcartitem->id)
                     ->sum('qty');
@@ -509,10 +576,11 @@ class CartController extends Controller
                 $qty = min($qty, $cap);
             }
 
-            Cart::where('id', $key)->update(['qty' => $qty]);
+            $checkcartitem->update(['qty' => $qty]);
         }
 
-        $reconcileMsgs = $this->inventoryService->reconcileCartForAvailability($sessionid);
+        $reconcileMsgs = $this->inventoryService->reconcileCartForAvailability($sessionid, $userId);
+        $this->recalculateCoupon();
         $warning       = !empty($reconcileMsgs) ? implode(' ', $reconcileMsgs) : null;
 
         if ($request->ajax()) {
@@ -533,17 +601,28 @@ class CartController extends Controller
 
     public function AddMiniCart()
     {
-
-        /*$carts = Cart::content();
-        $cartQty = Cart::count();
-        $cartTotal = Cart::total();*/
         $sessionid = Session::getId();
-        $checkcartitem = Cart::where('sessionid', $sessionid)->get();
+        $userId = Auth::check() ? Auth::id() : null;
+        if ($userId) {
+            Cart::syncSessionCartToUser($userId, $sessionid);
+        }
 
         $minicarthtml = '<ul class="ps-cart__items">';
-        $cartitems = DB::table('cart')
-            ->join('products', 'cart.productid', '=', 'products.id')
-            ->where('cart.sessionid', $sessionid)
+        $cartQuery = DB::table('cart')
+            ->join('products', 'cart.productid', '=', 'products.id');
+
+        if ($userId) {
+            $cartQuery->where(function ($q) use ($userId, $sessionid) {
+                $q->where('cart.userid', $userId)
+                  ->orWhere(function ($sub) use ($sessionid) {
+                      $sub->where('cart.sessionid', $sessionid)->whereNull('cart.userid');
+                  });
+            });
+        } else {
+            $cartQuery->where('cart.sessionid', $sessionid)->whereNull('cart.userid');
+        }
+
+        $cartitems = $cartQuery
             ->select('products.id', 'products.slug', 'products.productname', 'products.price', 'products.productimage', 'products.productimagealttext', 'products.discountprice', 'cart.id', 'cart.qty', 'cart.optionid', 'products.id as pid')
             ->get();
 
@@ -785,7 +864,7 @@ class CartController extends Controller
     public function CartSubTotal()
     {
         $sessionid = Session::getId();
-        $cartitems = Cart::with('product')->where('sessionid', $sessionid)->get();
+        $cartitems = Cart::with('product')->forUserOrSession()->get();
         $subtotalamount = 0;
         $isGuest = Auth::guest();
         foreach ($cartitems as $item) {
@@ -801,7 +880,7 @@ class CartController extends Controller
     public function removeMiniCart($rowId)
     {
         $cart = Cart::find($rowId);
-        if ($cart) {
+        if ($cart && Cart::userOwnsItem($cart)) {
             $cart->delete();
         }
         return response()->json(['success' => 'Product Remove from Cart']);
@@ -847,8 +926,8 @@ class CartController extends Controller
 
         $cartItem = Cart::findOrFail($id);
 
-        // Check if the cart item belongs to the current session
-        if ($cartItem->sessionid !== Session::getId()) {
+        // Check if the cart item belongs to the current user or session
+        if (!Cart::userOwnsItem($cartItem)) {
             return response()->json(['message' => 'Unauthorized action'], 403);
         }
 
@@ -877,7 +956,7 @@ class CartController extends Controller
 
         return response()->json([
             'success' => 'Item saved for later',
-            'cartCount' => Cart::where('sessionid', Session::getId())->sum('qty')
+            'cartCount' => Cart::forUserOrSession()->sum('qty')
         ]);
     }
 
@@ -892,9 +971,10 @@ class CartController extends Controller
             ->firstOrFail();
 
         $sessionid = Session::getId();
+        $userId = Auth::id();
 
-        // Check if item already exists in cart
-        $existingCartItem = Cart::where('sessionid', $sessionid)
+        // Check if item already exists in cart for this user
+        $existingCartItem = Cart::forUserOrSession($userId, $sessionid)
             ->where('productid', $savedItem->product_id)
             ->where('optionid', $savedItem->option_id)
             ->first();
@@ -902,13 +982,16 @@ class CartController extends Controller
         if ($existingCartItem) {
             // Update quantity if exists
             $existingCartItem->update([
-                'qty' => $existingCartItem->qty + $savedItem->qty
+                'qty' => $existingCartItem->qty + $savedItem->qty,
+                'userid' => $userId,
+                'sessionid' => $sessionid,
             ]);
         } else {
             // Add to cart
             Cart::create([
                 'productid' => $savedItem->product_id,
                 'sessionid' => $sessionid,
+                'userid' => $userId,
                 'qty' => $savedItem->qty,
                 'optionid' => $savedItem->option_id,
             ]);
@@ -919,7 +1002,7 @@ class CartController extends Controller
 
         return response()->json([
             'success' => 'Item moved to cart',
-            'cartCount' => Cart::where('sessionid', $sessionid)->sum('qty')
+            'cartCount' => Cart::forUserOrSession($userId, $sessionid)->sum('qty')
         ]);
     }
 
@@ -1164,9 +1247,22 @@ class CartController extends Controller
      */
     private function findMatchingCartRow(string $sessionid, int $productId, $optionId, ?string $accessoriesCanonical)
     {
-        $q = Cart::query()
-            ->where('sessionid', $sessionid)
-            ->where('productid', $productId);
+        $userId = Auth::check() ? Auth::id() : null;
+
+        $q = Cart::query()->where('productid', $productId);
+
+        if ($userId) {
+            $q->where(function ($sub) use ($userId, $sessionid) {
+                $sub->where('userid', $userId);
+                if (!empty($sessionid)) {
+                    $sub->orWhere(function ($s2) use ($sessionid) {
+                        $s2->where('sessionid', $sessionid)->whereNull('userid');
+                    });
+                }
+            });
+        } else {
+            $q->where('sessionid', $sessionid)->whereNull('userid');
+        }
 
         if ($optionId !== null && $optionId !== '') {
             $q->where('optionid', $optionId);
@@ -1185,5 +1281,120 @@ class CartController extends Controller
         }
 
         return $q->first();
+    }
+
+    /**
+     * Re-validate and recalculate the active coupon against current cart subtotal and items.
+     * Removes coupon if conditions (expiry, status, min spend, product/category/user restrictions) are no longer met.
+     */
+    private function recalculateCoupon(?float $subtotal = null, $cartItems = null): void
+    {
+        if (!Session::has('coupon')) {
+            return;
+        }
+
+        $items = $cartItems ?? $this->getcartitems();
+        $subtotalAmount = $subtotal ?? $this->CartSubTotal();
+
+        if ($items->isEmpty() || $subtotalAmount <= 0) {
+            Session::forget('coupon');
+            return;
+        }
+
+        $couponCode = session('coupon.coupon_name');
+        if (empty($couponCode)) {
+            Session::forget('coupon');
+            return;
+        }
+
+        $coupon = Coupon::whereRaw('LOWER(coupon_name) = ?', [strtolower($couponCode)])->first();
+
+        if (!$coupon || !$coupon->status) {
+            Session::forget('coupon');
+            return;
+        }
+
+        $now = Carbon::now();
+        if ($coupon->start_date && $now->lt(Carbon::parse($coupon->start_date)->startOfDay())) {
+            Session::forget('coupon');
+            return;
+        }
+
+        if ($coupon->coupon_validity && $now->gt(Carbon::parse($coupon->coupon_validity)->endOfDay())) {
+            Session::forget('coupon');
+            return;
+        }
+
+        // Check minimum spend
+        if ($coupon->minimum_spend && $subtotalAmount < $coupon->minimum_spend) {
+            Session::forget('coupon');
+            return;
+        }
+
+        $restrictedProductIds = array_filter(array_map('intval', (array) $coupon->products));
+        $restrictedCategoryIds = array_filter(array_map('intval', (array) $coupon->categories));
+        $restrictedUserIds = array_filter(array_map('intval', (array) $coupon->users));
+
+        // Check product restrictions
+        if (!empty($restrictedProductIds)) {
+            $validProducts = false;
+            foreach ($items as $item) {
+                if ($item->product && in_array((int) $item->product->id, $restrictedProductIds, true)) {
+                    $validProducts = true;
+                    break;
+                }
+            }
+            if (!$validProducts) {
+                Session::forget('coupon');
+                return;
+            }
+        }
+
+        // Check category restrictions
+        if (!empty($restrictedCategoryIds)) {
+            $validCategories = false;
+            foreach ($items as $item) {
+                if ($item->product && in_array((int) $item->product->category_id, $restrictedCategoryIds, true)) {
+                    $validCategories = true;
+                    break;
+                }
+            }
+            if (!$validCategories) {
+                Session::forget('coupon');
+                return;
+            }
+        }
+
+        // Check user restrictions
+        if (!empty($restrictedUserIds)) {
+            if (!Auth::check() || !in_array((int) Auth::id(), $restrictedUserIds, true)) {
+                Session::forget('coupon');
+                return;
+            }
+        }
+
+        // Recalculate discount
+        $discountAmount = 0;
+        if ($coupon->discount_type === 'percentage') {
+            $discountAmount = $subtotalAmount * ($coupon->coupon_discount / 100);
+            if ($coupon->maximum_discount_amount && $discountAmount > $coupon->maximum_discount_amount) {
+                $discountAmount = $coupon->maximum_discount_amount;
+            }
+        } elseif ($coupon->discount_type === 'fixed') {
+            $discountAmount = min($coupon->coupon_discount, $subtotalAmount);
+        }
+
+        $finalAmount = max(0, $subtotalAmount - $discountAmount);
+
+        Session::put('coupon', [
+            'coupon_name' => $coupon->coupon_name,
+            'discount_type' => $coupon->discount_type,
+            'coupon_discount' => $coupon->coupon_discount,
+            'maximum_discount_amount' => $coupon->maximum_discount_amount,
+            'allow_free_shipping' => $coupon->allow_free_shipping,
+            'discount_amount' => round($discountAmount, 2),
+            'total_amount' => round($finalAmount, 2),
+            'subtotal' => round($subtotalAmount, 2)
+        ]);
     }
 }

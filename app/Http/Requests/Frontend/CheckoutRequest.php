@@ -82,7 +82,7 @@ class CheckoutRequest extends FormRequest
             'pickup_outlet_id' => 'required_if:delivery_method,pickup|nullable|integer|exists:pickup_outlets,id',
 
             // Billing address - either selected from list OR form filled with all required fields
-            'billing_address_id' => 'nullable|integer|exists:address_from_users,id',
+            'billing_address_id' => 'nullable|integer|exists:addresses,id',
 
             // Billing form fields
             'bfirstname' => 'nullable|string|min:2|max:255',
@@ -127,7 +127,7 @@ class CheckoutRequest extends FormRequest
             'ordernotes'  => 'nullable|string|max:2000',
 
             // Shipping address fields (only required when delivery_method is shipping and not same as billing)
-            'shipping_address_id' => 'nullable|integer|exists:address_from_users,id',
+            'shipping_address_id' => 'nullable|integer|exists:addresses,id',
             'same_as_billing'     => 'nullable|boolean',
 
             'sfirstname' => 'nullable|string|min:2|max:255',

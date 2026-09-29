@@ -19,12 +19,9 @@
                             </div>
                             <h2 class="font-weight-bold mb-2" style="font-size: 24px; color: #1e293b;">New Device Verification</h2>
                             <p class="text-muted mb-0" style="font-size: 14px; line-height: 1.5;">
-                                @if(!empty($otpSent) || session('status'))
-                                    A 6-digit verification code was sent to:
-                                    <strong class="text-dark d-block mt-1 font-weight-bold" style="font-size: 15px;">{{ $user->email }}</strong>
-                                @else
-                                    To protect your account, please verify your device
-                                @endif
+                                To protect your account, please verify your device. <br>
+                                A 6-digit verification code will be sent to:
+                                <strong class="text-dark d-block mt-1 font-weight-bold" style="font-size: 15px;">{{ $user->email }}</strong>
                             </p>
                         </div>
 

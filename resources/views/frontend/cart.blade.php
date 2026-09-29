@@ -1689,7 +1689,8 @@ $(document).ready(function() {
                 }
             },
             error: function(e) {
-                toastr.error(e.responseJSON.message || 'Error occurred while applying coupon');
+                var msg = (e && e.responseJSON && e.responseJSON.message) ? e.responseJSON.message : 'Error occurred while applying coupon';
+                toastr.error(msg);
             }
         });
     });
@@ -1994,9 +1995,12 @@ $(document).ready(function() {
         });
     }
 
-    // Format amount function (matching PHP formatAmount)
+    // Format amount function (matching PHP formatAmount / layout multi-currency)
     function formatAmount(amount) {
-        return '₹' + amount.toFixed(2);
+        if (typeof window.formatAmount === 'function' && window.formatAmount !== formatAmount) {
+            return window.formatAmount(amount);
+        }
+        return '$' + parseFloat(amount).toFixed(2);
     }
 
     $(document).on('click', '.cart-aux-tabs .toggle-favorite', function(e) {
