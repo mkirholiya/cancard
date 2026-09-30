@@ -39,8 +39,11 @@ abstract class FrontendFeatureTestCase extends TestCase
      */
     protected function makeVerifiedCustomer(array $overrides = []): User
     {
+        $this->withSession(['device_verified' => true]);
+
         return User::factory()->create(array_merge([
             'email_verified_at' => now(),
         ], $overrides));
     }
+
 }

@@ -1279,8 +1279,8 @@
                                 <a class="dropdown-item" href="{{route('addresses')}}"> <i class="icon-map-marker-alt mr-2 fa-fw"></i> Addresses</a>
                                 <a class="dropdown-item" href="{{route('favorites')}}"> <i class="icon-heart-o mr-2 fa-fw"></i> Favorites</a>
                                 <a class="dropdown-item" href="{{route('myquotes')}}"> <i class="icon-quote-right mr-2 fa-fw"></i> Quotes</a>
-                                <a class="dropdown-item" href="{{route('paymentsetting')}}"> <i class="fas fa-fw icon-money-bill-1 mr-2 fa-fw"></i> Payment Settings</a>
                                 <a class="dropdown-item" href="{{route('security')}}"> <i class="icon-shield-alt mr-2 fa-fw"></i> Security</a>
+
                                 <a class="dropdown-item" href="{{route('user.logout')}}"> <i class="icon-sign-out-alt mr-2 fa-fw"></i> Sign Out</a>
                             </div>
                         </div>

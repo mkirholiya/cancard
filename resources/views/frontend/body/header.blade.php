@@ -86,8 +86,8 @@
                                         <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('profile')}}"> <i class="icon-user"></i> My Profile</a>
                                         <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('addresses')}}"> <i class="icon-map-marker-alt"></i> Addresses</a>
                                         <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('myquotes')}}"> <i class="icon-quote-right"></i> Quotes</a>
-                                        <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('paymentsetting')}}"> <i class="icon-money"></i> Payment Settings</a>
                                         <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('security')}}"> <i class="icon-shield-alt"></i> Security</a>
+
                                         <a class="dropdown-item" style="color:#425f9d !important;margin: 8px 0px;" href="{{route('user.logout')}}"> <i class="icon-sign-out-alt"></i> Sign Out</a>
                                     </div>
                                 </div>

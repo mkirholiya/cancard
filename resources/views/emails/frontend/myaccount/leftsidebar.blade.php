@@ -24,11 +24,6 @@
             <i class="icon-quote-right"></i>
             <span><a href="{{route('myquotes')}}">Quotes</a></span>
         </li>
-        
-        <li class="menu-option">
-            <i class="icon-money"></i>
-            <span><a href="{{route('paymentsetting')}}">Payment Setting</a></span>
-        </li>
 
         <li class="menu-option">
             <i class="icon-shield-alt"></i>

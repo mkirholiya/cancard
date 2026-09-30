@@ -13,7 +13,7 @@ class AdminProfileController extends Controller
         //$adminid = Auth::user()->id;
         //$admindata=Admin::find($adminid);
         $admindata = auth()->user();
-        return view('admin.profile',compact($admindata));
+        return view('admin.profile', compact('admindata'));
     }
     public function AdminProfileUpdate(Request $request){
         $adminid = Auth::user()->id;

@@ -134,13 +134,6 @@
             <i class="icon icon-chevron-right arrow-indicator"></i>
         </a>
 
-        <a href="{{route('paymentsetting')}}" class="nav-link d-flex align-items-center justify-content-between {{ request()->routeIs('paymentsetting') || request()->routeIs('payment_edit') ? 'active' : '' }} offcanvas-nav-item">
-            <div class="d-flex align-items-center">
-                <span class="nav-icon-box"><i class="icon icon-credit-card"></i></span>
-                <span class="nav-text">Payment Settings</span>
-            </div>
-            <i class="icon icon-chevron-right arrow-indicator"></i>
-        </a>
 
         <a href="{{route('security')}}" class="nav-link d-flex align-items-center justify-content-between {{ request()->routeIs('security') ? 'active' : '' }} offcanvas-nav-item">
             <div class="d-flex align-items-center">
@@ -225,10 +218,6 @@
                 <span class="nav-text">Quotes</span>
             </a>
 
-            <a href="{{route('paymentsetting')}}" class="nav-link d-flex align-items-center {{ request()->routeIs('paymentsetting') || request()->routeIs('payment_edit') ? 'active' : '' }} nav-menu-item" title="Payment Settings">
-                <span class="nav-icon-box"><i class="icon icon-credit-card"></i></span>
-                <span class="nav-text">Payment Settings</span>
-            </a>
 
             <a href="{{route('security')}}" class="nav-link d-flex align-items-center {{ request()->routeIs('security') ? 'active' : '' }} nav-menu-item" title="Security">
                 <span class="nav-icon-box"><i class="icon icon-shield-alt"></i></span>

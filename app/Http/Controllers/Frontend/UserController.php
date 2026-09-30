@@ -1331,9 +1331,7 @@ class UserController extends Controller
 
     public function paymentsetting()
     {
-        $customerdata = Auth::user();
-        $paymentsetting = PaymentSetting::where('user_id', $customerdata->id)->orderBy('id', 'desc')->get();
-        return view('frontend.myaccount.payment_setting', compact('customerdata', 'paymentsetting'));
+        return redirect()->route('orders');
     }
 
     public function addpaymentsetting(Request $request)
@@ -1360,11 +1358,9 @@ class UserController extends Controller
 
     public function editpayment($id)
     {
-        $paymentsetting = PaymentSetting::where('id', $id)->first();
-        // return redirect()->back()->with('message','Payment Details Deleted Successfully');
-        return view('frontend.myaccount.payment_edit', compact('paymentsetting'));
-
+        return redirect()->route('orders');
     }
+
 
     public function updatepayment(Request $request)
     {
