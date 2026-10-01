@@ -292,6 +292,7 @@
 </head>
 
 <body>
+    @include('partials.impersonation-banner')
     <div class="d-lg-none">
         <div class="drawer-overlay" id="drawerOverlay"></div>
         <aside class="mobile-drawer" id="mobileDrawer">

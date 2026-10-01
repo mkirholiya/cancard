@@ -374,10 +374,15 @@ const CustomerList = {
                 {
                     data: null, orderable: false, searchable: false, className: 'text-end',
                     render(d, type, row) {
-                        let html = '<div class="d-flex gap-1 justify-content-end flex-nowrap">';
-                        html += `<a href="${row.view_profile_url}" class="btn btn-sm btn-primary" title="View Profile">View</a>`;
+                        let html = '<div class="d-flex gap-1 justify-content-end flex-nowrap align-items-center">';
+                        if (row.can_login_as && row.login_as_url) {
+                            html += `<a href="${row.login_as_url}" target="_blank" class="btn btn-sm btn-primary" title="Login as ${self.esc(row.name || row.email)}" >
+                                <span>Login&nbsp;as&nbsp;User</span>
+                            </a>`;
+                        }
+                        html += `<a href="${row.view_profile_url}" class="btn btn-sm btn-primary" title="View Profile" >View</a>`;
                         if (row.can_edit) {
-                            html += `<a href="${row.edit_url}" class="btn btn-sm btn-outline-secondary" title="Edit">Edit</a>`;
+                            html += `<a href="${row.edit_url}" class="btn btn-sm btn-outline-secondary" title="Edit" style="font-size: 0.78rem; padding: 0.25rem 0.65rem;">Edit</a>`;
                         }
                         html += '</div>';
                         return html;

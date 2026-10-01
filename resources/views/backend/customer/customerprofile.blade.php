@@ -29,6 +29,12 @@
                                     
                                     @can('admin.customers.edit')
                                     <div class="d-inline-flex gap-1 ms-2">
+                                        <a href="{{ route('admin.customer.login-as', $customerdetails->id) }}"
+                                           target="_blank"
+                                           class="btn btn-xs btn-primary d-flex align-items-center gap-1"
+                                           title="Login as {{ $customerdetails->name ?? $customerdetails->email }}">
+                                            <span>Login&nbsp;as&nbsp;User</span>
+                                        </a>
                                         <a href="{{ route('editcustomer', $customerdetails->id) }}"
                                            class="btn btn-xs btn-primary d-flex align-items-center gap-1"
                                            style="border-radius:.3rem; font-size:.72rem; color: #ffffff; font-weight: 600; background: #0958a3; border-color: #0958a3; line-height: 1.2; padding: 2px 8px;">

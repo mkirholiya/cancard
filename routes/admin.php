@@ -168,6 +168,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->group(function (
         Route::get('credit-approvals', [CustomerController::class, 'creditApprovalList'])->name('admin.credit-approvals.index');
         Route::post('credit-approvals/{id}/action', [CustomerController::class, 'creditApprovalAction'])->name('admin.credit-approvals.action');
         Route::get('{id}/profile', [CustomerController::class, 'customerProfileView'])->name('customer.profile.view');
+        Route::get('{id}/login-as', [CustomerController::class, 'loginAsUser'])->name('admin.customer.login-as');
         Route::any('customer-import/', [CustomerController::class, 'customerimport'])->name('customerimport');
         Route::any('customer-import-process/', [CustomerController::class, 'customerimportprocess'])->name('customerimportprocess');
         Route::any('customerpricing/{id}', [CustomerController::class, 'customerpricing'])->name('customerpricing');

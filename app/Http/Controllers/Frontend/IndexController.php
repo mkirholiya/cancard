@@ -427,6 +427,11 @@ class IndexController extends Controller
 	}
 
         public function UserLogout(){
+            session()->forget([
+                'impersonated_by_admin',
+                'impersonator_admin_name',
+                'device_verified',
+            ]);
     	Auth::logout();
     	return Redirect()->route('login');
     }

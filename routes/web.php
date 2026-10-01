@@ -68,6 +68,7 @@ Route::post('/ajaxlogin', [UserController::class, 'ajaxlogin'])->name('ajaxlogin
 Route::post('/customlogin', [UserController::class, 'customlogin'])->name('customlogin');
 Route::post('/subscribe', [UserController::class, 'subscribe'])->name('subscribe');
 Route::get('/user/logout', [IndexController::class, 'UserLogout'])->name('user.logout');
+Route::get('/exit-impersonation', [\App\Http\Controllers\Backend\CustomerController::class, 'exitImpersonation'])->name('admin.customer.exit-impersonation');
 Route::get('/category/{slug}', [WebproductController::class, 'categorydetail'])->name('categorydetail');
 
 Route::get('/product/{slug}', [WebproductController::class, 'productdetail'])->name('productdetail');

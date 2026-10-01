@@ -26,20 +26,21 @@ use App\Mail\CustomerWelcomeMail;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use App\Services\DeviceService;
 
 class CustomerController extends Controller
 {
 
     public function __construct()
     {
-        $this->middleware('permission:admin.customers.index', ['only' => ['customerlist']]);
-        $this->middleware('permission:admin.customers.show', ['only' => ['editcustomer', 'customerProfileView']]);
-        $this->middleware('permission:admin.customers.create', ['only' => ['addcustomer']]);
-        $this->middleware('permission:admin.customers.edit', ['only' => ['updatecustomer', 'toggleStatus']]);
-        $this->middleware('permission:admin.customers.export', ['only' => ['exportcustomers']]);
-        $this->middleware('permission:admin.products.import', ['only' => ['customerpricingimport','customerpricingimportprocess']]);
+        $this->middleware('permission:admin.customers.index,admin', ['only' => ['customerlist']]);
+        $this->middleware('permission:admin.customers.show,admin', ['only' => ['editcustomer', 'customerProfileView']]);
+        $this->middleware('permission:admin.customers.create,admin', ['only' => ['addcustomer']]);
+        $this->middleware('permission:admin.customers.edit,admin', ['only' => ['updatecustomer', 'toggleStatus', 'loginAsUser']]);
+        $this->middleware('permission:admin.customers.export,admin', ['only' => ['exportcustomers']]);
+        $this->middleware('permission:admin.products.import,admin', ['only' => ['customerpricingimport','customerpricingimportprocess']]);
 
-        $this->middleware('permission:admin.customers.import', ['only' => ['customerimport', 'customerimportprocess']]);
+        $this->middleware('permission:admin.customers.import,admin', ['only' => ['customerimport', 'customerimportprocess']]);
     }
 
     public function customerlist(Request $request)
@@ -114,6 +115,10 @@ class CustomerController extends Controller
                         ->offset($start)
                         ->get();
 
+            $adminUser = Auth::guard('admin')->user() ?: auth()->user();
+            $canEdit = $adminUser ? $adminUser->can('admin.customers.edit') : false;
+            $canLoginAs = $adminUser ? $adminUser->can('admin.customers.edit') : false;
+
             $data = [];
             foreach ($users as $user) {
                 $latest_order = $user->orders->sortByDesc('id')->first();
@@ -140,7 +145,9 @@ class CustomerController extends Controller
                     'toggle_credit_url'        => route('customer.toggle.credit', $user->id),
                     'view_profile_url'         => route('customer.profile.view', $user->id),
                     'edit_url'                 => route('editcustomer', $user->id),
-                    'can_edit'                 => auth()->user()->can('admin.customers.edit'),
+                    'can_edit'                 => $canEdit,
+                    'login_as_url'             => route('admin.customer.login-as', $user->id),
+                    'can_login_as'             => $canLoginAs,
                 ];
             }
 
@@ -1032,4 +1039,124 @@ class CustomerController extends Controller
             'latestOrder'
         ));
     }
+
+    /**
+     * Admin Impersonation: Log in as a customer on the storefront web guard.
+     */
+    public function loginAsUser(Request $request, $id)
+    {
+        $admin = Auth::guard('admin')->user();
+        if (!$admin) {
+            abort(403, 'Unauthorized. Admin session required.');
+        }
+
+        if (!$admin->can('admin.customers.edit')) {
+            abort(403, 'You do not have permission to log in as a customer.');
+        }
+
+        $user = User::findOrFail($id);
+
+        // If another customer is currently logged in/impersonated, destroy that customer's session first
+        if (Auth::guard('web')->check() || session()->has('impersonated_by_admin')) {
+            $prevUser = Auth::guard('web')->user();
+            Auth::guard('web')->logout();
+
+            session()->forget([
+                'impersonated_by_admin',
+                'impersonator_admin_name',
+                'device_verified',
+                'user_currency',
+                'current_device_id',
+                'current_device_uuid',
+                'cart',
+                'cart_count',
+            ]);
+
+            if ($prevUser) {
+                Log::info("Admin [{$admin->id} - {$admin->name}] ended impersonation for Customer [{$prevUser->id} - {$prevUser->email}] to switch to Customer [{$user->id} - {$user->email}].");
+            }
+        }
+
+        // Authenticate on web guard
+        Auth::guard('web')->login($user);
+
+        // Record impersonation session variables
+        session([
+            'impersonated_by_admin'   => $admin->id,
+            'impersonator_admin_name' => $admin->name,
+            'device_verified'         => true,
+            'password_hash_web'       => $user->getAuthPassword(),
+        ]);
+
+        if ($user->currency) {
+            session(['user_currency' => $user->currency]);
+        }
+
+        // Handle device service registration to ensure seamless storefront experience
+        $deviceCookie = null;
+        try {
+            $deviceService = app(DeviceService::class);
+            $deviceResult = $deviceService->findOrCreateDevice($user, $request);
+            $device = $deviceResult['device'] ?? null;
+            if ($device) {
+                $device->update([
+                    'is_verified'  => true,
+                    'trusted_at'   => now(),
+                    'last_used_at' => now(),
+                    'session_id'   => Session::getId(),
+                ]);
+
+                session([
+                    'current_device_id'   => $device->id,
+                    'current_device_uuid' => $device->device_uuid,
+                ]);
+
+                if (!empty($deviceResult['device_uuid'])) {
+                    $deviceCookie = cookie(
+                        DeviceService::COOKIE_NAME,
+                        $deviceResult['device_uuid'],
+                        DeviceService::COOKIE_LIFETIME_MINUTES
+                    );
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Device tracking during admin loginAsUser: ' . $e->getMessage());
+        }
+
+        Log::info("Admin [{$admin->id} - {$admin->name}] logged in as Customer [{$user->id} - {$user->email}]");
+
+        $response = redirect()->route('orders')->with('success', 'Logged in as ' . ($user->name ?: $user->email) . ' (Admin Impersonation)');
+        if ($deviceCookie) {
+            $response->withCookie($deviceCookie);
+        }
+
+        return $response;
+    }
+
+    /**
+     * Exit admin impersonation and return to admin customer list.
+     */
+    public function exitImpersonation(Request $request)
+    {
+        Auth::guard('web')->logout();
+
+        session()->forget([
+            'impersonated_by_admin',
+            'impersonator_admin_name',
+            'device_verified',
+            'user_currency',
+            'current_device_id',
+            'current_device_uuid',
+            'password_hash_web',
+            'cart',
+            'cart_count',
+        ]);
+
+        if (Auth::guard('admin')->check()) {
+            return redirect()->route('allcustomers')->with('success', 'Exited customer impersonation and returned to Admin panel.');
+        }
+
+        return redirect()->route('homepage')->with('info', 'Customer session ended.');
+    }
 }
+

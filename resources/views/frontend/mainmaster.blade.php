@@ -130,6 +130,7 @@
 </head>
 
 <body>
+    @include('partials.impersonation-banner')
     <div class="ps-page"  style="background-color: white;">
         @include('frontend.body.header')
 
