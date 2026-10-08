@@ -8,10 +8,13 @@ use App\Models\ServiceTicket;
 use App\Models\ServiceTicketResponse;
 use App\Mail\ServiceTicketRepliedMail;
 use App\Mail\ServiceTicketAssignedMail;
+use App\Notifications\ServiceTicketRepliedNotification;
+use App\Notifications\ServiceTicketAssignedNotification;
 use App\Http\Requests\ServicePortal\TicketReplyRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 
 class ServiceTicketController extends Controller
 {
@@ -206,9 +209,7 @@ class ServiceTicketController extends Controller
         // Notify Assigned Sub-Admin via Email
         if ($ticket->assignedAdmin && !empty($ticket->assignedAdmin->email)) {
             try {
-                Mail::mailer('service')
-                    ->to($ticket->assignedAdmin->email)
-                    ->send(new ServiceTicketAssignedMail($ticket, $ticket->assignedAdmin));
+                $ticket->assignedAdmin->notify(new ServiceTicketAssignedNotification($ticket, $ticket->assignedAdmin));
             } catch (\Exception $e) {
                 \Log::error('Failed to send assignment notification email to sub-admin (' . $ticket->assignedAdmin->email . '): ' . $e->getMessage());
             }
@@ -264,16 +265,14 @@ class ServiceTicketController extends Controller
 
         // Notify Customer of Admin's Reply
         try {
-            Mail::mailer('service')
-                ->to($ticket->email)
-                ->send(
-                    new ServiceTicketRepliedMail(
-                        $ticket,
-                        $response,
-                        $ticket->contact_name,
-                        false
-                    )
-                );
+            Notification::route('mail', $ticket->email)->notify(
+                new ServiceTicketRepliedNotification(
+                    $ticket,
+                    $response,
+                    $ticket->contact_name,
+                    false
+                )
+            );
         } catch (\Exception $e) {
             \Log::error('Failed to send service reply email to customer: ' . $e->getMessage());
         }

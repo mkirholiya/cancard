@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\User;
+use App\Services\EmailTemplateService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
@@ -53,11 +54,30 @@ class TemporaryPasswordReminderMail extends Mailable
      */
     public function build()
     {
-        $appName = config('app.name', 'Can-Card');
+        $appName = config('app.name', 'Cancard');
         $timeText = $this->daysRemaining === 1 ? 'Tomorrow' : "in {$this->daysRemaining} Days";
-        $subject = "Reminder: Your Temporary Password Expires {$timeText} - {$appName}";
+        $defaultSubject = "Reminder: Your Temporary Password Expires {$timeText} - {$appName}";
 
-        return $this->subject($subject)
+        $rendered = EmailTemplateService::render('temporary_password_reminder', [
+            'customer_name'       => $this->user->name,
+            'user_name'           => $this->user->name,
+            'days_remaining_text' => $timeText,
+            'days_remaining'      => $this->daysRemaining,
+            'expiry_date'         => $this->expiryDate,
+            'login_url'           => $this->loginUrl,
+            'contact_email'       => $this->contactEmail,
+            'app_name'            => $appName,
+        ], $defaultSubject);
+
+        if ($rendered['is_active'] && !empty($rendered['content'])) {
+            return $this->subject($rendered['subject'])
+                        ->view('emails.dynamic', [
+                            'subject' => $rendered['subject'],
+                            'content' => $rendered['content'],
+                        ]);
+        }
+
+        return $this->subject($defaultSubject)
                     ->markdown('emails.temporary_password_reminder', [
                         'user'              => $this->user,
                         'daysRemaining'     => $this->daysRemaining,

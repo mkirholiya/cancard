@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Backend;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Backend\RefundRequest;
 use App\Mail\RefundMail;
+use App\Notifications\RefundProcessedNotification;
 use App\Models\Order;
 use App\Models\OrderPayment;
 use App\Models\OrderStatus;
@@ -13,6 +14,7 @@ use App\Services\RefundService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 
 class RefundController extends Controller
 {
@@ -218,11 +220,11 @@ class RefundController extends Controller
             $customerEmail = $order->email;
 
             if ($adminEmail) {
-                Mail::to($adminEmail)->queue(new RefundMail($order, $refund, false));
+                Notification::route('mail', $adminEmail)->notify(new RefundProcessedNotification($order, $refund, false));
             }
 
             if ($customerEmail) {
-                Mail::to($customerEmail)->queue(new RefundMail($order, $refund, true));
+                Notification::route('mail', $customerEmail)->notify(new RefundProcessedNotification($order, $refund, true));
             }
         } catch (\Exception $e) {
             Log::error('RefundController: email send failed', ['error' => $e->getMessage()]);

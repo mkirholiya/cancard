@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Models\User;
 use App\Models\UserDevice;
+use App\Services\EmailTemplateService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
@@ -38,9 +39,31 @@ class DeviceVerificationOtpMail extends Mailable
      */
     public function build()
     {
-        $subject = 'Action Required: Verification Code for New Device - ' . config('app.name');
+        $appName = config('app.name', 'Cancard');
+        $defaultSubject = 'Action Required: Verification Code for New Device - ' . $appName;
 
-        return $this->subject($subject)
+        $rendered = EmailTemplateService::render('device_verification_otp', [
+            'customer_name' => $this->user->name ?? 'Customer',
+            'user_name'     => $this->user->name ?? 'Customer',
+            'otp'           => $this->otp,
+            'device_name'   => $this->device->name ?? 'Unknown Device',
+            'browser'       => $this->device->browser ?? 'Unknown Browser',
+            'platform'      => $this->device->platform ?? 'Unknown OS',
+            'ip_address'    => $this->device->last_ip ?? 'Unknown IP',
+            'attempt_time'  => now()->toFormattedDateString() . ' ' . now()->format('h:i A T'),
+            'valid_minutes' => '10',
+            'app_name'      => $appName,
+        ], $defaultSubject);
+
+        if ($rendered['is_active'] && !empty($rendered['content'])) {
+            return $this->subject($rendered['subject'])
+                        ->view('emails.dynamic', [
+                            'subject' => $rendered['subject'],
+                            'content' => $rendered['content'],
+                        ]);
+        }
+
+        return $this->subject($defaultSubject)
             ->markdown('emails.device-otp-verification', [
                 'otp' => $this->otp,
                 'user' => $this->user,

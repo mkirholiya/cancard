@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\ServiceTicket;
+use App\Services\EmailTemplateService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -32,8 +33,25 @@ class ServiceTicketCustomerNotificationMail extends Mailable implements ShouldQu
      */
     public function build()
     {
-        $subject = 'Service Request Acknowledgment: ' . $this->ticket->ticket_number;
+        $appName = config('app.name', 'Cancard');
+        $defaultSubject = 'Service Ticket #' . $this->ticket->ticket_number . ' Received - ' . $appName;
 
-        return $this->subject($subject)->markdown('emails.service-ticket-customer-notification');
+        $rendered = EmailTemplateService::render('service_ticket_customer', [
+            'customer_name'  => $this->ticket->contact_name ?? 'Customer',
+            'user_name'      => $this->ticket->contact_name ?? 'Customer',
+            'ticket_number'  => $this->ticket->ticket_number,
+            'ticket_subject' => $this->ticket->subject ?? 'Service Request',
+            'app_name'       => $appName,
+        ], $defaultSubject);
+
+        if ($rendered['is_active'] && !empty($rendered['content'])) {
+            return $this->subject($rendered['subject'])
+                        ->view('emails.dynamic', [
+                            'subject' => $rendered['subject'],
+                            'content' => $rendered['content'],
+                        ]);
+        }
+
+        return $this->subject($defaultSubject)->markdown('emails.service-ticket-customer-notification');
     }
 }

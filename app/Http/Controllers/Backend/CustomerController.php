@@ -22,6 +22,7 @@ use App\Models\Address;
 use App\Models\CreditApproval;
 use App\Http\Requests\Backend\CustomerRequest;
 use App\Notifications\CreditApprovedCustomerNotification;
+use App\Notifications\CustomerWelcomeNotification;
 use App\Mail\CustomerWelcomeMail;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
@@ -282,7 +283,7 @@ class CustomerController extends Controller
         // Send welcome email with temporary password only if enabled
         if ($sendWelcomeEmail) {
             try {
-                Mail::to($user->email)->send(new CustomerWelcomeMail($user, $temporaryPassword, 30));
+                $user->notify(new CustomerWelcomeNotification($user, $temporaryPassword, 30));
             } catch (\Throwable $e) {
                 // Log failure without exposing plain-text password
                 Log::error('Failed to send customer welcome email', [

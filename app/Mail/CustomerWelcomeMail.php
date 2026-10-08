@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\User;
+use App\Services\EmailTemplateService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
@@ -39,10 +40,29 @@ class CustomerWelcomeMail extends Mailable
      */
     public function build()
     {
-        $appName = config('app.name', 'Can-Card');
-        $subject = "Welcome to {$appName} - Your Account Credentials";
+        $appName = config('app.name', 'Cancard');
+        $defaultSubject = "Welcome to {$appName} - Your Account Credentials";
 
-        return $this->subject($subject)
+        $rendered = EmailTemplateService::render('customer_welcome', [
+            'customer_name'      => $this->user->name,
+            'user_name'          => $this->user->name,
+            'customer_email'     => $this->user->email,
+            'user_email'         => $this->user->email,
+            'temporary_password' => $this->temporaryPassword,
+            'login_url'          => $this->loginUrl,
+            'expiry_days'        => $this->expiryDays,
+            'app_name'           => $appName,
+        ], $defaultSubject);
+
+        if ($rendered['is_active'] && !empty($rendered['content'])) {
+            return $this->subject($rendered['subject'])
+                        ->view('emails.dynamic', [
+                            'subject' => $rendered['subject'],
+                            'content' => $rendered['content'],
+                        ]);
+        }
+
+        return $this->subject($defaultSubject)
                     ->markdown('emails.customer_welcome', [
                         'user'              => $this->user,
                         'temporaryPassword' => $this->temporaryPassword,

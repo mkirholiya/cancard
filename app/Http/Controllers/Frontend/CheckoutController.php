@@ -22,10 +22,12 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Exceptions\InsufficientStockException;
 use App\Jobs\SendOrderEmailJob;
+use App\Notifications\OrderPlacedNotification;
 use App\Services\GooglePlaceService;
 use App\Services\InventoryService;
 use App\Services\ProductAccessoryService;
@@ -1035,14 +1037,14 @@ class CheckoutController extends Controller
                 'orderpaymentdetail' => $orderpaymentdetail,
                 'sendtocustomer' => 0,
             ];
-            Mail::to(env('ADMIN_EMAIL'))->send(new \App\Mail\OrderMail($details));
+            Notification::route('mail', env('ADMIN_EMAIL'))->notify(new OrderPlacedNotification($details));
             $details = [
                 'order' => $order,
                 'orderitems' => $orderitems,
                 'orderpaymentdetail' => $orderpaymentdetail,
                 'sendtocustomer' => 1,
             ];
-            Mail::to($order->email)->send(new \App\Mail\OrderMail($details));
+            Notification::route('mail', $order->email)->notify(new OrderPlacedNotification($details));
 
         } catch (\Exception $ex) {
             // Debug via $ex->getMessage();

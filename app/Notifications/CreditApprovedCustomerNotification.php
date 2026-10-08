@@ -58,8 +58,30 @@ class CreditApprovedCustomerNotification extends Notification
             ? 'Complete Order with Purchase Order'
             : 'Explore Products & Shop Now';
 
+        $defaultSubject = 'Credit Approval Confirmed - Purchase Order Payment Enabled (' . config('app.name') . ')';
+
+        $rendered = \App\Services\EmailTemplateService::render('credit_approved_customer', [
+            'customer_name' => $customerName,
+            'user_name'     => $customerName,
+            'company_name'  => $companyName,
+            'customer_no'   => $customerNo,
+            'customer_id'   => $customerNo,
+            'action_url'    => $actionUrl,
+            'action_text'   => $actionText,
+            'app_name'      => config('app.name'),
+        ], $defaultSubject);
+
+        if ($rendered['is_active'] && !empty($rendered['content'])) {
+            return (new MailMessage)
+                ->subject($rendered['subject'])
+                ->view('emails.dynamic', [
+                    'subject' => $rendered['subject'],
+                    'content' => $rendered['content'],
+                ]);
+        }
+
         return (new MailMessage)
-            ->subject('Credit Approval Confirmed - Purchase Order Payment Enabled (' . config('app.name') . ')')
+            ->subject($defaultSubject)
             ->markdown('emails.credit_approved_customer', [
                 'user'         => $this->user,
                 'order'        => $this->order,

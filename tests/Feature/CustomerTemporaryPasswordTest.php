@@ -4,11 +4,13 @@ namespace Tests\Feature;
 
 use App\Actions\Fortify\ResetUserPassword;
 use App\Mail\CustomerWelcomeMail;
+use App\Notifications\CustomerWelcomeNotification;
 use App\Models\User;
 use App\Models\UserDevice;
 use App\Services\DeviceService;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Tests\Feature\Admin\AdminFeatureTestCase;
 
@@ -37,7 +39,7 @@ class CustomerTemporaryPasswordTest extends AdminFeatureTestCase
 
     public function test_customer_creation_generates_temporary_password_and_sends_welcome_email_when_checked()
     {
-        Mail::fake();
+        Notification::fake();
 
         $response = $this->actingAs($this->admin, 'admin')->post(route('storecustomer'), [
             'name'               => 'Jane Doe',
@@ -62,12 +64,12 @@ class CustomerTemporaryPasswordTest extends AdminFeatureTestCase
         $this->assertTrue($user->temporary_password_expires_at->isFuture());
         $this->assertEquals(30, $user->created_at->diffInDays($user->temporary_password_expires_at));
 
-        // Verify welcome email was sent with temporary password
-        Mail::assertSent(CustomerWelcomeMail::class, function ($mail) use ($user) {
-            $this->assertEquals($user->email, $mail->user->email);
-            $this->assertNotEmpty($mail->temporaryPassword);
-            $this->assertGreaterThanOrEqual(10, strlen($mail->temporaryPassword));
-            $this->assertTrue(Hash::check($mail->temporaryPassword, $user->password));
+        // Verify welcome notification was sent with temporary password
+        Notification::assertSentTo($user, CustomerWelcomeNotification::class, function ($notification) use ($user) {
+            $this->assertEquals($user->email, $notification->user->email);
+            $this->assertNotEmpty($notification->temporaryPassword);
+            $this->assertGreaterThanOrEqual(10, strlen($notification->temporaryPassword));
+            $this->assertTrue(Hash::check($notification->temporaryPassword, $user->password));
             return true;
         });
 
@@ -78,7 +80,7 @@ class CustomerTemporaryPasswordTest extends AdminFeatureTestCase
 
     public function test_customer_creation_does_not_send_welcome_email_when_unchecked()
     {
-        Mail::fake();
+        Notification::fake();
 
         $response = $this->actingAs($this->admin, 'admin')->post(route('storecustomer'), [
             'name'               => 'John Smith',
@@ -94,8 +96,8 @@ class CustomerTemporaryPasswordTest extends AdminFeatureTestCase
         $this->assertNotNull($user);
         $this->assertNotNull($user->temporary_password_expires_at);
 
-        // Verify NO email was sent
-        Mail::assertNothingSent();
+        // Verify NO notification was sent
+        Notification::assertNothingSent();
     }
 
     public function test_customer_can_login_with_valid_temporary_password_within_30_days()
@@ -237,7 +239,7 @@ class CustomerTemporaryPasswordTest extends AdminFeatureTestCase
 
     public function test_scheduled_job_sends_reminder_when_expiry_is_3_or_2_days_remaining()
     {
-        Mail::fake();
+        Notification::fake();
 
         // Eligible user: 3 days remaining
         $user3Days = User::factory()->create([
@@ -279,27 +281,19 @@ class CustomerTemporaryPasswordTest extends AdminFeatureTestCase
             ->expectsOutput('Checking for users with temporary password expiring in 3 or 2 days...')
             ->assertExitCode(0);
 
-        // Assert reminders were sent to user3Days and user2Days
-        Mail::assertSent(\App\Mail\TemporaryPasswordReminderMail::class, function ($mail) use ($user3Days) {
-            return $mail->hasTo('user-3days@example.com') && $mail->daysRemaining === 3;
+        // Assert notifications were sent to user3Days and user2Days
+        Notification::assertSentTo($user3Days, \App\Notifications\TemporaryPasswordReminderNotification::class, function ($notification) {
+            return $notification->daysRemaining === 3;
         });
 
-        Mail::assertSent(\App\Mail\TemporaryPasswordReminderMail::class, function ($mail) use ($user2Days) {
-            return $mail->hasTo('user-2days@example.com') && $mail->daysRemaining === 2;
+        Notification::assertSentTo($user2Days, \App\Notifications\TemporaryPasswordReminderNotification::class, function ($notification) {
+            return $notification->daysRemaining === 2;
         });
 
-        // Assert reminders were NOT sent to others
-        Mail::assertNotSent(\App\Mail\TemporaryPasswordReminderMail::class, function ($mail) use ($user10Days) {
-            return $mail->hasTo('user-10days@example.com');
-        });
-
-        Mail::assertNotSent(\App\Mail\TemporaryPasswordReminderMail::class, function ($mail) use ($userPermanent) {
-            return $mail->hasTo('user-permanent@example.com');
-        });
-
-        Mail::assertNotSent(\App\Mail\TemporaryPasswordReminderMail::class, function ($mail) use ($userExpired) {
-            return $mail->hasTo('user-expired@example.com');
-        });
+        // Assert notifications were NOT sent to others
+        Notification::assertNotSentTo($user10Days, \App\Notifications\TemporaryPasswordReminderNotification::class);
+        Notification::assertNotSentTo($userPermanent, \App\Notifications\TemporaryPasswordReminderNotification::class);
+        Notification::assertNotSentTo($userExpired, \App\Notifications\TemporaryPasswordReminderNotification::class);
     }
 
     public function test_reminder_email_renders_content_correctly()
@@ -313,7 +307,7 @@ class CustomerTemporaryPasswordTest extends AdminFeatureTestCase
         $mailable = new \App\Mail\TemporaryPasswordReminderMail($user, 3);
         $mailable->build();
 
-        $appName = config('app.name', 'Can-Card');
+        $appName = config('app.name', 'Cancard');
         $this->assertEquals("Reminder: Your Temporary Password Expires in 3 Days - {$appName}", $mailable->subject);
         $this->assertEquals('sales@cancard.com', $mailable->contactEmail);
     }

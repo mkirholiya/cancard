@@ -1,40 +1,39 @@
 @component('mail::message')
-# Credit Approval Request
+    # Credit Approval Request
 
-@if(!empty($data['has_revoke_flag']))
-@component('mail::panel')
-**RED FLAG WARNING:** This customer was previously revoked on {{ $data['revoked_date'] ?? 'a previous date' }}. Please review carefully before granting credit approval.
-@endcomponent
-@endif
+    @if (!empty($data['has_revoke_flag']))
+        @component('mail::panel')
+            **RED FLAG WARNING:** This customer was previously revoked on {{ $data['revoked_date'] ?? 'a previous date' }}.
+            Please review carefully before granting credit approval.
+        @endcomponent
+    @endif
 
-A customer has submitted a credit approval request to pay via Purchase Order.
+    {{ $data['real_name'] }} ({{ $data['real_email'] }}) has submitted a credit approval request to pay via Purchase Order.
 
-### Application Details:
-- **Company Name:** {{ $data['company_name'] ?? 'N/A' }}
-- **Contact Name:** {{ $data['contact_name'] ?? 'N/A' }}
-@if(!empty($data['title']))
-- **Title:** {{ $data['title'] }}
-@endif
-@if(!empty($data['role']))
-- **Role:** {{ $data['role'] }}
-@endif
-- **Email:** {{ $data['email'] ?? 'N/A' }}
-- **Phone:** {{ $data['phone'] ?? 'N/A' }}
-- **Customer Number:** {{ $data['customerno'] ?? 'N/A' }}
+    ### Account Information:
 
-### Billing Address:
-{{ $data['billing_address'] ?? ($data['address'] ?? 'N/A') }}
+    @if (!empty($data['customerno']))
+        - **Customer Number:** {{ $data['customerno'] }}
+    @endif
 
-@if(!empty($data['orderno']))
-### Order Information:
-- **Order Number:** #{{ $data['orderno'] }}
-- **Order Total:** {{ $data['order_total'] ?? '' }}
-@endif
+    ### Application Details:
+    - **Company Name:** {{ $data['company_name'] ?? 'N/A' }}
+    - **Title:** {{ !empty($data['title']) ? $data['title'] : 'N/A' }}
+    - **Email:** {{ $data['email'] ?? 'N/A' }}
+    - **Phone:** {{ $data['phone'] ?? 'N/A' }}
+    - **Role:** {{ !empty($data['role']) ? $data['role'] : 'N/A' }}
+    - **Billing Address:** {{ $data['billing_address'] ?? ($data['address'] ?? 'N/A') }}
 
-@component('mail::button', ['url' => route('admin.credit-approvals.index')])
-Review Credit Approvals in Admin
-@endcomponent
+    @if (!empty($data['orderno']))
+        ### Order Information:
+        - **Order Number:** {{ str_starts_with($data['orderno'], '#') ? $data['orderno'] : '#' . $data['orderno'] }}
+        - **Order Total:** {{ $data['order_total'] ?? '' }}
+    @endif
 
-Thanks,<br>
-{{ config('app.name') }}
+    @component('mail::button', ['url' => route('admin.credit-approvals.index')])
+        Review Credit Approvals in Admin
+    @endcomponent
+
+    Thanks,<br>
+    {{ config('app.name') }}
 @endcomponent

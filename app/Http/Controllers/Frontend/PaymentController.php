@@ -453,6 +453,8 @@ class PaymentController extends Controller
             'order_id'        => $order->id,
             'orderno'         => $order->orderno,
             'order_total'     => formatAmount($order->totalamount, 2) . ' ' . $order->currency,
+            'real_email'      => $user->email,
+            'real_name'       => $user->name,
             'company_name'    => $creditApproval->company_name,
             'contact_name'    => $contactName,
             'title'           => $creditApproval->title,

@@ -8,8 +8,11 @@ use App\Models\ProductAdvice;
 use App\Services\OtpService;
 use App\Mail\ProductAdviceMail;
 use App\Mail\ProductAdviceAcknowledgmentMail;
+use App\Notifications\ProductAdviceNotification;
+use App\Notifications\ProductAdviceAcknowledgmentNotification;
 use Exception;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Log;
 
 class ProductAdviceController extends Controller
@@ -58,10 +61,10 @@ class ProductAdviceController extends Controller
             ];
 
             // Send email to admin
-            Mail::to(config('mail.admin_email'))->send(new ProductAdviceMail($details));
+            Notification::route('mail', config('mail.admin_email'))->notify(new ProductAdviceNotification($details));
 
             // Send acknowledgment email to user
-            Mail::to($data['email'])->send(new ProductAdviceAcknowledgmentMail($details));
+            Notification::route('mail', $data['email'])->notify(new ProductAdviceAcknowledgmentNotification($details));
         } catch (Exception $ex) {
             Log::error('Product advice email failed: ' . $ex->getMessage());
             // Continue with response even if email fails

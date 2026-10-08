@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Services\EmailTemplateService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -47,10 +48,28 @@ class ProductBrochureMail extends Mailable implements ShouldQueue
      */
     public function build()
     {
-        $subject = 'Brochure for ' . $this->product->productname;
-        
-        $email = $this->subject($subject)
-                    ->markdown('emails.brochure');
+        $appName = config('app.name', 'Cancard');
+        $defaultSubject = 'Your Requested Brochure: ' . $this->product->productname . ' - ' . $appName;
+
+        $rendered = EmailTemplateService::render('product_brochure', [
+            'customer_name' => $this->name,
+            'user_name'     => $this->name,
+            'product_name'  => $this->product->productname,
+            'language'      => $this->lang == 'en' ? 'English' : 'French',
+            'product_url'   => route('productdetail', $this->product->slug),
+            'app_name'      => $appName,
+        ], $defaultSubject);
+
+        if ($rendered['is_active'] && !empty($rendered['content'])) {
+            $email = $this->subject($rendered['subject'])
+                          ->view('emails.dynamic', [
+                              'subject' => $rendered['subject'],
+                              'content' => $rendered['content'],
+                          ]);
+        } else {
+            $email = $this->subject($defaultSubject)
+                          ->markdown('emails.brochure');
+        }
 
         // Attach the brochure
         if (Storage::disk()->exists($this->filePath)) {

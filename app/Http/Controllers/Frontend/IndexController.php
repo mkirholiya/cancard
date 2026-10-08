@@ -29,6 +29,7 @@ use Illuminate\Support\Facades\Notification;
 use Validator;
 use Illuminate\Mail\Mailable;
 use App\Notifications\ContactRequestNotification;
+use App\Notifications\ServiceSupportRequestNotification;
 use App\Services\OtpService;
 use Exception;
 use Auth;
@@ -715,8 +716,8 @@ class IndexController extends Controller
         ];
 
         try {
-            Mail::mailer('service')->to(config('mail.admin_email'))->send(new \App\Mail\ServiceMail($details));
-            Mail::mailer('service')->to(config('mail.other_email'))->send(new \App\Mail\ServiceMail($details));
+            Notification::route('mail', config('mail.admin_email'))->notify(new ServiceSupportRequestNotification($details));
+            Notification::route('mail', config('mail.other_email'))->notify(new ServiceSupportRequestNotification($details));
         } catch (\Exception $ex) {
             return redirect()->route('servicesupport')->with('alerterror', 'Something went wrong. Please try again.');
         }

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Mail\DeviceVerificationOtpMail;
+use App\Notifications\DeviceVerificationOtpNotification;
 use App\Models\User;
 use App\Models\UserDevice;
 use Illuminate\Http\Request;
@@ -190,7 +191,7 @@ class DeviceService
         ], now()->addMinutes(self::OTP_EXPIRY_MINUTES));
 
         try {
-            Mail::to($user->email)->send(new DeviceVerificationOtpMail($otp, $user, $device));
+            $user->notify(new DeviceVerificationOtpNotification($otp, $user, $device));
         } catch (\Exception $e) {
             Log::error("Failed sending device OTP to {$user->email}: " . $e->getMessage());
             return [

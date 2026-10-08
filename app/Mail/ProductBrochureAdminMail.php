@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Services\EmailTemplateService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -46,9 +47,30 @@ class ProductBrochureAdminMail extends Mailable implements ShouldQueue
      */
     public function build()
     {
-        $subject = 'New Brochure Request: ' . $this->product->productname;
+        $appName = config('app.name', 'Cancard');
+        $defaultSubject = 'New Brochure Request: ' . $this->product->productname . ' - ' . $this->name;
 
-        return $this->subject($subject)
+        $rendered = EmailTemplateService::render('product_brochure_admin', [
+            'customer_name'  => $this->name,
+            'user_name'      => $this->name,
+            'customer_email' => $this->email,
+            'phone'          => $this->contact_no ?? 'N/A',
+            'company_name'   => $this->company_name ?? 'N/A',
+            'product_name'   => $this->product->productname,
+            'language'       => $this->lang == 'en' ? 'English' : 'French',
+            'product_url'    => route('productdetail', $this->product->slug),
+            'app_name'       => $appName,
+        ], $defaultSubject);
+
+        if ($rendered['is_active'] && !empty($rendered['content'])) {
+            return $this->subject($rendered['subject'])
+                        ->view('emails.dynamic', [
+                            'subject' => $rendered['subject'],
+                            'content' => $rendered['content'],
+                        ]);
+        }
+
+        return $this->subject($defaultSubject)
                     ->markdown('emails.brochure_admin');
     }
 }

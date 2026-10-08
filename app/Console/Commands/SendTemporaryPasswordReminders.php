@@ -2,11 +2,10 @@
 
 namespace App\Console\Commands;
 
-use App\Mail\TemporaryPasswordReminderMail;
 use App\Models\User;
+use App\Notifications\TemporaryPasswordReminderNotification;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 
 class SendTemporaryPasswordReminders extends Command
 {
@@ -44,7 +43,7 @@ class SendTemporaryPasswordReminders extends Command
 
             if ($daysRemaining !== null) {
                 try {
-                    Mail::to($user->email)->send(new TemporaryPasswordReminderMail($user, $daysRemaining));
+                    $user->notify(new TemporaryPasswordReminderNotification($user, $daysRemaining));
                     $sentCount++;
                     $this->info("Sent reminder to {$user->email} ({$daysRemaining} days remaining).");
                 } catch (\Exception $e) {

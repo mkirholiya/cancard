@@ -2,57 +2,71 @@
 
 namespace App\Services;
 
+use App\Notifications\OtpVerificationNotification;
+use App\Notifications\RegistrationOtpNotification;
+use App\Services\PlivoService;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Mail;
-use App\Mail\OTPVerificationMail;
-use App\Mail\RegistrationOTPMail;
-use App\Services\PlivoService;
+use Illuminate\Support\Facades\Notification;
 
 class OtpService
 {
-    private $plivoService;
-    private $otpExpiry;
-    private $maxAttempts;
-    private $lockDays;
-    private $resendCooldown;
+    private PlivoService $plivoService;
+    private int $otpExpiry;
+    private int $maxAttempts;
+    private int $lockDays;
+    private int $resendCooldown;
 
     public function __construct(PlivoService $plivoService)
     {
         $this->plivoService   = $plivoService;
-        $this->otpExpiry     = config('otp.expiry');        // minutes
-        $this->maxAttempts   = config('otp.maxAttempts');   // attempts
-        $this->lockDays      = config('otp.lockDays');      // days
-        $this->resendCooldown = config('otp.resendafter');  // seconds
+        $this->otpExpiry      = (int) config('otp.expiry', 10);        // minutes
+        $this->maxAttempts    = (int) config('otp.maxAttempts', 3);    // max failed attempts
+        $this->lockDays       = (int) config('otp.lockDays', 1);       // days locked
+        $this->resendCooldown = (int) config('otp.resendafter', 60);   // seconds between resends
     }
 
-    public function sendOTP(Request $request, string $type = 'email')
+    /**
+     * Generate and dispatch a one-time verification passcode.
+     *
+     * @param Request $request
+     * @param string $type ('email' or 'mobile')
+     * @return array
+     * @throws Exception
+     */
+    public function sendOTP(Request $request, string $type = 'email'): array
     {
-        $target = ($type == 'mobile') ? $request->phone_number : $request->email;
-
-        if (!in_array($type, ['email', 'mobile'])) {
-            throw new \Exception("Invalid request.");
+        if (!in_array($type, ['email', 'mobile'], true)) {
+            throw new Exception("Invalid request type.");
         }
 
-        if (!$target) {
-            throw new \Exception("Please provide " . ($type == 'mobile' ? 'phone number' : 'email') . ".");
+        $rawTarget = ($type === 'mobile') ? $request->phone_number : $request->email;
+        if (empty($rawTarget)) {
+            throw new Exception("Please provide " . ($type === 'mobile' ? 'phone number' : 'email') . ".");
         }
+
+        $target = $this->normalizeTarget((string) $rawTarget, $type);
 
         if ($type === 'email') {
-            if (!in_array(request()->getHost(), ['localhost', '127.0.0.1'], true) && !app()->environment('local')) {
+            if (!filter_var($target, FILTER_VALIDATE_EMAIL)) {
+                throw new Exception("Please provide a valid email address.");
+            }
+
+            if (!in_array(request()->getHost(), ['localhost', '127.0.0.1'], true) && !app()->environment(['local', 'testing'])) {
                 $domain = substr(strrchr($target, "@"), 1);
-                $blockedDomains = config('disposable_emails', []);
+                $blockedDomains = (array) config('disposable_emails', []);
 
                 foreach ($blockedDomains as $blockedDomain) {
                     if ($domain && str_ends_with(strtolower($domain), strtolower($blockedDomain))) {
-                        throw new \Exception("Disposable email addresses are not allowed.");
+                        throw new Exception("Disposable email addresses are not allowed.");
                     }
                 }
             }
 
             if ($request->input('purpose') === 'registration') {
                 if (\App\Models\User::withTrashed()->where('email', $target)->exists()) {
-                    throw new \Exception("The email is already taken.");
+                    throw new Exception("The email is already taken.");
                 }
             }
         }
@@ -60,129 +74,211 @@ class OtpService
         $key = $this->cacheKey($target, $type);
         $data = Cache::get($key, []);
 
-        if (!empty($data['resend_until']) && now()->lt($data['resend_until'])) {
-            throw new \Exception("Resend OTP allowed after {$this->secondsLeft($data['resend_until'])} seconds.");
-        }
-
         if (!empty($data['locked_until']) && now()->lt($data['locked_until'])) {
-            throw new \Exception("Too many attempts. Try again in {$this->secondsLeft($data['locked_until'])} seconds.");
+            throw new Exception("Too many attempts. Try again after {$this->formatDuration($data['locked_until'])}.");
         }
 
-        $otp = str_pad(random_int(0, 9999), 4, '0', STR_PAD_LEFT);
+        if (!empty($data['resend_until']) && now()->lt($data['resend_until'])) {
+            $seconds = $this->secondsLeft($data['resend_until']);
+            throw new Exception("Resend OTP allowed after {$seconds} second" . ($seconds === 1 ? '' : 's') . ".");
+        }
+
+        $otp = (app()->environment('local') && str_ends_with($target, '@cancardtest.com'))
+            ? '1234'
+            : str_pad((string) random_int(0, 9999), 4, '0', STR_PAD_LEFT);
 
         Cache::put($key, [
-            'otp' => $otp,
-            'attempts' => 0,
-            'verified' => false,
+            'otp'          => $otp,
+            'attempts'     => 0,
+            'verified'     => false,
             'locked_until' => null,
-            'resend_until' => now()->addSeconds($this->resendCooldown($type)),
+            'resend_until' => now()->addSeconds($this->resendCooldown),
+            'created_at'   => now()->toISOString(),
         ], now()->addMinutes($this->otpExpiry));
 
-        // Store timestamp to track when OTP was sent
+        // Store timestamp to track when OTP was sent for accurate expiration messaging
         $timestampKey = $key . '_timestamp';
         Cache::put($timestampKey, now(), now()->addMinutes($this->otpExpiry));
 
         switch ($type) {
             case 'mobile':
-                $message = "Hello User,\nYour one-time passcode (OTP) is $otp valid for 10 minutes.\nIf you did not request this code, you can safely ignore this message.\nThank you,\n" . config('app.name');
-
+                $message = "Hello User,\nYour one-time passcode (OTP) is {$otp} valid for {$this->otpExpiry} minutes.\nIf you did not request this code, you can safely ignore this message.\nThank you,\n" . config('app.name');
                 $this->plivoService->message($target, $message);
                 break;
+
             case 'email':
                 if ($request->input('purpose') === 'registration') {
-                    Mail::mailer('service')->to($target)->send(new RegistrationOTPMail($otp));
+                    Notification::route('mail', $target)->notify(new RegistrationOtpNotification($otp));
                 } else {
-                    Mail::mailer('service')->to($target)->send(new OTPVerificationMail($otp));
+                    Notification::route('mail', $target)->notify(new OtpVerificationNotification($otp));
                 }
                 break;
         }
 
         return [
             'message' => ucfirst($type) . ' OTP sent successfully',
-            'token' => $otp,
+            'token'   => $otp,
         ];
     }
 
-    public function verifyOTP(Request $request, string $type = 'email')
+    /**
+     * Validate request payload and verify OTP.
+     *
+     * @param Request $request
+     * @param string $type
+     * @return string
+     * @throws Exception
+     */
+    public function verifyOTP(Request $request, string $type = 'email'): string
     {
         $data = $request->validate([
-            'email' => 'nullable|email',
+            'email'        => 'nullable|email',
             'phone_number' => 'nullable|string|min:10|max:15',
-            'otp' => 'required|string',
-            'otp_type' => 'required|in:email,mobile',
+            'otp'          => 'required|string',
+            'otp_type'     => 'required|in:email,mobile',
         ]);
 
-        $target = $type == 'email' ? $data['email'] : $data['phone_number'];
-        return $this->verify($target, $data['otp'], $type);
+        $resolvedType = $data['otp_type'] ?? $type;
+        $target = ($resolvedType === 'email') ? ($data['email'] ?? '') : ($data['phone_number'] ?? '');
+
+        return $this->verify((string) $target, (string) $data['otp'], $resolvedType);
     }
 
-    public function verify(string $target, string $otp, string $type)
+    /**
+     * Verify an OTP for a given target and channel.
+     *
+     * @param string $target
+     * @param string $otp
+     * @param string $type
+     * @return string
+     * @throws Exception
+     */
+    public function verify(string $target, string $otp, string $type = 'email'): string
     {
+        $target = $this->normalizeTarget($target, $type);
+        $otp = trim($otp);
+
+        if (empty($target)) {
+            throw new Exception("Please provide " . ($type === 'mobile' ? 'phone number' : 'email') . ".");
+        }
+
+        if (empty($otp)) {
+            throw new Exception("Please enter verification OTP.");
+        }
+
         $key = $this->cacheKey($target, $type);
         $data = Cache::get($key);
 
         if (!$data) {
-            // Check if there was a recent OTP request by looking for a separate timestamp
             $timestampKey = $key . '_timestamp';
             $timestamp = Cache::get($timestampKey);
 
             if ($timestamp && now()->diffInMinutes($timestamp) <= $this->otpExpiry) {
-                throw new \Exception('OTP has expired. Please request a new one.');
-            } else {
-                throw new \Exception('Invalid OTP. Please request an OTP first.');
+                throw new Exception('OTP has expired. Please request a new one.');
             }
+
+            throw new Exception('Invalid OTP. Please request an OTP first.');
         }
 
         if (!empty($data['locked_until']) && now()->lt($data['locked_until'])) {
-            throw new \Exception("Too many attempts. Try again after {$this->secondsLeft($data['locked_until'])} seconds.");
+            throw new Exception("Too many attempts. Try again after {$this->formatDuration($data['locked_until'])}.");
         }
 
-        if ($data['attempts'] >= $this->maxAttempts) {
-            $data['locked_until'] = now()->addDays($this->lockDays);
-            Cache::put($key, $data, now()->addMinutes($this->otpExpiry));
-            throw new \Exception("Too many attempts. Try again after {$this->lockDays} day.");
+        if (($data['attempts'] ?? 0) >= $this->maxAttempts) {
+            $lockDuration = now()->addDays($this->lockDays);
+            $data['locked_until'] = $lockDuration;
+            Cache::put($key, $data, $lockDuration);
+            $dayText = $this->lockDays === 1 ? '1 day' : "{$this->lockDays} days";
+            throw new Exception("Too many attempts. Try again after {$dayText}.");
         }
 
-        if ($data['otp'] == $otp) {
+        // Timing-safe comparison to prevent side-channel timing attacks
+        $storedOtp = (string) ($data['otp'] ?? '');
+        if (hash_equals($storedOtp, $otp)) {
             $data['verified'] = true;
             Cache::put($key, $data, now()->addMinutes($this->otpExpiry));
             return ucfirst($type) . ' OTP verified successfully';
         }
 
-        $data['attempts']++;
-        Cache::put($key, $data, now()->addMinutes($this->otpExpiry));
-        throw new \Exception("Invalid OTP. " . ($this->maxAttempts - $data['attempts']) . " attempts left.");
-    }
+        // Increment failed attempts
+        $data['attempts'] = ($data['attempts'] ?? 0) + 1;
+        $attemptsLeft = max(0, $this->maxAttempts - $data['attempts']);
 
-    public function verifyOtpForStore(Request $request)
-    {
-        $data = $request->validate([
-            'email' => 'nullable|email',
-            'phone_number' => 'nullable|string|min:10|max:15',
-            'otp' => 'required|string',
-            'otp_type' => 'required|in:email,mobile',
-        ]);
-
-        $target = $data['otp_type'] == 'email' ? $data['email'] : $data['phone_number'];
-        $key = $this->cacheKey($target, $data['otp_type']);
-        $cache = Cache::get($key);
-
-        if (!$cache || (!empty($cache['locked_until']) && now()->lt($cache['locked_until'])) || $cache['otp'] !== $data['otp']) {
-            throw new \Exception('Invalid or expired OTP.');
+        if ($attemptsLeft <= 0) {
+            $lockDuration = now()->addDays($this->lockDays);
+            $data['locked_until'] = $lockDuration;
+            // Lock must persist for the entire lock duration
+            Cache::put($key, $data, $lockDuration);
+            $dayText = $this->lockDays === 1 ? '1 day' : "{$this->lockDays} days";
+            throw new Exception("Too many attempts. Try again after {$dayText}.");
         }
 
-        $cache['verified'] = true;
-        Cache::put($key, $cache, now()->addMinutes($this->otpExpiry));
-
-        return 'OTP verified successfully';
+        Cache::put($key, $data, now()->addMinutes($this->otpExpiry));
+        $attemptWord = $attemptsLeft === 1 ? 'attempt' : 'attempts';
+        throw new Exception("Invalid OTP. {$attemptsLeft} {$attemptWord} left.");
     }
 
-    private function cacheKey(string $value, string $type): string
+    /**
+     * Backward-compatible verify helper for store routes.
+     *
+     * @param Request $request
+     * @return string
+     * @throws Exception
+     */
+    public function verifyOtpForStore(Request $request): string
+    {
+        return $this->verifyOTP($request);
+    }
+
+    /**
+     * Check if an OTP has been successfully verified and is still valid in cache.
+     *
+     * @param string $target
+     * @param string $type
+     * @return bool
+     */
+    public function isVerified(string $target, string $type = 'email'): bool
+    {
+        $key = $this->cacheKey($target, $type);
+        $data = Cache::get($key);
+
+        return !empty($data['verified']) && (empty($data['locked_until']) || now()->gte($data['locked_until']));
+    }
+
+    /**
+     * Invalidate and clear OTP cache for a target.
+     *
+     * @param string $target
+     * @param string $type
+     * @return bool
+     */
+    public function clear(string $target, string $type = 'email'): bool
+    {
+        $key = $this->cacheKey($target, $type);
+        Cache::forget($key . '_timestamp');
+        return Cache::forget($key);
+    }
+
+    /**
+     * Generate standard cache key for target and type.
+     *
+     * @param string $value
+     * @param string $type
+     * @return string
+     */
+    public function cacheKey(string $value, string $type): string
     {
         return "otp_{$type}_{$this->normalizeTarget($value, $type)}";
     }
 
-    private function normalizeTarget(string $value, string $type): string
+    /**
+     * Normalize phone numbers or email addresses for uniform cache lookups.
+     *
+     * @param string $value
+     * @param string $type
+     * @return string
+     */
+    public function normalizeTarget(string $value, string $type): string
     {
         $target = trim($value);
 
@@ -193,13 +289,41 @@ class OtpService
         return preg_replace('/\D+/', '', $target);
     }
 
-    private function resendCooldown(string $type): int
+    /**
+     * Format a future Carbon instance into human-readable duration (seconds, minutes, hours, or days).
+     *
+     * @param mixed $time
+     * @return string
+     */
+    private function formatDuration($time): string
     {
-        return $type == 'email' ? $this->resendCooldown : $this->resendCooldown;
+        $seconds = $this->secondsLeft($time);
+        if ($seconds < 60) {
+            return "{$seconds} second" . ($seconds === 1 ? '' : 's');
+        }
+
+        $minutes = $this->minutesLeft($time);
+        if ($minutes < 60) {
+            return "{$minutes} minute" . ($minutes === 1 ? '' : 's');
+        }
+
+        $hours = (int) ceil($minutes / 60);
+        if ($hours < 24) {
+            return "{$hours} hour" . ($hours === 1 ? '' : 's');
+        }
+
+        $days = (int) ceil($hours / 24);
+        return "{$days} day" . ($days === 1 ? '' : 's');
     }
 
     private function secondsLeft($time): int
     {
         return max(0, now()->diffInSeconds($time, false));
     }
+
+    private function minutesLeft($time): int
+    {
+        return max(0, (int) ceil(now()->diffInSeconds($time, false) / 60));
+    }
 }
+

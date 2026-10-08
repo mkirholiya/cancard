@@ -14,6 +14,7 @@ use App\Http\Controllers\Backend\{
     CustomerController,
     CustomertypeController,
     DashboardController,
+    EmailTemplateController,
     HomepageSliderController,
     NewsController,
     OrderController,
@@ -80,6 +81,11 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->group(function (
         Route::post('order-statuses/reorder', [OrderStatusController::class, 'reorder'])->name('order-statuses.reorder');
         Route::resource('order-statuses', OrderStatusController::class)->except(['show', 'create', 'edit']);
         Route::resource('settings', SettingController::class)->except(['show', 'create', 'edit']);
+        Route::patch('email-templates/{id}/toggle-status', [EmailTemplateController::class, 'toggleStatus'])->name('email-templates.toggle-status');
+        Route::post('email-templates/{id}/preview', [EmailTemplateController::class, 'preview'])->name('email-templates.preview');
+        Route::post('email-templates/{id}/reset', [EmailTemplateController::class, 'reset'])->name('email-templates.reset');
+        Route::post('email-templates/{id}/send-test', [EmailTemplateController::class, 'sendTest'])->name('email-templates.send-test');
+        Route::resource('email-templates', EmailTemplateController::class)->only(['index', 'edit', 'update']);
     });
 
     Route::get('profile', [AdminProfileController::class, 'AdminProfile'])->name('admin.profile');

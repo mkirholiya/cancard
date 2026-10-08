@@ -203,4 +203,55 @@ class RegistrationFlowTest extends TestCase
             'address1' => '200 Ship Ave',
         ]);
     }
+
+    public function test_successful_user_registration_ajax()
+    {
+        $email = 'unit_ajax_' . time() . '@cancardtest.com';
+        $username = 'unit_ajax_user_' . time();
+        $otp = '7788';
+
+        Cache::put("otp_email_{$email}", [
+            'otp' => $otp,
+            'attempts' => 0,
+            'verified' => false,
+            'locked_until' => null,
+            'resend_until' => now()->addSeconds(60),
+        ], now()->addMinutes(10));
+
+        $payload = [
+            'bill_firstname' => 'Ajax',
+            'bill_lastname' => 'User',
+            'account_type' => '0',
+            'username' => $username,
+            'password' => 'Password@2026',
+            'password_confirmation' => 'Password@2026',
+            'email' => $email,
+            'email_otp' => $otp,
+            'company' => 'Ajax Testing Ltd',
+            'posttitle' => 'QA Engineer',
+            'bill_address1' => '500 Ajax Way',
+            'bill_country' => 1,
+            'bill_state' => 1,
+            'bill_city' => 'Toronto',
+            'bill_zipcode' => 'M5V2T6',
+            'phoneno' => '4165553344',
+            'same_as_billing' => '1',
+            'terms_check' => '1',
+            'marketing_check' => '1',
+            'industry_type' => [1],
+        ];
+
+        $response = $this->postJson(route('customregister'), $payload);
+
+        $response->assertStatus(200);
+        $response->assertJson([
+            'success' => true,
+            'redirect' => route('login'),
+        ]);
+
+        $this->assertDatabaseHas('users', [
+            'email' => $email,
+            'username' => $username,
+        ]);
+    }
 }

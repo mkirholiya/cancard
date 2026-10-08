@@ -12,10 +12,13 @@ use App\Mail\ServiceMail;
 use App\Mail\ServiceTicketRepliedMail;
 use App\Mail\ServiceTicketInternalNotificationMail;
 use App\Mail\ServiceTicketCustomerNotificationMail;
+use App\Notifications\ServiceTicketCreatedNotification;
+use App\Notifications\ServiceTicketRepliedNotification;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -254,7 +257,7 @@ class TicketController extends Controller
         // Notify Admins
         try {
             $adminEmail = env('SERVICE_EMAIL', env('ADMIN_EMAIL', 'sales@cancard.com'));
-            Mail::mailer('service')->to($adminEmail)->send(new ServiceTicketRepliedMail($ticket, $response, 'Admin', true));
+            Notification::route('mail', $adminEmail)->notify(new ServiceTicketRepliedNotification($ticket, $response, 'Admin', true));
         } catch (\Exception $e) {
             \Log::error('Failed to send service reply email to admin: ' . $e->getMessage());
         }
@@ -299,12 +302,12 @@ class TicketController extends Controller
             $otherEmail = env('OTHER_EMAIL', 'gmodak@cancard.com');
             
             // Notify Service Team
-            Mail::mailer('service')->to($adminEmail)->send(new ServiceTicketInternalNotificationMail($ticket));
-            Mail::mailer('service')->to($otherEmail)->send(new ServiceTicketInternalNotificationMail($ticket));
+            Notification::route('mail', $adminEmail)->notify(new ServiceTicketCreatedNotification($ticket, false));
+            Notification::route('mail', $otherEmail)->notify(new ServiceTicketCreatedNotification($ticket, false));
 
             // Notify Customer
             if (!empty($ticket->email)) {
-                Mail::mailer('service')->to($ticket->email)->send(new ServiceTicketCustomerNotificationMail($ticket));
+                Notification::route('mail', $ticket->email)->notify(new ServiceTicketCreatedNotification($ticket, true));
             }
         } catch (\Exception $e) {
             \Log::error('Failed to notify for new ticket ' . $ticket->ticket_number . ': ' . $e->getMessage());

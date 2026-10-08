@@ -23,6 +23,11 @@ use App\Models\OrderStatus;
 use App\Services\ProductAccessoryService;
 use App\Services\PaymentService;
 use App\Mail\OrderPaymentLinkMail;
+use Illuminate\Support\Facades\Notification;
+use App\Notifications\OrderShippedNotification;
+use App\Notifications\POOrderNotification;
+use App\Notifications\QuoteFileReadyNotification;
+use App\Notifications\OrderPaymentLinkNotification;
 use Mail;
 
 class OrderController extends Controller
@@ -311,7 +316,7 @@ class OrderController extends Controller
         // Send email notification when order is shipped
         if ($status == 'shipped' && $orderdetail->wasChanged('status')) {
             try {
-                Mail::to($orderdetail->email)->send(new \App\Mail\OrderShippedMail($orderdetail));
+                Notification::route('mail', $orderdetail->email)->notify(new OrderShippedNotification($orderdetail));
             } catch (\Exception $e) {
                 \Log::error('Failed to send shipped order email: ' . $e->getMessage());
             }
@@ -325,7 +330,7 @@ class OrderController extends Controller
                 'phoneno' => 'phone',
                 'sendtocustomer' => 1,
             ];
-            Mail::to($email)->send(new \App\Mail\POMail($details));
+            Notification::route('mail', $email)->notify(new POOrderNotification($details));
         }
         $notification = array(
             'message' => "Order Status Updated Successfully",
@@ -670,9 +675,9 @@ class OrderController extends Controller
 
             try {
                 // Send email to customer
-                Mail::to($quote->email)->send(new \App\Mail\QuoteFileMail($details));
+                Notification::route('mail', $quote->email)->notify(new QuoteFileReadyNotification($details, false));
                 // Send to admin
-                Mail::to(env('ADMIN_EMAIL'))->send(new \App\Mail\QuoteFileMailAdmin($details));
+                Notification::route('mail', env('ADMIN_EMAIL'))->notify(new QuoteFileReadyNotification($details, true));
             } catch (\Exception $e) {
                 \Log::error('Quote upload error: ' . $e->getMessage());
             }
@@ -715,7 +720,7 @@ class OrderController extends Controller
         try {
             $paymentLink = $paymentService->createStripeCheckoutSession($order);
 
-            Mail::to($order->email)->send(new OrderPaymentLinkMail($order, $paymentLink));
+            Notification::route('mail', $order->email)->notify(new OrderPaymentLinkNotification($order, $paymentLink));
 
             return response()->json([
                 'success'      => true,

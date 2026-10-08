@@ -2,18 +2,22 @@
 
 namespace App\Mail;
 
+use App\Services\EmailTemplateService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Http\Request;
+
 class ContactMail extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
+
     public $details;
+
     /**
      * Create a new message instance.
      *
+     * @param array $details
      * @return void
      */
     public function __construct($details)
@@ -28,8 +32,27 @@ class ContactMail extends Mailable implements ShouldQueue
      */
     public function build()
     {
-        $name = $this->details['fullname'] ?? ($this->details['name'] ?? '');
-        $subject = 'New lead from ' . $name;
-        return $this->subject($subject)->markdown('emails.contactrequest')->with('data', $this->details);
+        $name = $this->details['fullname'] ?? ($this->details['name'] ?? 'Visitor');
+        $appName = config('app.name', 'Cancard');
+        $defaultSubject = 'We received your message - ' . $appName;
+
+        $rendered = EmailTemplateService::render('contact_request', [
+            'customer_name'  => $name,
+            'user_name'      => $name,
+            'customer_email' => $this->details['email'] ?? '',
+            'phone'          => $this->details['phoneno'] ?? 'N/A',
+            'message'        => $this->details['comment'] ?? '',
+            'app_name'       => $appName,
+        ], $defaultSubject);
+
+        if ($rendered['is_active'] && !empty($rendered['content'])) {
+            return $this->subject($rendered['subject'])
+                        ->view('emails.dynamic', [
+                            'subject' => $rendered['subject'],
+                            'content' => $rendered['content'],
+                        ]);
+        }
+
+        return $this->subject($defaultSubject)->view('emails.contactrequest', ['data' => $this->details]);
     }
 }

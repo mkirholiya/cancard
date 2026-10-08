@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Services\EmailTemplateService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -40,8 +41,31 @@ class QuoteFileMail extends Mailable
      */
     public function build()
     {
-        $email = $this->subject('Your Quote ' . $this->quote->quoteno . ' - ' . config('app.name'))
-                     ->markdown('emails.quote-file');
+        $appName = config('app.name', 'Cancard');
+        $defaultSubject = 'Your Quote ' . $this->quote->quoteno . ' - ' . $appName;
+        $customerName = trim(($this->quote->firstname ?? '') . ' ' . ($this->quote->lastname ?? ''));
+
+        $salutationName = !empty($this->quote->firstname) ? $this->quote->firstname : $customerName;
+
+        $rendered = EmailTemplateService::render('quote_file_customer', [
+            'customer_name'  => $salutationName,
+            'user_name'      => $customerName,
+            'quote_id'       => $this->quote->quoteno,
+            'quote_no'       => $this->quote->quoteno,
+            'custom_message' => $this->customMessage ?: 'Your quote is attached for review.',
+            'app_name'       => $appName,
+        ], $defaultSubject);
+
+        if ($rendered['is_active'] && !empty($rendered['content'])) {
+            $email = $this->subject($rendered['subject'])
+                          ->view('emails.dynamic', [
+                              'subject' => $rendered['subject'],
+                              'content' => $rendered['content'],
+                          ]);
+        } else {
+            $email = $this->subject($defaultSubject)
+                          ->markdown('emails.quote-file');
+        }
 
         // Attach multiple quote files if they exist
         foreach ($this->filePaths as $index => $filePath) {

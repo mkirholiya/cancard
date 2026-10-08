@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Services\EmailTemplateService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -25,10 +26,38 @@ class ContactRequestNotification extends Notification implements ShouldQueue
 
     public function toMail($notifiable)
     {
-        $name = $this->details['fullname'] ?? ($this->details['name'] ?? '');
+        $name = trim($this->details['fullname'] ?? ($this->details['name'] ?? 'Website Visitor'));
+        if (empty($name)) {
+            $name = 'Website Visitor';
+        }
+        $email = $this->details['email'] ?? '';
+        $phone = $this->details['phoneno'] ?? ($this->details['phone'] ?? 'N/A');
+        $message = $this->details['comment'] ?? ($this->details['message'] ?? '');
+        $appName = config('app.name', 'Cancard');
+        $defaultSubject = 'New lead from ' . $name;
+
+        $rendered = EmailTemplateService::render('contact_request', [
+            'customer_name'  => $name,
+            'user_name'      => $name,
+            'customer_email' => $email,
+            'phone'          => $phone,
+            'message'        => nl2br(e($message)),
+            'app_name'       => $appName,
+        ], $defaultSubject);
+
+        if ($rendered['is_active'] && !empty($rendered['content'])) {
+            return (new MailMessage)
+                ->subject($rendered['subject'])
+                ->view('emails.dynamic', [
+                    'subject'   => $rendered['subject'],
+                    'content'   => $rendered['content'],
+                    'preheader' => 'New lead from ' . $name,
+                ]);
+        }
+
         return (new MailMessage)
-            ->subject('New lead from ' . $name)
-            ->markdown('emails.contactrequest', ['data' => $this->details]);
+            ->subject($defaultSubject)
+            ->view('emails.contactrequest', ['data' => $this->details]);
     }
 
     public function toArray($notifiable)

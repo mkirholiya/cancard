@@ -8,7 +8,9 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use App\Mail\POMail;
+use App\Notifications\POOrderNotification;
 
 class SendPOEmailJob implements ShouldQueue
 {
@@ -37,7 +39,7 @@ class SendPOEmailJob implements ShouldQueue
     public function handle()
     {
         try {
-            Mail::to(env('ADMIN_EMAIL'))->send(new POMail($this->details));
+            Notification::route('mail', env('ADMIN_EMAIL'))->notify(new POOrderNotification($this->details));
         } catch (\Exception $e) {
             \Log::error('Failed to send PO email: ' . $e->getMessage());
             // Optionally re-throw the job to retry

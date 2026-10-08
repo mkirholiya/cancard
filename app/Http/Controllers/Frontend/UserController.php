@@ -12,6 +12,9 @@ use App\Http\Requests\Frontend\AddressRequest;
 use App\Http\Requests\Frontend\BillingAddressRequest;
 use App\Mail\RegisterMail;
 use App\Mail\NewsletterMail;
+use App\Notifications\CustomerRegisteredMailNotification;
+use App\Notifications\NewsletterSubscribedNotification;
+use Illuminate\Support\Facades\Notification;
 use App\Models\Country;
 use App\Models\Province;
 use App\Models\Subscriber;
@@ -456,7 +459,7 @@ class UserController extends Controller
             'status' => 1,
         ]);
 
-        Mail::to(config('mail.admin_email'))->queue(new NewsletterMail([
+        Notification::route('mail', config('mail.admin_email'))->notify(new NewsletterSubscribedNotification([
             'email' => $newsletter->email,
         ]));
 
@@ -658,6 +661,13 @@ class UserController extends Controller
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
+            if ($request->ajax() || $request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $e->getMessage(),
+                    'error'   => $e->getMessage(),
+                ], 422);
+            }
             return back()->withErrors(['error' => $e->getMessage()]);
         }
 
@@ -683,8 +693,8 @@ class UserController extends Controller
 
         try {
             // Send emails
-            Mail::to(env('ADMIN_EMAIL'))->send(new RegisterMail(array_merge($emailData, ['sendtocustomer' => 0])));
-            Mail::to($user->email)->send(new RegisterMail(array_merge($emailData, ['sendtocustomer' => 1])));
+            Notification::route('mail', env('ADMIN_EMAIL'))->notify(new CustomerRegisteredMailNotification(array_merge($emailData, ['sendtocustomer' => 0])));
+            $user->notify(new CustomerRegisteredMailNotification(array_merge($emailData, ['sendtocustomer' => 1])));
         } catch (\Exception $ex) {
             info($ex->getMessage());
         }
@@ -702,8 +712,12 @@ class UserController extends Controller
 
         $successMessage = 'Registration successful! Your account is active and you can now log in.';
 
-        if ($request->ajax()) {
-            return response()->json(['success' => $successMessage]);
+        if ($request->ajax() || $request->expectsJson()) {
+            return response()->json([
+                'success'  => true,
+                'message'  => $successMessage,
+                'redirect' => route('login'),
+            ]);
         }
         return redirect()->route('login')->with('success', $successMessage);
     }

@@ -10,7 +10,9 @@ use App\Models\Product;
 use App\Models\Productoptions;
 use App\Models\Quote;
 use App\Models\Quoteitem;
+use Illuminate\Support\Facades\Notification;
 use App\Notifications\NewQuoteSubmittedNotification;
+use App\Notifications\QuoteSubmittedMailNotification;
 use App\Services\AdminNotifier;
 use App\Services\ProductAccessoryService;
 use Carbon\Carbon;
@@ -266,9 +268,9 @@ class QuoteController extends Controller
                     'quoteitems' => $quoteitems,
                     'sendtocustomer' => 0,
                 ];
-                Mail::to(env('ADMIN_EMAIL'))->send(new \App\Mail\QuoteMail($details));
+                Notification::route('mail', env('ADMIN_EMAIL'))->notify(new QuoteSubmittedMailNotification($details));
                 $details['sendtocustomer'] = 1;
-                Mail::to($request->email)->send(new \App\Mail\QuoteMail($details));
+                Notification::route('mail', $request->email)->notify(new QuoteSubmittedMailNotification($details));
 
             } catch (\Exception $ex) {
                 \Log::error('Failed to send quote email: ' . $ex->getMessage());

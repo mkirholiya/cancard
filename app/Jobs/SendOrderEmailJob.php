@@ -8,7 +8,9 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use App\Mail\OrderMail;
+use App\Notifications\OrderPlacedNotification;
 
 class SendOrderEmailJob implements ShouldQueue
 {
@@ -52,10 +54,10 @@ class SendOrderEmailJob implements ShouldQueue
 
             if ($this->sendtocustomer) {
                 // Send to customer
-                Mail::to($this->order->email)->send(new OrderMail($details));
+                Notification::route('mail', $this->order->email)->notify(new OrderPlacedNotification($details));
             } else {
                 // Send to admin
-                Mail::to(env('ADMIN_EMAIL'))->send(new OrderMail($details));
+                Notification::route('mail', env('ADMIN_EMAIL'))->notify(new OrderPlacedNotification($details));
             }
         } catch (\Exception $e) {
             \Log::error('Failed to send order email: ' . $e->getMessage());
