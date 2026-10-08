@@ -1121,6 +1121,239 @@
         .modal .select2-dropdown {
             z-index: 1060 !important;
         }
+
+        /* ==========================================================================
+           1024x768 Specific Overrides for Desktop Header & Topbar
+           Only applies strictly to 1024 viewport (992px to 1024px).
+           Other resolutions (>1024px and <992px) are completely unaffected.
+           ========================================================================== */
+        @media (min-width: 992px) and (max-width: 1024px) {
+            .desktop-header .topbar .container {
+                max-width: 100% !important;
+                padding-left: 12px !important;
+                padding-right: 12px !important;
+            }
+
+            .desktop-header .main-logo {
+                width: 115px !important;
+                height: auto !important;
+            }
+
+            /* Header Search Form */
+            .desktop-header .header-search-form {
+                max-width: 175px !important;
+                min-width: 140px !important;
+                margin-left: 6px !important;
+                margin-right: 6px !important;
+                flex-grow: 0 !important;
+            }
+
+            .desktop-header .header-search-form:focus-within {
+                max-width: 195px !important;
+            }
+
+            .desktop-header .header-search-input {
+                height: 36px !important;
+                font-size: 12px !important;
+                padding-left: 32px !important;
+                padding-right: 48px !important;
+            }
+
+            .desktop-header .header-search-input::placeholder {
+                font-size: 11.5px !important;
+            }
+
+            .desktop-header .header-search-icon-wrapper {
+                left: 10px !important;
+            }
+
+            .desktop-header .header-search-icon-wrapper svg {
+                width: 14px !important;
+                height: 14px !important;
+            }
+
+            .desktop-header .header-search-actions {
+                right: 6px !important;
+            }
+
+            .header-search-voice-btn {
+                width: 24px !important;
+                height: 24px !important;
+            }
+
+            .header-search-voice-btn svg {
+                width: 14px !important;
+                height: 14px !important;
+            }
+
+            /* Header Contact Widget */
+            .header-contact-widget {
+                gap: 8px !important;
+                padding-top: 0 !important;
+                padding-bottom: 0 !important;
+            }
+
+            .header-contact-phone-box {
+                gap: 6px !important;
+            }
+
+            .header-contact-phone-icon {
+                width: 24px !important;
+                height: 24px !important;
+            }
+
+            .header-contact-phone-icon svg {
+                width: 12px !important;
+                height: 12px !important;
+            }
+
+            .header-contact-phone-label {
+                font-size: 9px !important;
+                line-height: 1.1 !important;
+            }
+
+            .header-contact-phone-num {
+                font-size: 12px !important;
+                white-space: nowrap !important;
+            }
+
+            /* Hide raw email links in topbar at 1024 to fit cleanly */
+            .header-contact-email-list,
+            .header-contact-email-list + .header-contact-divider {
+                display: none !important;
+            }
+
+            .header-contact-divider {
+                height: 20px !important;
+            }
+
+            .header-service-tickets-btn {
+                height: 32px !important;
+                font-size: 10.5px !important;
+                padding: 0 10px !important;
+                white-space: nowrap !important;
+            }
+
+            /* Right Dropdowns & Actions */
+            .desktop-header .header-lang-dropdown,
+            .desktop-header .header-curr-dropdown {
+                margin: 0 2px !important;
+            }
+
+            .desktop-header .header-lang-toggle,
+            .desktop-header .header-curr-toggle {
+                height: 32px !important;
+                padding: 0 8px !important;
+                font-size: 11.5px !important;
+                gap: 4px !important;
+            }
+
+            .desktop-header .header-lang-icon {
+                width: 13px !important;
+                height: 13px !important;
+            }
+
+            .desktop-header .header-curr-symbol-badge {
+                min-width: 16px !important;
+                height: 16px !important;
+                font-size: 10px !important;
+                padding: 0 3px !important;
+            }
+
+            .desktop-header .header-signin-btn {
+                height: 32px !important;
+                padding: 0 6px !important;
+                font-size: 11.5px !important;
+                gap: 4px !important;
+                white-space: nowrap !important;
+            }
+
+            .desktop-header .header-signin-btn svg {
+                width: 15px !important;
+                height: 15px !important;
+            }
+
+            .profile-initials-badge {
+                width: 30px !important;
+                height: 30px !important;
+                font-size: 11px !important;
+            }
+
+            .desktop-header .cart-btn {
+                width: 32px !important;
+                height: 32px !important;
+                margin-left: 2px !important;
+            }
+
+            .desktop-header .cart-btn svg {
+                width: 15px !important;
+                height: 15px !important;
+            }
+
+            .desktop-header .cart-count {
+                width: 16px !important;
+                height: 16px !important;
+                font-size: 9.5px !important;
+                top: -3px !important;
+                right: -3px !important;
+            }
+
+            /* Desktop Navigation Bar */
+            .desktop-header nav.navbar .container {
+                max-width: 100% !important;
+                padding-left: 8px !important;
+                padding-right: 8px !important;
+            }
+
+            .desktop-header .navbar-nav {
+                width: 100% !important;
+                justify-content: space-between !important;
+                align-items: center !important;
+            }
+
+            .desktop-header .navbar-nav .nav-item {
+                padding-right: 2px !important;
+                padding-left: 2px !important;
+            }
+
+            .desktop-header .navbar-nav .nav-link {
+                font-size: 12px !important;
+                padding: 10px 4px !important;
+                white-space: nowrap !important;
+                letter-spacing: -0.1px !important;
+            }
+
+            .desktop-header .navbar-dropdown-caret,
+            .desktop-header .navbar-nav .nav-link svg {
+                width: 8px !important;
+                height: 8px !important;
+            }
+
+            .desktop-header .navbar-nav .nav-link[href*="requestquotelist"] svg {
+                width: 14px !important;
+                height: 14px !important;
+                margin-right: 2px !important;
+            }
+
+            /* Newsletter & Help in footer area */
+            .newsletter-section {
+                padding-top: 2rem !important;
+                padding-bottom: 2rem !important;
+            }
+
+            .newsletter-box,
+            .help-box {
+                padding: 20px !important;
+            }
+
+            .help-box .help-label {
+                font-size: 12.5px !important;
+            }
+
+            .help-box .help-hours {
+                font-size: 11px !important;
+            }
+        }
     </style>
     <!-- Desktop Header -->
     <header class="desktop-header sticky-header d-none d-lg-block">
