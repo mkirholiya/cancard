@@ -2083,6 +2083,7 @@
             .btn-fix-action:hover {
 
                 background-color: #085c5b;
+                color: #ffffff;
 
             }
 
