@@ -1612,34 +1612,67 @@
             padding-bottom: 0;
         }
 
+        .product-slider .slick-arrow,
+        .related-products-slider .slick-arrow,
+        .arrow-prev,
+        .arrow-next,
         .slick-arrow {
             position: absolute;
             top: 50%;
             transform: translateY(-50%);
-            z-index: 1;
-            background: rgba(255, 255, 255, 0.8);
-            border: none;
-            border-radius: 50%;
-            color: #333;
-            font-size: 16px;
+            z-index: 10;
+            width: 36px !important;
+            height: 36px !important;
+            min-width: 36px !important;
+            min-height: 36px !important;
+            max-width: 36px !important;
+            max-height: 36px !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            background: rgba(255, 255, 255, 0.9) !important;
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+            border-radius: 50% !important;
+            color: #333 !important;
+            font-size: 18px !important;
+            line-height: 1 !important;
             cursor: pointer;
             display: flex !important;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+            align-items: center !important;
+            justify-content: center !important;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12) !important;
+            transition: all 0.2s ease-in-out;
+            outline: none !important;
+            box-sizing: border-box !important;
+            aspect-ratio: 1 / 1 !important;
         }
 
         .arrow-prev {
-            left: 10px;
+            left: 10px !important;
         }
 
         .arrow-next {
-            right: 10px;
+            right: 10px !important;
         }
 
+        .product-slider .slick-arrow:hover,
+        .related-products-slider .slick-arrow:hover,
+        .arrow-prev:hover,
+        .arrow-next:hover,
         .slick-arrow:hover {
-            background: #103178;
-            color: #fff;
+            background: #103178 !important;
+            color: #fff !important;
+            border-color: #103178 !important;
+            box-shadow: 0 4px 10px rgba(16, 49, 120, 0.3) !important;
+        }
+
+        .slick-arrow i,
+        .arrow-prev i,
+        .arrow-next i {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            line-height: 1 !important;
+            font-size: 18px !important;
         }
 
         .slick-dots {
