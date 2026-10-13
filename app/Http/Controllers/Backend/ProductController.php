@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Backend;
 
-use Cviebrock\EloquentSluggable\Services\SlugService;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -496,8 +496,18 @@ class ProductController extends Controller
     }
     public function checkproductslug(Request $request)
     {
-        //$slug = str_slug($request->title);
-        $slug = SlugService::createSlug(Product::class, 'slug', $request->title);
+        $title = $request->input('title', '');
+        $slug = Str::slug($title);
+
+        if ($slug !== '') {
+            $originalSlug = $slug;
+            $count = 1;
+            while (Product::where('slug', $slug)->exists()) {
+                $slug = "{$originalSlug}-{$count}";
+                $count++;
+            }
+        }
+
         return response()->json(['slug' => $slug]);
     }
 

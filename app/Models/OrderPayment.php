@@ -65,7 +65,7 @@ class OrderPayment extends Model
     }
 
     /**
-     * Record a Payment Intent response.
+     * Record a Payment Intent response using updateOrCreate to update existing row instead of duplicate insertion.
      */
     public static function recordPaymentIntent(
         int $userId,
@@ -76,7 +76,7 @@ class OrderPayment extends Model
         ?string $paymentMethod = null,
         ?array $rawResponse = null
     ): int {
-        return self::insertGetId([
+        $values = [
             'user_id'               => $userId,
             'payment_method'        => 'Stripe',
             'txn_id'                => $intentId,
@@ -88,6 +88,28 @@ class OrderPayment extends Model
             'currency'              => strtoupper($currency),
             'response_string'       => json_encode($rawResponse),
             'txn_datetime'          => now(),
-        ]);
+        ];
+
+        try {
+            $payment = self::updateOrCreate(
+                ['txn_id' => $intentId],
+                $values
+            );
+
+            return (int) $payment->id;
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Concurrent race condition fallback: another thread committed txn_id at the same millisecond
+            if (($e->errorInfo[1] ?? null) == 1062 || $e->getCode() == 23000) {
+                $payment = self::where('txn_id', $intentId)
+                    ->orWhere('payment_intent_id', $intentId)
+                    ->first();
+                if ($payment) {
+                    $payment->update($values);
+                    return (int) $payment->id;
+                }
+            }
+            throw $e;
+        }
     }
 }
+
