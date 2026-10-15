@@ -660,7 +660,7 @@
                                 </div>
 
                                 <div class="mb-3">
-                                    <label class="od-label">Spier Order Number</label>
+                                    <label class="od-label">Spire Order Number</label>
                                     <input type="text" name="spier_order_number" class="form-control form-control-sm"
                                         value="{{ $order->spier_order_number ?? '' }}">
                                 </div>
@@ -999,7 +999,7 @@
                                         if (typeof toastr !== 'undefined') {
                                             toastr.success(
                                                 'Stripe payment link generated and copied to clipboard!'
-                                                );
+                                            );
                                         }
                                     } else {
                                         if (typeof toastr !== 'undefined') {
@@ -1052,7 +1052,7 @@
                                 } else {
                                     if (typeof toastr !== 'undefined') {
                                         toastr.error(data.message ||
-                                        'Failed to send payment link.');
+                                            'Failed to send payment link.');
                                     } else {
                                         alert(data.message || 'Failed to send payment link.');
                                     }
