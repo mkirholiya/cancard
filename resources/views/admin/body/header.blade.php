@@ -182,15 +182,18 @@
                         </button>
                         <div class="dropdown-menu dropdown-menu-end p-0 shadow-lg admin-notif-dropdown"
                             aria-labelledby="admin-header-notifications">
-                            <div
-                                class="admin-notif-header d-flex align-items-center justify-content-between gap-2 flex-wrap">
-                                <span class="fw-semibold small text-dark mb-0">Notifications</span>
+                            <div class="admin-notif-header d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center gap-2">
+                                    <h5 class="admin-notif-title mb-0">Notifications</h5>
+                                    @if ($_adminUnreadCount > 0)
+                                        <span class="admin-notif-badge-pill">{{ $_adminUnreadCount > 99 ? '99+' : $_adminUnreadCount }} New</span>
+                                    @endif
+                                </div>
                                 @if ($_adminUnreadCount > 0)
                                     <form method="post" action="{{ route('admin.notifications.mark-all-read') }}"
                                         class="mb-0">
                                         @csrf
-                                        <button type="submit"
-                                            class="btn btn-link btn-sm text-primary p-0 small text-decoration-none">
+                                        <button type="submit" class="admin-notif-mark-all">
                                             Mark all read
                                         </button>
                                     </form>
@@ -204,26 +207,48 @@
                                         $title = $d['title'] ?? 'Notification';
                                         $body = $d['body'] ?? '';
                                         $isUnread = $n->read_at === null;
-                                        $icon = 'icon-mdi-bell-outline';
-                                        if ($type === 'customer_registered') {
+
+                                        $isCreditApproval = ($type === 'credit_approval_request') || str_contains(strtolower($title), 'credit approval');
+                                        if ($isCreditApproval) {
+                                            $icon = 'icon-mdi-shield-check-outline';
+                                            $iconColorClass = 'admin-notif-icon--purple';
+                                            $displayTitle = 'Credit Approval Request';
+                                        } elseif ($type === 'customer_registered' || str_contains(strtolower($title), 'customer registered')) {
                                             $icon = 'icon-mdi-account-plus-outline';
-                                        } elseif ($type === 'quote_submitted') {
+                                            $iconColorClass = 'admin-notif-icon--blue';
+                                            $displayTitle = $title;
+                                        } elseif ($type === 'quote_submitted' || str_contains(strtolower($title), 'quote')) {
                                             $icon = 'icon-mdi-file-document-outline';
+                                            $iconColorClass = 'admin-notif-icon--emerald';
+                                            $displayTitle = $title;
+                                        } else {
+                                            $icon = 'icon-mdi-shield-check-outline';
+                                            $iconColorClass = 'admin-notif-icon--purple';
+                                            $displayTitle = $title;
                                         }
                                     @endphp
                                     <a href="{{ route('admin.notifications.read', ['id' => $n->id]) }}"
                                         class="admin-notif-item {{ $isUnread ? 'admin-notif-item--unread' : '' }}">
-                                        <span class="admin-notif-icon" aria-hidden="true"><i
-                                                class="mdi {{ $icon }}"></i></span>
-                                        <span class="admin-notif-body">
-                                            <span class="d-block small fw-semibold text-dark">{{ $title }}</span>
+                                        <div class="admin-notif-icon-wrap">
+                                            <span class="admin-notif-icon {{ $iconColorClass }}" aria-hidden="true">
+                                                <i class="{{ $icon }}"></i>
+                                            </span>
+                                        </div>
+                                        <div class="admin-notif-body">
+                                            <div class="admin-notif-item-header d-flex align-items-center justify-content-between gap-2">
+                                                <h6 class="admin-notif-item-title mb-0">{{ $displayTitle }}</h6>
+                                                @if ($isUnread)
+                                                    <span class="admin-notif-unread-dot" title="Unread"></span>
+                                                @endif
+                                            </div>
                                             @if ($body !== '')
-                                                <span
-                                                    class="d-block text-muted small mt-1">{{ \Illuminate\Support\Str::limit($body, 140) }}</span>
+                                                <p class="admin-notif-text mb-0">{{ \Illuminate\Support\Str::limit($body, 120) }}</p>
                                             @endif
-                                            <span
-                                                class="admin-notif-meta d-block">{{ $n->created_at ? $n->created_at->diffForHumans() : '' }}</span>
-                                        </span>
+                                            <div class="admin-notif-meta">
+                                                <i class="icon-mdi-clock-outline"></i>
+                                                <span>{{ $n->created_at ? $n->created_at->diffForHumans() : '' }}</span>
+                                            </div>
+                                        </div>
                                     </a>
                                 @empty
                                     <div class="py-5 px-3 text-center text-muted small">
@@ -232,9 +257,9 @@
                                     </div>
                                 @endforelse
                             </div>
-                            <div class="admin-notif-footer text-center border-top py-2 bg-light">
+                            <div class="admin-notif-footer text-center">
                                 <a href="{{ route('admin.notifications.index') }}"
-                                    class="small text-primary text-decoration-none fw-medium">
+                                    class="admin-notif-footer-link">
                                     View all notifications
                                 </a>
                             </div>
