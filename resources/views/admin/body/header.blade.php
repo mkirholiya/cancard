@@ -2,35 +2,120 @@
     $route = Route::current() ? Route::current()->getName() : '';
 
     $isCatalog = request()->routeIs(
-        'allproduct', 'addproduct', 'editproduct', 'storeproduct', 'updateproduct', 'deleteproduct', 'exportproducts', 'productpricingimport', 'productpricingimportprocess', 'products.search',
-        'allcategory', 'addcategory', 'editcategory', 'insertcategory', 'updatecategory', 'deletecategory',
-        'allapplications', 'addapplication', 'editapplication', 'updateapplication', 'deleteapplication'
+        'allproduct',
+        'addproduct',
+        'editproduct',
+        'storeproduct',
+        'updateproduct',
+        'deleteproduct',
+        'exportproducts',
+        'productpricingimport',
+        'productpricingimportprocess',
+        'products.search',
+        'allcategory',
+        'addcategory',
+        'editcategory',
+        'insertcategory',
+        'updatecategory',
+        'deletecategory',
+        'allapplications',
+        'addapplication',
+        'editapplication',
+        'updateapplication',
+        'deleteapplication',
     );
     $isVendors = request()->routeIs('allvendors', 'editvendor', 'updatevendor', 'addvendor', 'deletevendor');
     $isSales = request()->routeIs(
-        'adminorders', 'adminorderdetail', 'admin.invoice', 'adminorderupdate', 'admin.refunds.index', 'admin.refund.show', 'admin.refund.process',
-        'adminOrderInvoiceTypeUpdate', 'updatetrackingdetails'
+        'adminorders',
+        'adminorderdetail',
+        'admin.invoice',
+        'adminorderupdate',
+        'admin.refunds.index',
+        'admin.refund.show',
+        'admin.refund.process',
+        'adminOrderInvoiceTypeUpdate',
+        'updatetrackingdetails',
     );
     $isQuotes = request()->routeIs('adminmyquotes', 'adminmyquotedetail', 'deletequote', 'admin.quotes.upload');
     $isCustomers = request()->routeIs(
-        'allcustomers', 'addcustomer', 'storecustomer', 'editcustomer', 'updatecustomer',
-        'customerimport', 'customerimportprocess', 'customerpricing', 'updatecustomerpricing',
-        'customerpricingimport', 'customerpricingimportprocess', 'customers.search',
-        'allcustomertypes', 'addcustomertype', 'editcustomertype', 'updatecustomertype', 'deletecustomertype',
-        'admin.credit-approvals.*'
+        'allcustomers',
+        'addcustomer',
+        'storecustomer',
+        'editcustomer',
+        'updatecustomer',
+        'customerimport',
+        'customerimportprocess',
+        'customerpricing',
+        'updatecustomerpricing',
+        'customerpricingimport',
+        'customerpricingimportprocess',
+        'customers.search',
+        'allcustomertypes',
+        'addcustomertype',
+        'editcustomertype',
+        'updatecustomertype',
+        'deletecustomertype',
+        'admin.credit-approvals.*',
     );
     $isBlog = request()->routeIs(
-        'allnews', 'addnews', 'storenews', 'editnews', 'updatenews', 'deletenews',
-        'allblogcategory', 'addblogcategory', 'insertblogcategory', 'editblogcategory', 'updateblogcategory', 'deleteblogcategory'
+        'allnews',
+        'addnews',
+        'storenews',
+        'editnews',
+        'updatenews',
+        'deletenews',
+        'allblogcategory',
+        'addblogcategory',
+        'insertblogcategory',
+        'editblogcategory',
+        'updateblogcategory',
+        'deleteblogcategory',
     );
     $isAccess = request()->routeIs('admin.admins.*', 'admin.roles.*', 'admin.permissions.*');
     $isSettings = request()->routeIs('admin.currencies.*', 'admin.order-statuses.*', 'admin.settings.*');
 
-    $productCategoryRoutes = ['allcategory', 'addcategory', 'editcategory', 'insertcategory', 'updatecategory', 'deletecategory', 'checkcategoryslug', 'getsubcategories', 'categories.search'];
-    $applicationRoutes = ['allapplications', 'addapplication', 'editapplication', 'updateapplication', 'deleteapplication', 'checkapplicationslug'];
-    $homepageSliderRoutes = ['allhomepagesliders', 'addhomepageslider', 'edithomepageslider', 'updatehomepageslider', 'deletehomepageslider'];
-    $blogCategoryRoutes = ['allblogcategory', 'addblogcategory', 'insertblogcategory', 'editblogcategory', 'updateblogcategory', 'deleteblogcategory', 'checkblogcategoryslug'];
-    $customerTypeRoutes = ['allcustomertypes', 'addcustomertype', 'editcustomertype', 'updatecustomertype', 'deletecustomertype'];
+    $productCategoryRoutes = [
+        'allcategory',
+        'addcategory',
+        'editcategory',
+        'insertcategory',
+        'updatecategory',
+        'deletecategory',
+        'checkcategoryslug',
+        'getsubcategories',
+        'categories.search',
+    ];
+    $applicationRoutes = [
+        'allapplications',
+        'addapplication',
+        'editapplication',
+        'updateapplication',
+        'deleteapplication',
+        'checkapplicationslug',
+    ];
+    $homepageSliderRoutes = [
+        'allhomepagesliders',
+        'addhomepageslider',
+        'edithomepageslider',
+        'updatehomepageslider',
+        'deletehomepageslider',
+    ];
+    $blogCategoryRoutes = [
+        'allblogcategory',
+        'addblogcategory',
+        'insertblogcategory',
+        'editblogcategory',
+        'updateblogcategory',
+        'deleteblogcategory',
+        'checkblogcategoryslug',
+    ];
+    $customerTypeRoutes = [
+        'allcustomertypes',
+        'addcustomertype',
+        'editcustomertype',
+        'updatecustomertype',
+        'deletecustomertype',
+    ];
 @endphp
 <div id="layout-wrapper">
     <header id="page-topbar">
@@ -40,35 +125,42 @@
                 <div class="navbar-brand-box">
                     <a href="{{ route('admin.dashboard') }}" class="logo logo-dark">
                         <span class="logo-sm">
-                            <img src="{{ asset('frontend/img/favicon.ico') }}" alt="" height="30">
+                            <img src="{{ asset('frontend/img/favicon.ico') }}" alt="Cancard" height="32">
                         </span>
                         <span class="logo-lg">
-                            <img src="{{ asset('frontend/img/cancard-logo.png') }}" alt="" height="40">
+                            <img src="{{ asset('frontend/img/cancard-logo.png') }}" alt="Cancard" height="48">
                         </span>
                     </a>
 
                     <a href="{{ route('admin.dashboard') }}" class="logo logo-light">
                         <span class="logo-sm">
-                            <img src="{{ asset('frontend/img/favicon.ico') }}" alt="" height="30">
+                            <img src="{{ asset('frontend/img/favicon.ico') }}" alt="Cancard" height="32">
                         </span>
                         <span class="logo-lg">
-                            <img src="{{ asset('frontend/img/cancard-logo.png') }}" alt="" height="40">
+                            <img src="{{ asset('frontend/img/cancard-logo.png') }}" alt="Cancard" height="48">
                         </span>
                     </a>
                 </div>
 
-                <button type="button" class="btn btn-sm px-3 font-size-16 header-item waves-effect" id="vertical-menu-btn">
-                    <i class="fa fa-fw icon-bars"></i>
+                <button type="button" class="btn header-item waves-effect" id="vertical-menu-btn" title="Toggle Sidebar">
+                    <span class="collapse-menu-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="3.5" y1="6" x2="20.5" y2="6"></line>
+                            <line x1="3.5" y1="12" x2="20.5" y2="12"></line>
+                            <line x1="3.5" y1="18" x2="20.5" y2="18"></line>
+                        </svg>
+                    </span>
                 </button>
 
             </div>
 
             <div class="d-flex">
-                {{-- view website button--}}
+                {{-- view website button --}}
 
                 <div class="dropdown d-inline-block ms-1">
-                    <a href="{{ route('homepage') }}" target="_blank" class="btn header-item noti-icon waves-effect admin-notif-bell-wrap" title="View website">
-                        <i class="icon-mdi-open-in-new font-size-20"></i> &nbsp; Website
+                    <a href="{{ route('homepage') }}" target="_blank"
+                        class="btn header-item noti-icon waves-effect admin-notif-bell-wrap" title="View website">
+                        <i class="icon-mdi-open-in-new font-size-20"></i><span class="d-none d-sm-inline">&nbsp; Website</span>
                     </a>
                 </div>
 
@@ -79,22 +171,26 @@
                         $_adminUnreadCount = $_admin->unreadNotifications()->count();
                     @endphp
                     <div class="dropdown d-inline-block ms-1">
-                        <button type="button" class="btn header-item noti-icon waves-effect admin-notif-bell-wrap" id="admin-header-notifications"
-                            data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
-                            title="Notifications">
+                        <button type="button" class="btn header-item noti-icon waves-effect admin-notif-bell-wrap"
+                            id="admin-header-notifications" data-bs-toggle="dropdown" aria-haspopup="true"
+                            aria-expanded="false" title="Notifications">
                             <i class="icon-mdi-bell-outline font-size-20"></i>
                             @if ($_adminUnreadCount > 0)
-                                <span class="badge rounded p-0 bg-danger admin-notif-badge">{{ $_adminUnreadCount > 99 ? '99+' : $_adminUnreadCount }}</span>
+                                <span class="badge rounded p-0 bg-danger admin-notif-badge"
+                                    style="color:#ffffff !important">{{ $_adminUnreadCount > 99 ? '99+' : $_adminUnreadCount }}</span>
                             @endif
                         </button>
                         <div class="dropdown-menu dropdown-menu-end p-0 shadow-lg admin-notif-dropdown"
                             aria-labelledby="admin-header-notifications">
-                            <div class="admin-notif-header d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                            <div
+                                class="admin-notif-header d-flex align-items-center justify-content-between gap-2 flex-wrap">
                                 <span class="fw-semibold small text-dark mb-0">Notifications</span>
                                 @if ($_adminUnreadCount > 0)
-                                    <form method="post" action="{{ route('admin.notifications.mark-all-read') }}" class="mb-0">
+                                    <form method="post" action="{{ route('admin.notifications.mark-all-read') }}"
+                                        class="mb-0">
                                         @csrf
-                                        <button type="submit" class="btn btn-link btn-sm text-primary p-0 small text-decoration-none">
+                                        <button type="submit"
+                                            class="btn btn-link btn-sm text-primary p-0 small text-decoration-none">
                                             Mark all read
                                         </button>
                                     </form>
@@ -117,13 +213,16 @@
                                     @endphp
                                     <a href="{{ route('admin.notifications.read', ['id' => $n->id]) }}"
                                         class="admin-notif-item {{ $isUnread ? 'admin-notif-item--unread' : '' }}">
-                                        <span class="admin-notif-icon" aria-hidden="true"><i class="mdi {{ $icon }}"></i></span>
+                                        <span class="admin-notif-icon" aria-hidden="true"><i
+                                                class="mdi {{ $icon }}"></i></span>
                                         <span class="admin-notif-body">
                                             <span class="d-block small fw-semibold text-dark">{{ $title }}</span>
                                             @if ($body !== '')
-                                                <span class="d-block text-muted small mt-1">{{ \Illuminate\Support\Str::limit($body, 140) }}</span>
+                                                <span
+                                                    class="d-block text-muted small mt-1">{{ \Illuminate\Support\Str::limit($body, 140) }}</span>
                                             @endif
-                                            <span class="admin-notif-meta d-block">{{ $n->created_at ? $n->created_at->diffForHumans() : '' }}</span>
+                                            <span
+                                                class="admin-notif-meta d-block">{{ $n->created_at ? $n->created_at->diffForHumans() : '' }}</span>
                                         </span>
                                     </a>
                                 @empty
@@ -134,7 +233,8 @@
                                 @endforelse
                             </div>
                             <div class="admin-notif-footer text-center border-top py-2 bg-light">
-                                <a href="{{ route('admin.notifications.index') }}" class="small text-primary text-decoration-none fw-medium">
+                                <a href="{{ route('admin.notifications.index') }}"
+                                    class="small text-primary text-decoration-none fw-medium">
                                     View all notifications
                                 </a>
                             </div>
@@ -156,15 +256,18 @@
                                 class="icon-mdi-account-outline font-size-16 align-middle me-1"></i> <span
                                 key="t-profile">Profile</span></a>
                         <a class="dropdown-item" href="{{ route('admin.profile') }}"><i
-                                class="icon-mdi-lock-reset font-size-16 align-middle me-1"></i> <span key="t-profile">Change
+                                class="icon-mdi-lock-reset font-size-16 align-middle me-1"></i> <span
+                                key="t-profile">Change
                                 Password</span></a>
                         @can('admin.settings.index')
                             <a class="dropdown-item" href="{{ route('admin.settings.index') }}"><i
-                                    class="icon-mdi-cog-outline font-size-16 align-middle me-1"></i> <span>Settings</span></a>
+                                    class="icon-mdi-cog-outline font-size-16 align-middle me-1"></i>
+                                <span>Settings</span></a>
                         @endcan
                         @auth('admin')
                             <a class="dropdown-item" href="{{ route('admin.notifications.index') }}"><i
-                                    class="icon-mdi-bell-outline font-size-16 align-middle me-1"></i> <span>Notifications</span></a>
+                                    class="icon-mdi-bell-outline font-size-16 align-middle me-1"></i>
+                                <span>Notifications</span></a>
                         @endauth
                         <div class="dropdown-divider"></div>
                         <a class="dropdown-item text-danger" href="{{ route('admin.logout') }}"><i
@@ -214,7 +317,8 @@
                             </a>
                             <ul class="sub-menu" aria-expanded="{{ $isCatalog ? 'true' : 'false' }}">
                                 @can('admin.products.index')
-                                    <li class="{{ in_array($route, ['allproduct', 'addproduct', 'editproduct', 'storeproduct', 'updateproduct', 'deleteproduct', 'exportproducts', 'products.search'], true) ? 'mm-active' : '' }}">
+                                    <li
+                                        class="{{ in_array($route, ['allproduct', 'addproduct', 'editproduct', 'storeproduct', 'updateproduct', 'deleteproduct', 'exportproducts', 'products.search'], true) ? 'mm-active' : '' }}">
                                         <a href="{{ route('allproduct') }}">All products</a>
                                     </li>
                                 @endcan
@@ -229,7 +333,8 @@
                                     </li>
                                 @endcan
                                 @can('admin.products.import')
-                                    <li class="{{ in_array($route, ['productpricingimport', 'productpricingimportprocess'], true) ? 'mm-active' : '' }}">
+                                    <li
+                                        class="{{ in_array($route, ['productpricingimport', 'productpricingimportprocess'], true) ? 'mm-active' : '' }}">
                                         <a href="{{ route('productpricingimport') }}">Pricing import</a>
                                     </li>
                                 @endcan
@@ -239,23 +344,34 @@
 
                     @canany(['admin.customers.index', 'admin.customertype.index', 'admin.customers.import'])
                         @php
-                            $_pendingCreditCount = \App\Models\CreditApproval::where('status', 'pending')->count() ?: \App\Models\User::where('is_credit_approve', 'pending')->count();
+                            $_pendingCreditCount =
+                                \App\Models\CreditApproval::where('status', 'pending')->count() ?:
+                                \App\Models\User::where('is_credit_approve', 'pending')->count();
                         @endphp
                         <li class="{{ $isCustomers ? 'mm-active' : '' }}">
                             <a href="javascript: void(0);" class="has-arrow waves-effect">
                                 <i class="icon-mdi-account-group-outline sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Customers</span>
-                                @if($_pendingCreditCount > 0)
-                                    <span class="badge rounded-pill bg-warning text-dark font-size-11" style="margin-left: 8px; vertical-align: middle;">{{ $_pendingCreditCount }}</span>
+                                @if ($_pendingCreditCount > 0)
+                                    <span class="sidebar-badge-count"
+                                        title="{{ $_pendingCreditCount }} pending approval{{ $_pendingCreditCount > 1 ? 's' : '' }}">{{ $_pendingCreditCount }}</span>
                                 @endif
                             </a>
                             <ul class="sub-menu" aria-expanded="{{ $isCustomers ? 'true' : 'false' }}">
                                 @can('admin.customers.index')
-                                    <li class="{{ in_array($route, ['allcustomers', 'addcustomer', 'storecustomer', 'editcustomer', 'updatecustomer', 'customerpricing', 'updatecustomerpricing', 'admin.customer.orders', 'admin.customer.quotes'], true) ? 'mm-active' : '' }}">
+                                    <li
+                                        class="{{ in_array($route, ['allcustomers', 'addcustomer', 'storecustomer', 'editcustomer', 'updatecustomer', 'customerpricing', 'updatecustomerpricing', 'admin.customer.orders', 'admin.customer.quotes'], true) ? 'mm-active' : '' }}">
                                         <a href="{{ route('allcustomers') }}">All customers</a>
                                     </li>
-                                    <li class="{{ in_array($route, ['admin.credit-approvals.index'], true) ? 'mm-active' : '' }}">
-                                        <a href="{{ route('admin.credit-approvals.index') }}">Credit Approvals</a>
+                                    <li
+                                        class="{{ in_array($route, ['admin.credit-approvals.index'], true) ? 'mm-active' : '' }}">
+                                        <a href="{{ route('admin.credit-approvals.index') }}">
+                                            <span>Credit Approvals</span>
+                                            @if ($_pendingCreditCount > 0)
+                                                <span class="menu-alert-dot"
+                                                    title="{{ $_pendingCreditCount }} pending approval{{ $_pendingCreditCount > 1 ? 's' : '' }}"></span>
+                                            @endif
+                                        </a>
                                     </li>
                                 @endcan
                                 @can('admin.customertype.index')
@@ -264,12 +380,14 @@
                                     </li>
                                 @endcan
                                 @can('admin.customers.import')
-                                    <li class="{{ in_array($route, ['customerimport', 'customerimportprocess'], true) ? 'mm-active' : '' }}">
+                                    <li
+                                        class="{{ in_array($route, ['customerimport', 'customerimportprocess'], true) ? 'mm-active' : '' }}">
                                         <a href="{{ route('customerimport') }}">Customer import</a>
                                     </li>
                                 @endcan
                                 @can('admin.customers.import')
-                                    <li class="{{ in_array($route, ['customerpricingimport', 'customerpricingimportprocess'], true) ? 'mm-active' : '' }}">
+                                    <li
+                                        class="{{ in_array($route, ['customerpricingimport', 'customerpricingimportprocess'], true) ? 'mm-active' : '' }}">
                                         <a href="{{ route('customerpricingimport') }}">Customer price import</a>
                                     </li>
                                 @endcan
@@ -286,7 +404,8 @@
                         </li>
                     @endcanany
 
-                    @canany(['admin.orders.index', 'admin.quotes.index', 'admin.coupons.index', 'admin.brochure-requests.index'])
+                    @canany(['admin.orders.index', 'admin.quotes.index', 'admin.coupons.index',
+                        'admin.brochure-requests.index'])
                         <li class="menu-title">Sales</li>
                     @endcanany
                     @can('admin.orders.index')
@@ -296,10 +415,12 @@
                                 <span>Orders</span>
                             </a>
                             <ul class="sub-menu" aria-expanded="{{ $isSales ? 'true' : 'false' }}">
-                                <li class="{{ in_array($route, ['adminorders', 'adminorderdetail', 'admin.invoice', 'adminorderupdate'], true) ? 'mm-active' : '' }}">
+                                <li
+                                    class="{{ in_array($route, ['adminorders', 'adminorderdetail', 'admin.invoice', 'adminorderupdate'], true) ? 'mm-active' : '' }}">
                                     <a href="{{ route('adminorders') }}">All orders</a>
                                 </li>
-                                <li class="{{ in_array($route, ['admin.refunds.index', 'admin.refund.show'], true) ? 'mm-active' : '' }}">
+                                <li
+                                    class="{{ in_array($route, ['admin.refunds.index', 'admin.refund.show'], true) ? 'mm-active' : '' }}">
                                     <a href="{{ route('admin.refunds.index') }}">Refunds</a>
                                 </li>
                             </ul>
@@ -321,7 +442,8 @@
                             </a>
                         </li>
                     @endcan
-                    @canany(['admin.brochure-requests.index', 'admin.brochure-requests.delete', 'admin.brochure-requests.export'])
+                    @canany(['admin.brochure-requests.index', 'admin.brochure-requests.delete',
+                        'admin.brochure-requests.export'])
                         <li class="{{ request()->routeIs('admin.brochure.requests') ? 'mm-active' : '' }}">
                             <a href="{{ route('admin.brochure.requests') }}" class="waves-effect">
                                 <i class="icon-mdi-file-document-outline sidebar-menu-icon" aria-hidden="true"></i>
@@ -330,7 +452,8 @@
                         </li>
                     @endcanany
 
-                    @canany(['admin.blog.index', 'admin.blogcategory.index', 'admin.productadvice.index', 'admin.reviews.index', 'admin.testimonials.index', 'admin.subscribers.index'])
+                    @canany(['admin.blog.index', 'admin.blogcategory.index', 'admin.productadvice.index',
+                        'admin.reviews.index', 'admin.testimonials.index', 'admin.subscribers.index'])
                         <li class="menu-title">Content &amp; engagement</li>
                     @endcanany
                     @canany(['admin.blog.index', 'admin.blogcategory.index'])
@@ -341,7 +464,8 @@
                             </a>
                             <ul class="sub-menu" aria-expanded="{{ $isBlog ? 'true' : 'false' }}">
                                 @can('admin.blog.index')
-                                    <li class="{{ in_array($route, ['allnews', 'addnews', 'storenews', 'editnews', 'updatenews', 'deletenews', 'checknewsslug'], true) ? 'mm-active' : '' }}">
+                                    <li
+                                        class="{{ in_array($route, ['allnews', 'addnews', 'storenews', 'editnews', 'updatenews', 'deletenews', 'checknewsslug'], true) ? 'mm-active' : '' }}">
                                         <a href="{{ route('allnews') }}">Posts</a>
                                     </li>
                                 @endcan
@@ -394,7 +518,8 @@
                         </li>
                     @endcan
 
-                    @canany(['admin.admins.index', 'admin.roles.index', 'admin.roles.create', 'admin.permissions.index'])
+                    @canany(['admin.admins.index', 'admin.roles.index', 'admin.roles.create',
+                        'admin.permissions.index'])
                         <li class="menu-title">Access control</li>
                     @endcanany
                     @can('admin.admins.index')
@@ -403,8 +528,10 @@
                                 <i class="icon-mdi-account-cog-outline sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Administrators</span>
                             </a>
-                            <ul class="sub-menu" aria-expanded="{{ request()->routeIs('admin.admins.*') ? 'true' : 'false' }}">
-                                <li class="{{ request()->routeIs('admin.admins.index', 'admin.admins.edit', 'admin.admins.show') ? 'mm-active' : '' }}">
+                            <ul class="sub-menu"
+                                aria-expanded="{{ request()->routeIs('admin.admins.*') ? 'true' : 'false' }}">
+                                <li
+                                    class="{{ request()->routeIs('admin.admins.index', 'admin.admins.edit', 'admin.admins.show') ? 'mm-active' : '' }}">
                                     <a href="{{ route('admin.admins.index') }}">All admins</a>
                                 </li>
                                 @can('admin.admins.create')
@@ -421,9 +548,11 @@
                                 <i class="icon-mdi-shield-key-outline sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Roles &amp; permissions</span>
                             </a>
-                            <ul class="sub-menu" aria-expanded="{{ $isAccess && !request()->routeIs('admin.admins.*') ? 'true' : 'false' }}">
+                            <ul class="sub-menu"
+                                aria-expanded="{{ $isAccess && !request()->routeIs('admin.admins.*') ? 'true' : 'false' }}">
                                 @can('admin.roles.index')
-                                    <li class="{{ request()->routeIs('admin.roles.index') || request()->routeIs('admin.roles.edit') || request()->routeIs('admin.roles.show') ? 'mm-active' : '' }}">
+                                    <li
+                                        class="{{ request()->routeIs('admin.roles.index') || request()->routeIs('admin.roles.edit') || request()->routeIs('admin.roles.show') ? 'mm-active' : '' }}">
                                         <a href="{{ route('admin.roles.index') }}">Roles</a>
                                     </li>
                                 @endcan

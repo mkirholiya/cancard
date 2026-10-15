@@ -227,21 +227,52 @@ class OrderController extends Controller
     public function myorders(Request $request)
     {
         if ($request->ajax()) {
-            $query = Order::with('user')->select('orders.*');
+            $query = Order::with(['user', 'payment'])->select('orders.*');
 
-            // Search by user name or email
+            // Search by user name or email or payment fields
             if ($request->has('search') && !empty($request->search['value'])) {
                 $search = $request->search['value'];
                 $query->where(function ($q) use ($search) {
                     $q->where('orderno', 'like', '%' . $search . '%')
                         ->orWhere(DB::raw('CONCAT(bfirstname, " ", blastname)'), 'like', '%' . $search . '%')
-                        ->orWhere('email', 'like', '%' . $search . '%');
+                        ->orWhere('email', 'like', '%' . $search . '%')
+                        ->orWhere('payment_type', 'like', '%' . $search . '%')
+                        ->orWhere('stripe_status', 'like', '%' . $search . '%');
                 });
             }
 
             // Filter by status
             if ($request->has('status') && $request->status != 'all') {
                 $query->where('status', $request->status);
+            }
+
+            // Filter by payment status
+            if ($request->filled('payment_status') && $request->payment_status != 'all') {
+                $pStatus = $request->payment_status;
+                if ($pStatus === 'succeeded') {
+                    $query->where(function ($q) {
+                        $q->where('stripe_status', 'succeeded')
+                          ->orWhereHas('payment', function ($pq) {
+                              $pq->where('stripe_status', 'succeeded')
+                                ->orWhere('txn_status', 'succeeded');
+                          });
+                    });
+                } elseif ($pStatus === 'failed') {
+                    $query->where(function ($q) {
+                        $q->whereIn('stripe_status', ['failed', 'payment_failed'])
+                          ->orWhereHas('payment', function ($pq) {
+                              $pq->whereIn('stripe_status', ['failed', 'payment_failed'])
+                                ->orWhereIn('txn_status', ['failed', 'FAILED', 'payment_failed']);
+                          });
+                    });
+                } elseif (in_array($pStatus, ['requires_action', 'pending'])) {
+                    $query->where(function ($q) {
+                        $q->where('stripe_status', 'like', 'requires_%')
+                          ->orWhere('stripe_status', 'pending');
+                    });
+                } else {
+                    $query->where('stripe_status', $pStatus);
+                }
             }
 
             // Filter by date range
@@ -252,28 +283,73 @@ class OrderController extends Controller
                 $query->whereDate('created_at', '<=', $request->end_date);
             }
 
+            // Handle sorting (latest order on top)
+            if ($request->has('order') && $request->filled('order.0.column')) {
+                $columns = [
+                    0 => 'id',
+                    1 => 'bfirstname',
+                    2 => 'email',
+                    3 => 'created_at',
+                    4 => 'status',
+                    5 => 'payment_type',
+                    6 => 'stripe_status',
+                    7 => 'totalamount',
+                ];
+                $columnIndex = (int) $request->input('order.0.column');
+                $dir = strtolower($request->input('order.0.dir', 'desc')) === 'asc' ? 'asc' : 'desc';
+                if ($columnIndex === 0) {
+                    $query->orderBy('id', $dir);
+                } elseif ($columnIndex === 3) {
+                    $query->orderBy('created_at', $dir)->orderBy('id', $dir);
+                } elseif (isset($columns[$columnIndex])) {
+                    $query->orderBy($columns[$columnIndex], $dir)->orderBy('id', 'desc');
+                } else {
+                    $query->orderBy('id', 'desc');
+                }
+            } else {
+                $query->orderBy('id', 'desc');
+            }
+
             // Get total records count
             $totalRecords = $query->count();
 
             // Apply pagination
-            $orders = $query->orderBy('id', 'DESC')
-                ->skip($request->start)
-                ->take($request->length)
-                ->get();
+            if ($request->filled('start')) {
+                $query->skip((int) $request->start);
+            }
+            if ($request->filled('length') && (int) $request->length > 0) {
+                $query->take((int) $request->length);
+            }
+            $orders = $query->get();
 
             $data = [];
             foreach ($orders as $order) {
-                $notesBadge = !empty($order->ordernotes) ? ' <span class="badge badge-soft-warning ms-1" title="' . e($order->ordernotes) . '"><i class="icon-mdi-comment-text-outline"></i> Note</span>' : '';
+                $notesBadge = !empty($order->ordernotes) ? '<span class="badge badge-soft-warning font-size-11 text-nowrap" title="' . e($order->ordernotes) . '">Note</span>' : '';
+                $newBadge = ($order->status == 'pending') ? '<span class="badge badge-soft-success font-size-11 text-nowrap">New</span>' : '';
+                $tags = array_filter([$newBadge, $notesBadge]);
+                $tagsHtml = !empty($tags) ? '<div class="d-flex align-items-center gap-1 mt-1 flex-nowrap text-nowrap">' . implode('', $tags) . '</div>' : '';
+
+                $paymentStatus = $order->stripe_status ?: optional($order->payment)->stripe_status ?: optional($order->payment)->txn_status;
+                if ($paymentStatus && in_array(strtolower(trim($paymentStatus)), ['requires_payment_method', 'requires payment method'])) {
+                    $paymentStatus = 'Pending';
+                }
+                $paymentType = $order->payment_type ?: (optional($order->payment)->payment_method ?? null);
+
+                $customerName = trim($order->bfirstname . ' ' . $order->blastname) ?: (optional($order->user)->name ?: '—');
+
                 $data[] = [
-                    'orderno' => $order->orderno . ($order->status == 'pending' ? ' <span class="badge badge-soft-success">New</span>' : '') . $notesBadge,
-                    'email' => $order->email,
-                    'name' => $order->bfirstname . ' ' . $order->blastname,
-                    'date' => formatDate($order->created_at),
-                    'status' => ucfirst($order->status),
-                    'total' => '$' . number_format($order->totalamount, 2),
-                    'actions' => '<div class="d-flex gap-3">' .
-                        '<a href="' . route('adminorderdetail', $order->id) . '" class="btn btn-success waves-effect waves-light btn-sm" title="View Order">' .
-                        '<i class="icon-mdi-pencil"></i></a></div>'
+                    'orderno'        => '<div><span class="fw-bold font-size-12" style="color: #000000;">' . e($order->orderno) . '</span>' . $tagsHtml . '</div>',
+                    'name'           => $customerName,
+                    'customer_name'  => $customerName,
+                    'email'          => $order->email,
+                    'date'           => formatDate($order->created_at),
+                    'status'         => ucfirst($order->status),
+                    'payment_type'   => $paymentType ?: '-',
+                    'payment_status' => $paymentStatus ?: '-',
+                    'total'          => '$' . number_format($order->totalamount, 2),
+                    'actions'        => '<div class="d-flex justify-content-center">' .
+                        '<a href="' . route('adminorderdetail', $order->id) . '" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 shadow-sm" style="border-radius: 6px; padding: 4px 8px; color: #0958a3;" title="View Order">' .
+                        '<i class="icon-mdi-pencil font-size-13"></i></a></div>'
                 ];
             }
 
@@ -285,7 +361,14 @@ class OrderController extends Controller
             ]);
         }
 
-        return view('backend.order.orders');
+        $stats = [
+            'total'      => Order::count(),
+            'processing' => Order::where('status', 'processing')->count(),
+            'completed'  => Order::where('status', 'completed')->count(),
+            'pending'    => Order::where('status', 'pending')->count(),
+        ];
+
+        return view('backend.order.orders', compact('stats'));
     }
     public function orderupdate($id, Request $request)
     {

@@ -88,11 +88,11 @@ File: Main Css File
   height: 70px;
   -webkit-box-shadow: none !important;
           box-shadow: none !important;
-  color: #555b6d;
+  color: #000000;
   border: 0;
   border-radius: 0px; }
   .header-item:hover {
-    color: #555b6d; }
+    color: #000000; }
 
 .header-profile-user {
   height: 36px;
@@ -102,7 +102,7 @@ File: Main Css File
 
 .noti-icon i {
   font-size: 22px;
-  color: #555b6d; }
+  color: #000000; }
 
 .noti-icon .badge {
   position: absolute;
@@ -3449,7 +3449,7 @@ div.dataTables_wrapper div.dataTables_filter {
     transition: all 0.4s; }
     @media (max-width: 991.98px) {
       .navigation .navbar-nav .nav-item .nav-link {
-        color: #555b6d; } }
+        color: #000000; } }
     .navigation .navbar-nav .nav-item .nav-link:hover, .navigation .navbar-nav .nav-item .nav-link.active {
       color: rgba(255, 255, 255, 0.9); }
       @media (max-width: 991.98px) {
@@ -3470,7 +3470,7 @@ div.dataTables_wrapper div.dataTables_filter {
         display: none; }
     .navigation.nav-sticky .navbar-nav .nav-item .nav-link {
       line-height: 48px;
-      color: #555b6d; }
+      color: #000000; }
       .navigation.nav-sticky .navbar-nav .nav-item .nav-link:hover, .navigation.nav-sticky .navbar-nav .nav-item .nav-link.active {
         color: #556ee6; }
 
