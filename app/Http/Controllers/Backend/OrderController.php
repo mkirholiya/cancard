@@ -24,12 +24,14 @@ use App\Services\ProductAccessoryService;
 use App\Services\PaymentService;
 use App\Mail\OrderPaymentLinkMail;
 use Mail;
+use App\Exports\OrdersExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class OrderController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('permission:admin.orders.index')->only(['myorders', 'customerOrders', 'customerQuotes']);
+        $this->middleware('permission:admin.orders.index')->only(['myorders', 'customerOrders', 'customerQuotes', 'exportOrders']);
         $this->middleware('permission:admin.orders.show')->only(['orderdetail', 'orderInvoice']);
         $this->middleware('permission:admin.orders.edit')->only([
             'orderupdate',
@@ -369,6 +371,15 @@ class OrderController extends Controller
         ];
 
         return view('backend.order.orders', compact('stats'));
+    }
+
+    /**
+     * Export orders to XLSX using Maatwebsite Excel.
+     */
+    public function exportOrders(Request $request)
+    {
+        $fileName = 'Orders_' . date('Ymd_His') . '.xlsx';
+        return Excel::download(new OrdersExport($request), $fileName, \Maatwebsite\Excel\Excel::XLSX);
     }
     public function orderupdate($id, Request $request)
     {

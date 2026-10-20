@@ -280,11 +280,15 @@
                                     <i class="icon-mdi-filter-variant font-size-14"></i>
                                     <span>Filter</span>
                                 </button>
-                                <a href="{{ route('adminorders') }}"
-                                    class="btn btn-light border d-flex align-items-center justify-content-center gap-1 px-3"
-                                    style="background: #ffffff; color: #475569; height: 36px; border-radius: 6px; font-size: 0.85rem;">
-                                    <i class="icon-mdi-refresh font-size-14"></i>
-                                </a>
+                                <button type="button"
+                                    class="btn d-flex align-items-center justify-content-center gap-1 px-2.5"
+                                    id="export-orders-btn"
+                                    title="Export orders to Excel (.xlsx)"
+                                    style="background: #107c41; border-color: #107c41; color: #ffffff; height: 36px; border-radius: 6px; font-weight: 600; font-size: 0.85rem;">
+                                    <i class="icon-mdi-download font-size-14"></i>
+                                    <span>Export</span>
+                                </button>
+                                
                             </div>
                         </div>
                     </div>
@@ -477,6 +481,23 @@
 
             bindEvents() {
                 $('#filter-btn').on('click', () => this.table.draw());
+                $('#export-orders-btn').on('click', () => {
+                    const params = new URLSearchParams();
+                    const status = $('#status-filter').val();
+                    const paymentStatus = $('#payment-status-filter').val();
+                    const startDate = $('#start-date').val();
+                    const endDate = $('#end-date').val();
+                    const customSearch = $('#order-search').val();
+
+                    if (status && status !== 'all') params.append('status', status);
+                    if (paymentStatus && paymentStatus !== 'all') params.append('payment_status', paymentStatus);
+                    if (startDate) params.append('start_date', startDate);
+                    if (endDate) params.append('end_date', endDate);
+                    if (customSearch) params.append('search', customSearch);
+
+                    const qs = params.toString();
+                    window.location.href = "{{ route('admin.orders.export') }}" + (qs ? '?' + qs : '');
+                });
 
                 let searchTimer;
                 $('#order-search').on('input keyup', e => {
