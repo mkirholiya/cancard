@@ -101,6 +101,7 @@ class ServiceTicketsExport implements
     {
         return [
             'Ticket #',
+            'Age',
             'Reference No',
             'Created By',
             'Contact Person Name',
@@ -136,9 +137,13 @@ class ServiceTicketsExport implements
         $responsesCount = $ticket->responses ? $ticket->responses->count() : 0;
         $createdBy = $ticket->created_by ?: (optional($ticket->user)->name ?? 'Customer');
         $location = $ticket->location ?: ($ticket->service_address ?: 'N/A');
+        $ageText = $ticket->created_at 
+            ? $ticket->created_at->diffForHumans() . "\n" . ($ticket->status ?: 'Open') 
+            : 'N/A';
 
         return [
             $ticket->ticket_number,
+            $ageText,
             $ticket->reference_no ?: 'N/A',
             $createdBy,
             $ticket->contact_name ?: 'N/A',
@@ -206,20 +211,24 @@ class ServiceTicketsExport implements
                       ->setVertical(Alignment::VERTICAL_TOP);
 
                 if ($highestRow > 1) {
-                    // Wrap text on Location (column H), Ship to (column I), and Issue Description (column Q)
-                    $sheet->getStyle('H2:I' . $highestRow)
+                    // Wrap text on Age (column B), Location (column I), Ship to (column J), and Issue Description (column R)
+                    $sheet->getStyle('B2:B' . $highestRow)
                           ->getAlignment()
                           ->setWrapText(true);
 
-                    $sheet->getStyle('Q2:Q' . $highestRow)
+                    $sheet->getStyle('I2:J' . $highestRow)
                           ->getAlignment()
                           ->setWrapText(true);
 
-                    // Center align specific columns: Ticket # (A), Reference No (B), Product Serial No (L), P O No (M), Work Order No (N), Case No (O), Status (R), Total Responses (T), Date Created (U), Last Updated (V)
-                    $sheet->getStyle('A2:B' . $highestRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-                    $sheet->getStyle('L2:O' . $highestRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-                    $sheet->getStyle('R2:R' . $highestRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-                    $sheet->getStyle('T2:V' . $highestRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                    $sheet->getStyle('R2:R' . $highestRow)
+                          ->getAlignment()
+                          ->setWrapText(true);
+
+                    // Center align specific columns: Ticket # (A), Age (B), Reference No (C), Product Serial No (M), P O No (N), Work Order No (O), Case No (P), Status (S), Total Responses (U), Date Created (V), Last Updated (W)
+                    $sheet->getStyle('A2:C' . $highestRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                    $sheet->getStyle('M2:P' . $highestRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                    $sheet->getStyle('S2:S' . $highestRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                    $sheet->getStyle('U2:W' . $highestRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
                 }
 
                 // Add thin light borders

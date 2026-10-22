@@ -196,6 +196,7 @@
                         <thead class="table-light">
                             <tr>
                                 <th class="text-nowrap">Ticket #</th>
+                                <th class="text-nowrap">Age</th>
                                 <th class="text-nowrap">Ref No</th>
                                 <th class="text-nowrap">Created By</th>
                                 <th class="text-nowrap">Contact Person</th>
@@ -444,6 +445,7 @@ $(document).ready(function() {
         },
         columns: [
             { data: 'ticket_number', name: 'ticket_number', className: 'text-nowrap' },
+            { data: 'age', name: 'created_at', className: 'text-nowrap' },
             { data: 'reference_no', name: 'reference_no', className: 'text-nowrap font-monospace' },
             { data: 'created_by', name: 'created_by', className: 'text-nowrap' },
             { data: 'contact_name', name: 'contact_name', className: 'text-nowrap' },
@@ -462,7 +464,7 @@ $(document).ready(function() {
             { data: 'assigned_to', name: 'assigned_to', className: 'text-nowrap' },
             { data: 'actions', name: 'actions', orderable: false, searchable: false, className: 'text-center text-nowrap' }
         ],
-        order: [[14, 'desc']],
+        order: [[1, 'asc']],
         responsive: false,
         autoWidth: false,
         pageLength: 10,

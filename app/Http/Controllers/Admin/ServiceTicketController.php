@@ -75,28 +75,34 @@ class ServiceTicketController extends Controller
 
             $columns = [
                 0  => 'ticket_number',
-                1  => 'reference_no',
-                2  => 'created_by',
-                3  => 'contact_name',
-                4  => 'email',
-                5  => 'company_name',
-                6  => 'product_name',
-                7  => 'serial_number',
-                8  => 'po_no',
-                9  => 'location',
-                10 => 'ship_to',
-                11 => 'work_order_no',
-                12 => 'case_no',
-                13 => 'subject',
-                14 => 'created_at',
-                15 => 'status',
-                16 => 'assigned_to',
+                1  => 'age',
+                2  => 'reference_no',
+                3  => 'created_by',
+                4  => 'contact_name',
+                5  => 'email',
+                6  => 'company_name',
+                7  => 'product_name',
+                8  => 'serial_number',
+                9  => 'po_no',
+                10 => 'location',
+                11 => 'ship_to',
+                12 => 'work_order_no',
+                13 => 'case_no',
+                14 => 'subject',
+                15 => 'created_at',
+                16 => 'status',
+                17 => 'assigned_to',
             ];
 
             if ($request->has('order') && isset($columns[$request->order[0]['column']])) {
                 $orderColumn = $columns[$request->order[0]['column']];
                 $orderDir = $request->order[0]['dir'] ?? 'desc';
-                $query->orderBy($orderColumn, $orderDir);
+                if ($orderColumn === 'age') {
+                    // Smallest age first (asc) corresponds to newest created_at (desc)
+                    $query->orderBy('created_at', $orderDir === 'asc' ? 'desc' : 'asc');
+                } else {
+                    $query->orderBy($orderColumn, $orderDir);
+                }
             } else {
                 $query->orderBy('created_at', 'desc');
             }
@@ -121,9 +127,26 @@ class ServiceTicketController extends Controller
                 $createdBy = $ticket->created_by ?: (optional($ticket->user)->name ?: $ticket->contact_name);
                 $location = $ticket->location ?: $ticket->service_address;
                 $shipTo = $ticket->ship_to ?: ($ticket->location ?: $ticket->service_address);
+                $statusColors = [
+                    'Open'        => '#2563eb',
+                    'In Progress' => '#d97706',
+                    'Pending'     => '#dc2626',
+                    'Resolved'    => '#16a34a',
+                    'Closed'      => '#64748b',
+                ];
+                $statusColor = $statusColors[$ticket->status] ?? '#64748b';
+                $statusText = $ticket->status ?: 'Open';
+
+                $ageHtml = $ticket->created_at
+                    ? '<div class="d-inline-flex flex-column text-start" style="line-height: 1.25;" title="'.e($ticket->created_at->format('Y-m-d H:i')).'">'
+                        . '<span class="fw-bold text-dark" style="font-size: 13px;">' . e($ticket->created_at->diffForHumans()) . '</span>'
+                        . '<span class="fw-semibold" style="font-size: 11.5px; color: ' . $statusColor . '; margin-top: 2px;">' . e($statusText) . '</span>'
+                        . '</div>'
+                    : '-';
 
                 return [
                     'ticket_number' => '<a href="'.route('admin.service-tickets.show', $ticket->id).'" class="fw-bold text-primary text-nowrap">'.e($ticket->ticket_number).'</a>',
+                    'age'           => $ageHtml,
                     'reference_no'  => '<span class="text-nowrap font-monospace">'.e($ticket->reference_no ?: '-').'</span>',
                     'created_by'    => '<span class="text-nowrap fw-medium">'.e($createdBy ?: '-').'</span>',
                     'contact_name'  => '<span class="text-nowrap fw-semibold text-dark">'.e($ticket->contact_name).'</span>',
