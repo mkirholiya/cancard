@@ -21,8 +21,8 @@
 <!-- Icons Css -->
 <link href="{{ asset('assets/icomoon/style.css') }}" rel="stylesheet" type="text/css" />
 <!-- App Css-->
-<link href="{{ asset('backend/assets/css/app.min.css') }}" id="app-style" rel="stylesheet" type="text/css" />
-<link href="{{ asset('backend/assets/css/custom.css') }}" id="app-style" rel="stylesheet" type="text/css" />
+<link href="{{ asset('backend/assets/css/app.min.css') }}?v={{ @filemtime(public_path('backend/assets/css/app.min.css')) }}" id="app-style" rel="stylesheet" type="text/css" />
+<link href="{{ asset('backend/assets/css/custom.css') }}?v={{ @filemtime(public_path('backend/assets/css/custom.css')) }}" id="custom-style" rel="stylesheet" type="text/css" />
 <link rel="stylesheet" type="text/css" href="{{ asset('backend/assets/css/toastr.css') }}">
 <script src="{{ asset('backend/assets/libs/jquery/jquery.min.js') }}"></script>
 <script src="{{ asset('backend/assets/js/bootstrap-datepicker.min.js') }}"></script>

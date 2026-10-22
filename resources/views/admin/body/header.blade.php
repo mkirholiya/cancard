@@ -130,26 +130,31 @@
                 <div class="navbar-brand-box">
                     <a href="{{ route('admin.dashboard') }}" class="logo logo-dark">
                         <span class="logo-sm">
-                            <img src="{{ asset('frontend/img/favicon.ico') }}" alt="" height="30">
+                            <img src="{{ asset('frontend/img/favicon.ico') }}" alt="Cancard" height="32">
                         </span>
                         <span class="logo-lg">
-                            <img src="{{ asset('frontend/img/cancard-logo.png') }}" alt="" height="40">
+                            <img src="{{ asset('frontend/img/cancard-logo.png') }}" alt="Cancard" height="48">
                         </span>
                     </a>
 
                     <a href="{{ route('admin.dashboard') }}" class="logo logo-light">
                         <span class="logo-sm">
-                            <img src="{{ asset('frontend/img/favicon.ico') }}" alt="" height="30">
+                            <img src="{{ asset('frontend/img/favicon.ico') }}" alt="Cancard" height="32">
                         </span>
                         <span class="logo-lg">
-                            <img src="{{ asset('frontend/img/cancard-logo.png') }}" alt="" height="40">
+                            <img src="{{ asset('frontend/img/cancard-logo.png') }}" alt="Cancard" height="48">
                         </span>
                     </a>
                 </div>
 
-                <button type="button" class="btn btn-sm px-3 font-size-16 header-item waves-effect"
-                    id="vertical-menu-btn">
-                    <i class="fa fa-fw icon-bars"></i>
+                <button type="button" class="btn header-item waves-effect" id="vertical-menu-btn" title="Toggle Sidebar">
+                    <span class="collapse-menu-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="3.5" y1="6" x2="20.5" y2="6"></line>
+                            <line x1="3.5" y1="12" x2="20.5" y2="12"></line>
+                            <line x1="3.5" y1="18" x2="20.5" y2="18"></line>
+                        </svg>
+                    </span>
                 </button>
 
             </div>
@@ -160,7 +165,7 @@
                 <div class="dropdown d-inline-block ms-1">
                     <a href="{{ route('homepage') }}" target="_blank"
                         class="btn header-item noti-icon waves-effect admin-notif-bell-wrap" title="View website">
-                        <i class="icon-mdi-open-in-new font-size-20"></i> &nbsp; Website
+                        <i class="icon-mdi-open-in-new font-size-20"></i><span class="d-none d-sm-inline">&nbsp; Website</span>
                     </a>
                 </div>
 
@@ -176,21 +181,24 @@
                             aria-expanded="false" title="Notifications">
                             <i class="icon-mdi-bell-outline font-size-20"></i>
                             @if ($_adminUnreadCount > 0)
-                                <span
-                                    class="badge rounded p-0 bg-danger admin-notif-badge">{{ $_adminUnreadCount > 99 ? '99+' : $_adminUnreadCount }}</span>
+                                <span class="badge rounded p-0 bg-danger admin-notif-badge"
+                                    style="color:#ffffff !important">{{ $_adminUnreadCount > 99 ? '99+' : $_adminUnreadCount }}</span>
                             @endif
                         </button>
                         <div class="dropdown-menu dropdown-menu-end p-0 shadow-lg admin-notif-dropdown"
                             aria-labelledby="admin-header-notifications">
-                            <div
-                                class="admin-notif-header d-flex align-items-center justify-content-between gap-2 flex-wrap">
-                                <span class="fw-semibold small text-dark mb-0">Notifications</span>
+                            <div class="admin-notif-header d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center gap-2">
+                                    <h5 class="admin-notif-title mb-0">Notifications</h5>
+                                    @if ($_adminUnreadCount > 0)
+                                        <span class="admin-notif-badge-pill">{{ $_adminUnreadCount > 99 ? '99+' : $_adminUnreadCount }} New</span>
+                                    @endif
+                                </div>
                                 @if ($_adminUnreadCount > 0)
                                     <form method="post" action="{{ route('admin.notifications.mark-all-read') }}"
                                         class="mb-0">
                                         @csrf
-                                        <button type="submit"
-                                            class="btn btn-link btn-sm text-primary p-0 small text-decoration-none">
+                                        <button type="submit" class="admin-notif-mark-all">
                                             Mark all read
                                         </button>
                                     </form>
@@ -204,30 +212,48 @@
                                         $title = $d['title'] ?? (($type === 'brochure_request') ? ('Brochure Request' . (!empty($d['product_name']) ? ': ' . $d['product_name'] : '')) : 'Notification');
                                         $body = $d['body'] ?? ($d['message'] ?? '');
                                         $isUnread = $n->read_at === null;
-                                        $icon = 'icon-mdi-bell-outline';
-                                        if ($type === 'customer_registered') {
+
+                                        $isCreditApproval = ($type === 'credit_approval_request') || str_contains(strtolower($title), 'credit approval');
+                                        if ($isCreditApproval) {
+                                            $icon = 'icon-mdi-shield-check-outline';
+                                            $iconColorClass = 'admin-notif-icon--purple';
+                                            $displayTitle = 'Credit Approval Request';
+                                        } elseif ($type === 'customer_registered' || str_contains(strtolower($title), 'customer registered')) {
                                             $icon = 'icon-mdi-account-plus-outline';
-                                        } elseif ($type === 'quote_submitted') {
+                                            $iconColorClass = 'admin-notif-icon--blue';
+                                            $displayTitle = $title;
+                                        } elseif ($type === 'quote_submitted' || str_contains(strtolower($title), 'quote')) {
                                             $icon = 'icon-mdi-file-document-outline';
-                                        } elseif ($type === 'brochure_request' || str_contains(strtolower($title), 'brochure')) {
-                                            $icon = 'icon-mdi-file-pdf-box';
-                                        } elseif ($type === 'service_ticket_created' || $type === 'service_ticket' || str_contains(strtolower($title), 'service ticket')) {
-                                            $icon = 'icon-mdi-tools';
+                                            $iconColorClass = 'admin-notif-icon--emerald';
+                                            $displayTitle = $title;
+                                        } else {
+                                            $icon = 'icon-mdi-shield-check-outline';
+                                            $iconColorClass = 'admin-notif-icon--purple';
+                                            $displayTitle = $title;
                                         }
                                     @endphp
                                     <a href="{{ route('admin.notifications.read', ['id' => $n->id]) }}"
                                         class="admin-notif-item {{ $isUnread ? 'admin-notif-item--unread' : '' }}">
-                                        <span class="admin-notif-icon" aria-hidden="true"><i
-                                                class="mdi {{ $icon }}"></i></span>
-                                        <span class="admin-notif-body">
-                                            <span class="d-block small fw-semibold text-dark">{{ $title }}</span>
+                                        <div class="admin-notif-icon-wrap">
+                                            <span class="admin-notif-icon {{ $iconColorClass }}" aria-hidden="true">
+                                                <i class="{{ $icon }}"></i>
+                                            </span>
+                                        </div>
+                                        <div class="admin-notif-body">
+                                            <div class="admin-notif-item-header d-flex align-items-center justify-content-between gap-2">
+                                                <h6 class="admin-notif-item-title mb-0">{{ $displayTitle }}</h6>
+                                                @if ($isUnread)
+                                                    <span class="admin-notif-unread-dot" title="Unread"></span>
+                                                @endif
+                                            </div>
                                             @if ($body !== '')
-                                                <span
-                                                    class="d-block text-muted small mt-1">{{ \Illuminate\Support\Str::limit($body, 140) }}</span>
+                                                <p class="admin-notif-text mb-0">{{ \Illuminate\Support\Str::limit($body, 120) }}</p>
                                             @endif
-                                            <span
-                                                class="admin-notif-meta d-block">{{ $n->created_at ? $n->created_at->diffForHumans() : '' }}</span>
-                                        </span>
+                                            <div class="admin-notif-meta">
+                                                <i class="icon-mdi-clock-outline"></i>
+                                                <span>{{ $n->created_at ? $n->created_at->diffForHumans() : '' }}</span>
+                                            </div>
+                                        </div>
                                     </a>
                                 @empty
                                     <div class="py-5 px-3 text-center text-muted small">
@@ -236,9 +262,9 @@
                                     </div>
                                 @endforelse
                             </div>
-                            <div class="admin-notif-footer text-center border-top py-2 bg-light">
+                            <div class="admin-notif-footer text-center">
                                 <a href="{{ route('admin.notifications.index') }}"
-                                    class="small text-primary text-decoration-none fw-medium">
+                                    class="admin-notif-footer-link">
                                     View all notifications
                                 </a>
                             </div>
@@ -357,8 +383,8 @@
                                 <i class="icon-mdi-account-group-outline sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Customers</span>
                                 @if ($_pendingCreditCount > 0)
-                                    <span class="badge rounded-pill bg-warning text-dark font-size-11"
-                                        style="margin-left: 8px; vertical-align: middle;">{{ $_pendingCreditCount }}</span>
+                                    <span class="sidebar-badge-count"
+                                        title="{{ $_pendingCreditCount }} pending approval{{ $_pendingCreditCount > 1 ? 's' : '' }}">{{ $_pendingCreditCount }}</span>
                                 @endif
                             </a>
                             <ul class="sub-menu" aria-expanded="{{ $isCustomers ? 'true' : 'false' }}">
@@ -369,7 +395,13 @@
                                     </li>
                                     <li
                                         class="{{ in_array($route, ['admin.credit-approvals.index'], true) ? 'mm-active' : '' }}">
-                                        <a href="{{ route('admin.credit-approvals.index') }}">Credit Approvals</a>
+                                        <a href="{{ route('admin.credit-approvals.index') }}">
+                                            <span>Credit Approvals</span>
+                                            @if ($_pendingCreditCount > 0)
+                                                <span class="menu-alert-dot"
+                                                    title="{{ $_pendingCreditCount }} pending approval{{ $_pendingCreditCount > 1 ? 's' : '' }}"></span>
+                                            @endif
+                                        </a>
                                     </li>
                                 @endcan
                                 @can('admin.customertype.index')

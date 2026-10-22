@@ -194,6 +194,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->group(function (
         Route::get('checknewsslug', [NewsController::class, 'checknewsslug'])->name('checknewsslug');
     });
 
+    Route::get('orders/export', [OrderController::class, 'exportOrders'])->name('admin.orders.export');
     Route::get('orders', [OrderController::class, 'myorders'])->name('adminorders');
     Route::get('orderdetail/{id}', [OrderController::class, 'orderdetail'])->name('adminorderdetail');
     Route::get('order-invoice/{id}', [OrderController::class, 'orderInvoice'])->name('admin.invoice');

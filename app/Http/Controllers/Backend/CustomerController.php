@@ -833,9 +833,23 @@ class CustomerController extends Controller
                 }
             }
 
+            // Date filter
+            if ($request->filled('start_date') && $request->filled('end_date')) {
+                $startDate = \Carbon\Carbon::parse($request->input('start_date'))->startOfDay();
+                $endDate = \Carbon\Carbon::parse($request->input('end_date'))->endOfDay();
+                $query->whereBetween('credit_approvals.created_at', [$startDate, $endDate]);
+            } elseif ($request->filled('start_date')) {
+                $startDate = \Carbon\Carbon::parse($request->input('start_date'))->startOfDay();
+                $query->where('credit_approvals.created_at', '>=', $startDate);
+            } elseif ($request->filled('end_date')) {
+                $endDate = \Carbon\Carbon::parse($request->input('end_date'))->endOfDay();
+                $query->where('credit_approvals.created_at', '<=', $endDate);
+            }
+
             // Global search
-            if (!empty($request->input('search.value'))) {
-                $search = $request->input('search.value');
+            $searchVal = $request->input('search.value') ?: $request->input('custom_search');
+            if (!empty($searchVal)) {
+                $search = $searchVal;
                 $query->where(function ($q) use ($search) {
                     $q->where('credit_approvals.company_name', 'like', "%{$search}%")
                       ->orWhere('credit_approvals.email', 'like', "%{$search}%")
