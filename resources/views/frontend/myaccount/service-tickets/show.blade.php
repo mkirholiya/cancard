@@ -483,11 +483,15 @@
 <main class="main-container bg-light py-4">
     <div class="container">
         <div class="row">
+            @if(Auth::check())
             <div class="col-md-3">
                 @include('frontend.myaccount.leftsidebar')
             </div>
             
             <div class="col-md-9">
+            @else
+            <div class="col-12 col-lg-10 mx-auto">
+            @endif
                 <!-- Page Header -->
                 <div class="page-header mb-4 bg-white p-3 rounded shadow-sm">
                     <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
@@ -497,9 +501,15 @@
                             </h2>
                             <small class="text-muted">Viewing service request updates and conversation</small>
                         </div>
+                        @auth
                         <a href="{{ route('service-ticket.index') }}" class="btn btn-outline-secondary rounded-pill btn-sm px-3">
                             <i class="icon-arrow-left mr-1"></i> Dashboard
                         </a>
+                        @else
+                        <a href="{{ route('login') }}" class="btn btn-outline-primary rounded-pill btn-sm px-3">
+                            <i class="icon-user mr-1"></i> Log In
+                        </a>
+                        @endauth
                     </div>
                 </div>
 
@@ -622,6 +632,7 @@
                         </div>
 
                         <!-- Reply Form Box -->
+                        @auth
                         <div class="reply-form-card mb-4">
                             @if($ticket->status === 'Closed')
                                 <div class="alert alert-warning text-center p-2 mb-2 small" style="border-radius: 6px;">
@@ -659,6 +670,18 @@
                                 </div>
                             </form>
                         </div>
+                        @else
+                        <div class="card border-0 shadow-sm mb-4 p-4 text-center" style="border-radius: 10px; background-color: #ffffff;">
+                            <div class="py-2">
+                                <i class="icon-lock text-muted mb-2" style="font-size: 2rem;"></i>
+                                <h6 class="font-weight-bold text-dark mb-1">Need to login to reply</h6>
+                                <p class="text-muted small mb-3">You need to log in to your account to reply or attach files to this ticket.</p>
+                                <a href="{{ route('login') }}" class="btn btn-primary btn-sm rounded-pill px-4 font-weight-bold">
+                                    <i class="icon-user mr-1"></i> Log In to Reply
+                                </a>
+                            </div>
+                        </div>
+                        @endauth
                     </div>
 
                     <!-- Right Column: Info & Details Sidebar -->
@@ -675,7 +698,12 @@
                                     <small class="text-muted">Created {{ $ticket->created_at->diffForHumans() }}</small>
                                 </div>
                                 
-                                <ul class="specs-list">
+                                     @if(!empty($ticket->customer_no ?: $ticket->reference_no))
+                                     <li class="specs-item">
+                                         <span class="specs-label">Customer No</span>
+                                         <span class="specs-value font-mono">{{ $ticket->customer_no ?: $ticket->reference_no }}</span>
+                                     </li>
+                                     @endif
                                      <li class="specs-item">
                                          <span class="specs-label">Product Name</span>
                                          <span class="specs-value text-dark font-weight-bold">{{ $ticket->product_name }}</span>
@@ -704,18 +732,42 @@
                                     </li>
                                     <li class="specs-item">
                                         <span class="specs-label">Service Location</span>
-                                        <span class="specs-value small">{!! nl2br(e($ticket->service_address)) !!}</span>
+                                        <span class="specs-value small">{!! nl2br(e($ticket->location ?: $ticket->service_address)) !!}</span>
                                     </li>
+                                    @if(!empty($ticket->ship_to))
+                                    <li class="specs-item">
+                                        <span class="specs-label">Ship to Address</span>
+                                        <span class="specs-value small">{!! nl2br(e($ticket->ship_to)) !!}</span>
+                                    </li>
+                                    @endif
+                                    @if(!empty($ticket->tracking_no))
+                                    <li class="specs-item">
+                                        <span class="specs-label">Tracking No</span>
+                                        <span class="specs-value font-mono">{{ $ticket->tracking_no }}</span>
+                                    </li>
+                                    @endif
+                                    @if(!empty($ticket->tracking_company))
+                                    <li class="specs-item">
+                                        <span class="specs-label">Tracking Company</span>
+                                        <span class="specs-value">{{ $ticket->tracking_company }}</span>
+                                    </li>
+                                    @endif
                                 </ul>
 
                                 @if($ticket->status !== 'Closed')
                                     <div class="pt-4 border-top mt-3 text-center">
+                                        @auth
                                         <form action="{{ route('service-ticket.close', $ticket->id) }}" method="POST" id="close-ticket-form">
                                             @csrf
                                             <button type="submit" class="btn btn-outline-danger btn-block rounded-pill btn-sm">
                                                 <i class="icon-check mr-1"></i> Mark as Resolved / Closed
                                             </button>
                                         </form>
+                                        @else
+                                        <a href="{{ route('login') }}" class="btn btn-outline-secondary btn-block rounded-pill btn-sm">
+                                            <i class="icon-lock mr-1"></i> Log In to Close Ticket
+                                        </a>
+                                        @endauth
                                     </div>
                                 @endif
                             </div>
@@ -730,6 +782,7 @@
 @endsection
 
 @push('scripts')
+@auth
 <script type="text/javascript" src="{{ asset('vendor/jsvalidation/js/jsvalidation.js')}}"></script>
 {!! JsValidator::formRequest('App\Http\Requests\ServicePortal\TicketReplyRequest', '#ticket-reply-form') !!}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/dropzone.min.js"></script>
@@ -797,7 +850,12 @@
                 }
             });
         }
+    });
+</script>
+@endauth
 
+<script>
+    $(document).ready(function() {
         // Close ticket sweetalert confirmation if Swal is defined
         $('#close-ticket-form').on('submit', function(e) {
             e.preventDefault();
@@ -821,6 +879,7 @@
                     this.submit();
                 }
             }
+        });
 
         // Auto-scroll conversation history stream to the bottom (latest reply)
         const $timeline = $('.timeline-stream');

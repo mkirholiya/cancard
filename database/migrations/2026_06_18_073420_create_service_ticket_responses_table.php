@@ -15,7 +15,7 @@ class CreateServiceTicketResponsesTable extends Migration
     {
         Schema::create('service_ticket_responses', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('service_ticket_id')->index();
+            $table->uuid('service_ticket_id')->index();
             $table->string('sender_type'); // 'user' or 'admin'
             $table->unsignedBigInteger('sender_id');
             $table->string('sender_name');

@@ -17,7 +17,20 @@ Manufacturer: {{ $ticket->manufacture }}
 
 Serial number: {{ $ticket->serial_number }}
 
+@if(!empty($ticket->customer_no ?: $ticket->reference_no))
+
+Customer No: {{ $ticket->customer_no ?: $ticket->reference_no }}
+@endif
+
 Sub: {{ $ticket->subject }}
+@if(!empty($ticket->tracking_no))
+
+Tracking No: {{ $ticket->tracking_no }}
+@endif
+@if(!empty($ticket->tracking_company))
+
+Tracking Company: {{ $ticket->tracking_company }}
+@endif
 
 Message:
 {!! nl2br(e($ticket->description)) !!}

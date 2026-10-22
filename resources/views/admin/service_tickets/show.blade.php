@@ -304,8 +304,8 @@
                 <table class="table table-borderless table-sm mb-0 font-size-13">
                     <tbody>
                         <tr>
-                            <td class="ps-0 text-muted" style="width: 120px;">Ref No:</td>
-                            <td class="pe-0 font-monospace text-dark">{{ $ticket->reference_no ?: '-' }}</td>
+                            <td class="ps-0 text-muted" style="width: 120px;">Customer No:</td>
+                            <td class="pe-0 font-monospace text-dark">{{ ($ticket->customer_no ?: $ticket->reference_no) ?: '-' }}</td>
                         </tr>
                         <tr>
                             <td class="ps-0 text-muted" style="width: 120px;">Created By:</td>
@@ -363,7 +363,15 @@
                             <td class="ps-0 pt-2 text-muted" colspan="2">Ship To Address:</td>
                         </tr>
                         <tr>
-                            <td class="ps-0 pe-0 text-dark" colspan="2" style="white-space: pre-line; line-height: 1.4;">{{ $ticket->ship_to ?: ($ticket->location ?: ($ticket->service_address ?: '-')) }}</td>
+                            <td class="ps-0 pe-0 text-dark" colspan="2" style="white-space: pre-line; line-height: 1.4;">{{ $ticket->ship_to ?: '-' }}</td>
+                        </tr>
+                        <tr class="border-top">
+                            <td class="ps-0 pt-2 text-muted">Tracking No:</td>
+                            <td class="pe-0 pt-2 font-monospace text-dark">{{ $ticket->tracking_no ?: '-' }}</td>
+                        </tr>
+                        <tr>
+                            <td class="ps-0 text-muted">Tracking Co:</td>
+                            <td class="pe-0 text-dark">{{ $ticket->tracking_company ?: '-' }}</td>
                         </tr>
                     </tbody>
                 </table>

@@ -176,13 +176,15 @@ class TicketController extends Controller
         }
 
         $location = $request->location ?: $serviceAddress;
-        $shipTo = $request->ship_to ?: $location;
+        $customerNo = $request->customer_no ?: $request->reference_no;
+        $shipTo = $request->ship_to ?: null;
 
         $ticket = ServiceTicket::create([
             'ticket_number' => $ticketNumber,
             'service_user_id' => $user->id,
             'created_by' => $request->created_by ?: $user->name,
-            'reference_no' => $request->reference_no,
+            'reference_no' => $customerNo,
+            'customer_no' => $customerNo,
             'contact_name' => $request->contact_name ?: $user->name,
             'phone' => $request->phone ?: ($user->phoneno ?? ''),
             'phone_updates' => $request->has('phone_updates') ? true : false,
@@ -191,6 +193,8 @@ class TicketController extends Controller
             'service_address' => $location,
             'location' => $location,
             'ship_to' => $shipTo,
+            'tracking_no' => $request->tracking_no,
+            'tracking_company' => $request->tracking_company,
             'product_name' => $request->product_name,
             'manufacture' => $request->manufacture,
             'serial_number' => $request->serial_number ?? '',
@@ -223,13 +227,7 @@ class TicketController extends Controller
      */
     public function show($id)
     {
-        $user = Auth::user();
         $ticket = ServiceTicket::with('responses')->findOrFail($id);
-
-        // Access check: Ensure user owns the ticket by ID or matching email address
-        if ($ticket->service_user_id !== $user->id && strtolower($ticket->email) !== strtolower($user->email)) {
-            abort(403, 'Unauthorized access.');
-        }
 
         return view('frontend.myaccount.service-tickets.show', compact('ticket'));
     }
@@ -240,6 +238,10 @@ class TicketController extends Controller
     public function reply(TicketReplyRequest $request, $id)
     {
         $user = Auth::user();
+        if (!$user) {
+            return redirect()->route('login')->with('warning', 'You need to login to reply to this ticket.');
+        }
+
         $ticket = ServiceTicket::findOrFail($id);
 
         // Access check
@@ -295,6 +297,10 @@ class TicketController extends Controller
     public function close($id)
     {
         $user = Auth::user();
+        if (!$user) {
+            return redirect()->route('login')->with('warning', 'You need to login to close this ticket.');
+        }
+
         $ticket = ServiceTicket::findOrFail($id);
 
         // Access check

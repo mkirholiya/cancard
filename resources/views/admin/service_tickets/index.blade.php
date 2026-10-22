@@ -1,6 +1,6 @@
 @extends('admin.adminmaster')
 
-@section('title', 'Service Tickets Support')
+@section('title', 'Service Tickets')
 
 @push('styles')
     <style>
@@ -66,13 +66,13 @@
 <div class="row">
     <div class="col-12">
         <div class="page-title-box d-flex align-items-center justify-content-between flex-wrap gap-2">
-            <h4 class="mb-0 font-size-18 fw-bold">Service Tickets Support</h4>
+            <h4 class="mb-0 font-size-18 fw-bold">Service Tickets</h4>
             <div class="page-title-right d-flex align-items-center gap-2">
-                <button type="button" class="btn btn-primary btn-sm waves-effect waves-light px-3" data-bs-toggle="modal" data-bs-target="#addTicketModal">
-                    <i class="icon-mdi-plus me-1"></i> Add Ticket
+                <button type="button" class="btn btn-primary waves-effect waves-light px-3" data-bs-toggle="modal" data-bs-target="#addTicketModal">
+                    Add Ticket
                 </button>
                 <ol class="breadcrumb m-0 d-none d-md-flex">
-                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}"><i class="icon-mdi-view-dashboard-outline me-1"></i>Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
                     <li class="breadcrumb-item active">Service Tickets</li>
                 </ol>
             </div>
@@ -83,7 +83,7 @@
 <!-- Status Counts KPI Cards -->
 <div class="row mb-4">
     <div class="col-xl">
-        <div class="card border-0 shadow-sm mb-3 mb-xl-0 cursor-pointer stat-card" data-status="">
+        <div role="button" class="card border-0 shadow-sm mb-3 mb-xl-0 cursor-pointer stat-card" data-status="">
             <div class="card-body p-3 text-center">
                 <span class="text-muted font-size-12 fw-semibold text-uppercase d-block mb-1">Total</span>
                 <h4 class="mb-0 fw-bold text-dark">{{ number_format($counts['total'] ?? 0) }}</h4>
@@ -91,7 +91,7 @@
         </div>
     </div>
     <div class="col-xl">
-        <div class="card border-0 shadow-sm mb-3 mb-xl-0 cursor-pointer stat-card" data-status="Open">
+        <div role="button" class="card border-0 shadow-sm mb-3 mb-xl-0 cursor-pointer stat-card" data-status="Open">
             <div class="card-body p-3 text-center">
                 <span class="text-primary font-size-12 fw-semibold text-uppercase d-block mb-1">Open</span>
                 <h4 class="mb-0 fw-bold text-primary">{{ number_format($counts['open'] ?? 0) }}</h4>
@@ -99,7 +99,7 @@
         </div>
     </div>
     <div class="col-xl">
-        <div class="card border-0 shadow-sm mb-3 mb-xl-0 cursor-pointer stat-card" data-status="In Progress">
+        <div role="button" class="card border-0 shadow-sm mb-3 mb-xl-0 cursor-pointer stat-card" data-status="In Progress">
             <div class="card-body p-3 text-center">
                 <span class="text-warning font-size-12 fw-semibold text-uppercase d-block mb-1">In Progress</span>
                 <h4 class="mb-0 fw-bold text-warning">{{ number_format($counts['inprogress'] ?? 0) }}</h4>
@@ -107,7 +107,7 @@
         </div>
     </div>
     <div class="col-xl">
-        <div class="card border-0 shadow-sm mb-3 mb-xl-0 cursor-pointer stat-card" data-status="Pending">
+        <div role="button" class="card border-0 shadow-sm mb-3 mb-xl-0 cursor-pointer stat-card" data-status="Pending">
             <div class="card-body p-3 text-center">
                 <span class="text-danger font-size-12 fw-semibold text-uppercase d-block mb-1">Pending</span>
                 <h4 class="mb-0 fw-bold text-danger">{{ number_format($counts['pending'] ?? 0) }}</h4>
@@ -115,7 +115,7 @@
         </div>
     </div>
     <div class="col-xl">
-        <div class="card border-0 shadow-sm mb-3 mb-xl-0 cursor-pointer stat-card" data-status="Resolved">
+        <div role="button" class="card border-0 shadow-sm mb-3 mb-xl-0 cursor-pointer stat-card" data-status="Resolved">
             <div class="card-body p-3 text-center">
                 <span class="text-success font-size-12 fw-semibold text-uppercase d-block mb-1">Resolved</span>
                 <h4 class="mb-0 fw-bold text-success">{{ number_format($counts['resolved'] ?? 0) }}</h4>
@@ -123,7 +123,7 @@
         </div>
     </div>
     <div class="col-xl">
-        <div class="card border-0 shadow-sm mb-3 mb-xl-0 cursor-pointer stat-card" data-status="Closed">
+        <div role="button" class="card border-0 shadow-sm mb-3 mb-xl-0 cursor-pointer stat-card" data-status="Closed">
             <div class="card-body p-3 text-center">
                 <span class="text-secondary font-size-12 fw-semibold text-uppercase d-block mb-1">Closed</span>
                 <h4 class="mb-0 fw-bold text-secondary">{{ number_format($counts['closed'] ?? 0) }}</h4>
@@ -144,7 +144,7 @@
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                         <div class="d-flex align-items-center gap-1">
                             <label for="status-filter" class="form-label mb-0 font-size-13 text-muted text-nowrap">Status:</label>
-                            <select class="form-select form-select-sm" id="status-filter" style="min-width: 140px;">
+                            <select class="form-select" id="status-filter" style="min-width: 140px;">
                                 <option value="">All Statuses</option>
                                 <option value="Open" {{ request('status') === 'Open' ? 'selected' : '' }}>Open</option>
                                 <option value="In Progress" {{ request('status') === 'In Progress' ? 'selected' : '' }}>In Progress</option>
@@ -157,7 +157,7 @@
                         @if($isSuperAdmin)
                             <div class="d-flex align-items-center gap-1">
                                 <label for="assigned-filter" class="form-label mb-0 font-size-13 text-muted text-nowrap">Assigned to:</label>
-                                <select class="form-select form-select-sm" id="assigned-filter" style="min-width: 160px;">
+                                <select class="form-select" id="assigned-filter" style="min-width: 160px;">
                                     <option value="">All Admins</option>
                                     <option value="unassigned" {{ request('assigned_to') === 'unassigned' ? 'selected' : '' }}>Unassigned</option>
                                     @foreach($subAdmins as $adminUser)
@@ -169,11 +169,11 @@
                             </div>
                         @endif
 
-                        <button type="button" class="btn btn-light btn-sm text-secondary border px-2" id="btn-reset-filters">
-                            <i class="icon-mdi-refresh me-1"></i> Reset Filters
+                        <button type="button" class="btn btn-light text-secondary border px-2" id="btn-reset-filters">
+                            <i class="icon-mdi-refresh me-1"></i> Reset
                         </button>
 
-                        <button type="button" class="btn btn-sm text-white px-3 d-flex align-items-center gap-1" id="btn-export-tickets" title="Download Excel (.xlsx)" style="background: #107c41; border-color: #107c41; font-weight: 500;">
+                        <button type="button" class="btn text-white px-3 d-flex align-items-center gap-1" id="btn-export-tickets" title="Download Excel (.xlsx)" style="background: #107c41; border-color: #107c41; font-weight: 500;">
                             <i class="icon-mdi-download font-size-14"></i>
                             <span>Export XLSX</span>
                         </button>
@@ -197,7 +197,7 @@
                             <tr>
                                 <th class="text-nowrap">Ticket #</th>
                                 <th class="text-nowrap">Age</th>
-                                <th class="text-nowrap">Ref No</th>
+                                <th class="text-nowrap">Customer No</th>
                                 <th class="text-nowrap">Created By</th>
                                 <th class="text-nowrap">Contact Person</th>
                                 <th class="text-nowrap">Email</th>
@@ -250,14 +250,14 @@
                         <label for="modal_created_by" class="form-label fw-semibold font-size-13 mb-1">
                             Created By <span class="text-danger">*</span>
                         </label>
-                        <input type="text" class="form-control form-control-sm" id="modal_created_by" name="created_by" value="{{ $admin->name ?? '' }}" required>
+                        <input type="text" class="form-control" id="modal_created_by" name="created_by" value="{{ $admin->name ?? '' }}" required>
                     </div>
 
                     <div class="col-md-6">
-                        <label for="modal_reference_no" class="form-label fw-semibold font-size-13 mb-1">
-                            Reference No 
+                        <label for="modal_customer_no" class="form-label fw-semibold font-size-13 mb-1">
+                            Customer No 
                         </label>
-                        <input type="text" class="form-control form-control-sm" id="modal_reference_no" name="reference_no" placeholder="e.g. REF-2026-001">
+                        <input type="text" class="form-control" id="modal_customer_no" name="customer_no" placeholder="e.g. CUST-2026-001">
                     </div>
                 </div>
 
@@ -267,14 +267,14 @@
                         <label for="modal_contact_name" class="form-label fw-semibold font-size-13 mb-1">
                             Contact Person Name <span class="text-danger">*</span>
                         </label>
-                        <input type="text" class="form-control form-control-sm" id="modal_contact_name" name="contact_name" placeholder="Full Name" required>
+                        <input type="text" class="form-control" id="modal_contact_name" name="contact_name" placeholder="Full Name" required>
                     </div>
 
                     <div class="col-md-6">
                         <label for="modal_email" class="form-label fw-semibold font-size-13 mb-1">
                             Contact Person Email Id <span class="text-danger">*</span>
                         </label>
-                        <input type="email" class="form-control form-control-sm" id="modal_email" name="email" placeholder="name@company.com" required>
+                        <input type="email" class="form-control" id="modal_email" name="email" placeholder="name@company.com" required>
                     </div>
                 </div>
 
@@ -284,14 +284,14 @@
                         <label for="modal_phone" class="form-label fw-semibold font-size-13 mb-1">
                             Contact Phone 
                         </label>
-                        <input type="text" class="form-control form-control-sm" id="modal_phone" name="phone" placeholder="e.g. (555) 000-0000">
+                        <input type="text" class="form-control" id="modal_phone" name="phone" placeholder="e.g. (555) 000-0000">
                     </div>
 
                     <div class="col-md-6">
                         <label for="modal_company_name" class="form-label fw-semibold font-size-13 mb-1">
                             Company Name 
                         </label>
-                        <input type="text" class="form-control form-control-sm" id="modal_company_name" name="company_name" placeholder="e.g. Acme Corp">
+                        <input type="text" class="form-control" id="modal_company_name" name="company_name" placeholder="e.g. Acme Corp">
                     </div>
                 </div>
 
@@ -301,14 +301,14 @@
                         <label for="modal_product_name" class="form-label fw-semibold font-size-13 mb-1">
                             Product Name <span class="text-danger">*</span>
                         </label>
-                        <input type="text" class="form-control form-control-sm" id="modal_product_name" name="product_name" placeholder="e.g. Card Embosser / Printer" required>
+                        <input type="text" class="form-control" id="modal_product_name" name="product_name" placeholder="e.g. Card Embosser / Printer" required>
                     </div>
 
                     <div class="col-md-6">
                         <label for="modal_manufacture" class="form-label fw-semibold font-size-13 mb-1">
                             Manufacturer 
                         </label>
-                        <input type="text" class="form-control form-control-sm" id="modal_manufacture" name="manufacture" placeholder="e.g. Matica, Zebra">
+                        <input type="text" class="form-control" id="modal_manufacture" name="manufacture" placeholder="e.g. Matica, Zebra">
                     </div>
                 </div>
 
@@ -318,14 +318,14 @@
                         <label for="modal_serial_number" class="form-label fw-semibold font-size-13 mb-1">
                             Product Serial No 
                         </label>
-                        <input type="text" class="form-control form-control-sm font-monospace" id="modal_serial_number" name="serial_number" placeholder="e.g. SN-84920482">
+                        <input type="text" class="form-control font-monospace" id="modal_serial_number" name="serial_number" placeholder="e.g. SN-84920482">
                     </div>
 
                     <div class="col-md-6">
                         <label for="modal_po_no" class="form-label fw-semibold font-size-13 mb-1">
                             P O No: 
                         </label>
-                        <input type="text" class="form-control form-control-sm" id="modal_po_no" name="po_no" placeholder="e.g. PO-98421">
+                        <input type="text" class="form-control" id="modal_po_no" name="po_no" placeholder="e.g. PO-98421">
                     </div>
                 </div>
 
@@ -335,14 +335,31 @@
                         <label for="modal_location" class="form-label fw-semibold font-size-13 mb-1">
                             Location <span class="text-danger">*</span>
                         </label>
-                        <textarea class="form-control form-control-sm" id="modal_location" name="location" rows="2" placeholder="Equipment site / location address" required></textarea>
+                        <textarea class="form-control" id="modal_location" name="location" rows="2" placeholder="Equipment site / location address" required></textarea>
                     </div>
 
                     <div class="col-md-6">
                         <label for="modal_ship_to" class="form-label fw-semibold font-size-13 mb-1">
-                            Ship to <span class="text-danger">*</span>
+                            Ship to
                         </label>
-                        <textarea class="form-control form-control-sm" id="modal_ship_to" name="ship_to" rows="2" placeholder="Shipping destination address" required></textarea>
+                        <textarea class="form-control" id="modal_ship_to" name="ship_to" rows="2" placeholder="Shipping destination address"></textarea>
+                    </div>
+                </div>
+
+                <!-- Row 4.5: Tracking No & Tracking Company -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="modal_tracking_no" class="form-label fw-semibold font-size-13 mb-1">
+                            Tracking No 
+                        </label>
+                        <input type="text" class="form-control" id="modal_tracking_no" name="tracking_no" placeholder="Tracking Number">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="modal_tracking_company" class="form-label fw-semibold font-size-13 mb-1">
+                            Tracking Company 
+                        </label>
+                        <input type="text" class="form-control" id="modal_tracking_company" name="tracking_company" placeholder="UPS, Fedex etc">
                     </div>
                 </div>
 
@@ -352,14 +369,14 @@
                         <label for="modal_work_order_no" class="form-label fw-semibold font-size-13 mb-1">
                             Work Order No 
                         </label>
-                        <input type="text" class="form-control form-control-sm" id="modal_work_order_no" name="work_order_no" placeholder="e.g. WO-4820">
+                        <input type="text" class="form-control" id="modal_work_order_no" name="work_order_no" placeholder="e.g. WO-4820">
                     </div>
 
                     <div class="col-md-6">
                         <label for="modal_case_no" class="form-label fw-semibold font-size-13 mb-1">
                             Case No 
                         </label>
-                        <input type="text" class="form-control form-control-sm" id="modal_case_no" name="case_no" placeholder="e.g. CASE-1092">
+                        <input type="text" class="form-control" id="modal_case_no" name="case_no" placeholder="e.g. CASE-1092">
                     </div>
                 </div>
 
@@ -369,7 +386,7 @@
                         <label for="modal_subject" class="form-label fw-semibold font-size-13 mb-1">
                             Subject <span class="text-danger">*</span>
                         </label>
-                        <input type="text" class="form-control form-control-sm" id="modal_subject" name="subject" placeholder="Summary of ticket / request" required>
+                        <input type="text" class="form-control" id="modal_subject" name="subject" placeholder="Summary of ticket / request" required>
                     </div>
                 </div>
 
@@ -378,7 +395,7 @@
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label for="modal_assigned_to" class="form-label font-size-12 text-muted mb-1">Assign to Admin</label>
-                            <select class="form-select form-select-sm" id="modal_assigned_to" name="assigned_to">
+                            <select class="form-select" id="modal_assigned_to" name="assigned_to">
                                 <option value="">Unassigned</option>
                                 @foreach($allActiveAdmins as $adminUser)
                                     <option value="{{ $adminUser->id }}">{{ $adminUser->name }}</option>
@@ -388,7 +405,7 @@
 
                         <div class="col-md-6">
                             <label for="modal_status" class="form-label font-size-12 text-muted mb-1">Status</label>
-                            <select class="form-select form-select-sm" id="modal_status" name="status">
+                            <select class="form-select" id="modal_status" name="status">
                                 <option value="Open" selected>Open</option>
                                 <option value="In Progress">In Progress</option>
                                 <option value="Pending">Pending</option>
@@ -399,7 +416,7 @@
 
                         <div class="col-12">
                             <label for="modal_description" class="form-label font-size-12 text-muted mb-1">Notes / Issue Description</label>
-                            <textarea class="form-control form-control-sm" id="modal_description" name="description" rows="2" placeholder="Initial diagnostics, service notes..."></textarea>
+                            <textarea class="form-control" id="modal_description" name="description" rows="2" placeholder="Initial diagnostics, service notes..."></textarea>
                         </div>
 
                         <div class="col-12">
@@ -415,8 +432,8 @@
             </div>
 
             <div class="modal-footer bg-light py-2 flex-shrink-0">
-                <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-primary btn-sm px-4" id="modal-submit-btn">
+                <button type="button" class="btn btn-secondary px-3" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary px-4" id="modal-submit-btn">
                     <i class="icon-mdi-check me-1"></i> Create Ticket
                 </button>
             </div>

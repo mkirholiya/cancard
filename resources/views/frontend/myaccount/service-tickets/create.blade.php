@@ -333,9 +333,9 @@
                                 </div>
 
                                 <div class="col-md-6 mb-3">
-                                    <label for="reference_no">Reference No <span class="text-muted small font-weight-normal">(Optional)</span></label>
-                                    <input type="text" name="reference_no" id="reference_no" class="form-control @error('reference_no') is-invalid @enderror" placeholder="e.g. REF-2026-001" value="{{ old('reference_no') }}">
-                                    @error('reference_no')
+                                    <label for="customer_no">Customer No <span class="text-muted small font-weight-normal">(Optional)</span></label>
+                                    <input type="text" name="customer_no" id="customer_no" class="form-control @error('customer_no') is-invalid @enderror" placeholder="e.g. CUST-2026-001" value="{{ old('customer_no', old('reference_no')) }}">
+                                    @error('customer_no')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
@@ -445,8 +445,24 @@
 
                                 <div class="col-md-6 mb-3">
                                     <label for="ship_to">Ship to <span class="text-muted small font-weight-normal">(Optional)</span></label>
-                                    <textarea name="ship_to" id="ship_to" class="form-control @error('ship_to') is-invalid @enderror" rows="2" placeholder="Shipping destination address (if different)">{{ old('ship_to', $serviceAddress ?? '') }}</textarea>
+                                    <textarea name="ship_to" id="ship_to" class="form-control @error('ship_to') is-invalid @enderror" rows="2" placeholder="Shipping destination address (if different)">{{ old('ship_to') }}</textarea>
                                     @error('ship_to')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="tracking_no">Tracking No <span class="text-muted small font-weight-normal">(Optional)</span></label>
+                                    <input type="text" name="tracking_no" id="tracking_no" class="form-control @error('tracking_no') is-invalid @enderror" placeholder="Tracking Number" value="{{ old('tracking_no') }}">
+                                    @error('tracking_no')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="tracking_company">Tracking Company <span class="text-muted small font-weight-normal">(Optional)</span></label>
+                                    <input type="text" name="tracking_company" id="tracking_company" class="form-control @error('tracking_company') is-invalid @enderror" placeholder="UPS, Fedex etc" value="{{ old('tracking_company') }}">
+                                    @error('tracking_company')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>

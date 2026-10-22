@@ -82,9 +82,12 @@
                                                     {{ $ticket->status }}
                                                 </span>
                                             </td>
-                                            <td class="text-right" onclick="event.stopPropagation();">
-                                                <a href="{{ route('service-ticket.show', $ticket->id) }}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                                            <td class="text-right text-nowrap" onclick="event.stopPropagation();">
+                                                <a href="{{ route('service-ticket.show', $ticket->id) }}" class="btn btn-outline-primary btn-sm rounded-pill px-3 mr-1">
                                                     View
+                                                </a>
+                                                <a href="{{ route('service-ticket.show', $ticket->id) }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                                                    Edit
                                                 </a>
                                             </td>
                                         </tr>

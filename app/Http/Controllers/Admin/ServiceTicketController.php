@@ -52,6 +52,9 @@ class ServiceTicketController extends Controller
                 $query->where(function($q) use ($search) {
                     $q->where('ticket_number', 'LIKE', "%{$search}%")
                       ->orWhere('reference_no', 'LIKE', "%{$search}%")
+                      ->orWhere('customer_no', 'LIKE', "%{$search}%")
+                      ->orWhere('tracking_no', 'LIKE', "%{$search}%")
+                      ->orWhere('tracking_company', 'LIKE', "%{$search}%")
                       ->orWhere('created_by', 'LIKE', "%{$search}%")
                       ->orWhere('contact_name', 'LIKE', "%{$search}%")
                       ->orWhere('email', 'LIKE', "%{$search}%")
@@ -147,7 +150,8 @@ class ServiceTicketController extends Controller
                 return [
                     'ticket_number' => '<a href="'.route('admin.service-tickets.show', $ticket->id).'" class="fw-bold text-primary text-nowrap">'.e($ticket->ticket_number).'</a>',
                     'age'           => $ageHtml,
-                    'reference_no'  => '<span class="text-nowrap font-monospace">'.e($ticket->reference_no ?: '-').'</span>',
+                    'reference_no'  => '<span class="text-nowrap font-monospace">'.e(($ticket->customer_no ?: $ticket->reference_no) ?: '-').'</span>',
+                    'customer_no'   => '<span class="text-nowrap font-monospace">'.e(($ticket->customer_no ?: $ticket->reference_no) ?: '-').'</span>',
                     'created_by'    => '<span class="text-nowrap fw-medium">'.e($createdBy ?: '-').'</span>',
                     'contact_name'  => '<span class="text-nowrap fw-semibold text-dark">'.e($ticket->contact_name).'</span>',
                     'email'         => '<a href="mailto:'.e($ticket->email).'" class="text-body text-nowrap">'.e($ticket->email).'</a>',
@@ -163,7 +167,7 @@ class ServiceTicketController extends Controller
                     'created_at'    => '<span class="text-nowrap">'.$ticket->created_at->format('Y-m-d H:i').'</span>',
                     'status'        => '<span class="badge '.$badgeClass.' font-size-11 text-nowrap">'.e($ticket->status).'</span>',
                     'assigned_to'   => $assignedHtml,
-                    'actions'       => '<a href="'.route('admin.service-tickets.show', $ticket->id).'" class="btn btn-primary btn-sm px-3 text-nowrap waves-effect waves-light"><i class="icon-mdi-eye me-1"></i>View</a>',
+                    'actions'       => '<div class="d-flex align-items-center justify-content-center gap-1"><a href="'.route('admin.service-tickets.show', $ticket->id).'" class="btn btn-primary btn-sm px-2 text-nowrap waves-effect waves-light"><i class="icon-mdi-eye me-1"></i>View</a><a href="'.route('admin.service-tickets.show', $ticket->id).'" class="btn btn-outline-secondary btn-sm px-2 text-nowrap waves-effect waves-light"><i class="icon-mdi-pencil me-1"></i>Edit</a></div>',
                 ];
             });
 
@@ -206,6 +210,7 @@ class ServiceTicketController extends Controller
 
         $request->validate([
             'created_by' => 'required|string|max:255',
+            'customer_no' => 'nullable|string|max:100',
             'reference_no' => 'nullable|string|max:100',
             'contact_name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
@@ -216,7 +221,9 @@ class ServiceTicketController extends Controller
             'serial_number' => 'nullable|string|max:255',
             'po_no' => 'nullable|string|max:100',
             'location' => 'required|string|max:1000',
-            'ship_to' => 'required|string|max:1000',
+            'ship_to' => 'nullable|string|max:1000',
+            'tracking_no' => 'nullable|string|max:100',
+            'tracking_company' => 'nullable|string|max:100',
             'work_order_no' => 'nullable|string|max:100',
             'case_no' => 'nullable|string|max:100',
             'subject' => 'required|string|max:255',
@@ -236,17 +243,22 @@ class ServiceTicketController extends Controller
             $ticketNumber = 'TK-' . $year . $sequence;
         }
 
+        $customerNo = $request->customer_no ?: $request->reference_no;
+
         $ticket = ServiceTicket::create([
             'ticket_number' => $ticketNumber,
             'created_by' => $request->created_by,
-            'reference_no' => $request->reference_no,
+            'reference_no' => $customerNo,
+            'customer_no' => $customerNo,
             'contact_name' => $request->contact_name,
             'email' => $request->email,
             'phone' => $request->phone ?? '',
             'company_name' => $request->company_name ?? '',
             'service_address' => $request->location,
             'location' => $request->location,
-            'ship_to' => $request->ship_to,
+            'ship_to' => $request->ship_to ?: null,
+            'tracking_no' => $request->tracking_no,
+            'tracking_company' => $request->tracking_company,
             'product_name' => $request->product_name,
             'manufacture' => $request->manufacture,
             'serial_number' => $request->serial_number ?? '',

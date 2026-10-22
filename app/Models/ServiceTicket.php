@@ -9,7 +9,8 @@ class ServiceTicket extends Model
 {
     use HasFactory;
 
-    protected $table = 'service_tickets';
+    public $incrementing = false;
+    protected $keyType = 'string';
 
     /**
      * The attributes that are mass assignable.
@@ -17,10 +18,12 @@ class ServiceTicket extends Model
      * @var array
      */
     protected $fillable = [
+        'id',
         'ticket_number',
         'service_user_id',
         'created_by',
         'reference_no',
+        'customer_no',
         'contact_name',
         'phone',
         'phone_updates',
@@ -29,6 +32,8 @@ class ServiceTicket extends Model
         'service_address',
         'location',
         'ship_to',
+        'tracking_no',
+        'tracking_company',
         'po_no',
         'work_order_no',
         'case_no',
@@ -41,6 +46,28 @@ class ServiceTicket extends Model
         'status',
         'assigned_to',
     ];
+
+    /**
+     * Boot the model to auto-generate UUID primary key.
+     */
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($ticket) {
+            if (empty($ticket->id)) {
+                $ticket->id = (string) \Illuminate\Support\Str::uuid();
+            }
+        });
+    }
+
+    /**
+     * Get Customer No attribute (falling back to reference_no if not set).
+     */
+    public function getCustomerNoAttribute($value)
+    {
+        return $value ?: ($this->attributes['reference_no'] ?? null);
+    }
 
     /**
      * Get the user who owns the ticket.
