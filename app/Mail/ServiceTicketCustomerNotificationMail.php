@@ -5,11 +5,10 @@ namespace App\Mail;
 use App\Models\ServiceTicket;
 use App\Services\EmailTemplateService;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
-class ServiceTicketCustomerNotificationMail extends Mailable implements ShouldQueue
+class ServiceTicketCustomerNotificationMail extends Mailable
 {
     use Queueable, SerializesModels;
 
@@ -33,6 +32,10 @@ class ServiceTicketCustomerNotificationMail extends Mailable implements ShouldQu
      */
     public function build()
     {
+        $fromAddress = config('mail.mailers.service.from.address', config('mail.from.address'));
+        $fromName = config('mail.mailers.service.from.name', config('mail.from.name'));
+        $this->from($fromAddress, $fromName);
+
         $appName = config('app.name', 'Cancard');
         $defaultSubject = 'Service Ticket #' . $this->ticket->ticket_number . ' Received - ' . $appName;
 

@@ -320,28 +320,142 @@
                             </h3>
                             
                             <div class="row">
-                                <div class="col-md-4 mb-3">
+                                <!-- Contact Details Sub-header -->
+                                <div class="col-12 mb-2">
+                                    <h5 class="text-primary font-weight-bold" style="font-size: 1.05rem;">
+                                        <i class="icon-user mr-1"></i> Contact & Account Information
+                                    </h5>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="created_by">Created By</label>
+                                    <input type="text" name="created_by" id="created_by" class="form-control" value="{{ old('created_by', $user->name ?? '') }}" readonly style="background-color: #f8fafc;">
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="reference_no">Reference No <span class="text-muted small font-weight-normal">(Optional)</span></label>
+                                    <input type="text" name="reference_no" id="reference_no" class="form-control @error('reference_no') is-invalid @enderror" placeholder="e.g. REF-2026-001" value="{{ old('reference_no') }}">
+                                    @error('reference_no')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="contact_name">Contact Person Name <span class="required-star">*</span></label>
+                                    <input type="text" name="contact_name" id="contact_name" class="form-control @error('contact_name') is-invalid @enderror" placeholder="Contact person full name" value="{{ old('contact_name', $user->name ?? '') }}" required>
+                                    <small class="text-muted d-block mt-1 font-size-12">Provide contact name if different than account user.</small>
+                                    @error('contact_name')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="email">Contact Person Email Id <span class="required-star">*</span></label>
+                                    <input type="email" name="email" id="email" class="form-control @error('email') is-invalid @enderror" placeholder="name@company.com" value="{{ old('email', $user->email ?? '') }}" required>
+                                    @error('email')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="phone">Contact Phone <span class="text-muted small font-weight-normal">(Optional)</span></label>
+                                    <input type="text" name="phone" id="phone" class="form-control @error('phone') is-invalid @enderror" placeholder="e.g. (555) 000-0000" value="{{ old('phone', $user->phoneno ?? '') }}">
+                                    @error('phone')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="company_name">Company Name <span class="text-muted small font-weight-normal">(Optional)</span></label>
+                                    <input type="text" name="company_name" id="company_name" class="form-control @error('company_name') is-invalid @enderror" placeholder="e.g. Acme Corp" value="{{ old('company_name', $user->company ?? '') }}">
+                                    @error('company_name')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <!-- Equipment Details Sub-header -->
+                                <div class="col-12 mt-3 mb-2 pt-2 border-top">
+                                    <h5 class="text-primary font-weight-bold" style="font-size: 1.05rem;">
+                                        <i class="icon-cogs mr-1"></i> Equipment & Order Information
+                                    </h5>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
                                     <label for="product_name">Product Name <span class="required-star">*</span></label>
-                                    <input type="text" name="product_name" id="product_name" class="form-control @error('product_name') is-invalid @enderror" placeholder="Product Name" value="{{ old('product_name') }}" required>
+                                    <input type="text" name="product_name" id="product_name" class="form-control @error('product_name') is-invalid @enderror" placeholder="e.g. Card Embosser / Printer" value="{{ old('product_name') }}" required>
                                     @error('product_name')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
                                 
-                                <div class="col-md-4 mb-3">
-                                    <label for="manufacture">Manufacturer</label>
-                                    <input type="text" name="manufacture" id="manufacture" class="form-control @error('manufacture') is-invalid @enderror" placeholder="Manufacturer" value="{{ old('manufacture') }}">
+                                <div class="col-md-6 mb-3">
+                                    <label for="manufacture">Manufacturer <span class="text-muted small font-weight-normal">(Optional)</span></label>
+                                    <input type="text" name="manufacture" id="manufacture" class="form-control @error('manufacture') is-invalid @enderror" placeholder="e.g. Matica, Zebra" value="{{ old('manufacture') }}">
                                     @error('manufacture')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
 
-                                <div class="col-md-4 mb-3">
-                                    <label for="serial_number">Serial Number / Part number <span class="required-star">*</span></label>
-                                    <input type="text" name="serial_number" id="serial_number" class="form-control @error('serial_number') is-invalid @enderror" placeholder="Serial Number / Part number" value="{{ old('serial_number') }}" required>
+                                <div class="col-md-6 mb-3">
+                                    <label for="serial_number">Product Serial No <span class="text-muted small font-weight-normal">(Optional)</span></label>
+                                    <input type="text" name="serial_number" id="serial_number" class="form-control font-monospace @error('serial_number') is-invalid @enderror" placeholder="e.g. SN-84920482" value="{{ old('serial_number') }}">
                                     @error('serial_number')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="po_no">P O No: <span class="text-muted small font-weight-normal">(Optional)</span></label>
+                                    <input type="text" name="po_no" id="po_no" class="form-control @error('po_no') is-invalid @enderror" placeholder="e.g. PO-98421" value="{{ old('po_no') }}">
+                                    @error('po_no')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="work_order_no">Work Order No <span class="text-muted small font-weight-normal">(Optional)</span></label>
+                                    <input type="text" name="work_order_no" id="work_order_no" class="form-control @error('work_order_no') is-invalid @enderror" placeholder="e.g. WO-4820" value="{{ old('work_order_no') }}">
+                                    @error('work_order_no')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="case_no">Case No <span class="text-muted small font-weight-normal">(Optional)</span></label>
+                                    <input type="text" name="case_no" id="case_no" class="form-control @error('case_no') is-invalid @enderror" placeholder="e.g. CASE-1092" value="{{ old('case_no') }}">
+                                    @error('case_no')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <!-- Location & Shipping Details Sub-header -->
+                                <div class="col-12 mt-3 mb-2 pt-2 border-top">
+                                    <h5 class="text-primary font-weight-bold" style="font-size: 1.05rem;">
+                                        <i class="icon-map-marker mr-1"></i> Location & Shipping Address
+                                    </h5>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="location">Location <span class="required-star">*</span></label>
+                                    <textarea name="location" id="location" class="form-control @error('location') is-invalid @enderror" rows="2" placeholder="Equipment site / location address" required>{{ old('location', $serviceAddress ?? '') }}</textarea>
+                                    @error('location')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="ship_to">Ship to <span class="text-muted small font-weight-normal">(Optional)</span></label>
+                                    <textarea name="ship_to" id="ship_to" class="form-control @error('ship_to') is-invalid @enderror" rows="2" placeholder="Shipping destination address (if different)">{{ old('ship_to', $serviceAddress ?? '') }}</textarea>
+                                    @error('ship_to')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <!-- Issue Details Sub-header -->
+                                <div class="col-12 mt-3 mb-2 pt-2 border-top">
+                                    <h5 class="text-primary font-weight-bold" style="font-size: 1.05rem;">
+                                        <i class="icon-file-text mr-1"></i> Issue Details
+                                    </h5>
                                 </div>
 
                                 <div class="col-12 mb-3">

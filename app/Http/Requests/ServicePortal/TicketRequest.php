@@ -24,11 +24,22 @@ class TicketRequest extends FormRequest
     public function rules()
     {
         return [
-            'subject' => 'required|string|max:255',
+            'created_by' => 'nullable|string|max:255',
+            'contact_name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'phone' => 'nullable|string|max:50',
+            'company_name' => 'nullable|string|max:255',
+            'location' => 'required|string|max:1000',
+            'ship_to' => 'nullable|string|max:1000',
             'product_name' => 'required|string|max:255',
             'manufacture' => 'nullable|string|max:255',
-            'serial_number' => 'required|string|max:255',
-            'description' => 'required|string|max:1200',
+            'serial_number' => 'nullable|string|max:255',
+            'po_no' => 'nullable|string|max:100',
+            'reference_no' => 'nullable|string|max:100',
+            'work_order_no' => 'nullable|string|max:100',
+            'case_no' => 'nullable|string|max:100',
+            'subject' => 'required|string|max:255',
+            'description' => 'required|string|max:2000',
             'file_attachment' => 'nullable|array',
             'file_attachment.*' => 'nullable|max:30720',
         ];

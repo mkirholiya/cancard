@@ -58,7 +58,7 @@ class ProductBrochureAdminNotification extends Notification implements ShouldQue
                     ->line('**Phone:** ' . ($this->requestData['contact_no'] ?? 'N/A'))
                     ->line('**Company:** ' . ($this->requestData['company_name'] ?? 'N/A'))
                     ->line('**Language:** ' . strtoupper($this->requestData['lang']))
-                    ->action('View Product', route('editproduct', $this->requestData['product_id']));
+                    ->action('View Brochure Requests', route('admin.brochure.requests'));
     }
 
     /**
@@ -69,17 +69,24 @@ class ProductBrochureAdminNotification extends Notification implements ShouldQue
      */
     public function toArray($notifiable)
     {
+        $productName = $this->requestData['product_name'] ?? 'Product';
+        $name = $this->requestData['name'] ?? 'Visitor';
+        $email = $this->requestData['email'] ?? '';
+        $company = !empty($this->requestData['company_name']) ? ' (' . $this->requestData['company_name'] . ')' : '';
+
         return [
             'type' => 'brochure_request',
-            'product_id' => $this->requestData['product_id'],
-            'product_name' => $this->requestData['product_name'],
-            'name' => $this->requestData['name'],
-            'email' => $this->requestData['email'],
-            'contact_no' => $this->requestData['contact_no'],
-            'company_name' => $this->requestData['company_name'],
-            'lang' => $this->requestData['lang'],
-            'message' => 'New brochure request for ' . $this->requestData['product_name'] . ' from ' . $this->requestData['name'],
-            'action_url' => route('editproduct', $this->requestData['product_id']),
+            'title' => 'New brochure request: ' . $productName,
+            'body' => $name . ($email ? ' (' . $email . ')' : '') . $company . ' requested a brochure for ' . $productName . '.',
+            'product_id' => $this->requestData['product_id'] ?? null,
+            'product_name' => $productName,
+            'name' => $name,
+            'email' => $email,
+            'contact_no' => $this->requestData['contact_no'] ?? null,
+            'company_name' => $this->requestData['company_name'] ?? null,
+            'lang' => $this->requestData['lang'] ?? 'en',
+            'message' => 'New brochure request for ' . $productName . ' from ' . $name,
+            'action_url' => route('admin.brochure.requests'),
         ];
     }
 }

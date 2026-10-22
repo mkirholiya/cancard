@@ -32,6 +32,10 @@ class AdminNotificationController extends Controller
         $notification->markAsRead();
 
         $data = $notification->data;
+        if (($data['type'] ?? '') === 'brochure_request') {
+            return redirect()->route('admin.brochure.requests');
+        }
+
         $url = isset($data['action_url']) && is_string($data['action_url']) ? $data['action_url'] : route('admin.dashboard');
 
         return redirect()->to($url);

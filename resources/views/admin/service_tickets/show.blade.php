@@ -304,7 +304,15 @@
                 <table class="table table-borderless table-sm mb-0 font-size-13">
                     <tbody>
                         <tr>
-                            <td class="ps-0 text-muted" style="width: 100px;">Product:</td>
+                            <td class="ps-0 text-muted" style="width: 120px;">Ref No:</td>
+                            <td class="pe-0 font-monospace text-dark">{{ $ticket->reference_no ?: '-' }}</td>
+                        </tr>
+                        <tr>
+                            <td class="ps-0 text-muted" style="width: 120px;">Created By:</td>
+                            <td class="pe-0 fw-semibold text-dark">{{ $ticket->created_by ?: (optional($ticket->user)->name ?: $ticket->contact_name) }}</td>
+                        </tr>
+                        <tr>
+                            <td class="ps-0 text-muted" style="width: 120px;">Product:</td>
                             <td class="pe-0 fw-semibold text-dark">{{ $ticket->product_name }}</td>
                         </tr>
                         @if(!empty($ticket->manufacture))
@@ -315,7 +323,19 @@
                         @endif
                         <tr>
                             <td class="ps-0 text-muted">Serial #:</td>
-                            <td class="pe-0 font-monospace text-dark">{{ $ticket->serial_number }}</td>
+                            <td class="pe-0 font-monospace text-dark">{{ $ticket->serial_number ?: '-' }}</td>
+                        </tr>
+                        <tr>
+                            <td class="ps-0 text-muted">P O No:</td>
+                            <td class="pe-0 font-monospace text-dark">{{ $ticket->po_no ?: '-' }}</td>
+                        </tr>
+                        <tr>
+                            <td class="ps-0 text-muted">Work Order:</td>
+                            <td class="pe-0 font-monospace text-dark">{{ $ticket->work_order_no ?: '-' }}</td>
+                        </tr>
+                        <tr>
+                            <td class="ps-0 text-muted">Case No:</td>
+                            <td class="pe-0 font-monospace text-dark">{{ $ticket->case_no ?: '-' }}</td>
                         </tr>
                         <tr class="border-top">
                             <td class="ps-0 pt-2 text-muted">Contact:</td>
@@ -327,17 +347,23 @@
                         </tr>
                         <tr>
                             <td class="ps-0 text-muted">Phone:</td>
-                            <td class="pe-0"><a href="tel:{{ $ticket->phone }}" class="text-dark text-decoration-none">{{ $ticket->phone }}</a></td>
+                            <td class="pe-0"><a href="tel:{{ $ticket->phone }}" class="text-dark text-decoration-none">{{ $ticket->phone ?: '-' }}</a></td>
                         </tr>
                         <tr>
                             <td class="ps-0 text-muted">Company:</td>
                             <td class="pe-0 text-dark">{{ $ticket->company_name ?: '-' }}</td>
                         </tr>
                         <tr class="border-top">
-                            <td class="ps-0 pt-2 text-muted" colspan="2">Service Location Address:</td>
+                            <td class="ps-0 pt-2 text-muted" colspan="2">Location:</td>
                         </tr>
                         <tr>
-                            <td class="ps-0 pe-0 text-dark" colspan="2" style="white-space: pre-line; line-height: 1.4;">{{ $ticket->service_address }}</td>
+                            <td class="ps-0 pe-0 text-dark" colspan="2" style="white-space: pre-line; line-height: 1.4;">{{ $ticket->location ?: ($ticket->service_address ?: '-') }}</td>
+                        </tr>
+                        <tr class="border-top">
+                            <td class="ps-0 pt-2 text-muted" colspan="2">Ship To Address:</td>
+                        </tr>
+                        <tr>
+                            <td class="ps-0 pe-0 text-dark" colspan="2" style="white-space: pre-line; line-height: 1.4;">{{ $ticket->ship_to ?: ($ticket->location ?: ($ticket->service_address ?: '-')) }}</td>
                         </tr>
                     </tbody>
                 </table>

@@ -160,61 +160,83 @@
             max-width: 100% !important;
         }
 
+        .desktop-header .main-logo {
+            width: 200px !important;
+            max-width: 200px !important;
+            height: auto !important;
+            flex-shrink: 0 !important;
+        }
         .header-contact-widget {
-            gap: 16px;
+            gap: 10px !important;
+            flex-shrink: 0 !important;
+            white-space: nowrap !important;
+            flex-wrap: nowrap !important;
         }
         .header-contact-phone-box {
-            gap: 8px;
+            gap: 6px !important;
+            flex-shrink: 0 !important;
+            white-space: nowrap !important;
         }
         .header-contact-phone-icon {
-            width: 28px;
-            height: 28px;
+            width: 26px !important;
+            height: 26px !important;
             background-color: #eff6ff;
             border-radius: 50%;
             color: #0b5cab;
+            flex-shrink: 0 !important;
         }
         .header-contact-phone-icon svg {
-            width: 14px;
-            height: 14px;
+            width: 13px !important;
+            height: 13px !important;
         }
         .header-contact-phone-text {
-            line-height: 1.7;
+            line-height: 1.3 !important;
+            white-space: nowrap !important;
         }
         .header-contact-phone-label {
             font-family: 'Inter', sans-serif;
-            font-size: 10px;
+            font-size: 9.5px !important;
             color: #6b7280;
             font-weight: 700;
             letter-spacing: 0.05em;
+            white-space: nowrap !important;
+            line-height: 1.1 !important;
         }
         .header-contact-phone-num {
             font-family: 'Inter', sans-serif;
             color: #0b5cab;
-            font-size: 13.5px;
+            font-size: 13px !important;
             font-weight: 700;
+            white-space: nowrap !important;
+            display: inline-block !important;
+            line-height: 1.2 !important;
         }
         .header-contact-divider {
             width: 1px;
-            height: 24px;
+            height: 20px !important;
             background-color: #e5e7eb;
+            flex-shrink: 0 !important;
         }
         .header-contact-email-list {
-            line-height: 1.4;
+            line-height: 1.3 !important;
             display: flex;
             flex-direction: column;
             gap: 1px;
+            flex-shrink: 0 !important;
+            white-space: nowrap !important;
         }
         .header-contact-email-link {
             font-family: 'Inter', sans-serif;
             color: #374151;
-            font-size: 14px;
+            font-size: 12.5px !important;
             font-weight: 500;
             transition: all 0.15s ease-in-out;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
-            padding: 2px 6px;
-            border-radius: 6px;
+            padding: 1px 4px !important;
+            border-radius: 4px;
+            white-space: nowrap !important;
         }
         .header-contact-email-link:hover {
             color: #0b5cab !important;
@@ -225,9 +247,9 @@
             color: #0b5cab;
         }
         .header-contact-email-link svg {
-            width: 14px;
-            height: 14px;
-            margin-right: 6px;
+            width: 13px;
+            height: 13px;
+            margin-right: 4px;
             color: #9ca3af;
             transition: color 0.15s ease-in-out;
         }
@@ -236,20 +258,23 @@
             background-color: #0b5cab !important;
             border-color: #0b5cab !important;
             font-weight: 600;
-            height: 30px;
-            font-size: 11px;
-            padding: 19px 12px;
+            height: 32px !important;
+            font-size: 11px !important;
+            padding: 0 10px !important;
             border-radius: 6px;
             display: inline-flex !important;
             align-items: center;
             justify-content: center;
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
+            line-height: 1 !important;
         }
         .header-service-tickets-btn:hover {
             background-color: #084887 !important;
             border-color: #084887 !important;
         }
         .header-service-tickets-btn i {
-            font-size: 12px;
+            font-size: 11px;
         }
 
         /* Unified navigation typography overrides */
@@ -622,15 +647,20 @@
         
         /* Search Form Restructuring & Expansion */
         .desktop-header .header-search-form {
-            flex-grow: 1;
-            max-width: 250px;
-            transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            flex-grow: 0 !important;
+            flex-shrink: 1 !important;
+            width: 185px !important;
+            max-width: 195px !important;
+            margin-left: 8px !important;
+            margin-right: 8px !important;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
         .desktop-header .header-search-form:focus-within {
-            max-width: 270px;
+            width: 215px !important;
+            max-width: 225px !important;
         }
         .desktop-header .header-search-icon-wrapper {
-            left: 14px;
+            left: 12px;
             top: 50%;
             transform: translateY(-50%);
             z-index: 5;
@@ -642,28 +672,28 @@
             color: #0b5cab;
         }
         .desktop-header .header-search-icon-wrapper svg {
-            width: 17px;
-            height: 17px;
+            width: 15px;
+            height: 15px;
         }
         .desktop-header .header-search-input {
             background-color: #f3f4f6;
             border: 1.5px solid transparent;
             border-radius: 50px;
-            height: 42px;
-            font-size: 13.5px;
-            padding-left: 38px;
-            padding-right: 70px;
+            height: 36px !important;
+            font-size: 12.5px !important;
+            padding-left: 32px !important;
+            padding-right: 56px !important;
             color: #1f2937;
             transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
         .desktop-header .header-search-input::placeholder {
             color: #9ca3af;
-            font-size: 13px;
+            font-size: 11.5px !important;
         }
         .desktop-header .header-search-input:focus {
             background-color: #ffffff;
             border-color: #0b5cab;
-            box-shadow: 0 0 0 3.5px rgba(11, 92, 171, 0.12), 0 4px 12px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 0 0 3px rgba(11, 92, 171, 0.12), 0 4px 12px rgba(0, 0, 0, 0.05);
         }
         .desktop-header .header-search-actions {
             right: 8px;
@@ -1360,9 +1390,9 @@
     <header class="desktop-header sticky-header d-none d-lg-block">
         <div class="topbar py-2">
             <div class="container">
-                <div class="d-flex justify-content-between align-items-center">
-                    <a href="{{ route('homepage') }}">
-                        <img src="{{ asset('assets/images/logo.webp') }}" class="main-logo" alt="Cancard Logo" width="140" height="40" fetchpriority="high" decoding="async">
+                <div class="d-flex justify-content-between align-items-center flex-nowrap">
+                    <a href="{{ route('homepage') }}" class="d-inline-flex align-items-center flex-shrink-0">
+                        <img src="{{ asset('assets/images/logo.webp') }}" class="main-logo" alt="Cancard Logo" width="118" height="34" fetchpriority="high" decoding="async">
                     </a>
                     
                     <form method="POST" action="{{ route('product.search') }}" class="form-inline mb-0 ml-2 position-relative header-search-form" id="searchform">
@@ -1396,7 +1426,7 @@
                         </div>
                     </form>
 
-                    <div class="d-flex align-items-center justify-content-end py-2 header-contact-widget">
+                    <div class="d-flex align-items-center justify-content-end flex-nowrap py-2 header-contact-widget">
                         <!-- Call Center Section -->
                         <div class="d-flex align-items-center header-contact-phone-box">
                             <div class="d-flex align-items-center justify-content-center header-contact-phone-icon">
@@ -1689,7 +1719,7 @@
                             <form class="newsletter-form" route="{{ route('subscribe') }}" id="newsletter-form">
                                 @csrf
                                 <div class="input-group">
-                                    <input type="email" name="email" class="form-control form-control-lg p-4" placeholder="Enter your email address" required>
+                                    <input type="email" name="email" class="form-control" placeholder="Enter your email address" required>
                                     <div class="input-group-append bg-white">
                                         <button class="btn btn-primary rounded-pill">Subscribe</button>
                                     </div>

@@ -217,7 +217,9 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->group(function (
     Route::post('quotes/upload', [OrderController::class, 'uploadQuote'])->name('admin.quotes.upload');
 
     Route::prefix('service-tickets')->name('admin.service-tickets.')->group(function () {
+        Route::get('/export', [App\Http\Controllers\Admin\ServiceTicketController::class, 'export'])->name('export');
         Route::get('/', [App\Http\Controllers\Admin\ServiceTicketController::class, 'index'])->name('index');
+        Route::post('/store', [App\Http\Controllers\Admin\ServiceTicketController::class, 'store'])->name('store');
         Route::get('/{id}', [App\Http\Controllers\Admin\ServiceTicketController::class, 'show'])->name('show');
         Route::post('/{id}/reply', [App\Http\Controllers\Admin\ServiceTicketController::class, 'reply'])->name('reply');
         Route::post('/{id}/status', [App\Http\Controllers\Admin\ServiceTicketController::class, 'updateStatus'])->name('status');

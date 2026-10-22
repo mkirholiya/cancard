@@ -19,12 +19,19 @@ class ServiceTicket extends Model
     protected $fillable = [
         'ticket_number',
         'service_user_id',
+        'created_by',
+        'reference_no',
         'contact_name',
         'phone',
         'phone_updates',
         'email',
         'company_name',
         'service_address',
+        'location',
+        'ship_to',
+        'po_no',
+        'work_order_no',
+        'case_no',
         'subject',
         'description',
         'product_name',
@@ -40,7 +47,7 @@ class ServiceTicket extends Model
      */
     public function user()
     {
-        return $this->belongsTo(ServiceUser::class, 'service_user_id');
+        return $this->belongsTo(User::class, 'service_user_id');
     }
 
     /**

@@ -201,14 +201,18 @@
                                     @php
                                         $d = $n->data ?? [];
                                         $type = $d['type'] ?? '';
-                                        $title = $d['title'] ?? 'Notification';
-                                        $body = $d['body'] ?? '';
+                                        $title = $d['title'] ?? (($type === 'brochure_request') ? ('Brochure Request' . (!empty($d['product_name']) ? ': ' . $d['product_name'] : '')) : 'Notification');
+                                        $body = $d['body'] ?? ($d['message'] ?? '');
                                         $isUnread = $n->read_at === null;
                                         $icon = 'icon-mdi-bell-outline';
                                         if ($type === 'customer_registered') {
                                             $icon = 'icon-mdi-account-plus-outline';
                                         } elseif ($type === 'quote_submitted') {
                                             $icon = 'icon-mdi-file-document-outline';
+                                        } elseif ($type === 'brochure_request' || str_contains(strtolower($title), 'brochure')) {
+                                            $icon = 'icon-mdi-file-pdf-box';
+                                        } elseif ($type === 'service_ticket_created' || $type === 'service_ticket' || str_contains(strtolower($title), 'service ticket')) {
+                                            $icon = 'icon-mdi-tools';
                                         }
                                     @endphp
                                     <a href="{{ route('admin.notifications.read', ['id' => $n->id]) }}"

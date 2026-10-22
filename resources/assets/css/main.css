@@ -879,9 +879,10 @@ h6,
 
 .newsletter-form .form-control {
   border: none;
-  padding: 12px 20px;
+  padding: 12px 20px !important;
   font-size: 14px;
   background-color: var(--white);
+  height: auto !important;
 }
 
 .newsletter-form .form-control:focus {

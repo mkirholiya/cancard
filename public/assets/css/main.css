@@ -878,9 +878,10 @@ h6,
 
 .newsletter-form .form-control {
   border: none;
-  padding: 12px 20px;
+  padding: 12px 20px !important;
   font-size: 14px;
   background-color: var(--white);
+  height: auto !important;
 }
 
 .newsletter-form .form-control:focus {
@@ -1394,6 +1395,7 @@ label {
 .select2-dropdown {
   z-index: 1020 !important;
 }
+
 .modal .select2-container,
 .modal .select2-container--open,
 .modal .select2-dropdown {

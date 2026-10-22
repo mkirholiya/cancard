@@ -158,6 +158,12 @@ body[data-sidebar="dark"] #sidebar-menu ul li.menu-title {
     background-color: #e8edfc;
 }
 
+/* Amber icon theme (e.g. Brochure Requests) */
+#page-topbar .admin-notif-icon--amber {
+    background: #fffbeb;
+    color: #d97706;
+}
+
 #page-topbar .admin-notif-body {
     flex: 1 1 auto;
     min-width: 0;

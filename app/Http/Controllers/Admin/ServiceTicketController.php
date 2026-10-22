@@ -15,6 +15,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use App\Exports\ServiceTicketsExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ServiceTicketController extends Controller
 {
@@ -27,10 +29,10 @@ class ServiceTicketController extends Controller
         $isSuperAdmin = $admin ? $admin->hasRole('superadmin') : false;
 
         if ($request->ajax()) {
-            $query = ServiceTicket::with('assignedAdmin');
+            $query = ServiceTicket::with(['assignedAdmin', 'user']);
 
             if (!$isSuperAdmin) {
-                $query->where('assigned_to', $admin->id);
+                $query->where('assigned_to', $admin ? $admin->id : 0);
             } else {
                 if ($request->filled('assigned_to')) {
                     if ($request->assigned_to === 'unassigned') {
@@ -49,32 +51,46 @@ class ServiceTicketController extends Controller
                 $search = $request->search['value'];
                 $query->where(function($q) use ($search) {
                     $q->where('ticket_number', 'LIKE', "%{$search}%")
+                      ->orWhere('reference_no', 'LIKE', "%{$search}%")
+                      ->orWhere('created_by', 'LIKE', "%{$search}%")
                       ->orWhere('contact_name', 'LIKE', "%{$search}%")
                       ->orWhere('email', 'LIKE', "%{$search}%")
                       ->orWhere('company_name', 'LIKE', "%{$search}%")
                       ->orWhere('product_name', 'LIKE', "%{$search}%")
                       ->orWhere('serial_number', 'LIKE', "%{$search}%")
+                      ->orWhere('po_no', 'LIKE', "%{$search}%")
+                      ->orWhere('work_order_no', 'LIKE', "%{$search}%")
+                      ->orWhere('case_no', 'LIKE', "%{$search}%")
+                      ->orWhere('location', 'LIKE', "%{$search}%")
+                      ->orWhere('ship_to', 'LIKE', "%{$search}%")
                       ->orWhere('subject', 'LIKE', "%{$search}%");
                 });
             }
 
             $recordsTotal = ServiceTicket::when(!$isSuperAdmin, function($q) use ($admin) {
-                $q->where('assigned_to', $admin->id);
+                $q->where('assigned_to', $admin ? $admin->id : 0);
             })->count();
 
             $recordsFiltered = (clone $query)->count();
 
             $columns = [
-                0 => 'ticket_number',
-                1 => 'contact_name',
-                2 => 'email',
-                3 => 'company_name',
-                4 => 'product_name',
-                5 => 'serial_number',
-                6 => 'subject',
-                7 => 'created_at',
-                8 => 'status',
-                9 => 'assigned_to',
+                0  => 'ticket_number',
+                1  => 'reference_no',
+                2  => 'created_by',
+                3  => 'contact_name',
+                4  => 'email',
+                5  => 'company_name',
+                6  => 'product_name',
+                7  => 'serial_number',
+                8  => 'po_no',
+                9  => 'location',
+                10 => 'ship_to',
+                11 => 'work_order_no',
+                12 => 'case_no',
+                13 => 'subject',
+                14 => 'created_at',
+                15 => 'status',
+                16 => 'assigned_to',
             ];
 
             if ($request->has('order') && isset($columns[$request->order[0]['column']])) {
@@ -102,14 +118,25 @@ class ServiceTicketController extends Controller
                     ? '<span class="badge bg-info text-dark font-size-11"><i class="icon-mdi-account-check me-1"></i> '.e($ticket->assignedAdmin->name).'</span>'
                     : '<span class="badge bg-light text-muted font-size-11 border">Unassigned</span>';
 
+                $createdBy = $ticket->created_by ?: (optional($ticket->user)->name ?: $ticket->contact_name);
+                $location = $ticket->location ?: $ticket->service_address;
+                $shipTo = $ticket->ship_to ?: ($ticket->location ?: $ticket->service_address);
+
                 return [
                     'ticket_number' => '<a href="'.route('admin.service-tickets.show', $ticket->id).'" class="fw-bold text-primary text-nowrap">'.e($ticket->ticket_number).'</a>',
-                    'contact_name'  => e($ticket->contact_name),
-                    'email'         => '<a href="mailto:'.e($ticket->email).'" class="text-body">'.e($ticket->email).'</a>',
-                    'company_name'  => e($ticket->company_name ?: '-'),
-                    'product_name'  => '<div class="text-truncate" style="max-width: 180px;" title="'.e($ticket->product_name).'">'.e(\Illuminate\Support\Str::limit($ticket->product_name, 30)).'</div>',
-                    'serial_number' => '<span class="font-monospace text-muted text-nowrap">'.e($ticket->serial_number).'</span>',
-                    'subject'       => '<div class="text-truncate" style="max-width: 200px;" title="'.e($ticket->subject).'">'.e(\Illuminate\Support\Str::limit($ticket->subject, 35)).'</div>',
+                    'reference_no'  => '<span class="text-nowrap font-monospace">'.e($ticket->reference_no ?: '-').'</span>',
+                    'created_by'    => '<span class="text-nowrap fw-medium">'.e($createdBy ?: '-').'</span>',
+                    'contact_name'  => '<span class="text-nowrap fw-semibold text-dark">'.e($ticket->contact_name).'</span>',
+                    'email'         => '<a href="mailto:'.e($ticket->email).'" class="text-body text-nowrap">'.e($ticket->email).'</a>',
+                    'company_name'  => '<span class="text-nowrap">'.e($ticket->company_name ?: '-').'</span>',
+                    'product_name'  => '<div class="text-truncate" style="max-width: 150px;" title="'.e($ticket->product_name).'">'.e(\Illuminate\Support\Str::limit($ticket->product_name, 25)).'</div>',
+                    'serial_number' => '<span class="font-monospace text-muted text-nowrap">'.e($ticket->serial_number ?: '-').'</span>',
+                    'po_no'         => '<span class="text-nowrap">'.e($ticket->po_no ?: '-').'</span>',
+                    'location'      => '<div class="text-truncate" style="max-width: 150px;" title="'.e($location ?: '-').'">'.e(\Illuminate\Support\Str::limit($location ?: '-', 24)).'</div>',
+                    'ship_to'       => '<div class="text-truncate" style="max-width: 150px;" title="'.e($shipTo ?: '-').'">'.e(\Illuminate\Support\Str::limit($shipTo ?: '-', 24)).'</div>',
+                    'work_order_no' => '<span class="text-nowrap font-monospace">'.e($ticket->work_order_no ?: '-').'</span>',
+                    'case_no'       => '<span class="text-nowrap font-monospace">'.e($ticket->case_no ?: '-').'</span>',
+                    'subject'       => '<div class="text-truncate" style="max-width: 180px;" title="'.e($ticket->subject).'">'.e(\Illuminate\Support\Str::limit($ticket->subject, 30)).'</div>',
                     'created_at'    => '<span class="text-nowrap">'.$ticket->created_at->format('Y-m-d H:i').'</span>',
                     'status'        => '<span class="badge '.$badgeClass.' font-size-11 text-nowrap">'.e($ticket->status).'</span>',
                     'assigned_to'   => $assignedHtml,
@@ -128,7 +155,7 @@ class ServiceTicketController extends Controller
         // Calculate status counts for metrics / filters
         $baseQuery = ServiceTicket::query();
         if (!$isSuperAdmin) {
-            $baseQuery->where('assigned_to', $admin->id);
+            $baseQuery->where('assigned_to', $admin ? $admin->id : 0);
         }
 
         $counts = [
@@ -142,8 +169,110 @@ class ServiceTicketController extends Controller
 
         // Get sub-admins/admins for assignment dropdown if super admin
         $subAdmins = $isSuperAdmin ? Admin::where('status', 'Active')->orderBy('name', 'asc')->get() : collect();
+        $allActiveAdmins = Admin::where('status', 'Active')->orderBy('name', 'asc')->get();
 
-        return view('admin.service_tickets.index', compact('isSuperAdmin', 'subAdmins', 'counts'));
+        return view('admin.service_tickets.index', compact('admin', 'isSuperAdmin', 'subAdmins', 'allActiveAdmins', 'counts'));
+    }
+
+    /**
+     * Store a new service ticket created directly by an administrator.
+     */
+    public function store(Request $request)
+    {
+        $admin = Auth::guard('admin')->user();
+
+        $request->validate([
+            'created_by' => 'required|string|max:255',
+            'reference_no' => 'nullable|string|max:100',
+            'contact_name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'phone' => 'nullable|string|max:50',
+            'company_name' => 'nullable|string|max:255',
+            'product_name' => 'required|string|max:255',
+            'manufacture' => 'nullable|string|max:255',
+            'serial_number' => 'nullable|string|max:255',
+            'po_no' => 'nullable|string|max:100',
+            'location' => 'required|string|max:1000',
+            'ship_to' => 'required|string|max:1000',
+            'work_order_no' => 'nullable|string|max:100',
+            'case_no' => 'nullable|string|max:100',
+            'subject' => 'required|string|max:255',
+            'status' => 'required|string|in:Open,In Progress,Pending,Resolved,Closed',
+            'assigned_to' => 'nullable|exists:admins,id',
+            'description' => 'nullable|string|max:2000',
+            'notify_customer' => 'nullable|boolean',
+        ]);
+
+        $year = date('Y');
+        $count = ServiceTicket::where('ticket_number', 'like', 'TK-' . $year . '%')->count();
+        $sequence = str_pad($count + 1, 4, '0', STR_PAD_LEFT);
+        $ticketNumber = 'TK-' . $year . $sequence;
+        while (ServiceTicket::where('ticket_number', $ticketNumber)->exists()) {
+            $count++;
+            $sequence = str_pad($count + 1, 4, '0', STR_PAD_LEFT);
+            $ticketNumber = 'TK-' . $year . $sequence;
+        }
+
+        $ticket = ServiceTicket::create([
+            'ticket_number' => $ticketNumber,
+            'created_by' => $request->created_by,
+            'reference_no' => $request->reference_no,
+            'contact_name' => $request->contact_name,
+            'email' => $request->email,
+            'phone' => $request->phone ?? '',
+            'company_name' => $request->company_name ?? '',
+            'service_address' => $request->location,
+            'location' => $request->location,
+            'ship_to' => $request->ship_to,
+            'product_name' => $request->product_name,
+            'manufacture' => $request->manufacture,
+            'serial_number' => $request->serial_number ?? '',
+            'po_no' => $request->po_no,
+            'work_order_no' => $request->work_order_no,
+            'case_no' => $request->case_no,
+            'subject' => $request->subject,
+            'description' => $request->description ?: ('Service ticket created by ' . $request->created_by),
+            'status' => $request->status,
+            'assigned_to' => $request->assigned_to ?: null,
+        ]);
+
+        if (!empty($request->description)) {
+            ServiceTicketResponse::create([
+                'service_ticket_id' => $ticket->id,
+                'sender_type' => 'admin',
+                'sender_id' => $admin ? $admin->id : null,
+                'sender_name' => $admin ? $admin->name : $request->created_by,
+                'message' => $request->description,
+            ]);
+        }
+
+        if ($request->notify_customer) {
+            try {
+                Mail::mailer('service')->to($ticket->email)->send(new \App\Mail\ServiceTicketCustomerNotificationMail($ticket));
+            } catch (\Exception $e) {
+                \Log::error('Failed to send service ticket notification to customer: ' . $e->getMessage());
+            }
+        }
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Service ticket ' . $ticket->ticket_number . ' created successfully!',
+                'redirect_url' => route('admin.service-tickets.show', $ticket->id),
+                'ticket_id' => $ticket->id,
+            ]);
+        }
+
+        return redirect()->route('admin.service-tickets.show', $ticket->id)->with('success', 'Ticket created successfully!');
+    }
+
+    /**
+     * Export service tickets to XLSX using Maatwebsite Excel.
+     */
+    public function export(Request $request)
+    {
+        $fileName = 'Service_Tickets_' . date('Ymd_His') . '.xlsx';
+        return Excel::download(new ServiceTicketsExport($request), $fileName, \Maatwebsite\Excel\Excel::XLSX);
     }
 
     /**

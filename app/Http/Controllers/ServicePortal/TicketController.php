@@ -15,6 +15,8 @@ use App\Mail\ServiceTicketCustomerNotificationMail;
 use App\Notifications\ServiceTicketCreatedNotification;
 use App\Notifications\ServiceTicketRepliedNotification;
 use App\Models\Product;
+use App\Models\Admin;
+use App\Notifications\NewServiceTicketCreatedNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
@@ -75,7 +77,19 @@ class TicketController extends Controller
     public function create()
     {
         $user = Auth::user();
-        return view('frontend.myaccount.service-tickets.create', compact('user'));
+        $defaultAddress = $user->addresses()->where('is_default', 1)->first() ?? $user->addresses()->first();
+        $serviceAddress = '';
+        if ($defaultAddress) {
+            $serviceAddress = trim(implode(', ', array_filter([
+                $defaultAddress->address1,
+                $defaultAddress->address2,
+                $defaultAddress->city,
+                $defaultAddress->province_id ?? $defaultAddress->province,
+                $defaultAddress->zipcode,
+                $defaultAddress->country_id ?? $defaultAddress->country,
+            ])));
+        }
+        return view('frontend.myaccount.service-tickets.create', compact('user', 'serviceAddress'));
     }
 
     /**
@@ -161,20 +175,30 @@ class TicketController extends Controller
             ])));
         }
 
+        $location = $request->location ?: $serviceAddress;
+        $shipTo = $request->ship_to ?: $location;
+
         $ticket = ServiceTicket::create([
             'ticket_number' => $ticketNumber,
             'service_user_id' => $user->id,
-            'contact_name' => $user->name,
-            'phone' => $user->phoneno ?? '',
+            'created_by' => $request->created_by ?: $user->name,
+            'reference_no' => $request->reference_no,
+            'contact_name' => $request->contact_name ?: $user->name,
+            'phone' => $request->phone ?: ($user->phoneno ?? ''),
             'phone_updates' => $request->has('phone_updates') ? true : false,
-            'email' => $user->email,
-            'company_name' => $user->company ?? '',
-            'service_address' => $serviceAddress,
-            'subject' => $request->subject,
-            'description' => $request->description,
+            'email' => $request->email ?: $user->email,
+            'company_name' => $request->company_name ?: ($user->company ?? ''),
+            'service_address' => $location,
+            'location' => $location,
+            'ship_to' => $shipTo,
             'product_name' => $request->product_name,
             'manufacture' => $request->manufacture,
-            'serial_number' => $request->serial_number,
+            'serial_number' => $request->serial_number ?? '',
+            'po_no' => $request->po_no,
+            'work_order_no' => $request->work_order_no,
+            'case_no' => $request->case_no,
+            'subject' => $request->subject,
+            'description' => $request->description,
             'file_path' => !empty($filePaths) ? $filePaths : null,
             'status' => 'Open',
         ]);
@@ -297,20 +321,39 @@ class TicketController extends Controller
      */
     private function notifyAdminOfNewTicket(ServiceTicket $ticket)
     {
+        // 1. Notify Admins via Bell Icon (Database Notification)
+        try {
+            $admins = Admin::all();
+            if ($admins->isNotEmpty()) {
+                Notification::send($admins, new NewServiceTicketCreatedNotification($ticket));
+            }
+        } catch (\Exception $e) {
+            \Log::error('Failed to dispatch bell notification for ticket ' . $ticket->ticket_number . ': ' . $e->getMessage());
+        }
+
+        // 2. Notify Service Team via Email
         try {
             $adminEmail = env('SERVICE_EMAIL', env('ADMIN_EMAIL', 'sales@cancard.com'));
             $otherEmail = env('OTHER_EMAIL', 'gmodak@cancard.com');
             
-            // Notify Service Team
-            Notification::route('mail', $adminEmail)->notify(new ServiceTicketCreatedNotification($ticket, false));
-            Notification::route('mail', $otherEmail)->notify(new ServiceTicketCreatedNotification($ticket, false));
-
-            // Notify Customer
-            if (!empty($ticket->email)) {
-                Notification::route('mail', $ticket->email)->notify(new ServiceTicketCreatedNotification($ticket, true));
+            if (!empty($adminEmail)) {
+                Notification::route('mail', $adminEmail)->notify(new ServiceTicketCreatedNotification($ticket, false));
+            }
+            if (!empty($otherEmail) && $otherEmail !== $adminEmail) {
+                Notification::route('mail', $otherEmail)->notify(new ServiceTicketCreatedNotification($ticket, false));
             }
         } catch (\Exception $e) {
-            \Log::error('Failed to notify for new ticket ' . $ticket->ticket_number . ': ' . $e->getMessage());
+            \Log::error('Failed to notify service team for ticket ' . $ticket->ticket_number . ': ' . $e->getMessage());
+        }
+
+        // 3. Notify Customer via Email
+        try {
+            $recipientEmail = !empty($ticket->email) ? trim($ticket->email) : ($ticket->user ? $ticket->user->email : null);
+            if (!empty($recipientEmail)) {
+                Notification::route('mail', $recipientEmail)->notify(new ServiceTicketCreatedNotification($ticket, true));
+            }
+        } catch (\Exception $e) {
+            \Log::error('Failed to send customer notification for ticket ' . $ticket->ticket_number . ': ' . $e->getMessage());
         }
     }
 
