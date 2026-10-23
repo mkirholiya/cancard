@@ -5,14 +5,12 @@ namespace App\Mail;
 use App\Models\Admin;
 use App\Models\ServiceTicket;
 use App\Services\EmailTemplateService;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
-class ServiceTicketAssignedMail extends Mailable implements ShouldQueue
+class ServiceTicketAssignedMail extends Mailable
 {
-    use Queueable, SerializesModels;
+    use SerializesModels;
 
     public $ticket;
     public $subAdmin;
@@ -37,6 +35,10 @@ class ServiceTicketAssignedMail extends Mailable implements ShouldQueue
      */
     public function build()
     {
+        $fromAddress = config('mail.service_email', config('mail.mailers.service.from.address', config('mail.from.address')));
+        $fromName = config('mail.mailers.service.from.name', config('mail.from.name'));
+        $this->from($fromAddress, $fromName);
+
         $appName = config('app.name', 'Cancard');
         $defaultSubject = 'Ticket #' . $this->ticket->ticket_number . ' Assigned to You - ' . $appName;
 

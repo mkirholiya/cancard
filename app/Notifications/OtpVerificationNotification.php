@@ -3,13 +3,10 @@
 namespace App\Notifications;
 
 use App\Mail\OTPVerificationMail;
-use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
 
 class OtpVerificationNotification extends Notification
 {
-    use Queueable;
-
     public string $otp;
 
     public function __construct(string $otp)

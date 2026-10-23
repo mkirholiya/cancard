@@ -3,13 +3,10 @@
 namespace App\Notifications;
 
 use App\Mail\RegistrationOTPMail;
-use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
 
 class RegistrationOtpNotification extends Notification
 {
-    use Queueable;
-
     public string $otp;
 
     public function __construct(string $otp)

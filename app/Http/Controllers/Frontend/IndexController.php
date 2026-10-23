@@ -581,7 +581,8 @@ class IndexController extends Controller
                     'phoneno' => $request->phoneno,
                     'comment' => $request->message,
                  ];
-            Notification::route('mail', env('ADMIN_EMAIL'))->notify(new ContactRequestNotification($details));
+            $adminEmail = config('mail.admin_email', env('ADMIN_EMAIL', 'sales@cancard.com'));
+            Notification::route('mail', $adminEmail)->notifyNow(new ContactRequestNotification($details));
              } catch (Exception $ex) {
                  // Debug via $ex->getMessage();
                  $messagetype="alerterror";
@@ -642,8 +643,13 @@ class IndexController extends Controller
         ];
 
         try {
-            Notification::route('mail', env('ADMIN_EMAIL'))->notify(new ContactRequestNotification($details));
-            Notification::route('mail', env('OTHER_EMAIL'))->notify(new ContactRequestNotification($details));
+            $adminEmail = config('mail.admin_email', env('ADMIN_EMAIL', 'sales@cancard.com'));
+            $otherEmail = config('mail.other_email', env('OTHER_EMAIL', 'gmodak@cancard.com'));
+
+            Notification::route('mail', $adminEmail)->notifyNow(new ContactRequestNotification($details));
+            if (!empty($otherEmail) && $otherEmail !== $adminEmail) {
+                Notification::route('mail', $otherEmail)->notifyNow(new ContactRequestNotification($details));
+            }
             return redirect()->route('thankyou');
         } catch (\Exception $ex) {
             \Log::error('Contact form submission failed: ' . $ex->getMessage());
@@ -671,7 +677,8 @@ class IndexController extends Controller
         ];
 
         try {
-            Notification::route('mail', env('ADMIN_EMAIL'))->notify(new ContactRequestNotification($details));
+            $adminEmail = config('mail.admin_email', env('ADMIN_EMAIL', 'sales@cancard.com'));
+            Notification::route('mail', $adminEmail)->notifyNow(new ContactRequestNotification($details));
             return redirect()->route('thankyou');
         } catch (\Exception $ex) {
             \Log::error('Blog contact form submission failed: ' . $ex->getMessage());

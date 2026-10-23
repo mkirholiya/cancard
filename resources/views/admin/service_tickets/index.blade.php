@@ -421,7 +421,7 @@
 
                         <div class="col-12">
                             <div class="form-check form-switch mt-1">
-                                <input class="form-check-input" type="checkbox" id="modal_notify_customer" name="notify_customer" value="1">
+                                <input class="form-check-input" type="checkbox" id="modal_notify_customer" name="notify_customer" value="1" checked>
                                 <label class="form-check-label font-size-12 text-muted" for="modal_notify_customer">
                                     Send email notification to Contact Person
                                 </label>
@@ -771,6 +771,7 @@ $(document).ready(function() {
                 var createdByVal = $('#modal_created_by').val();
                 $form[0].reset();
                 $('#modal_created_by').val(createdByVal);
+                $('#modal_notify_customer').prop('checked', true);
 
                 // Show success alert above table
                 var alertHtml = '<div class="alert alert-success alert-dismissible fade show mb-3" role="alert">' +

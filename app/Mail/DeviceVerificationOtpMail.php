@@ -5,13 +5,12 @@ namespace App\Mail;
 use App\Models\User;
 use App\Models\UserDevice;
 use App\Services\EmailTemplateService;
-use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
 class DeviceVerificationOtpMail extends Mailable
 {
-    use Queueable, SerializesModels;
+    use SerializesModels;
 
     public $otp;
     public $user;

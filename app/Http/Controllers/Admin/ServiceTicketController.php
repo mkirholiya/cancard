@@ -289,6 +289,19 @@ class ServiceTicketController extends Controller
             }
         }
 
+        if ($ticket->assigned_to) {
+            $ticket->load('assignedAdmin');
+            if ($ticket->assignedAdmin && !empty($ticket->assignedAdmin->email)) {
+                try {
+                    Mail::mailer('service')->to($ticket->assignedAdmin->email)->send(
+                        new \App\Mail\ServiceTicketAssignedMail($ticket, $ticket->assignedAdmin)
+                    );
+                } catch (\Exception $e) {
+                    \Log::error('Failed to send assignment notification to sub-admin on ticket create: ' . $e->getMessage());
+                }
+            }
+        }
+
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json([
                 'status' => 'success',
@@ -431,7 +444,9 @@ class ServiceTicketController extends Controller
 
             if ($ticket->assignedAdmin && !empty($ticket->assignedAdmin->email)) {
                 try {
-                    $ticket->assignedAdmin->notify(new ServiceTicketAssignedNotification($ticket, $ticket->assignedAdmin));
+                    Mail::mailer('service')->to($ticket->assignedAdmin->email)->send(
+                        new \App\Mail\ServiceTicketAssignedMail($ticket, $ticket->assignedAdmin)
+                    );
                 } catch (\Exception $e) {
                     \Log::error('Failed to send assignment notification email: ' . $e->getMessage());
                 }
@@ -521,7 +536,9 @@ class ServiceTicketController extends Controller
         // Notify Assigned Sub-Admin via Email
         if ($ticket->assignedAdmin && !empty($ticket->assignedAdmin->email)) {
             try {
-                $ticket->assignedAdmin->notify(new ServiceTicketAssignedNotification($ticket, $ticket->assignedAdmin));
+                Mail::mailer('service')->to($ticket->assignedAdmin->email)->send(
+                    new \App\Mail\ServiceTicketAssignedMail($ticket, $ticket->assignedAdmin)
+                );
             } catch (\Exception $e) {
                 \Log::error('Failed to send assignment notification email to sub-admin (' . $ticket->assignedAdmin->email . '): ' . $e->getMessage());
             }

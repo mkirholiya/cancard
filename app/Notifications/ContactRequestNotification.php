@@ -3,15 +3,11 @@
 namespace App\Notifications;
 
 use App\Services\EmailTemplateService;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class ContactRequestNotification extends Notification implements ShouldQueue
+class ContactRequestNotification extends Notification
 {
-    use Queueable;
-
     protected array $details;
 
     public function __construct(array $details)

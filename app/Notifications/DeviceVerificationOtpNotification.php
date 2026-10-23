@@ -5,13 +5,10 @@ namespace App\Notifications;
 use App\Mail\DeviceVerificationOtpMail;
 use App\Models\User;
 use App\Models\UserDevice;
-use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
 
 class DeviceVerificationOtpNotification extends Notification
 {
-    use Queueable;
-
     public string $otp;
     public User $user;
     public UserDevice $device;

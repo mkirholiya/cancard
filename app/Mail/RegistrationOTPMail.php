@@ -3,13 +3,12 @@
 namespace App\Mail;
 
 use App\Services\EmailTemplateService;
-use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
 class RegistrationOTPMail extends Mailable
 {
-    use Queueable, SerializesModels;
+    use SerializesModels;
 
     public $otp;
 

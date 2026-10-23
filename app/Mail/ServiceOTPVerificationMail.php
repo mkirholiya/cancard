@@ -2,14 +2,12 @@
 
 namespace App\Mail;
 
-use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Contracts\Queue\ShouldQueue;
 
-class ServiceOTPVerificationMail extends Mailable implements ShouldQueue
+class ServiceOTPVerificationMail extends Mailable
 {
-    use Queueable, SerializesModels;
+    use SerializesModels;
 
     public $otp;
 
@@ -31,6 +29,10 @@ class ServiceOTPVerificationMail extends Mailable implements ShouldQueue
      */
     public function build()
     {
+        $fromAddress = config('mail.service_email', config('mail.mailers.service.from.address', config('mail.from.address')));
+        $fromName = config('mail.mailers.service.from.name', config('mail.from.name'));
+        $this->from($fromAddress, $fromName);
+
         $subject = 'Your OTP for Cancard Service Portal Verification';
         return $this->subject($subject)->markdown('emails.service-otp')->with('otp', $this->otp);
     }

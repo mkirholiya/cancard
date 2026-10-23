@@ -191,7 +191,7 @@ class DeviceService
         ], now()->addMinutes(self::OTP_EXPIRY_MINUTES));
 
         try {
-            $user->notify(new DeviceVerificationOtpNotification($otp, $user, $device));
+            $user->notifyNow(new DeviceVerificationOtpNotification($otp, $user, $device));
         } catch (\Exception $e) {
             Log::error("Failed sending device OTP to {$user->email}: " . $e->getMessage());
             return [
