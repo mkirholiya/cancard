@@ -440,6 +440,209 @@
         </form>
     </div>
 </div>
+<!-- Edit Ticket Modal -->
+<div class="modal fade" id="editTicketModal" tabindex="-1" aria-labelledby="editTicketModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <form id="edit-ticket-modal-form" method="POST" class="modal-content border-0 shadow" style="max-height: 90vh;">
+            @csrf
+            <input type="hidden" id="edit_ticket_id" name="ticket_id" value="">
+            <div class="modal-header bg-light py-3 border-bottom flex-shrink-0">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="icon-mdi-pencil text-primary font-size-18"></i>
+                    <h5 class="modal-title font-size-16 fw-semibold text-dark" id="editTicketModalLabel">
+                        Edit Service Ticket <span id="edit_modal_ticket_number" class="text-primary font-monospace ms-1"></span>
+                    </h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body p-4 overflow-auto" style="max-height: calc(90vh - 130px);">
+                <div id="edit-modal-error-alert" class="alert alert-danger d-none mb-3">
+                    <ul class="mb-0 ps-3" id="edit-modal-error-list"></ul>
+                </div>
+
+                <!-- Row 1: Created By & Customer No -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="edit_modal_created_by" class="form-label fw-semibold font-size-13 mb-1">
+                            Created By <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="edit_modal_created_by" name="created_by" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="edit_modal_customer_no" class="form-label fw-semibold font-size-13 mb-1">
+                            Customer No
+                        </label>
+                        <input type="text" class="form-control" id="edit_modal_customer_no" name="customer_no" placeholder="e.g. CUST-2026-001">
+                    </div>
+                </div>
+
+                <!-- Row 2: Contact Person Name & Contact Email -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="edit_modal_contact_name" class="form-label fw-semibold font-size-13 mb-1">
+                            Contact Person Name <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="edit_modal_contact_name" name="contact_name" placeholder="Full Name" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="edit_modal_email" class="form-label fw-semibold font-size-13 mb-1">
+                            Contact Person Email Id <span class="text-danger">*</span>
+                        </label>
+                        <input type="email" class="form-control" id="edit_modal_email" name="email" placeholder="name@company.com" required>
+                    </div>
+                </div>
+
+                <!-- Row 2.5: Phone & Company Name -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="edit_modal_phone" class="form-label fw-semibold font-size-13 mb-1">
+                            Contact Phone
+                        </label>
+                        <input type="text" class="form-control" id="edit_modal_phone" name="phone" placeholder="e.g. (555) 000-0000">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="edit_modal_company_name" class="form-label fw-semibold font-size-13 mb-1">
+                            Company Name
+                        </label>
+                        <input type="text" class="form-control" id="edit_modal_company_name" name="company_name" placeholder="e.g. Acme Corp">
+                    </div>
+                </div>
+
+                <!-- Row 3: Product Name & Manufacturer -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="edit_modal_product_name" class="form-label fw-semibold font-size-13 mb-1">
+                            Product Name <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="edit_modal_product_name" name="product_name" placeholder="e.g. Card Embosser / Printer" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="edit_modal_manufacture" class="form-label fw-semibold font-size-13 mb-1">
+                            Manufacturer
+                        </label>
+                        <input type="text" class="form-control" id="edit_modal_manufacture" name="manufacture" placeholder="e.g. Matica, Zebra">
+                    </div>
+                </div>
+
+                <!-- Row 3.5: Product Serial No & P O No -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="edit_modal_serial_number" class="form-label fw-semibold font-size-13 mb-1">
+                            Product Serial No
+                        </label>
+                        <input type="text" class="form-control font-monospace" id="edit_modal_serial_number" name="serial_number" placeholder="e.g. SN-84920482">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="edit_modal_po_no" class="form-label fw-semibold font-size-13 mb-1">
+                            P O No:
+                        </label>
+                        <input type="text" class="form-control" id="edit_modal_po_no" name="po_no" placeholder="e.g. PO-98421">
+                    </div>
+                </div>
+
+                <!-- Row 4: Location & Ship to -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="edit_modal_location" class="form-label fw-semibold font-size-13 mb-1">
+                            Location <span class="text-danger">*</span>
+                        </label>
+                        <textarea class="form-control" id="edit_modal_location" name="location" rows="2" placeholder="Equipment site / location address" required></textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="edit_modal_ship_to" class="form-label fw-semibold font-size-13 mb-1">
+                            Ship to
+                        </label>
+                        <textarea class="form-control" id="edit_modal_ship_to" name="ship_to" rows="2" placeholder="Shipping destination address"></textarea>
+                    </div>
+                </div>
+
+                <!-- Row 4.5: Tracking No & Tracking Company -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="edit_modal_tracking_no" class="form-label fw-semibold font-size-13 mb-1">
+                            Tracking No
+                        </label>
+                        <input type="text" class="form-control" id="edit_modal_tracking_no" name="tracking_no" placeholder="Tracking Number">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="edit_modal_tracking_company" class="form-label fw-semibold font-size-13 mb-1">
+                            Tracking Company
+                        </label>
+                        <input type="text" class="form-control" id="edit_modal_tracking_company" name="tracking_company" placeholder="UPS, Fedex etc">
+                    </div>
+                </div>
+
+                <!-- Row 5: Work Order No & Case No -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="edit_modal_work_order_no" class="form-label fw-semibold font-size-13 mb-1">
+                            Work Order No
+                        </label>
+                        <input type="text" class="form-control" id="edit_modal_work_order_no" name="work_order_no" placeholder="e.g. WO-4820">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="edit_modal_case_no" class="form-label fw-semibold font-size-13 mb-1">
+                            Case No
+                        </label>
+                        <input type="text" class="form-control" id="edit_modal_case_no" name="case_no" placeholder="e.g. CASE-1092">
+                    </div>
+                </div>
+
+                <!-- Row 6: Subject -->
+                <div class="row g-3 mb-3">
+                    <div class="col-12">
+                        <label for="edit_modal_subject" class="form-label fw-semibold font-size-13 mb-1">
+                            Subject <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="edit_modal_subject" name="subject" placeholder="Summary of ticket / request" required>
+                    </div>
+                </div>
+
+                <!-- Row 7: Status & Assignee -->
+                <div class="border-top pt-3 mt-3">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="edit_modal_status" class="form-label font-size-12 text-muted mb-1">Status <span class="text-danger">*</span></label>
+                            <select class="form-select" id="edit_modal_status" name="status" required>
+                                <option value="Open">Open</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Resolved">Resolved</option>
+                                <option value="Closed">Closed</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="edit_modal_assigned_to" class="form-label font-size-12 text-muted mb-1">Assign to Admin</label>
+                            <select class="form-select" id="edit_modal_assigned_to" name="assigned_to">
+                                <option value="">Unassigned</option>
+                                @foreach($allActiveAdmins as $adminUser)
+                                    <option value="{{ $adminUser->id }}">{{ $adminUser->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer bg-light py-2 flex-shrink-0">
+                <button type="button" class="btn btn-secondary px-3" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary px-4" id="edit-modal-submit-btn">
+                    <i class="icon-mdi-check me-1"></i> Update Ticket
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -593,6 +796,130 @@ $(document).ready(function() {
                     $errAlert.removeClass('d-none');
                 } else {
                     var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'An error occurred while creating the ticket. Please try again.';
+                    $errList.append('<li>' + msg + '</li>');
+                    $errAlert.removeClass('d-none');
+                }
+            }
+        });
+    });
+
+    // Handle Click on Edit Ticket Button - Open Modal with filled data
+    $(document).on('click', '.btn-edit-ticket', function(e) {
+        e.preventDefault();
+        var ticketId = $(this).data('id');
+        var $btn = $(this);
+        var originalHtml = $btn.html();
+
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>');
+
+        $.ajax({
+            url: "{{ url('admin/service-tickets') }}/" + ticketId + "/edit",
+            method: 'GET',
+            dataType: 'json',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            },
+            success: function(response) {
+                $btn.prop('disabled', false).html(originalHtml);
+
+                if (response.status === 'success' && response.ticket) {
+                    var t = response.ticket;
+                    $('#edit_ticket_id').val(t.id);
+                    $('#edit_modal_ticket_number').text('#' + t.ticket_number);
+                    $('#edit_modal_created_by').val(t.created_by || '');
+                    $('#edit_modal_customer_no').val(t.customer_no || t.reference_no || '');
+                    $('#edit_modal_contact_name').val(t.contact_name || '');
+                    $('#edit_modal_email').val(t.email || '');
+                    $('#edit_modal_phone').val(t.phone || '');
+                    $('#edit_modal_company_name').val(t.company_name || '');
+                    $('#edit_modal_product_name').val(t.product_name || '');
+                    $('#edit_modal_manufacture').val(t.manufacture || '');
+                    $('#edit_modal_serial_number').val(t.serial_number || '');
+                    $('#edit_modal_po_no').val(t.po_no || '');
+                    $('#edit_modal_location').val(t.location || '');
+                    $('#edit_modal_ship_to').val(t.ship_to || '');
+                    $('#edit_modal_tracking_no').val(t.tracking_no || '');
+                    $('#edit_modal_tracking_company').val(t.tracking_company || '');
+                    $('#edit_modal_work_order_no').val(t.work_order_no || '');
+                    $('#edit_modal_case_no').val(t.case_no || '');
+                    $('#edit_modal_subject').val(t.subject || '');
+                    $('#edit_modal_status').val(t.status || 'Open');
+                    $('#edit_modal_assigned_to').val(t.assigned_to || '');
+
+                    $('#edit-modal-error-alert').addClass('d-none');
+                    $('#edit-modal-error-list').empty();
+
+                    var editModal = new bootstrap.Modal(document.getElementById('editTicketModal'));
+                    editModal.show();
+                } else {
+                    alert(response.message || 'Unable to retrieve ticket details.');
+                }
+            },
+            error: function(xhr) {
+                $btn.prop('disabled', false).html(originalHtml);
+                var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Error loading ticket details.';
+                alert(msg);
+            }
+        });
+    });
+
+    // Handle Edit Ticket Modal Form Submit via AJAX
+    $('#edit-ticket-modal-form').on('submit', function(e) {
+        e.preventDefault();
+
+        var $form = $(this);
+        var ticketId = $('#edit_ticket_id').val();
+        var $submitBtn = $('#edit-modal-submit-btn');
+        var $errAlert = $('#edit-modal-error-alert');
+        var $errList = $('#edit-modal-error-list');
+
+        $errAlert.addClass('d-none');
+        $errList.empty();
+        $submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Updating...');
+
+        $.ajax({
+            url: "{{ url('admin/service-tickets') }}/" + ticketId + "/update",
+            method: 'POST',
+            data: $form.serialize(),
+            dataType: 'json',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            },
+            success: function(response) {
+                $submitBtn.prop('disabled', false).html('<i class="icon-mdi-check me-1"></i> Update Ticket');
+
+                // Hide modal
+                var modalEl = document.getElementById('editTicketModal');
+                var modalInstance = bootstrap.Modal.getInstance(modalEl);
+                if (modalInstance) {
+                    modalInstance.hide();
+                }
+
+                // Show success alert above table
+                var alertHtml = '<div class="alert alert-success alert-dismissible fade show mb-3" role="alert">' +
+                    '<i class="icon-mdi-check-all me-2"></i> ' + (response.message || 'Ticket updated successfully!') +
+                    '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
+                    '</div>';
+                $('#ajax-alert-container').html(alertHtml);
+
+                // Reload DataTables table
+                table.ajax.reload(null, false);
+            },
+            error: function(xhr) {
+                $submitBtn.prop('disabled', false).html('<i class="icon-mdi-check me-1"></i> Update Ticket');
+
+                if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors) {
+                    var errors = xhr.responseJSON.errors;
+                    $.each(errors, function(field, messages) {
+                        $.each(messages, function(i, msg) {
+                            $errList.append('<li>' + msg + '</li>');
+                        });
+                    });
+                    $errAlert.removeClass('d-none');
+                } else {
+                    var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'An error occurred while updating the ticket.';
                     $errList.append('<li>' + msg + '</li>');
                     $errAlert.removeClass('d-none');
                 }

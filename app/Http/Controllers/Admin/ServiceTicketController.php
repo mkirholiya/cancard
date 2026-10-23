@@ -167,7 +167,7 @@ class ServiceTicketController extends Controller
                     'created_at'    => '<span class="text-nowrap">'.$ticket->created_at->format('Y-m-d H:i').'</span>',
                     'status'        => '<span class="badge '.$badgeClass.' font-size-11 text-nowrap">'.e($ticket->status).'</span>',
                     'assigned_to'   => $assignedHtml,
-                    'actions'       => '<div class="d-flex align-items-center justify-content-center gap-1"><a href="'.route('admin.service-tickets.show', $ticket->id).'" class="btn btn-primary btn-sm px-2 text-nowrap waves-effect waves-light"><i class="icon-mdi-eye me-1"></i>View</a><a href="'.route('admin.service-tickets.show', $ticket->id).'" class="btn btn-outline-secondary btn-sm px-2 text-nowrap waves-effect waves-light"><i class="icon-mdi-pencil me-1"></i>Edit</a></div>',
+                    'actions'       => '<div class="d-flex align-items-center justify-content-center gap-1"><a href="'.route('admin.service-tickets.show', $ticket->id).'" class="btn btn-primary btn-sm px-2 text-nowrap waves-effect waves-light"><i class="icon-mdi-eye me-1"></i>View</a><button type="button" class="btn btn-outline-secondary btn-sm px-2 text-nowrap waves-effect waves-light btn-edit-ticket" data-id="'.$ticket->id.'"><i class="icon-mdi-pencil me-1"></i>Edit</button></div>',
                 ];
             });
 
@@ -299,6 +299,154 @@ class ServiceTicketController extends Controller
         }
 
         return redirect()->route('admin.service-tickets.show', $ticket->id)->with('success', 'Ticket created successfully!');
+    }
+
+    /**
+     * Get service ticket details for the edit modal via AJAX.
+     */
+    public function edit($id)
+    {
+        $admin = Auth::guard('admin')->user();
+        $ticket = ServiceTicket::with(['assignedAdmin'])->findOrFail($id);
+
+        $isSuperAdmin = $admin ? $admin->hasRole('superadmin') : false;
+        if (!$isSuperAdmin && $ticket->assigned_to !== $admin->id) {
+            return response()->json(['status' => 'error', 'message' => 'Unauthorized access.'], 403);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'ticket' => [
+                'id'               => $ticket->id,
+                'ticket_number'    => $ticket->ticket_number,
+                'created_by'       => $ticket->created_by ?: '',
+                'customer_no'      => ($ticket->customer_no ?: $ticket->reference_no) ?: '',
+                'contact_name'     => $ticket->contact_name ?: '',
+                'email'            => $ticket->email ?: '',
+                'phone'            => $ticket->phone ?: '',
+                'company_name'     => $ticket->company_name ?: '',
+                'product_name'     => $ticket->product_name ?: '',
+                'manufacture'      => $ticket->manufacture ?: '',
+                'serial_number'    => $ticket->serial_number ?: '',
+                'po_no'            => $ticket->po_no ?: '',
+                'location'         => ($ticket->location ?: $ticket->service_address) ?: '',
+                'ship_to'          => $ticket->ship_to ?: '',
+                'tracking_no'      => $ticket->tracking_no ?: '',
+                'tracking_company' => $ticket->tracking_company ?: '',
+                'work_order_no'    => $ticket->work_order_no ?: '',
+                'case_no'          => $ticket->case_no ?: '',
+                'subject'          => $ticket->subject ?: '',
+                'status'           => $ticket->status ?: 'Open',
+                'assigned_to'      => $ticket->assigned_to ? (string)$ticket->assigned_to : '',
+            ]
+        ]);
+    }
+
+    /**
+     * Update the specified service ticket.
+     */
+    public function update(Request $request, $id)
+    {
+        $admin = Auth::guard('admin')->user();
+        $ticket = ServiceTicket::findOrFail($id);
+
+        $isSuperAdmin = $admin ? $admin->hasRole('superadmin') : false;
+        if (!$isSuperAdmin && $ticket->assigned_to !== $admin->id) {
+            return response()->json(['status' => 'error', 'message' => 'Unauthorized access.'], 403);
+        }
+
+        $request->validate([
+            'created_by'       => 'required|string|max:255',
+            'customer_no'      => 'nullable|string|max:100',
+            'reference_no'     => 'nullable|string|max:100',
+            'contact_name'     => 'required|string|max:255',
+            'email'            => 'required|email|max:255',
+            'phone'            => 'nullable|string|max:50',
+            'company_name'     => 'nullable|string|max:255',
+            'product_name'     => 'required|string|max:255',
+            'manufacture'      => 'nullable|string|max:255',
+            'serial_number'    => 'nullable|string|max:255',
+            'po_no'            => 'nullable|string|max:100',
+            'location'         => 'required|string|max:1000',
+            'ship_to'          => 'nullable|string|max:1000',
+            'tracking_no'      => 'nullable|string|max:100',
+            'tracking_company' => 'nullable|string|max:100',
+            'work_order_no'    => 'nullable|string|max:100',
+            'case_no'          => 'nullable|string|max:100',
+            'subject'          => 'required|string|max:255',
+            'status'           => 'required|string|in:Open,In Progress,Pending,Resolved,Closed',
+            'assigned_to'      => 'nullable|exists:admins,id',
+        ]);
+
+        $customerNo = $request->customer_no ?: $request->reference_no;
+        $oldStatus = $ticket->status;
+        $oldAssigned = $ticket->assigned_to;
+
+        $ticket->update([
+            'created_by'       => $request->created_by,
+            'reference_no'     => $customerNo,
+            'customer_no'      => $customerNo,
+            'contact_name'     => $request->contact_name,
+            'email'            => $request->email,
+            'phone'            => $request->phone ?? '',
+            'company_name'     => $request->company_name ?? '',
+            'service_address'  => $request->location,
+            'location'         => $request->location,
+            'ship_to'          => $request->ship_to ?: null,
+            'tracking_no'      => $request->tracking_no,
+            'tracking_company' => $request->tracking_company,
+            'product_name'     => $request->product_name,
+            'manufacture'      => $request->manufacture,
+            'serial_number'    => $request->serial_number ?? '',
+            'po_no'            => $request->po_no,
+            'work_order_no'    => $request->work_order_no,
+            'case_no'          => $request->case_no,
+            'subject'          => $request->subject,
+            'status'           => $request->status,
+            'assigned_to'      => $request->assigned_to ?: null,
+        ]);
+
+        // Post system response if status changed
+        if ($oldStatus !== $request->status) {
+            ServiceTicketResponse::create([
+                'service_ticket_id' => $ticket->id,
+                'sender_type'       => 'admin',
+                'sender_id'         => $admin ? $admin->id : null,
+                'sender_name'       => $admin ? $admin->name : 'System',
+                'message'           => "=== Status changed from '{$oldStatus}' to '{$request->status}' ===",
+            ]);
+        }
+
+        // Post system response & notify if assignment changed
+        if ((string)$oldAssigned !== (string)($request->assigned_to ?: '')) {
+            $ticket->load('assignedAdmin');
+            $assignedName = $ticket->assignedAdmin ? $ticket->assignedAdmin->name : 'Unassigned';
+            ServiceTicketResponse::create([
+                'service_ticket_id' => $ticket->id,
+                'sender_type'       => 'admin',
+                'sender_id'         => $admin ? $admin->id : null,
+                'sender_name'       => $admin ? $admin->name : 'System',
+                'message'           => "=== Ticket assigned to: {$assignedName} ===",
+            ]);
+
+            if ($ticket->assignedAdmin && !empty($ticket->assignedAdmin->email)) {
+                try {
+                    $ticket->assignedAdmin->notify(new ServiceTicketAssignedNotification($ticket, $ticket->assignedAdmin));
+                } catch (\Exception $e) {
+                    \Log::error('Failed to send assignment notification email: ' . $e->getMessage());
+                }
+            }
+        }
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'status'  => 'success',
+                'message' => 'Service ticket ' . $ticket->ticket_number . ' updated successfully!',
+                'ticket'  => $ticket,
+            ]);
+        }
+
+        return redirect()->route('admin.service-tickets.index')->with('success', 'Ticket updated successfully!');
     }
 
     /**
