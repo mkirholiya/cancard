@@ -729,16 +729,7 @@ class CartController extends Controller
         }
 
         // Check usage limit
-        $usageLimit = isset($coupon->usage_limit) ? $coupon->usage_limit : 1;
-
-        // If coupon_count is null or 0, it means unlimited usage up to usage_limit
-        if (!$coupon->coupon_count) {
-            $maxUses = $usageLimit;
-        } else {
-            $maxUses = $coupon->coupon_count * $usageLimit;
-        }
-
-        if ($coupon->used_count >= $maxUses) {
+        if (!$coupon->hasUsageRemaining()) {
             return response()->json(['success' => false, 'message' => 'Coupon usage limit reached.']);
         }
 

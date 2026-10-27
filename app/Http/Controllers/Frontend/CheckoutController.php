@@ -388,10 +388,21 @@ class CheckoutController extends Controller
      */
     private function calculateCouponDiscount($subtotal, $coupon)
     {
-        if ($coupon->coupon_type === 'percentage') {
-            return $subtotal * ($coupon->coupon_discount / 100);
-        } elseif ($coupon->coupon_type === 'fixed') {
-            return min($coupon->coupon_discount, $subtotal);
+        if ($coupon instanceof Coupon) {
+            return $coupon->calculateDiscount($subtotal);
+        }
+
+        if (is_object($coupon)) {
+            $type = $coupon->discount_type ?? $coupon->coupon_type ?? null;
+            if ($type === 'percentage') {
+                $discount = $subtotal * (($coupon->coupon_discount ?? 0) / 100);
+                if (!empty($coupon->maximum_discount_amount) && $discount > $coupon->maximum_discount_amount) {
+                    $discount = $coupon->maximum_discount_amount;
+                }
+                return round($discount, 2);
+            } elseif ($type === 'fixed') {
+                return min($coupon->coupon_discount ?? 0, $subtotal);
+            }
         }
 
         return 0;
@@ -464,25 +475,11 @@ class CheckoutController extends Controller
                 ->lockForUpdate()
                 ->first();
 
-            if (!$coupon || $coupon->status != 1) {
+            if (!$coupon) {
                 return false;
             }
 
-            // Check if coupon is still valid
-            if ($coupon->start_date && now()->lt($coupon->start_date)) {
-                return false;
-            }
-
-            if ($coupon->coupon_validity && now()->gt($coupon->coupon_validity)) {
-                return false;
-            }
-
-            // Check usage limit
-            if ($coupon->coupon_limit && $coupon->coupon_used >= $coupon->coupon_limit) {
-                return false;
-            }
-
-            return true;
+            return $coupon->isValid() && $coupon->hasUsageRemaining();
         });
     }
 

@@ -20,12 +20,18 @@ class CouponRequest extends FormRequest
                 'coupon_name' => strtoupper(preg_replace('/\s+/', '', (string) $this->input('coupon_name'))),
             ]);
         }
+        if ($this->has('start_date') && trim((string) $this->input('start_date')) === '') {
+            $this->merge(['start_date' => null]);
+        }
+        if ($this->has('coupon_validity') && trim((string) $this->input('coupon_validity')) === '') {
+            $this->merge(['coupon_validity' => null]);
+        }
     }
 
     public function rules(): array
     {
         $coupon = $this->route('coupon');
-        $couponId = $coupon && is_object($coupon) && isset($coupon->id) ? $coupon->id : null;
+        $couponId = is_object($coupon) ? ($coupon->id ?? null) : $coupon;
         $uniqueCouponName = Rule::unique('coupons', 'coupon_name');
         if ($couponId !== null) {
             $uniqueCouponName->ignore($couponId);
@@ -37,8 +43,8 @@ class CouponRequest extends FormRequest
             'coupon_discount' => ['required', 'numeric', 'min:0'],
             'maximum_discount_amount' => ['nullable', 'numeric', 'min:0'],
             'allow_free_shipping' => ['nullable', 'boolean'],
-            'start_date' => ['nullable', 'date', 'before_or_equal:' . Carbon::now()->addDays(1)],
-            'coupon_validity' => ['nullable', 'date', 'after_or_equal:start_date'],
+            'start_date' => ['nullable', 'date'],
+            'coupon_validity' => ['nullable', 'date'],
             'status' => ['nullable', 'boolean'],
             'products' => ['nullable', 'array'],
             'products.*' => ['required', 'exists:products,id'],
@@ -49,6 +55,10 @@ class CouponRequest extends FormRequest
             'minimum_spend' => ['nullable', 'numeric', 'min:0'],
             'used_count' => ['nullable', 'integer', 'min:0'],
         ];
+
+        if ($this->filled('start_date')) {
+            $rules['coupon_validity'][] = 'after_or_equal:start_date';
+        }
 
         // Make maximum_discount_amount required when discount_type is percentage
         if ($this->input('discount_type') === 'percentage') {
@@ -79,7 +89,6 @@ class CouponRequest extends FormRequest
             'allow_free_shipping.boolean' => 'The allow free shipping field must be a boolean.',
             'start_date.required' => 'The start date field is required.',
             'start_date.date' => 'The start date field must be a date.',
-            'start_date.before_or_equal' => 'The start date field must be before or equal to ' . Carbon::now()->addDays(1)->format('Y-m-d') . '.',
             'coupon_validity.required' => 'The coupon validity field is required.',
             'coupon_validity.date' => 'The coupon validity field must be a date.',
             'coupon_validity.after_or_equal' => 'The coupon validity field must be after or equal to start date.',

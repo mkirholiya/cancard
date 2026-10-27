@@ -49,11 +49,11 @@ class Coupon extends Model
 
         $now = Carbon::now();
 
-        if ($this->start_date && $now->lt($this->start_date)) {
+        if ($this->start_date && $now->lt(Carbon::parse($this->start_date)->startOfDay())) {
             return false;
         }
 
-        if ($this->coupon_validity && $now->gt($this->coupon_validity)) {
+        if ($this->coupon_validity && $now->gt(Carbon::parse($this->coupon_validity)->endOfDay())) {
             return false;
         }
 
@@ -65,9 +65,13 @@ class Coupon extends Model
      */
     public function hasUsageRemaining()
     {
-        $usageLimit = isset($this->usage_limit) ? $this->usage_limit : 1;
+        // If neither coupon_count nor usage_limit is set, usage is unlimited
+        if (!$this->coupon_count && !$this->usage_limit) {
+            return true;
+        }
 
-        // If coupon_count is null or 0, it means unlimited
+        $usageLimit = isset($this->usage_limit) && $this->usage_limit > 0 ? $this->usage_limit : 1;
+
         if (!$this->coupon_count) {
             $maxUses = $usageLimit;
         } else {
@@ -105,31 +109,24 @@ class Coupon extends Model
 
     public function isActive(): bool
     {
-        if (!$this->status) return false;
-
-        try {
-            $startDate = Carbon::createFromFormat('Y-m-d H:i:s', $this->start_date);
-            $validityDate = Carbon::createFromFormat('Y-m-d H:i:s', $this->coupon_validity);
-            return $startDate->isPast() && $validityDate->isFuture();
-        } catch (\Exception $e) {
-            return false;
-        }
+        return $this->isValid();
     }
 
     public function incrementLimitUsed(): void
     {
-        $usageLimit = isset($this->usage_limit) ? $this->usage_limit : 1;
+        if ($this->coupon_count || $this->usage_limit) {
+            $usageLimit = isset($this->usage_limit) && $this->usage_limit > 0 ? $this->usage_limit : 1;
 
-        // If coupon_count is null or 0, it means unlimited
-        if (!$this->coupon_count) {
-            $maxUses = $usageLimit;
-        } else {
-            $maxUses = $this->coupon_count * $usageLimit;
-        }
+            if (!$this->coupon_count) {
+                $maxUses = $usageLimit;
+            } else {
+                $maxUses = $this->coupon_count * $usageLimit;
+            }
 
-        // Stop if total usage limit reached
-        if ($this->used_count >= $maxUses) {
-            return;
+            // Stop if total usage limit reached
+            if ($this->used_count >= $maxUses) {
+                return;
+            }
         }
 
         $this->increment('used_count');

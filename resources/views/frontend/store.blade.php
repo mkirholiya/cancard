@@ -425,7 +425,6 @@ $(document).on('click', '.toggle-favorite', function () {
 }
 
 .pc__name {
-    font-size: .87rem;
     font-weight: 600;
     color: #1b2540;
     text-decoration: none;
@@ -442,7 +441,7 @@ $(document).on('click', '.toggle-favorite', function () {
 .pc__price { margin-top: 4px; line-height: 1.4; }
 
 .pc__price-val  { font-size: 1rem; font-weight: 700; color: #111827; display: block; }
-.pc__price-sale { font-size: 1.05rem; font-weight: 700; color: #b12704; display: block; }
+.pc__price-sale { font-size: 1.05rem; font-weight: 700; color: #0958a3; display: block; }
 
 .pc__price-mrp-row {
     display: flex;

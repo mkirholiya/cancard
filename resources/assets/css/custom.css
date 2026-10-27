@@ -2164,3 +2164,8 @@ button[data-lang].locale.active {
 .fa-inverse {
   color: #fff;
 }
+
+/* Ensure toast notifications (SweetAlert2 & Toastr) ALWAYS display above mini cart drawer, backdrop, and modals */
+.swal2-container, .swal2-container.no-margin-toast, body.swal2-toast-shown .swal2-container, #toast-container { z-index: 2147483647 !important; }
+.swal2-container.no-margin-toast, body.swal2-toast-shown .swal2-container { background-color: transparent !important; pointer-events: none !important; }
+.swal2-container.no-margin-toast .swal2-popup, body.swal2-toast-shown .swal2-container .swal2-popup { pointer-events: auto !important; }
