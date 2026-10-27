@@ -588,7 +588,7 @@
                 <div class="row">
                     <div class="col-6 col-md-3 mb-3">
                         <a href="{{ url('/store?search=printer') }}" class="card cart-cat-card text-decoration-none h-100 p-3 text-center">
-                            <div class="cart-cat-icon mb-2 mx-auto"><i class="icon-printer text-primary"></i></div>
+                            <div class="cart-cat-icon mb-2 mx-auto"><i class="icon-tag text-primary"></i></div>
                             <h6 class="font-weight-bold text-dark mb-1">ID Card Printers</h6>
                             <p class="text-muted small mb-0">Direct-to-card &amp; retransfer printers</p>
                         </a>
@@ -609,7 +609,7 @@
                     </div>
                     <div class="col-6 col-md-3 mb-3">
                         <a href="{{ url('/store?search=card') }}" class="card cart-cat-card text-decoration-none h-100 p-3 text-center">
-                            <div class="cart-cat-icon mb-2 mx-auto"><i class="icon-id-card text-primary"></i></div>
+                            <div class="cart-cat-icon mb-2 mx-auto"><i class="icon-bx-package text-primary"></i></div>
                             <h6 class="font-weight-bold text-dark mb-1">Blank Cards &amp; Badges</h6>
                             <p class="text-muted small mb-0">Standard PVC, composite &amp; access cards</p>
                         </a>
