@@ -351,21 +351,22 @@
                                             <div class="d-flex align-items-center gap-3 p-3"
                                                  style="background:#f8fafc; border:1px solid #e2e8f0;">
                                                 <div class="form-check form-switch mb-0">
+                                                    <input type="hidden" name="is_credit_approve" value="0">
                                                     <input class="form-check-input" type="checkbox" role="switch"
                                                            id="credit-approve-toggle"
                                                            name="is_credit_approve"
                                                            value="1"
                                                            style="width:2.5em; height:1.3em; cursor:pointer;"
-                                                           {{ $customerdetails->is_credit_approve ? 'checked' : '' }}>
+                                                           {{ $customerdetails->is_credit_approve === 'approved' ? 'checked' : '' }}>
                                                 </div>
                                                 <div>
                                                     <span id="credit-approve-label"
-                                                          class="badge {{ $customerdetails->is_credit_approve ? 'badge-soft-success' : 'badge-soft-warning' }}"
+                                                          class="badge {{ $customerdetails->is_credit_approve === 'approved' ? 'badge-soft-success' : 'badge-soft-warning' }}"
                                                           style="font-size:.78rem;">
-                                                        {{ $customerdetails->is_credit_approve ? 'Credit Approved' : 'Pending Approval' }}
+                                                        {{ $customerdetails->is_credit_approve === 'approved' ? 'Credit Approved' : 'Pending Approval' }}
                                                     </span>
                                                     <div class="small text-muted mt-1" id="credit-approve-hint">
-                                                        @if($customerdetails->is_credit_approve)
+                                                        @if($customerdetails->is_credit_approve === 'approved')
                                                             Customer can pay via Purchase Order.
                                                         @else
                                                             Customer must pay via card at checkout.
