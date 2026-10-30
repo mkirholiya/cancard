@@ -107,20 +107,41 @@ class DeviceService
         }
 
         if (!$device) {
-            // New device detected
+            // First device for a user must always be verified by default without OTP.
+            // A device is the first device if the user has no currently verified devices.
+            $hasVerifiedDevice = UserDevice::where('user_id', $user->id)
+                ->where('is_verified', true)
+                ->exists();
+
+            $isFirstDevice = !$hasVerifiedDevice;
+
+            // Create device record
             $newUuid = (string) Str::uuid();
             $device = UserDevice::create(array_merge($info, [
                 'user_id' => $user->id,
                 'device_uuid' => $newUuid,
-                'is_verified' => false,
-                'trusted_at' => null,
+                'is_verified' => $isFirstDevice,
+                'trusted_at' => $isFirstDevice ? now() : null,
             ]));
 
             return [
                 'device' => $device,
-                'is_new' => true,
+                'is_new' => !$isFirstDevice,
                 'device_uuid' => $newUuid,
             ];
+        }
+
+        // Existing device record found: if user has no other verified devices, ensure this device is verified
+        if (!$device->is_verified) {
+            $otherVerifiedCount = UserDevice::where('user_id', $user->id)
+                ->where('id', '!=', $device->id)
+                ->where('is_verified', true)
+                ->count();
+
+            if ($otherVerifiedCount === 0) {
+                $info['is_verified'] = true;
+                $info['trusted_at'] = now();
+            }
         }
 
         // Existing device record found, update active info

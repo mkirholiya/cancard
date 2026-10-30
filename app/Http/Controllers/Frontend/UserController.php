@@ -710,6 +710,25 @@ class UserController extends Controller
             \Log::warning('Admin notification (new registration) failed: '.$ex->getMessage());
         }
 
+        // Auto-verify and register the user's first device by default
+        $deviceService = app(DeviceService::class);
+        $deviceResult = $deviceService->findOrCreateDevice($user, $request);
+        $device = $deviceResult['device'];
+        $deviceUuid = $deviceResult['device_uuid'];
+
+        session([
+            'device_verified'     => true,
+            'current_device_id'   => $device->id,
+            'current_device_uuid' => $deviceUuid,
+        ]);
+
+        $deviceCookie = cookie(
+            DeviceService::COOKIE_NAME,
+            $deviceUuid,
+            DeviceService::COOKIE_LIFETIME_MINUTES
+        );
+        \Illuminate\Support\Facades\Cookie::queue($deviceCookie);
+
         $successMessage = 'Registration successful! Your account is active and you can now log in.';
 
         if ($request->ajax() || $request->expectsJson()) {
@@ -717,9 +736,9 @@ class UserController extends Controller
                 'success'  => true,
                 'message'  => $successMessage,
                 'redirect' => route('login'),
-            ]);
+            ])->withCookie($deviceCookie);
         }
-        return redirect()->route('login')->with('success', $successMessage);
+        return redirect()->route('login')->with('success', $successMessage)->withCookie($deviceCookie);
     }
 
     public function customlogin(LoginValidation $request)
@@ -1154,18 +1173,22 @@ class UserController extends Controller
 
         $device = $deviceService->getCurrentUserDevice($user, $request);
 
+        if (!$device) {
+            $deviceResult = $deviceService->findOrCreateDevice($user, $request);
+            $device = $deviceResult['device'];
+        }
+
         if ($device && $device->is_verified) {
             session([
                 'device_verified' => true,
                 'current_device_id' => $device->id,
                 'current_device_uuid' => $device->device_uuid,
             ]);
-            return redirect()->route('orders');
-        }
-
-        if (!$device) {
-            $deviceResult = $deviceService->findOrCreateDevice($user, $request);
-            $device = $deviceResult['device'];
+            return redirect()->route('orders')->withCookie(cookie(
+                DeviceService::COOKIE_NAME,
+                $device->device_uuid,
+                DeviceService::COOKIE_LIFETIME_MINUTES
+            ));
         }
 
         $otpSent = $deviceService->hasActiveOtp($user, $device);

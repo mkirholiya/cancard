@@ -56,8 +56,12 @@ class EnsureDeviceIsVerified
             return $next($request);
         }
 
-        // Check if device in database is verified
+        // Check if device in database is verified (or resolve/create first device)
         $device = $this->deviceService->getCurrentUserDevice($user, $request);
+        if (!$device) {
+            $deviceResult = $this->deviceService->findOrCreateDevice($user, $request);
+            $device = $deviceResult['device'];
+        }
 
         if ($device && $device->is_verified) {
             $request->session()->put([
@@ -66,7 +70,16 @@ class EnsureDeviceIsVerified
                 'current_device_uuid' => $device->device_uuid,
             ]);
 
-            return $next($request);
+            $response = $next($request);
+            if (is_object($response) && method_exists($response, 'withCookie')) {
+                return $response->withCookie(cookie(
+                    DeviceService::COOKIE_NAME,
+                    $device->device_uuid,
+                    DeviceService::COOKIE_LIFETIME_MINUTES
+                ));
+            }
+
+            return $response;
         }
 
         // Device is not verified: redirect to verification screen

@@ -241,6 +241,9 @@ class CustomerController extends Controller
             'is_credit_approve' => $request->boolean('is_credit_approve') ? 'approved' : 'none',
         ]);
 
+        $user->email_verified_at = now();
+        $user->save();
+
         // Create billing address
         if (!empty($request['bill_address1']) || !empty($request['bill_firstname'])) {
             Address::create([
@@ -1106,46 +1109,9 @@ class CustomerController extends Controller
         if ($user->currency) {
             session(['user_currency' => $user->currency]);
         }
-
-        // Handle device service registration to ensure seamless storefront experience
-        $deviceCookie = null;
-        try {
-            $deviceService = app(DeviceService::class);
-            $deviceResult = $deviceService->findOrCreateDevice($user, $request);
-            $device = $deviceResult['device'] ?? null;
-            if ($device) {
-                $device->update([
-                    'is_verified'  => true,
-                    'trusted_at'   => now(),
-                    'last_used_at' => now(),
-                    'session_id'   => Session::getId(),
-                ]);
-
-                session([
-                    'current_device_id'   => $device->id,
-                    'current_device_uuid' => $device->device_uuid,
-                ]);
-
-                if (!empty($deviceResult['device_uuid'])) {
-                    $deviceCookie = cookie(
-                        DeviceService::COOKIE_NAME,
-                        $deviceResult['device_uuid'],
-                        DeviceService::COOKIE_LIFETIME_MINUTES
-                    );
-                }
-            }
-        } catch (\Throwable $e) {
-            Log::warning('Device tracking during admin loginAsUser: ' . $e->getMessage());
-        }
-
         Log::info("Admin [{$admin->id} - {$admin->name}] logged in as Customer [{$user->id} - {$user->email}]");
 
-        $response = redirect()->route('orders')->with('success', 'Logged in as ' . ($user->name ?: $user->email) . ' (Admin Impersonation)');
-        if ($deviceCookie) {
-            $response->withCookie($deviceCookie);
-        }
-
-        return $response;
+        return redirect()->route('orders')->with('success', 'Logged in as ' . ($user->name ?: $user->email) . ' (Admin Impersonation)');
     }
 
     /**
