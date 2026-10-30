@@ -57,6 +57,7 @@
                                             </a>
                                             @endcan
                                             @can('admin.admins.delete')
+                                            @if(!$admin->hasRole('superadmin'))
                                             <form action="{{ route('admin.admins.destroy', $admin->id) }}" method="POST" style="display: inline-block;">
                                                 @csrf
                                                 @method('DELETE')
@@ -64,6 +65,7 @@
                                                     <i class="icon-trash-alt"></i>
                                                 </button>
                                             </form>
+                                            @endif
                                             @endcan
                                         </td>
                                     </tr>

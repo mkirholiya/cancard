@@ -79,13 +79,16 @@
                                 <label class="col-sm-2 col-form-label">Roles</label>
                                 <div class="col-sm-10">
                                     @foreach($roles as $role)
+                                        @if(strtolower($role->name) === 'superadmin' && !$admin->hasRole('superadmin'))
+                                            @continue
+                                        @endif
                                         <div class="form-check">
                                             <input class="form-check-input" type="checkbox"
                                                 name="roles[]"
                                                 value="{{ $role->id }}"
                                                 id="role{{ $role->id }}"
                                                 {{ in_array($role->id, $admin->roles->pluck('id')->toArray()) ? 'checked' : '' }}
-                                                {{ !$isSuperAdmin ? 'disabled' : '' }}>
+                                                {{ (!$isSuperAdmin || strtolower($role->name) === 'superadmin') ? 'disabled' : '' }}>
                                             <label class="form-check-label" for="role{{ $role->id }}">
                                                 {{ $role->name }}
                                             </label>

@@ -72,6 +72,9 @@
                                 <label class="col-sm-2 col-form-label">Roles</label>
                                 <div class="col-sm-10">
                                     @foreach($roles as $role)
+                                        @if(strtolower($role->name) === 'superadmin')
+                                            @continue
+                                        @endif
                                         <div class="form-check">
                                             <input class="form-check-input" type="checkbox"
                                                 name="roles[]"

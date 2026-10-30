@@ -27,7 +27,7 @@ class AdminController extends Controller
 
     public function create()
     {
-        $roles = Role::all();
+        $roles = Role::where('name', '!=', 'superadmin')->get();
         $isSuperAdmin = auth('admin')->user()->hasRole('superadmin');
         return view('backend.admin.create', compact('roles', 'isSuperAdmin'));
     }
@@ -42,7 +42,13 @@ class AdminController extends Controller
         ]);
 
         if (auth('admin')->user()->hasRole('superadmin') && $request->has('roles')) {
-            $admin->syncRoles($request->roles);
+            $superAdminRole = Role::where('name', 'superadmin')->first();
+            $superAdminId = $superAdminRole ? $superAdminRole->id : 0;
+            $roleIds = array_filter((array)$request->roles, function($r) use ($superAdminId) {
+                return (int)$r !== (int)$superAdminId && strtolower((string)$r) !== 'superadmin';
+            });
+            $roleNames = Role::whereIn('id', $roleIds)->pluck('name')->toArray();
+            $admin->syncRoles($roleNames);
         }
 
         $notification = [
@@ -63,7 +69,7 @@ class AdminController extends Controller
             return redirect()->route('admin.admins.index')->with($notification);
         }
 
-        $roles = Role::all();
+        $roles = Role::where('name', '!=', 'superadmin')->get();
         $admin->load('roles');
 
         // Check if current user is superadmin
@@ -105,7 +111,15 @@ class AdminController extends Controller
 
         // Only update roles if user is superadmin
         if (auth('admin')->user()->hasRole('superadmin') && $request->has('roles')) {
-            $roleNames = Role::whereIn('id', $request->roles)->pluck('name')->toArray();
+            $superAdminRole = Role::where('name', 'superadmin')->first();
+            $superAdminId = $superAdminRole ? $superAdminRole->id : 0;
+            $roleIds = array_filter((array)$request->roles, function($r) use ($superAdminId) {
+                return (int)$r !== (int)$superAdminId && strtolower((string)$r) !== 'superadmin';
+            });
+            $roleNames = Role::whereIn('id', $roleIds)->pluck('name')->toArray();
+            if ($admin->hasRole('superadmin')) {
+                $roleNames[] = 'superadmin';
+            }
             $admin->syncRoles($roleNames);
         }
 
@@ -122,6 +136,14 @@ class AdminController extends Controller
         if ($admin->id === auth('admin')->id()) {
             $notification = [
                 'message' => 'You cannot delete your own account',
+                'alert-type' => 'error'
+            ];
+            return back()->with($notification);
+        }
+
+        if ($admin->hasRole('superadmin')) {
+            $notification = [
+                'message' => 'Superadmin account cannot be deleted.',
                 'alert-type' => 'error'
             ];
             return back()->with($notification);
