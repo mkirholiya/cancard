@@ -139,6 +139,9 @@ class User extends Authenticatable
 
     public function isCreditApproved(): bool
     {
+        if ($this->is_credit_approve === 'approved') {
+            return true;
+        }
         $credit = $this->creditApproval;
         return $credit ? $credit->isApproved() : false;
     }
