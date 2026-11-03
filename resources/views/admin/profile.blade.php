@@ -108,36 +108,45 @@
                                 <div class="card">
                                     <div class="card-body">
                                         <h4 class="card-title mb-4">
-                                            <i class="icon-shield-alt me-2"></i>Two-Factor Authentication
+                                            <i class="icon-shield-alt me-2 text-primary"></i>Company 2FA Security
                                         </h4>
 
+                                        @php
+                                            $is2faActive = !empty(Auth::user()->two_factor_confirmed_at) || !empty(Auth::user()->two_factor_secret);
+                                        @endphp
+
                                         <div class="text-center mb-3">
-                                            @if(Auth::user()->two_factor_secret)
+                                            @if($is2faActive)
                                                 <i class="icon-check-circle fa-2x text-success mb-2"></i>
-                                                <p class="text-success mb-0">2FA is Enabled</p>
-                                                <small class="text-muted">Your account is protected</small>
+                                                <p class="text-success fw-bold mb-1">Company 2FA is Active</p>
+                                                <small class="text-muted d-block">Logins are verified via your company email:</small>
+                                                <span class="badge bg-soft-primary text-primary mt-1 font-size-12 px-2 py-1">{{ Auth::user()->email }}</span>
                                             @else
                                                 <i class="icon-exclamation-triangle fa-2x text-warning mb-2"></i>
-                                                <p class="text-warning mb-0">2FA is Disabled</p>
-                                                <small class="text-muted">Enable for extra security</small>
+                                                <p class="text-warning fw-bold mb-1">2FA is Disabled</p>
+                                                <small class="text-muted d-block">Protect your account with email OTP verification:</small>
+                                                <span class="badge bg-soft-secondary text-secondary mt-1 font-size-12 px-2 py-1">{{ Auth::user()->email }}</span>
                                             @endif
                                         </div>
 
-                                        <div class="d-grid">
-                                            <button type="button" class="btn btn-primary" onclick="open2FAModal()">
-                                                <i class="icon-cog me-2"></i>
-                                                {{ Auth::user()->two_factor_secret ? 'Manage 2FA' : 'Enable 2FA' }}
-                                            </button>
+                                        <div class="d-grid mt-3">
+                                            @if($is2faActive)
+                                                <button type="button" class="btn btn-outline-danger" onclick="openDisable2FAModal()">
+                                                    <i class="icon-times me-2"></i>Disable 2FA
+                                                </button>
+                                            @else
+                                                <button type="button" class="btn btn-primary" onclick="startEnable2FA()">
+                                                    <i class="icon-shield-check me-2"></i>Enable Company 2FA
+                                                </button>
+                                            @endif
                                         </div>
 
-                                        @if(Auth::user()->two_factor_secret)
-                                            <div class="mt-3 text-center">
-                                                <small class="text-muted">
-                                                    <i class="icon-info-circle me-1"></i>
-                                                    Use authenticator app to login
-                                                </small>
-                                            </div>
-                                        @endif
+                                        <div class="mt-3 text-center">
+                                            <small class="text-muted">
+                                                <i class="icon-info-circle me-1"></i>
+                                                A 6-digit OTP code will be sent to your registered @cancard.com inbox whenever you sign in.
+                                            </small>
+                                        </div>
                                     </div>
                                     <!-- end card body -->
                                 </div>
@@ -150,179 +159,79 @@
                         <!-- end page title -->
 </div>
 
-<!-- 2FA Management Modal -->
-<div class="modal fade" id="twoFactorModal" tabindex="-1">
+<!-- Enable Company 2FA Modal -->
+<div class="modal fade" id="enableCompany2FAModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">
-                    <i class="icon-mobile-alt me-2"></i>Two-Factor Authentication
+                    <i class="icon-shield-check me-2 text-primary"></i>Enable Company 2FA
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body">
-                <!-- Initial state -->
-                <div id="twoFactorInitial">
-                    @if(Auth::user()->two_factor_secret)
-                        <div class="text-center mb-4">
-                            <i class="icon-check-circle fa-3x text-success mb-3"></i>
-                            <h6 class="text-success">2FA is Enabled</h6>
-                            <p class="text-muted small">Your admin account is protected with two-factor authentication</p>
-                        </div>
-
-                        <div class="d-flex justify-content-between">
-                            <button type="button" class="btn btn-outline-danger btn-sm" onclick="showDisable2FAModal()">
-                                <i class="icon-times me-1"></i>Disable 2FA
-                            </button>
-                            <button type="button" class="btn btn-outline-info btn-sm" onclick="showRecoveryCodesModal()">
-                                <i class="icon-key me-1"></i>Recovery Codes
-                            </button>
-                        </div>
-                    @else
-                        <div class="text-center mb-4">
-                            <i class="icon-shield-alt fa-3x text-warning mb-3"></i>
-                            <h6 class="text-warning">2FA is Disabled</h6>
-                            <p class="text-muted small">Enable two-factor authentication for extra security</p>
-                        </div>
-
-                        <button type="button" class="btn btn-primary btn-block" onclick="setup2FA()">
-                            <i class="icon-plus me-1"></i>Enable 2FA
-                        </button>
-                    @endif
-                </div>
-
-                <!-- Setup state -->
-                <div id="twoFactorSetup" style="display: none;">
-                    <div class="text-center mb-4">
-                        <h6 class="font-weight-bold">Setup Two-Factor Authentication</h6>
-                        <p class="text-muted small">Scan the QR code with your authenticator app</p>
+            <form id="enableCompany2FAForm">
+                @csrf
+                <div class="modal-body">
+                    <div class="alert alert-info small mb-3">
+                        <i class="icon-info-circle me-1"></i>
+                        A 6-digit verification code has been dispatched to your authorized company email:
+                        <strong>{{ Auth::user()->email }}</strong>
                     </div>
 
-                    <div class="text-center mb-3">
-                        <div id="qrCode" class="mb-3"></div>
-                        <div id="secretKey" class="alert alert-info small" style="display: none;"></div>
-                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="showSecretKey()">
-                            <i class="icon-eye me-1"></i>Show Secret Key
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-bold">Enter 6-Digit Verification Code</label>
+                        <input type="text"
+                               name="code"
+                               id="enable2FACodeInput"
+                               class="form-control text-center font-monospace fs-4"
+                               placeholder="••••••"
+                               maxlength="6"
+                               required
+                               autocomplete="off">
+                    </div>
+
+                    <div class="text-center">
+                        <button type="button" class="btn btn-link btn-sm text-decoration-none" onclick="resendEnableCode()">
+                            <i class="icon-sync me-1"></i>Resend Code
                         </button>
                     </div>
-
-                    <form id="enable2FAForm">
-                        @csrf
-                        <div class="form-group">
-                            <label class="control-label small font-weight-bold">Verification Code</label>
-                            <input type="text" name="code" class="form-control text-center" placeholder="Enter 6-digit code" maxlength="6" required>
-                        </div>
-
-                        <div class="d-flex justify-content-between">
-                            <button type="button" class="btn btn-secondary" onclick="cancel2FASetup()">Cancel</button>
-                            <button type="submit" class="btn btn-success">Enable 2FA</button>
-                        </div>
-                    </form>
                 </div>
-
-                <!-- Recovery codes state -->
-                <div id="twoFactorRecovery" style="display: none;">
-                    <div class="text-center mb-4">
-                        <h6 class="font-weight-bold">Recovery Codes</h6>
-                        <p class="text-muted small">Save these codes in a safe place</p>
-                    </div>
-
-                    <div id="recoveryCodes" class="alert alert-warning small"></div>
-
-                    <div class="d-flex justify-content-between">
-                        <button type="button" class="btn btn-secondary" onclick="backTo2FAInitial()">Back</button>
-                        <button type="button" class="btn btn-outline-info btn-sm" onclick="showRegenerateModal()">Regenerate</button>
-                    </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" id="btnSubmitEnable2FA" class="btn btn-success">
+                        <i class="icon-check me-1"></i>Confirm &amp; Enable 2FA
+                    </button>
                 </div>
-            </div>
+            </form>
         </div>
     </div>
 </div>
 
 <!-- Disable 2FA Confirmation Modal -->
-<div class="modal fade" id="disable2FAModal" tabindex="-1">
+<div class="modal fade" id="disable2FAModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">
-                    <i class="icon-exclamation-triangle me-2 text-warning"></i>Disable 2FA
+                    <i class="icon-exclamation-triangle me-2 text-warning"></i>Disable Two-Factor Authentication
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <form id="disable2FAForm">
                 @csrf
                 <div class="modal-body">
-                    <p>Are you sure you want to disable two-factor authentication? This will make your account less secure.</p>
+                    <p class="text-muted small">Are you sure you want to disable two-factor authentication? Sign-ins will no longer require email OTP verification.</p>
 
-                    <div class="form-group">
-                        <label for="disablePassword" class="form-label">Enter your login password to confirm:</label>
+                    <div class="form-group mb-3">
+                        <label for="disablePassword" class="form-label fw-bold">Enter your account password to confirm:</label>
                         <input type="password" class="form-control" id="disablePassword" name="password" required autocomplete="current-password">
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-danger">Disable 2FA</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<!-- Recovery Codes Modal -->
-<div class="modal fade" id="recoveryCodesModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">
-                    <i class="icon-key me-2"></i>View Recovery Codes
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <form id="recoveryCodesForm">
-                @csrf
-                <div class="modal-body">
-                    <p>Please enter your password to view your recovery codes:</p>
-
-                    <div class="form-group">
-                        <label for="recoveryPassword" class="form-label">Password:</label>
-                        <input type="password" class="form-control" id="recoveryPassword" name="password" required autocomplete="current-password">
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">View Codes</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<!-- Regenerate Codes Modal -->
-<div class="modal fade" id="regenerateModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">
-                    <i class="icon-sync me-2 text-warning"></i>Regenerate Recovery Codes
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <form id="regenerateForm">
-                @csrf
-                <div class="modal-body">
-                    <div class="alert alert-warning">
-                        <i class="icon-exclamation-triangle me-2"></i>
-                        <strong>Warning:</strong> Are you sure you want to regenerate recovery codes? Old codes will be invalid.
-                    </div>
-
-                    <div class="form-group">
-                        <label for="regeneratePassword" class="form-label">Enter your password to confirm:</label>
-                        <input type="password" class="form-control" id="regeneratePassword" name="password" required autocomplete="current-password">
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-warning">Regenerate Codes</button>
+                    <button type="submit" id="btnSubmitDisable2FA" class="btn btn-danger">
+                        <i class="icon-times me-1"></i>Disable 2FA
+                    </button>
                 </div>
             </form>
         </div>
@@ -331,7 +240,6 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/toastr@2.1.4/toastr.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastr@2.1.4/toastr.min.css">
@@ -346,12 +254,15 @@ toastr.options = {
     "extendedTimeOut": "1000"
 };
 
-// Make functions globally available
-window.open2FAModal = function() {
-    $('#twoFactorModal').modal('show');
-}
+window.openDisable2FAModal = function() {
+    $('#disablePassword').val('');
+    $('#disable2FAModal').modal('show');
+};
 
-window.setup2FA = function() {
+window.startEnable2FA = function() {
+    var btn = event ? $(event.target).closest('button') : null;
+    if (btn) btn.prop('disabled', true);
+
     $.ajax({
         url: '{{ route("admin.2fa.generate") }}',
         type: 'POST',
@@ -359,85 +270,86 @@ window.setup2FA = function() {
             _token: '{{ csrf_token() }}'
         },
         success: function(response) {
-            $('#secretKey').text('Secret Key: ' + response.secretKey);
-
-            // Generate QR Code using qrcode-generator library
-            var qr = qrcode(0, 'M');
-            qr.addData(response.qrCodeUrl);
-            qr.make();
-            $('#qrCode').html(qr.createImgTag(5));
-
-            $('#twoFactorInitial').hide();
-            $('#twoFactorSetup').show();
+            if (btn) btn.prop('disabled', false);
+            toastr.success(response.message || 'Verification code sent to your company email.');
+            $('#enable2FACodeInput').val('');
+            $('#enableCompany2FAModal').modal('show');
+            setTimeout(function() {
+                $('#enable2FACodeInput').focus();
+            }, 500);
         },
-        error: function() {
-            toastr.error('Error generating 2FA setup. Please try again.');
+        error: function(xhr) {
+            if (btn) btn.prop('disabled', false);
+            var msg = 'Failed to generate verification code. Please try again.';
+            if (xhr.responseJSON && (xhr.responseJSON.error || xhr.responseJSON.message)) {
+                msg = xhr.responseJSON.error || xhr.responseJSON.message;
+            }
+            toastr.error(msg);
         }
     });
-}
+};
 
-window.showSecretKey = function() {
-    $('#secretKey').toggle();
-}
-
-window.cancel2FASetup = function() {
-    $('#twoFactorSetup').hide();
-    $('#twoFactorInitial').show();
-    $('#qrCode').html('');
-    $('#secretKey').hide();
-}
-
-window.showDisable2FAModal = function() {
-    $('#twoFactorModal').modal('hide');
-    $('#disable2FAModal').modal('show');
-}
-
-window.showRecoveryCodesModal = function() {
-    $('#twoFactorModal').modal('hide');
-    $('#recoveryCodesModal').modal('show');
-}
-
-window.showRegenerateModal = function() {
-    $('#twoFactorModal').modal('hide');
-    $('#regenerateModal').modal('show');
-}
-
-window.backTo2FAInitial = function() {
-    $('#twoFactorRecovery').hide();
-    $('#twoFactorInitial').show();
-}
+window.resendEnableCode = function() {
+    $.ajax({
+        url: '{{ route("admin.2fa.generate") }}',
+        type: 'POST',
+        data: {
+            _token: '{{ csrf_token() }}'
+        },
+        success: function(response) {
+            toastr.success(response.message || 'A new verification code has been dispatched.');
+        },
+        error: function(xhr) {
+            var msg = 'Failed to resend code. Please try again.';
+            if (xhr.responseJSON && (xhr.responseJSON.error || xhr.responseJSON.message)) {
+                msg = xhr.responseJSON.error || xhr.responseJSON.message;
+            }
+            toastr.error(msg);
+        }
+    });
+};
 
 $(document).ready(function() {
-    // Handle 2FA enable form submission
-    $(document).on('submit', '#enable2FAForm', function(e) {
+    // Handle Enable 2FA form submission
+    $('#enableCompany2FAForm').on('submit', function(e) {
         e.preventDefault();
+        var submitBtn = $('#btnSubmitEnable2FA');
+        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1" role="status"></span> Verifying...');
 
         $.ajax({
             url: '{{ route("admin.2fa.enable") }}',
             type: 'POST',
             data: $(this).serialize(),
-            success: function() {
-                toastr.success('2FA enabled successfully!');
-                location.reload();
+            success: function(response) {
+                submitBtn.prop('disabled', false).html('<i class="icon-check me-1"></i>Confirm &amp; Enable 2FA');
+                $('#enableCompany2FAModal').modal('hide');
+                toastr.success(response.success || 'Company 2FA enabled successfully!');
+                setTimeout(function() {
+                    location.reload();
+                }, 1200);
             },
             error: function(xhr) {
-                if (xhr.status === 422) {
-                    var errors = xhr.responseJSON.errors;
-                    var errorMessages = [];
-                    for (var field in errors) {
-                        errorMessages.push(errors[field][0]);
+                submitBtn.prop('disabled', false).html('<i class="icon-check me-1"></i>Confirm &amp; Enable 2FA');
+                var msg = 'Invalid verification code. Please try again.';
+                if (xhr.responseJSON && xhr.responseJSON.error) {
+                    msg = xhr.responseJSON.error;
+                } else if (xhr.responseJSON && xhr.responseJSON.errors) {
+                    var msgs = [];
+                    for (var k in xhr.responseJSON.errors) {
+                        msgs.push(xhr.responseJSON.errors[k][0]);
                     }
-                    toastr.error('Error: ' + errorMessages.join(', '));
-                } else {
-                    toastr.error('Error enabling 2FA. Please try again.');
+                    msg = msgs.join(', ');
                 }
+                toastr.error(msg);
             }
         });
     });
 
-    // Handle disable 2FA form submission
-    $(document).on('submit', '#disable2FAForm', function(e) {
+    // Handle Disable 2FA form submission
+    $('#disable2FAForm').on('submit', function(e) {
         e.preventDefault();
+        var submitBtn = $('#btnSubmitDisable2FA');
+        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1" role="status"></span> Disabling...');
 
         $.ajax({
             url: '{{ route("admin.2fa.disable") }}',
@@ -445,89 +357,26 @@ $(document).ready(function() {
             data: $(this).serialize(),
             dataType: 'json',
             success: function(response) {
+                submitBtn.prop('disabled', false).html('<i class="icon-times me-1"></i>Disable 2FA');
                 $('#disable2FAModal').modal('hide');
-                toastr.success(response.success || '2FA disabled successfully!');
-
-                // Wait a moment before reloading to ensure server has processed
+                toastr.success(response.success || '2FA disabled successfully.');
                 setTimeout(function() {
                     location.reload();
-                }, 1500);
+                }, 1200);
             },
             error: function(xhr) {
-                if (xhr.status === 422) {
-                    var response = xhr.responseJSON;
-                    if (response.error) {
-                        toastr.error(response.error);
-                    } else if (response.errors) {
-                        var errorMessages = [];
-                        for (var field in response.errors) {
-                            errorMessages.push(response.errors[field][0]);
-                        }
-                        toastr.error('Error: ' + errorMessages.join(', '));
+                submitBtn.prop('disabled', false).html('<i class="icon-times me-1"></i>Disable 2FA');
+                var msg = 'Failed to disable 2FA. Please verify your password.';
+                if (xhr.responseJSON && xhr.responseJSON.error) {
+                    msg = xhr.responseJSON.error;
+                } else if (xhr.responseJSON && xhr.responseJSON.errors) {
+                    var msgs = [];
+                    for (var k in xhr.responseJSON.errors) {
+                        msgs.push(xhr.responseJSON.errors[k][0]);
                     }
-                } else {
-                    toastr.error('Error disabling 2FA. Please try again.');
+                    msg = msgs.join(', ');
                 }
-            }
-        });
-    });
-
-    // Handle recovery codes form submission
-    $(document).on('submit', '#recoveryCodesForm', function(e) {
-        e.preventDefault();
-
-        $.ajax({
-            url: '{{ route("admin.2fa.recovery") }}',
-            type: 'POST',
-            data: $(this).serialize(),
-            success: function() {
-                $('#recoveryCodesModal').modal('hide');
-                $('#recoveryCodes').html('Please visit the 2FA setup page to view your recovery codes.');
-                $('#twoFactorInitial').hide();
-                $('#twoFactorRecovery').show();
-                $('#twoFactorModal').modal('show');
-                toastr.success('Recovery codes loaded successfully!');
-            },
-            error: function(xhr) {
-                if (xhr.status === 422) {
-                    var errors = xhr.responseJSON.errors;
-                    var errorMessages = [];
-                    for (var field in errors) {
-                        errorMessages.push(errors[field][0]);
-                    }
-                    toastr.error('Error: ' + errorMessages.join(', '));
-                } else {
-                    toastr.error('Error retrieving recovery codes. Please try again.');
-                }
-            }
-        });
-    });
-
-    // Handle regenerate codes form submission
-    $(document).on('submit', '#regenerateForm', function(e) {
-        e.preventDefault();
-
-        $.ajax({
-            url: '{{ route("admin.2fa.recovery") }}',
-            type: 'POST',
-            data: $(this).serialize(),
-            success: function() {
-                $('#regenerateModal').modal('hide');
-                toastr.success('Recovery codes regenerated successfully!');
-                backTo2FAInitial();
-                $('#twoFactorModal').modal('show');
-            },
-            error: function(xhr) {
-                if (xhr.status === 422) {
-                    var errors = xhr.responseJSON.errors;
-                    var errorMessages = [];
-                    for (var field in errors) {
-                        errorMessages.push(errors[field][0]);
-                    }
-                    toastr.error('Error: ' + errorMessages.join(', '));
-                } else {
-                    toastr.error('Error regenerating codes. Please try again.');
-                }
+                toastr.error(msg);
             }
         });
     });

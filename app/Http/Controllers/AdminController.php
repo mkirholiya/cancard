@@ -7,10 +7,14 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Routing\Pipeline;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use App\Actions\Fortify\AttemptToAuthenticate;
+use App\Mail\AdminTwoFactorOtpMail;
 use Laravel\Fortify\Actions\EnsureLoginIsNotThrottled;
 use Laravel\Fortify\Actions\PrepareAuthenticatedSession;
 use App\Actions\Fortify\RedirectIfTwoFactorAuthenticatable;
@@ -66,25 +70,65 @@ class AdminController extends Controller
     {
         $wantsJson = $request->expectsJson() || $request->ajax();
 
+        $email = strtolower(trim((string) $request->email));
+
+        // Enforce company email restriction
+        if (!Str::endsWith($email, '@cancard.com')) {
+            $message = 'Authentication is only permitted with an authorized company email address (@cancard.com).';
+            if ($wantsJson) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $message,
+                ], 422);
+            }
+
+            throw ValidationException::withMessages([
+                'email' => [$message],
+            ]);
+        }
+
         // Find admin by email
-        $admin = \App\Models\Admin::where('email', $request->email)->first();
+        $admin = \App\Models\Admin::where('email', $email)->first();
 
         if ($admin &&
             Hash::check($request->password, $admin->password) &&
             $admin->status === 'Active') {
 
             // Check if 2FA is enabled
-            if ($admin->two_factor_secret && in_array(\Laravel\Fortify\TwoFactorAuthenticatable::class, class_uses_recursive($admin))) {
+            $is2faEnabled = !empty($admin->two_factor_confirmed_at) || !empty($admin->two_factor_secret);
+
+            if ($is2faEnabled) {
                 // Store session for 2FA
                 $request->session()->put([
                     'login.id' => $admin->getKey(),
                     'login.remember' => $request->filled('remember'),
+                    'admin.2fa.email' => $admin->email,
                 ]);
+
+                // Generate 6-digit OTP
+                $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+                $expiresAt = now()->addMinutes(10);
+
+                Cache::put('admin_2fa_otp_' . $admin->id, [
+                    'otp' => $otp,
+                    'attempts' => 0,
+                    'expires_at' => $expiresAt,
+                ], $expiresAt);
+
+                Cache::put('admin_2fa_resend_' . $admin->id, true, now()->addSeconds(60));
+
+                try {
+                    Mail::to($admin->email)->send(new AdminTwoFactorOtpMail($otp, $admin));
+                } catch (\Exception $e) {
+                    Log::error('Admin 2FA OTP Email Dispatch Error: ' . $e->getMessage());
+                }
+
+                Log::info("Admin 2FA OTP Generated for {$admin->email}: {$otp}");
 
                 if ($wantsJson) {
                     return response()->json([
                         'success' => true,
-                        'message' => __('Two-factor authentication required.'),
+                        'message' => __('Two-factor authentication code sent to your company email.'),
                         'redirect' => route('admin.2fa.challenge'),
                     ]);
                 }

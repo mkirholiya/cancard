@@ -25,13 +25,20 @@ class AdminUpdateRequest extends FormRequest
     {
         $rules = [
             'name' => 'required|string|min:3|max:255',
-            'email' => 'required|string|email|max:255|unique:admins,email,' . $this->admin->id,
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+                'unique:admins,email,' . $this->admin->id,
+                'regex:/^[A-Za-z0-9._%+-]+@cancard\.com$/i',
+            ],
             'password' => 'nullable|string|min:8|confirmed|regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/',
             'status' => 'required|in:Active,Inactive',
         ];
 
         // Only require roles if the user is a superadmin and roles are being updated
-        if (auth('admin')->user()->hasRole('superadmin') && $this->has('roles')) {
+        if (auth('admin')->user() && auth('admin')->user()->hasRole('superadmin') && $this->has('roles')) {
             $rules['roles'] = 'required|array';
             $rules['roles.*'] = 'exists:roles,id';
         }
@@ -50,6 +57,7 @@ class AdminUpdateRequest extends FormRequest
             'email.unique' => 'Email already exists',
             'email.string' => 'Email must be a string',
             'email.max' => 'Email must be at most 255 characters long',
+            'email.regex' => 'Admin email must be an authorized company email address (@cancard.com)',
             'password.required' => 'Password is required',
             'password.regex' => 'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character',
             'password.min' => 'Password must be at least 8 characters long',

@@ -55,6 +55,7 @@ Route::prefix('admin')->middleware(['auth:admin'])->group(function () {
 Route::prefix('admin')->group(function () {
     Route::get('2fa/challenge', [TwoFactorController::class, 'challenge'])->name('admin.2fa.challenge');
     Route::post('2fa/verify', [TwoFactorController::class, 'verify'])->name('admin.2fa.verify');
+    Route::post('2fa/resend', [TwoFactorController::class, 'resend'])->name('admin.2fa.resend');
 });
 
 Route::middleware(['auth:admin', 'verified'])->prefix('admin')->group(function () {

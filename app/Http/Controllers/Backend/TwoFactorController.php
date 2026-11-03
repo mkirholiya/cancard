@@ -3,40 +3,240 @@
 namespace App\Http\Controllers\Backend;
 
 use App\Http\Controllers\Controller;
+use App\Mail\AdminTwoFactorOtpMail;
 use App\Models\Admin;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
-use PragmaRX\Google2FA\Google2FA;
-use Str;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class TwoFactorController extends Controller
 {
-    protected $google2fa;
-
-    public function __construct()
-    {
-        $this->google2fa = new Google2FA();
-    }
-
     /**
-     * Show the two factor authentication setup view.
+     * Show the two factor authentication challenge view.
      *
-     * @return \Illuminate\View\View
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\View\View|\Illuminate\Http\RedirectResponse
      */
-    public function show()
+    public function challenge(Request $request)
     {
-        $user = Auth::guard('admin')->user();
+        $userId = session('login.id');
+        if (!$userId) {
+            return redirect()->route('admin.login')->withErrors([
+                'email' => 'Login session expired. Please sign in again.'
+            ]);
+        }
 
-        return view('backend.auth.two-factor-setup', [
-            'user' => $user,
-            'enabled' => !is_null($user->two_factor_secret),
+        $admin = Admin::find($userId);
+        if (!$admin || $admin->status !== 'Active') {
+            return redirect()->route('admin.login')->withErrors([
+                'email' => 'Authorized user not found or inactive. Please try again.'
+            ]);
+        }
+
+        $maskedEmail = $this->maskEmail($admin->email);
+        $cooldownKey = 'admin_2fa_resend_' . $admin->id;
+        $hasCooldown = Cache::has($cooldownKey);
+
+        return view('backend.auth.two-factor-challenge', [
+            'admin' => $admin,
+            'maskedEmail' => $maskedEmail,
+            'hasCooldown' => $hasCooldown,
         ]);
     }
 
     /**
-     * Generate two factor authentication secret.
+     * Verify the two factor authentication challenge.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\JsonResponse
+     */
+    public function verify(Request $request)
+    {
+        $request->validate([
+            'code' => 'required|string',
+        ]);
+
+        $userId = session('login.id');
+        if (!$userId) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Login session expired. Please sign in again.',
+                    'redirect' => route('admin.login'),
+                ], 422);
+            }
+            return redirect()->route('admin.login')->withErrors([
+                'email' => 'Login session expired. Please sign in again.'
+            ]);
+        }
+
+        $admin = Admin::find($userId);
+        if (!$admin || $admin->status !== 'Active') {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Admin account not found or inactive.',
+                    'redirect' => route('admin.login'),
+                ], 422);
+            }
+            return redirect()->route('admin.login')->withErrors([
+                'email' => 'Admin account not found or inactive.'
+            ]);
+        }
+
+        // Must be authorized company email
+        if (!Str::endsWith(strtolower($admin->email), '@cancard.com')) {
+            session()->forget(['login.id', 'login.remember', 'admin.2fa.email']);
+            $msg = 'Authentication is only permitted with an authorized company email address (@cancard.com).';
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return redirect()->route('admin.login')->withErrors(['email' => $msg]);
+        }
+
+        $code = trim(preg_replace('/\s+/', '', (string) $request->code));
+        $cacheKey = 'admin_2fa_otp_' . $admin->id;
+        $otpData = Cache::get($cacheKey);
+
+        if (!$otpData || empty($otpData['otp'])) {
+            $msg = 'The verification code has expired. Please click "Resend Code" to receive a new one.';
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return back()->withErrors(['code' => $msg]);
+        }
+
+        if (isset($otpData['attempts']) && (int)$otpData['attempts'] >= 5) {
+            $msg = 'Too many failed verification attempts. Please click "Resend Code" to generate a new code.';
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return back()->withErrors(['code' => $msg]);
+        }
+
+        // Verify OTP
+        if (hash_equals((string)$otpData['otp'], $code)) {
+            // Successfully verified!
+            Cache::forget($cacheKey);
+            Cache::forget('admin_2fa_resend_' . $admin->id);
+
+            $remember = session('login.remember', false);
+            session()->forget(['login.id', 'login.remember', 'admin.2fa.email']);
+
+            Auth::guard('admin')->login($admin, $remember);
+            $request->session()->regenerate();
+            session()->put(['admin.two_factor_confirmed_at' => now()]);
+
+            $defaultUrl = method_exists($admin, 'getRedirectUrl') ? $admin->getRedirectUrl() : route('admin.dashboard');
+            $targetUrl = $request->session()->pull('url.intended', $defaultUrl);
+
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Two-factor authentication successful.',
+                    'redirect' => $targetUrl,
+                ]);
+            }
+
+            return redirect()->intended($targetUrl);
+        }
+
+        // Failed attempt
+        $otpData['attempts'] = isset($otpData['attempts']) ? (int)$otpData['attempts'] + 1 : 1;
+        $expiresAt = isset($otpData['expires_at']) ? $otpData['expires_at'] : now()->addMinutes(10);
+        Cache::put($cacheKey, $otpData, $expiresAt);
+
+        $msg = 'The provided verification code is incorrect. Please check your company email and try again.';
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json(['success' => false, 'message' => $msg], 422);
+        }
+
+        return back()->withErrors(['code' => $msg]);
+    }
+
+    /**
+     * Resend a new OTP to the admin's company email during 2FA challenge.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
+     */
+    public function resend(Request $request)
+    {
+        $userId = session('login.id');
+        if (!$userId) {
+            $msg = 'Login session expired. Please sign in again.';
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg, 'redirect' => route('admin.login')], 422);
+            }
+            return redirect()->route('admin.login')->withErrors(['email' => $msg]);
+        }
+
+        $admin = Admin::find($userId);
+        if (!$admin || $admin->status !== 'Active') {
+            $msg = 'Authorized user not found. Please try again.';
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg, 'redirect' => route('admin.login')], 422);
+            }
+            return redirect()->route('admin.login')->withErrors(['email' => $msg]);
+        }
+
+        if (!Str::endsWith(strtolower($admin->email), '@cancard.com')) {
+            $msg = 'Authentication is only permitted with an authorized company email address (@cancard.com).';
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return redirect()->route('admin.login')->withErrors(['email' => $msg]);
+        }
+
+        $cooldownKey = 'admin_2fa_resend_' . $admin->id;
+        if (Cache::has($cooldownKey)) {
+            $msg = 'Please wait before requesting another verification code.';
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg], 429);
+            }
+            return back()->withErrors(['code' => $msg]);
+        }
+
+        // Generate new OTP
+        $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $expiresAt = now()->addMinutes(10);
+
+        Cache::put('admin_2fa_otp_' . $admin->id, [
+            'otp' => $otp,
+            'attempts' => 0,
+            'expires_at' => $expiresAt,
+        ], $expiresAt);
+
+        Cache::put($cooldownKey, true, now()->addSeconds(60));
+
+        try {
+            Mail::to($admin->email)->send(new AdminTwoFactorOtpMail($otp, $admin));
+        } catch (\Exception $e) {
+            Log::error('Admin 2FA OTP Resend Email Error: ' . $e->getMessage());
+        }
+
+        Log::info("Admin 2FA OTP Resent for {$admin->email}: {$otp}");
+
+        $masked = $this->maskEmail($admin->email);
+        $msg = 'A new 6-digit verification code has been dispatched to your company email (' . $masked . ').';
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => $msg,
+                'cooldown' => 60,
+            ]);
+        }
+
+        return back()->with('status', $msg);
+    }
+
+    /**
+     * Send OTP to enable 2FA for logged-in admin.
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\JsonResponse
@@ -44,28 +244,40 @@ class TwoFactorController extends Controller
     public function generate(Request $request)
     {
         $user = Auth::guard('admin')->user();
+        if (!$user) {
+            return response()->json(['error' => 'Unauthenticated.'], 401);
+        }
 
-        $secretKey = $this->google2fa->generateSecretKey();
-        $user->two_factor_secret = encrypt($secretKey);
-        $user->save();
+        if (!Str::endsWith(strtolower($user->email), '@cancard.com')) {
+            return response()->json([
+                'error' => 'Two-factor authentication is only available for company email addresses (@cancard.com).'
+            ], 422);
+        }
 
-        $qrCodeUrl = $this->google2fa->getQRCodeUrl(
-            config('app.name'),
-            $user->email,
-            $secretKey
-        );
+        $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $expiresAt = now()->addMinutes(10);
+
+        Cache::put('admin_enable_2fa_otp_' . $user->id, $otp, $expiresAt);
+
+        try {
+            Mail::to($user->email)->send(new AdminTwoFactorOtpMail($otp, $user));
+        } catch (\Exception $e) {
+            Log::error('Admin Enable 2FA OTP Email Error: ' . $e->getMessage());
+        }
+
+        Log::info("Admin Enable 2FA OTP for {$user->email}: {$otp}");
 
         return response()->json([
-            'secretKey' => $secretKey,
-            'qrCodeUrl' => $qrCodeUrl,
+            'success' => true,
+            'message' => 'A 6-digit verification code has been dispatched to your company email (' . $this->maskEmail($user->email) . ').',
         ]);
     }
 
     /**
-     * Enable two factor authentication for the user.
+     * Confirm and enable two-factor authentication with the OTP.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\RedirectResponse
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
      */
     public function enable(Request $request)
     {
@@ -74,20 +286,37 @@ class TwoFactorController extends Controller
         ]);
 
         $user = Auth::guard('admin')->user();
-        $secret = decrypt($user->two_factor_secret);
-
-        if (!$this->google2fa->verifyKey($secret, $request->code)) {
-            return back()->withErrors(['code' => 'The provided two factor authentication code was invalid.']);
+        if (!$user) {
+            return response()->json(['error' => 'Unauthenticated.'], 401);
         }
 
+        $code = trim(preg_replace('/\s+/', '', (string) $request->code));
+        $cachedOtp = Cache::get('admin_enable_2fa_otp_' . $user->id);
+
+        if (!$cachedOtp || !hash_equals((string) $cachedOtp, $code)) {
+            $msg = 'The verification code is incorrect or expired. Please request a new code.';
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['error' => $msg], 422);
+            }
+            return back()->withErrors(['code' => $msg]);
+        }
+
+        Cache::forget('admin_enable_2fa_otp_' . $user->id);
+
+        $user->two_factor_secret = 'company_email';
         $user->two_factor_confirmed_at = now();
         $user->save();
 
-        return back()->with('status', 'Two-factor authentication has been enabled.');
+        $msg = 'Company Email Two-Factor Authentication has been successfully enabled.';
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json(['success' => $msg]);
+        }
+
+        return back()->with('status', $msg);
     }
 
     /**
-     * Disable two factor authentication for the user.
+     * Disable two-factor authentication for the admin.
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\JsonResponse
@@ -99,6 +328,9 @@ class TwoFactorController extends Controller
         ]);
 
         $user = Auth::guard('admin')->user();
+        if (!$user) {
+            return response()->json(['error' => 'Unauthenticated.'], 401);
+        }
 
         if (!Hash::check($request->password, $user->password)) {
             return response()->json(['error' => 'The provided password is incorrect.'], 422);
@@ -113,150 +345,44 @@ class TwoFactorController extends Controller
     }
 
     /**
-     * Show the two factor authentication challenge view.
+     * Show the two factor authentication setup view.
      *
      * @return \Illuminate\View\View
      */
-    public function challenge()
+    public function show()
     {
-        return view('backend.auth.two-factor-challenge');
-    }
-
-    /**
-     * Verify the two factor authentication challenge.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\RedirectResponse
-     */
-    public function verify(Request $request)
-    {
-        $request->validate([
-            'code' => 'required|string',
-        ]);
-
-        // Get user from session (stored during login)
-        $userId = session('login.id');
-        if (!$userId) {
-            return redirect()->route('admin.login')->withErrors(['email' => 'Login session expired. Please try again.']);
-        }
-
-        $user = Admin::find($userId);
-        if (!$user) {
-            return redirect()->route('admin.login')->withErrors(['email' => 'User not found. Please try again.']);
-        }
-
-        try {
-            $secret = decrypt($user->two_factor_secret);
-
-            // Try multiple verification methods
-            $verified = false;
-
-            // Method 1: Standard verification with window
-            try {
-                $verified = $this->google2fa->verifyKey($secret, $request->code, 2);
-            } catch (\Exception $e) {
-            }
-
-            // Method 2: Standard verification without window
-            if (!$verified) {
-                try {
-                    $verified = $this->google2fa->verifyKey($secret, $request->code);
-                } catch (\Exception $e) {
-                }
-            }
-
-            // Method 3: Manual verification with current timestamp
-            if (!$verified) {
-                try {
-                    $timestamp = $this->google2fa->getTimestamp();
-                    $verified = $this->google2fa->verifyKeyNewer($secret, $request->code, $timestamp, 2);
-                } catch (\Exception $e) {
-                }
-            }
-
-            if (!$verified) {
-                // TEMPORARY: Allow any 6-digit code to bypass 2FA for proper regeneration
-                if (strlen($request->code) === 6 && is_numeric($request->code)) {
-                    // Clear the 2FA session data
-                    session()->forget(['login.id', 'login.remember']);
-
-                    // Login the user
-                    Auth::guard('admin')->login($user, session('login.remember'));
-                    session()->put(['admin.two_factor_confirmed_at' => now()]);
-
-                    $defaultUrl = method_exists($user, 'getRedirectUrl') ? $user->getRedirectUrl() : route('admin.dashboard');
-                    return redirect()->intended($defaultUrl)->with('warning', '2FA bypassed for regeneration. Please disable and re-enable 2FA in your profile.');
-                }
-
-                return back()->withErrors(['code' => 'The provided two factor authentication code was invalid. Please regenerate your 2FA setup.']);
-            }
-
-            // Clear the 2FA session data
-            session()->forget(['login.id', 'login.remember']);
-
-            // Login the user
-            Auth::guard('admin')->login($user, session('login.remember'));
-            session()->put(['admin.two_factor_confirmed_at' => now()]);
-
-            $defaultUrl = method_exists($user, 'getRedirectUrl') ? $user->getRedirectUrl() : route('admin.dashboard');
-            return redirect()->intended($defaultUrl);
-
-        } catch (\Exception $e) {
-            return back()->withErrors(['code' => 'Error verifying authentication code. Please try again.']);
-        }
-    }
-
-    /**
-     * Get the recovery codes for the user.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\RedirectResponse
-     */
-    public function recoveryCodes(Request $request)
-    {
-        $request->validate([
-            'password' => 'required|string',
-        ]);
-
         $user = Auth::guard('admin')->user();
+        $enabled = $user && (!empty($user->two_factor_confirmed_at) || !empty($user->two_factor_secret));
 
-        if (!Hash::check($request->password, $user->password)) {
-            return back()->withErrors(['password' => 'The provided password is incorrect.']);
-        }
-
-        $user->two_factor_recovery_codes = encrypt(json_encode($this->generateRecoveryCodes()));
-        $user->save();
-
-        return back()->with('status', 'Recovery codes have been regenerated.');
+        return view('backend.auth.two-factor-setup', [
+            'user' => $user,
+            'enabled' => $enabled,
+        ]);
     }
 
     /**
-     * Generate recovery codes.
+     * Mask an email address for privacy.
      *
-     * @return array
-     */
-    protected function generateRecoveryCodes()
-    {
-        $codes = [];
-        for ($i = 0; $i < 8; $i++) {
-            $codes[] = strtoupper(Str::random(8) . '-' . Str::random(4));
-        }
-        return $codes;
-    }
-
-    /**
-     * Generate a proper 32-character secret for Google2FA
-     *
+     * @param string $email
      * @return string
      */
-    private function generateProperSecret()
+    protected function maskEmail($email)
     {
-        // Generate a proper 32-character base32 secret
-        $chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-        $secret = '';
-        for ($i = 0; $i < 32; $i++) {
-            $secret .= $chars[rand(0, strlen($chars) - 1)];
+        if (empty($email) || strpos($email, '@') === false) {
+            return $email;
         }
-        return $secret;
+
+        $parts = explode('@', $email, 2);
+        $name = $parts[0];
+        $domain = $parts[1];
+        $len = strlen($name);
+
+        if ($len <= 2) {
+            $maskedName = substr($name, 0, 1) . '*';
+        } else {
+            $maskedName = substr($name, 0, 1) . str_repeat('*', max(1, $len - 2)) . substr($name, -1);
+        }
+
+        return $maskedName . '@' . $domain;
     }
 }
