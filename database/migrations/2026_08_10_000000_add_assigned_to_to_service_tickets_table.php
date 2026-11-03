@@ -13,10 +13,11 @@ class AddAssignedToToServiceTicketsTable extends Migration
      */
     public function up()
     {
-        Schema::table('service_tickets', function (Blueprint $table) {
-            $table->unsignedBigInteger('assigned_to')->nullable()->after('status')->index();
-            $table->foreign('assigned_to')->references('id')->on('admins')->onDelete('set null');
-        });
+        if (!Schema::hasColumn('service_tickets', 'assigned_to')) {
+            Schema::table('service_tickets', function (Blueprint $table) {
+                $table->unsignedInteger('assigned_to')->nullable()->after('status');
+            });
+        }
     }
 
     /**
@@ -26,9 +27,10 @@ class AddAssignedToToServiceTicketsTable extends Migration
      */
     public function down()
     {
-        Schema::table('service_tickets', function (Blueprint $table) {
-            $table->dropForeign(['assigned_to']);
-            $table->dropColumn('assigned_to');
-        });
+        if (Schema::hasColumn('service_tickets', 'assigned_to')) {
+            Schema::table('service_tickets', function (Blueprint $table) {
+                $table->dropColumn('assigned_to');
+            });
+        }
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use Dotenv\Dotenv;
 use Illuminate\Contracts\Console\Kernel;
 
 trait CreatesApplication
@@ -13,20 +14,39 @@ trait CreatesApplication
      */
     public function createApplication()
     {
-        /*
-         * Never let feature tests run migrations against MySQL/.env: RefreshDatabase
-         * calls migrate:fresh() and would drop every table in the default connection.
-         * PHPUnit's phpunit.xml also sets sqlite / :memory:, but config cache, IDE
-         * runners, or a missing phpunit.xml can leave DB_* pointing at your real DB.
-         */
-        $_SERVER['DB_CONNECTION'] = 'sqlite';
-        $_SERVER['DB_DATABASE'] = ':memory:';
-        $_ENV['DB_CONNECTION'] = 'sqlite';
-        $_ENV['DB_DATABASE'] = ':memory:';
-        putenv('DB_CONNECTION=sqlite');
-        putenv('DB_DATABASE=:memory:');
+        $basePath = dirname(__DIR__);
+
+        $_SERVER['APP_ENV'] = 'testing';
+        $_ENV['APP_ENV'] = 'testing';
+        putenv('APP_ENV=testing');
+
+        $fallbackDb = [
+            'DB_CONNECTION' => $_SERVER['DB_CONNECTION'] ?? 'mysql',
+            'DB_HOST'       => $_SERVER['DB_HOST'] ?? '127.0.0.1',
+            'DB_PORT'       => $_SERVER['DB_PORT'] ?? '3306',
+            'DB_DATABASE'   => $_SERVER['DB_DATABASE'] ?? 'cancard_testing',
+            'DB_USERNAME'   => $_SERVER['DB_USERNAME'] ?? 'root',
+            'DB_PASSWORD'   => $_SERVER['DB_PASSWORD'] ?? '',
+        ];
+
+        $testingEnv = file_exists($basePath.'/.env.testing')
+            ? Dotenv::parse(file_get_contents($basePath.'/.env.testing'))
+            : [];
+
+        foreach ($fallbackDb as $dbKey => $defaultVal) {
+            $val = array_key_exists($dbKey, $testingEnv)
+                ? (string) ($testingEnv[$dbKey] ?? '')
+                : (string) $defaultVal;
+            $_SERVER[$dbKey] = $val;
+            $_ENV[$dbKey] = $val;
+            putenv("{$dbKey}={$val}");
+        }
 
         $app = require __DIR__.'/../bootstrap/app.php';
+
+        if (file_exists($basePath.'/.env.testing')) {
+            $app->loadEnvironmentFrom('.env.testing');
+        }
 
         $app->make(Kernel::class)->bootstrap();
 

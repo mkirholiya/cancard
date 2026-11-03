@@ -31,13 +31,13 @@ class CreateProductsTable extends Migration
             $table->integer('vendorid')->nullable();
             $table->string('order')->nullable();
             $table->string('producttags')->nullable();
-            $table->text('manual_json_ld')->nullable()->after('producttags');
-            $table->decimal('weight', 10, 2)->nullable()->after('manual_json_ld');
-            $table->string('weight_unit')->nullable()->after('weight');
-            $table->decimal('length', 10, 2)->nullable()->after('weight');
-            $table->decimal('width', 10, 2)->nullable()->after('length');
-            $table->decimal('height', 10, 2)->nullable()->after('width');
-            $table->string('size_unit')->nullable()->after('height');
+            $table->text('manual_json_ld')->nullable();
+            $table->decimal('weight', 10, 2)->nullable();
+            $table->string('weight_unit')->nullable();
+            $table->decimal('length', 10, 2)->nullable();
+            $table->decimal('width', 10, 2)->nullable();
+            $table->decimal('height', 10, 2)->nullable();
+            $table->string('size_unit')->nullable();
             $table->timestamps();
         });
     }

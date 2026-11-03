@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Mail\DeviceVerificationOtpMail;
+use App\Notifications\DeviceVerificationOtpNotification;
 use App\Models\Setting;
 use App\Models\User;
 use App\Models\UserDevice;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -48,7 +50,16 @@ class NewDeviceVerificationTest extends TestCase
 
     public function test_customlogin_from_new_device_redirects_to_verify_screen_without_auto_sending_otp()
     {
-        Mail::fake();
+        Notification::fake();
+
+        // Create an existing verified device so the login device is treated as a new (second) device
+        $existingDevice = UserDevice::create([
+            'user_id' => $this->user->id,
+            'device_uuid' => (string) Str::uuid(),
+            'name' => 'Existing Trusted Desktop',
+            'is_verified' => true,
+            'trusted_at' => now(),
+        ]);
 
         $response = $this->post(route('customlogin'), [
             'email' => $this->user->email,
@@ -58,18 +69,20 @@ class NewDeviceVerificationTest extends TestCase
         $response->assertRedirect(route('device.verify'));
         $response->assertCookie(DeviceService::COOKIE_NAME);
 
-        // Assert UserDevice record was created as unverified
-        $device = UserDevice::where('user_id', $this->user->id)->first();
+        // Assert new UserDevice record was created as unverified
+        $device = UserDevice::where('user_id', $this->user->id)
+            ->where('id', '!=', $existingDevice->id)
+            ->first();
         $this->assertNotNull($device);
         $this->assertFalse((bool) $device->is_verified);
 
         // OTP is NOT sent automatically on login
-        Mail::assertNotSent(DeviceVerificationOtpMail::class);
+        Notification::assertNothingSent();
     }
 
     public function test_user_can_request_otp_manually_from_verify_screen()
     {
-        Mail::fake();
+        Notification::fake();
 
         $deviceUuid = (string) Str::uuid();
         $device = UserDevice::create([
@@ -85,15 +98,24 @@ class NewDeviceVerificationTest extends TestCase
 
         $response->assertSessionHas('status');
 
-        // Email OTP is sent on user manual action
-        Mail::assertSent(DeviceVerificationOtpMail::class, function ($mail) {
-            return $mail->user->id === $this->user->id && strlen($mail->otp) === 6;
+        // Email OTP notification is sent on user manual action
+        Notification::assertSentTo($this->user, DeviceVerificationOtpNotification::class, function ($notification) {
+            return $notification->user->id === $this->user->id && strlen($notification->otp) === 6;
         });
     }
 
     public function test_ajaxlogin_from_new_device_returns_redirecturl_to_verify_screen()
     {
-        Mail::fake();
+        Notification::fake();
+
+        // Create an existing verified device so the login device is treated as a new (second) device
+        $existingDevice = UserDevice::create([
+            'user_id' => $this->user->id,
+            'device_uuid' => (string) Str::uuid(),
+            'name' => 'Existing Trusted Desktop',
+            'is_verified' => true,
+            'trusted_at' => now(),
+        ]);
 
         $response = $this->postJson(route('ajaxlogin'), [
             'email' => $this->user->email,
@@ -106,7 +128,9 @@ class NewDeviceVerificationTest extends TestCase
             'redirecturl' => route('device.verify'),
         ]);
 
-        $device = UserDevice::where('user_id', $this->user->id)->first();
+        $device = UserDevice::where('user_id', $this->user->id)
+            ->where('id', '!=', $existingDevice->id)
+            ->first();
         $this->assertNotNull($device);
         $this->assertFalse((bool) $device->is_verified);
     }
@@ -171,7 +195,7 @@ class NewDeviceVerificationTest extends TestCase
 
     public function test_verified_device_bypasses_otp_on_subsequent_login()
     {
-        Mail::fake();
+        Notification::fake();
 
         $deviceUuid = (string) Str::uuid();
         UserDevice::create([
@@ -193,7 +217,7 @@ class NewDeviceVerificationTest extends TestCase
         $response->assertRedirect(route('orders'));
 
         // No OTP email sent
-        Mail::assertNotSent(DeviceVerificationOtpMail::class);
+        Notification::assertNothingSent();
     }
 
     public function test_user_can_remove_other_devices_and_logout_all_other_sessions()
@@ -258,7 +282,7 @@ class NewDeviceVerificationTest extends TestCase
 
     public function test_when_device_verification_is_disabled_login_bypasses_otp_and_redirects_to_orders()
     {
-        Mail::fake();
+        Notification::fake();
 
         // Disable device verification via setting
         Setting::updateOrCreate(
@@ -275,7 +299,7 @@ class NewDeviceVerificationTest extends TestCase
         $this->assertTrue(session('device_verified'));
 
         // No OTP should be sent
-        Mail::assertNotSent(DeviceVerificationOtpMail::class);
+        Notification::assertNothingSent();
     }
 
     public function test_when_device_verification_is_disabled_ajaxlogin_bypasses_verification()

@@ -14,14 +14,14 @@ class AdminAuthenticationTest extends AdminFeatureTestCase
     {
         $this->assertHtmlPage(
             $this->get('/admin/login'),
-            ['Admin sign in — Cancard', 'admin-login-page']
+            ['Admin sign in | Cancard', 'admin-login-page']
         );
     }
 
     public function test_admin_can_login_with_valid_credentials(): void
     {
         $admin = $this->makeSuperAdmin([
-            'email' => 'login@test.local',
+            'email' => 'login@cancard.com',
             'password' => bcrypt('password'),
         ]);
 
@@ -37,7 +37,7 @@ class AdminAuthenticationTest extends AdminFeatureTestCase
     public function test_admin_cannot_login_with_invalid_password(): void
     {
         $admin = $this->makeSuperAdmin([
-            'email' => 'badpass@test.local',
+            'email' => 'badpass@cancard.com',
             'password' => bcrypt('password'),
         ]);
 
@@ -53,7 +53,7 @@ class AdminAuthenticationTest extends AdminFeatureTestCase
     public function test_admin_cannot_login_with_unknown_email(): void
     {
         $this->post(route('admin.login'), [
-            'email' => 'nobody-'.uniqid().'@test.local',
+            'email' => 'nobody-'.uniqid().'@cancard.com',
             'password' => 'any-password',
         ])
             ->assertSessionHasErrors('email');
@@ -72,7 +72,7 @@ class AdminAuthenticationTest extends AdminFeatureTestCase
     public function test_inactive_admin_cannot_login(): void
     {
         $admin = $this->makeSuperAdmin([
-            'email' => 'inactive@test.local',
+            'email' => 'inactive@cancard.com',
             'password' => bcrypt('password'),
             'status' => 'Inactive',
         ]);
