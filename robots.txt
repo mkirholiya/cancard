@@ -15,5 +15,6 @@ Disallow: /public/storage/uploads/
 Disallow: /search-product
 Disallow: /subscribe
 Disallow: /coupon-apply
+Disallow: /admin
 
 Sitemap: https://cancard.com/sitemap.xml
