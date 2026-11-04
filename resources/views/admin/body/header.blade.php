@@ -328,7 +328,7 @@
                         </li>
                     @endcan
 
-                    {{-- @canany(['admin.vendors.index', 'admin.products.index', 'admin.productcategory.index', 'admin.application.index', 'admin.products.import'])
+                    {{-- @canany(['admin.vendors.index', 'admin.products.index', 'admin.productcategory.index', 'admin.application.index', 'admin.product-pricing.import'])
                         <li class="menu-title">Catalog</li>
                     @endcanany --}}
                     {{-- @can('admin.vendors.index')
@@ -339,7 +339,7 @@
                             </a>
                         </li>
                     @endcan --}}
-                    @can('admin.products.index')
+                    @canany(['admin.products.index', 'admin.productcategories.index', 'admin.productcategory.index', 'admin.applications.index', 'admin.application.index', 'admin.product-pricing.import'])
                         <li class="{{ $isCatalog ? 'mm-active' : '' }}">
                             <a href="javascript: void(0);" class="has-arrow waves-effect">
                                 <i class="icon-mdi-sitemap sidebar-menu-icon" aria-hidden="true"></i>
@@ -352,17 +352,17 @@
                                         <a href="{{ route('allproduct') }}">All products</a>
                                     </li>
                                 @endcan
-                                @can('admin.productcategory.index')
+                                @canany(['admin.productcategories.index', 'admin.productcategory.index'])
                                     <li class="{{ in_array($route, $productCategoryRoutes, true) ? 'mm-active' : '' }}">
                                         <a href="{{ route('allcategory') }}">Categories</a>
                                     </li>
-                                @endcan
-                                @can('admin.application.index')
+                                @endcanany
+                                @canany(['admin.applications.index', 'admin.application.index'])
                                     <li class="{{ in_array($route, $applicationRoutes, true) ? 'mm-active' : '' }}">
                                         <a href="{{ route('allapplications') }}">Applications</a>
                                     </li>
-                                @endcan
-                                @can('admin.products.import')
+                                @endcanany
+                                @can('admin.product-pricing.import')
                                     <li
                                         class="{{ in_array($route, ['productpricingimport', 'productpricingimportprocess'], true) ? 'mm-active' : '' }}">
                                         <a href="{{ route('productpricingimport') }}">Pricing import</a>
@@ -370,9 +370,9 @@
                                 @endcan
                             </ul>
                         </li>
-                    @endcan
+                    @endcanany
 
-                    @canany(['admin.customers.index', 'admin.customertype.index', 'admin.customers.import'])
+                    @canany(['admin.customers.index', 'admin.credit-approvals.index', 'admin.customertype.index', 'admin.customer-import.import', 'admin.customer-pricing.import'])
                         @php
                             $_pendingCreditCount =
                                 \App\Models\CreditApproval::where('status', 'pending')->count() ?:
@@ -382,10 +382,12 @@
                             <a href="javascript: void(0);" class="has-arrow waves-effect">
                                 <i class="icon-mdi-account-group-outline sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Customers</span>
-                                @if ($_pendingCreditCount > 0)
-                                    <span class="sidebar-badge-count"
-                                        title="{{ $_pendingCreditCount }} pending approval{{ $_pendingCreditCount > 1 ? 's' : '' }}">{{ $_pendingCreditCount }}</span>
-                                @endif
+                                @can('admin.credit-approvals.index')
+                                    @if ($_pendingCreditCount > 0)
+                                        <span class="sidebar-badge-count"
+                                            title="{{ $_pendingCreditCount }} pending approval{{ $_pendingCreditCount > 1 ? 's' : '' }}">{{ $_pendingCreditCount }}</span>
+                                    @endif
+                                @endcan
                             </a>
                             <ul class="sub-menu" aria-expanded="{{ $isCustomers ? 'true' : 'false' }}">
                                 @can('admin.customers.index')
@@ -393,6 +395,8 @@
                                         class="{{ in_array($route, ['allcustomers', 'addcustomer', 'storecustomer', 'editcustomer', 'updatecustomer', 'customerpricing', 'updatecustomerpricing', 'admin.customer.orders', 'admin.customer.quotes'], true) ? 'mm-active' : '' }}">
                                         <a href="{{ route('allcustomers') }}">All customers</a>
                                     </li>
+                                @endcan
+                                @can('admin.credit-approvals.index')
                                     <li
                                         class="{{ in_array($route, ['admin.credit-approvals.index'], true) ? 'mm-active' : '' }}">
                                         <a href="{{ route('admin.credit-approvals.index') }}">
@@ -409,13 +413,13 @@
                                         <a href="{{ route('allcustomertypes') }}">Customer types</a>
                                     </li>
                                 @endcan
-                                @can('admin.customers.import')
+                                @can('admin.customer-import.import')
                                     <li
                                         class="{{ in_array($route, ['customerimport', 'customerimportprocess'], true) ? 'mm-active' : '' }}">
                                         <a href="{{ route('customerimport') }}">Customer import</a>
                                     </li>
                                 @endcan
-                                @can('admin.customers.import')
+                                @can('admin.customer-pricing.import')
                                     <li
                                         class="{{ in_array($route, ['customerpricingimport', 'customerpricingimportprocess'], true) ? 'mm-active' : '' }}">
                                         <a href="{{ route('customerpricingimport') }}">Customer price import</a>
@@ -434,28 +438,32 @@
                         </li>
                     @endcanany
 
-                    @canany(['admin.orders.index', 'admin.quotes.index', 'admin.coupons.index',
-                        'admin.brochure-requests.index'])
+                    @canany(['admin.orders.index', 'admin.refunds.index', 'admin.quotes.index', 'admin.coupons.index',
+                        'admin.brochure-requests.index', 'admin.brochure-requests.delete', 'admin.brochure-requests.export'])
                         <li class="menu-title">Sales</li>
                     @endcanany
-                    @can('admin.orders.index')
+                    @canany(['admin.orders.index', 'admin.refunds.index'])
                         <li class="{{ $isSales ? 'mm-active' : '' }}">
                             <a href="javascript: void(0);" class="has-arrow waves-effect">
                                 <i class="icon-mdi-cart-outline sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Orders</span>
                             </a>
                             <ul class="sub-menu" aria-expanded="{{ $isSales ? 'true' : 'false' }}">
-                                <li
-                                    class="{{ in_array($route, ['adminorders', 'adminorderdetail', 'admin.invoice', 'adminorderupdate'], true) ? 'mm-active' : '' }}">
-                                    <a href="{{ route('adminorders') }}">All orders</a>
-                                </li>
-                                <li
-                                    class="{{ in_array($route, ['admin.refunds.index', 'admin.refund.show'], true) ? 'mm-active' : '' }}">
-                                    <a href="{{ route('admin.refunds.index') }}">Refunds</a>
-                                </li>
+                                @can('admin.orders.index')
+                                    <li
+                                        class="{{ in_array($route, ['adminorders', 'adminorderdetail', 'admin.invoice', 'adminorderupdate'], true) ? 'mm-active' : '' }}">
+                                        <a href="{{ route('adminorders') }}">All orders</a>
+                                    </li>
+                                @endcan
+                                @can('admin.refunds.index')
+                                    <li
+                                        class="{{ in_array($route, ['admin.refunds.index', 'admin.refund.show'], true) ? 'mm-active' : '' }}">
+                                        <a href="{{ route('admin.refunds.index') }}">Refunds</a>
+                                    </li>
+                                @endcan
                             </ul>
                         </li>
-                    @endcan
+                    @endcanany
                     @can('admin.quotes.index')
                         <li class="{{ $isQuotes ? 'mm-active' : '' }}">
                             <a href="{{ route('adminmyquotes') }}" class="waves-effect">
@@ -483,7 +491,8 @@
                     @endcanany
 
                     @canany(['admin.blog.index', 'admin.blogcategory.index', 'admin.productadvice.index',
-                        'admin.reviews.index', 'admin.testimonials.index', 'admin.subscribers.index'])
+                        'admin.homepage-sliders.index', 'admin.reviews.index', 'admin.testimonials.index',
+                        'admin.subscribers.index', 'admin.email-templates.index'])
                         <li class="menu-title">Content &amp; engagement</li>
                     @endcanany
                     @canany(['admin.blog.index', 'admin.blogcategory.index'])
@@ -515,7 +524,7 @@
                             </a>
                         </li>
                     @endcan
-                    @can('admin.application.index')
+                    @can('admin.homepage-sliders.index')
                         <li class="{{ in_array($route, $homepageSliderRoutes, true) ? 'mm-active' : '' }}">
                             <a href="{{ route('allhomepagesliders') }}" class="waves-effect">
                                 <i class="icon-mdi-image-multiple-outline sidebar-menu-icon" aria-hidden="true"></i>
@@ -556,31 +565,19 @@
                         </li>
                     @endcan
 
-                    @canany(['admin.admins.index', 'admin.roles.index', 'admin.roles.create',
+                    @canany(['admin.admins.index', 'admin.roles.index',
                         'admin.permissions.index'])
                         <li class="menu-title">Access control</li>
                     @endcanany
                     @can('admin.admins.index')
                         <li class="{{ request()->routeIs('admin.admins.*') ? 'mm-active' : '' }}">
-                            <a href="javascript: void(0);" class="has-arrow waves-effect">
+                            <a href="{{ route('admin.admins.index') }}" class="waves-effect">
                                 <i class="icon-mdi-account-cog-outline sidebar-menu-icon" aria-hidden="true"></i>
                                 <span>Administrators</span>
                             </a>
-                            <ul class="sub-menu"
-                                aria-expanded="{{ request()->routeIs('admin.admins.*') ? 'true' : 'false' }}">
-                                <li
-                                    class="{{ request()->routeIs('admin.admins.index', 'admin.admins.edit', 'admin.admins.show') ? 'mm-active' : '' }}">
-                                    <a href="{{ route('admin.admins.index') }}">All admins</a>
-                                </li>
-                                @can('admin.admins.create')
-                                    <li class="{{ $route == 'admin.admins.create' ? 'mm-active' : '' }}">
-                                        <a href="{{ route('admin.admins.create') }}">Add admin</a>
-                                    </li>
-                                @endcan
-                            </ul>
                         </li>
                     @endcan
-                    @canany(['admin.roles.index', 'admin.roles.create', 'admin.permissions.index'])
+                    @canany(['admin.roles.index', 'admin.permissions.index'])
                         <li class="{{ $isAccess && !request()->routeIs('admin.admins.*') ? 'mm-active' : '' }}">
                             <a href="javascript: void(0);" class="has-arrow waves-effect">
                                 <i class="icon-mdi-shield-key-outline sidebar-menu-icon" aria-hidden="true"></i>
@@ -592,11 +589,6 @@
                                     <li
                                         class="{{ request()->routeIs('admin.roles.index') || request()->routeIs('admin.roles.edit') || request()->routeIs('admin.roles.show') ? 'mm-active' : '' }}">
                                         <a href="{{ route('admin.roles.index') }}">Roles</a>
-                                    </li>
-                                @endcan
-                                @can('admin.roles.create')
-                                    <li class="{{ $route == 'admin.roles.create' ? 'mm-active' : '' }}">
-                                        <a href="{{ route('admin.roles.create') }}">Add role</a>
                                     </li>
                                 @endcan
                                 @can('admin.permissions.index')

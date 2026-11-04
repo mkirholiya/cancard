@@ -22,6 +22,7 @@ class PermissionController extends Controller
     {
         $permissions = Permission::query()
             ->where('guard_name', 'admin')
+            ->where('name', 'not like', 'admin.vendors.%')
             ->withCount('roles')
             ->orderBy('name')
             ->get();

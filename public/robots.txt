@@ -1,2 +1,20 @@
 User-agent: *
-Disallow:
+
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /login
+Disallow: /request-quote
+
+Disallow: /index.php
+Disallow: /public/index.php
+
+Disallow: /*?_wpnonce=
+
+Disallow: /public/storage/uploads/
+
+Disallow: /search-product
+Disallow: /subscribe
+Disallow: /coupon-apply
+Disallow: /admin
+
+Sitemap: https://cancard.com/sitemap.xml

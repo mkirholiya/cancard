@@ -10,6 +10,15 @@ use Illuminate\Support\Facades\Storage;
 
 class HomepageSliderController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:admin.homepage-sliders.index')->only(['sliderList']);
+        $this->middleware('permission:admin.homepage-sliders.create')->only(['addSlider']);
+        $this->middleware('permission:admin.homepage-sliders.edit|admin.homepage-sliders.show')->only(['editSlider']);
+        $this->middleware('permission:admin.homepage-sliders.edit')->only(['updateSlider', 'reorder']);
+        $this->middleware('permission:admin.homepage-sliders.delete')->only(['deleteSlider']);
+    }
+
     public function sliderList()
     {
         $sliders = HomepageSlider::ordered()->get();

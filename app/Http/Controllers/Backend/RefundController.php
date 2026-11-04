@@ -22,7 +22,9 @@ class RefundController extends Controller
 
     public function __construct(RefundService $refundService)
     {
-        $this->middleware('permission:admin.orders.edit');
+        $this->middleware('permission:admin.refunds.index|admin.orders.edit')->only(['index']);
+        $this->middleware('permission:admin.refunds.show|admin.refunds.index|admin.orders.edit')->only(['show']);
+        $this->middleware('permission:admin.refunds.edit|admin.orders.edit')->only(['process']);
         $this->refundService = $refundService;
     }
 

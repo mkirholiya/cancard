@@ -35,13 +35,15 @@ class CustomerController extends Controller
     public function __construct()
     {
         $this->middleware('permission:admin.customers.index,admin', ['only' => ['customerlist']]);
-        $this->middleware('permission:admin.customers.show,admin', ['only' => ['editcustomer', 'customerProfileView']]);
-        $this->middleware('permission:admin.customers.create,admin', ['only' => ['addcustomer']]);
+        $this->middleware('permission:admin.customers.show|admin.customers.edit,admin', ['only' => ['editcustomer', 'customerProfileView']]);
+        $this->middleware('permission:admin.customers.create,admin', ['only' => ['addcustomer', 'storecustomer']]);
         $this->middleware('permission:admin.customers.edit,admin', ['only' => ['updatecustomer', 'toggleStatus', 'loginAsUser']]);
         $this->middleware('permission:admin.customers.export,admin', ['only' => ['exportcustomers']]);
-        $this->middleware('permission:admin.products.import,admin', ['only' => ['customerpricingimport','customerpricingimportprocess']]);
-
-        $this->middleware('permission:admin.customers.import,admin', ['only' => ['customerimport', 'customerimportprocess']]);
+        $this->middleware('permission:admin.credit-approvals.index|admin.customers.index,admin', ['only' => ['creditApprovalList']]);
+        $this->middleware('permission:admin.credit-approvals.edit|admin.customers.edit,admin', ['only' => ['creditApprovalAction', 'toggleCreditApprove']]);
+        $this->middleware('permission:admin.customer-pricing.import,admin', ['only' => ['customerpricingimport', 'customerpricingimportprocess']]);
+        $this->middleware('permission:admin.customer-pricing.edit|admin.customers.edit,admin', ['only' => ['customerpricing', 'updatecustomerpricing']]);
+        $this->middleware('permission:admin.customer-import.import,admin', ['only' => ['customerimport', 'customerimportprocess']]);
     }
 
     public function customerlist(Request $request)

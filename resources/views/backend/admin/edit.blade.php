@@ -46,7 +46,13 @@
                             <div class="row mb-3">
                                 <label for="email" class="col-sm-2 col-form-label">Email</label>
                                 <div class="col-sm-10">
-                                    <input class="form-control" type="email" name="email" id="email" value="{{ old('email', $admin->email) }}">
+                                    @if($isSuperAdmin)
+                                        <input class="form-control" type="email" name="email" id="email" value="{{ old('email', $admin->email) }}">
+                                        <small class="text-muted"><i class="icon-info-circle me-1"></i>Changing email will invalidate active sessions and require email OTP verification on next sign-in.</small>
+                                    @else
+                                        <input class="form-control" type="email" name="email" id="email" value="{{ old('email', $admin->email) }}" readonly>
+                                        <small class="text-muted"><i class="icon-lock me-1"></i>Only Super Admin can change email address.</small>
+                                    @endif
                                 </div>
                             </div>
 

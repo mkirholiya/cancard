@@ -26,7 +26,7 @@
                                             @endforeach
                                         @endif
                                         </div>
-                                        @can('admin.customers.import')
+                                        @can('admin.customer-import.import')
                                         <form action="{{ route('customerimportprocess') }}" method="post" enctype="multipart/form-data">
                                             @csrf
                                             <div class="row">

@@ -36,9 +36,11 @@ class AdminController extends Controller
     {
         $admin = Admin::create([
             'name' => $request->name,
-            'email' => $request->email,
+            'email' => strtolower(trim((string)$request->email)),
             'password' => Hash::make($request->password),
             'status' => $request->status,
+            'email_verified_at' => null,
+            'must_reset_password' => true,
         ]);
 
         if (auth('admin')->user()->hasRole('superadmin') && $request->has('roles')) {
@@ -97,17 +99,43 @@ class AdminController extends Controller
             return redirect()->route('admin.admins.index')->with($notification);
         }
 
+        $isSuperAdmin = auth('admin')->user()->hasRole('superadmin');
+
+        $newEmail = strtolower(trim((string)$request->email));
+        $emailChanged = ($newEmail !== strtolower((string)$admin->email));
+
+        if ($emailChanged && !$isSuperAdmin) {
+            $notification = [
+                'message' => 'Only Super Admin can change admin email addresses.',
+                'alert-type' => 'error'
+            ];
+            return redirect()->route('admin.admins.index')->with($notification);
+        }
+
         $data = [
             'name' => $request->name,
-            'email' => $request->email,
+            'email' => $newEmail,
             'status' => $request->status,
         ];
+
+        if ($emailChanged) {
+            $data['email_verified_at'] = null;
+            $data['remember_token'] = \Illuminate\Support\Str::random(60);
+        }
 
         if ($request->filled('password')) {
             $data['password'] = Hash::make($request->password);
         }
 
         $admin->update($data);
+
+        if ($emailChanged) {
+            try {
+                \Illuminate\Support\Facades\DB::table('sessions')->where('user_id', $admin->id)->delete();
+            } catch (\Exception $e) {
+                // Ignore if sessions table not used
+            }
+        }
 
         // Only update roles if user is superadmin
         if (auth('admin')->user()->hasRole('superadmin') && $request->has('roles')) {

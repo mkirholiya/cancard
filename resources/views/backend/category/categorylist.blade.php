@@ -8,7 +8,9 @@
                 <div class="page-title-box d-sm-flex align-items-center justify-content-between">
                     <h4 class="mb-sm-0 font-size-18">Category</h4>
                     <div class="page-title-right">
-                        <a href="{{ route('addcategory') }}" class="btn btn-primary waves-effect waves-light">Add Category</a>
+                        @can('admin.productcategories.create')
+                            <a href="{{ route('addcategory') }}" class="btn btn-primary waves-effect waves-light">Add Category</a>
+                        @endcan
                     </div>
                 </div>
             </div>
@@ -70,11 +72,11 @@
                                         </td>
                                         <td>
                                             <div class="d-flex gap-2">
-                                                @can('admin.productcategories.show')
+                                                @canany(['admin.productcategories.edit', 'admin.productcategories.show'])
                                                     <a href="{{ route('editcategory', $category->id) }}" class="btn btn-sm btn-success">
                                                         <i class="icon-mdi-pencil"></i>
                                                     </a>
-                                                @endcan
+                                                @endcanany
                                                 @can('admin.productcategories.delete')
                                                     <a href="{{ route('deletecategory', $category->id) }}"
                                                         class="btn btn-sm btn-danger deleteaction">

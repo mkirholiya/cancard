@@ -36,11 +36,15 @@ class RolePermissionSeeder extends Seeder
             'admin.brochure-requests.delete',
             'admin.brochure-requests.export',
             'admin.brochure-requests.index',
+            'admin.credit-approvals.index',
+            'admin.credit-approvals.edit',
+            'admin.customer-pricing.import',
+            'admin.customer-pricing.edit',
             'admin.customers.create',
             'admin.customers.delete',
             'admin.customers.edit',
             'admin.customers.export',
-            'admin.customers.import',
+            'admin.customer-import.import',
             'admin.customers.index',
             'admin.customers.show',
             'admin.customertype.create',
@@ -49,11 +53,20 @@ class RolePermissionSeeder extends Seeder
             'admin.customertype.index',
             'admin.customertype.show',
             'admin.dashboard.index',
+            'admin.homepage-sliders.index',
+            'admin.homepage-sliders.show',
+            'admin.homepage-sliders.create',
+            'admin.homepage-sliders.edit',
+            'admin.homepage-sliders.delete',
             'admin.orders.create',
             'admin.orders.delete',
             'admin.orders.edit',
+            'admin.orders.export',
             'admin.orders.index',
             'admin.orders.show',
+            'admin.refunds.index',
+            'admin.refunds.show',
+            'admin.refunds.edit',
             'admin.permissions.create',
             'admin.permissions.delete',
             'admin.permissions.edit',
@@ -68,7 +81,7 @@ class RolePermissionSeeder extends Seeder
             'admin.products.delete',
             'admin.products.edit',
             'admin.products.export',
-            'admin.products.import',
+            'admin.product-pricing.import',
             'admin.products.index',
             'admin.products.show',
             'admin.productadvice.create',
@@ -87,11 +100,6 @@ class RolePermissionSeeder extends Seeder
             'admin.roles.edit',
             'admin.roles.index',
             'admin.roles.show',
-            'admin.vendors.create',
-            'admin.vendors.delete',
-            'admin.vendors.edit',
-            'admin.vendors.index',
-            'admin.vendors.show',
             'admin.reviews.index',
             'admin.reviews.show',
             'admin.reviews.create',
@@ -129,6 +137,9 @@ class RolePermissionSeeder extends Seeder
             'admin.settings.delete',
             'admin.service-tickets.index',
             'admin.service-tickets.show',
+            'admin.service-tickets.create',
+            'admin.service-tickets.edit',
+            'admin.service-tickets.export',
             'admin.service-tickets.reply',
             'admin.service-tickets.status',
             'admin.service-tickets.assign',
@@ -154,14 +165,18 @@ class RolePermissionSeeder extends Seeder
         $admin = Role::firstOrCreate(
             ['name' => 'admin', 'guard_name' => 'admin']
         );
-        $admin->syncPermissions([
-            'admin.dashboard.index',
-            'admin.customers.index',
-            'admin.customers.show',
-            'admin.customers.create',
-            'admin.customers.edit',
-            'admin.orders.index',
-            'admin.orders.show',
-        ]);
+        if ($admin->permissions()->count() === 0) {
+            $admin->syncPermissions([
+                'admin.dashboard.index',
+                'admin.customers.index',
+                'admin.customers.show',
+                'admin.customers.create',
+                'admin.customers.edit',
+                'admin.orders.index',
+                'admin.orders.show',
+            ]);
+        }
+
+        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
     }
 }

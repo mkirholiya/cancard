@@ -50,6 +50,9 @@ Route::prefix('admin')->middleware(['auth:admin'])->group(function () {
     Route::post('2fa/enable', [TwoFactorController::class, 'enable'])->name('admin.2fa.enable');
     Route::post('2fa/disable', [TwoFactorController::class, 'disable'])->name('admin.2fa.disable');
     Route::post('2fa/recovery-codes', [TwoFactorController::class, 'recoveryCodes'])->name('admin.2fa.recovery');
+
+    Route::get('password/reset-required', [AdminProfileController::class, 'showResetRequiredPassword'])->name('admin.password.must_reset');
+    Route::post('password/reset-required', [AdminProfileController::class, 'updateResetRequiredPassword'])->name('admin.password.must_reset.update');
 });
 
 Route::prefix('admin')->group(function () {
@@ -58,7 +61,7 @@ Route::prefix('admin')->group(function () {
     Route::post('2fa/resend', [TwoFactorController::class, 'resend'])->name('admin.2fa.resend');
 });
 
-Route::middleware(['auth:admin', 'verified'])->prefix('admin')->group(function () {
+Route::middleware(['auth:admin', 'admin.status'])->prefix('admin')->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
     Route::get('logout', [AdminController::class, 'destroy'])->name('admin.logout');
     Route::get('notifications', [AdminNotificationController::class, 'index'])->name('admin.notifications.index');
@@ -91,10 +94,14 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->group(function (
 
     Route::get('profile', [AdminProfileController::class, 'AdminProfile'])->name('admin.profile');
     Route::post('profile', [AdminProfileController::class, 'AdminProfileUpdate'])->name('admin.profile.update');
+    Route::post('profile/verify-email', [AdminProfileController::class, 'verifyPendingEmail'])->name('admin.profile.verify-email');
+    Route::post('profile/resend-email-otp', [AdminProfileController::class, 'resendPendingEmailOtp'])->name('admin.profile.resend-email-otp');
+    Route::get('profile/cancel-email', [AdminProfileController::class, 'cancelPendingEmail'])->name('admin.profile.cancel-email');
     Route::post('passwordupdate', [AdminProfileController::class, 'AdminPasswordUpdate'])->name('admin.password.update');
 
     Route::prefix('vendor')->group(function () {
         Route::get('lists', [VendorController::class, 'vendorlist'])->name('allvendors');
+        Route::get('index', [VendorController::class, 'vendorlist'])->name('admin.vendors.index');
         Route::post('add', [VendorController::class, 'addvendor'])->name('addvendor');
         Route::any('edit/{id}', [VendorController::class, 'editvendor'])->name('editvendor');
         Route::any('update/{id}', [VendorController::class, 'updatevendor'])->name('updatevendor');
@@ -103,6 +110,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->group(function (
 
     Route::prefix('category')->group(function () {
         Route::get('lists', [CategoryController::class, 'categorylist'])->name('allcategory');
+        Route::get('index', [CategoryController::class, 'categorylist'])->name('admin.productcategories.index');
         Route::get('add', [CategoryController::class, 'addcategory'])->name('addcategory');
         Route::post('store', [CategoryController::class, 'insertcategory'])->name('insertcategory');
         Route::any('edit/{id}', [CategoryController::class, 'editcategory'])->name('editcategory');
@@ -125,6 +133,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->group(function (
 
     Route::prefix('product')->group(function () {
         Route::get('lists', [ProductController::class, 'productlist'])->name('allproduct');
+        Route::get('index', [ProductController::class, 'productlist'])->name('admin.products.index');
         Route::get('add', [ProductController::class, 'addproduct'])->name('addproduct');
         Route::post('store', [ProductController::class, 'storeproduct'])->name('storeproduct');
         Route::any('edit/{id}', [ProductController::class, 'editproduct'])->name('editproduct');
@@ -140,6 +149,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->group(function (
 
     Route::prefix('application')->group(function () {
         Route::get('lists', [ApplicationController::class, 'applicationlist'])->name('allapplications');
+        Route::get('index', [ApplicationController::class, 'applicationlist'])->name('admin.applications.index');
         Route::post('add', [ApplicationController::class, 'addapplication'])->name('addapplication');
         Route::any('edit/{id}', [ApplicationController::class, 'editapplication'])->name('editapplication');
         Route::any('update/{id}', [ApplicationController::class, 'updateapplication'])->name('updateapplication');
