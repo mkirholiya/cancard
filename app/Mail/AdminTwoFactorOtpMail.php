@@ -3,13 +3,12 @@
 namespace App\Mail;
 
 use App\Models\Admin;
-use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
 class AdminTwoFactorOtpMail extends Mailable
 {
-    use Queueable, SerializesModels;
+    use SerializesModels;
 
     /**
      * The 6-digit OTP code.
