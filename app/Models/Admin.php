@@ -6,12 +6,14 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Jetstream\HasProfilePhoto;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
-class Admin extends Authenticatable
+class Admin extends Authenticatable implements MustVerifyEmail
 {
     use HasApiTokens;
     use HasFactory;
@@ -30,8 +32,10 @@ class Admin extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'pending_email',
         'password',
         'status',
+        'must_reset_password',
     ];
 
     /**
@@ -53,6 +57,7 @@ class Admin extends Authenticatable
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'must_reset_password' => 'boolean',
     ];
 
     /**
@@ -78,46 +83,61 @@ class Admin extends Authenticatable
             return route('admin.dashboard');
         }
 
-        // Ordered map of permission -> route name
-        // The first permission the user holds will be used as their landing page
         $permissionRouteMap = [
-            'admin.dashboard.index'       => 'admin.dashboard',
-            'admin.service-tickets.index' => 'admin.service-tickets.index',
-            'admin.orders.index'          => 'adminorders',
-            'admin.quotes.index'          => 'adminmyquotes',
-            'admin.products.index'        => 'allproduct',
+            'admin.dashboard.index' => 'admin.dashboard',
+            'admin.vendors.index' => 'allvendors',
+            'admin.products.index' => 'allproduct',
+            'admin.productcategories.index' => 'allcategory',
             'admin.productcategory.index' => 'allcategory',
-            'admin.application.index'     => 'allapplications',
-            'admin.products.import'       => 'productpricingimport',
-            'admin.customers.index'       => 'allcustomers',
-            'admin.customertype.index'    => 'allcustomertypes',
-            'admin.customers.import'      => 'customerimport',
-            'admin.coupons.index'         => 'admin.coupons.index',
-            'admin.blog.index'            => 'allnews',
-            'admin.blogcategory.index'    => 'allblogcategory',
-            'admin.productadvice.index'   => 'admin.productadvice.index',
-            'admin.reviews.index'         => 'admin.reviews.index',
-            'admin.testimonials.index'    => 'admin.testimonials.index',
-            'admin.subscribers.index'     => 'admin.subscribers.index',
-            'admin.admins.index'          => 'admin.admins.index',
-            'admin.roles.index'           => 'admin.roles.index',
-            'admin.permissions.index'     => 'admin.permissions.index',
-            'admin.settings.index'        => 'admin.settings.index',
-            'admin.currencies.index'      => 'admin.currencies.index',
-            'admin.order-statuses.index'  => 'admin.order-statuses.index',
+            'admin.applications.index' => 'allapplications',
+            'admin.application.index' => 'allapplications',
+            'admin.product-pricing.import' => 'productpricingimport',
+            'admin.customers.index' => 'allcustomers',
+            'admin.credit-approvals.index' => 'admin.credit-approvals.index',
+            'admin.customertype.index' => 'allcustomertypes',
+            'admin.customer-import.import' => 'customerimport',
+            'admin.customer-pricing.import' => 'customerpricingimport',
+            'admin.service-tickets.index' => 'admin.service-tickets.index',
+            'admin.orders.index' => 'adminorders',
+            'admin.refunds.index' => 'admin.refunds.index',
+            'admin.quotes.index' => 'adminmyquotes',
+            'admin.coupons.index' => 'admin.coupons.index',
+            'admin.brochure-requests.index' => 'admin.brochure.requests',
+            'admin.blog.index' => 'allnews',
+            'admin.blogcategory.index' => 'allblogcategory',
+            'admin.productadvice.index' => 'admin.productadvice.index',
+            'admin.homepage-sliders.index' => 'allhomepagesliders',
+            'admin.reviews.index' => 'admin.reviews.index',
+            'admin.testimonials.index' => 'admin.testimonials.index',
+            'admin.subscribers.index' => 'admin.subscribers.index',
+            'admin.email-templates.index' => 'admin.email-templates.index',
+            'admin.admins.index' => 'admin.admins.index',
+            'admin.admins.create' => 'admin.admins.create',
+            'admin.roles.index' => 'admin.roles.index',
+            'admin.roles.create' => 'admin.roles.create',
+            'admin.permissions.index' => 'admin.permissions.index',
+            'admin.currencies.index' => 'admin.currencies.index',
+            'admin.order-statuses.index' => 'admin.order-statuses.index',
+            'admin.settings.index' => 'admin.settings.index',
         ];
 
-        foreach ($permissionRouteMap as $permission => $routeName) {
-            if ($this->can($permission)) {
-                try {
-                    return route($routeName);
-                } catch (\Exception $e) {
-                    continue;
-                }
+        $assignedPermissionNames = $this->getAllPermissions()->pluck('name')->all();
+
+        // Check in sidebar order first
+        foreach ($permissionRouteMap as $permName => $routeName) {
+            if (in_array($permName, $assignedPermissionNames, true) && Route::has($routeName)) {
+                return route($routeName);
             }
         }
 
-        // Fallback to dashboard if no permission route resolved
+        // Fallback for any custom .index permission matching a route name
+        foreach ($assignedPermissionNames as $permName) {
+            if (Str::endsWith($permName, '.index') && Route::has($permName)) {
+                return route($permName);
+            }
+        }
+
+        // Fallback to dashboard
         return route('admin.dashboard');
     }
 }

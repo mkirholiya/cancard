@@ -69,5 +69,6 @@ class Kernel extends HttpKernel
         'role' => \Spatie\Permission\Middlewares\RoleMiddleware::class,
         'permission' => \Spatie\Permission\Middlewares\PermissionMiddleware::class,
         'device.verified' => \App\Http\Middleware\EnsureDeviceIsVerified::class,
+        'admin.status' => \App\Http\Middleware\EnsureAdminStatusVerified::class,
     ];
 }

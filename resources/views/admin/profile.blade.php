@@ -30,7 +30,7 @@
                         </div>
 
                         <div class="row">
-                            <div class="col-xl-4">
+                            <div class="col-xl-6">
                                 <div class="card">
                                     <div class="card-body">
                                         <h4 class="card-title mb-4">Admin Info</h4>
@@ -47,7 +47,32 @@
                                                 <div class="col-md-12">
                                                     <div class="mb-3">
                                                         <label for="formrow-email-input" class="form-label">Email</label>
-                                                        <input type="email" class="form-control" name="email" id="formrow-email-input" value="{{ Auth::user()->email }}">
+                                                        @if(Auth::user()->hasRole('superadmin'))
+                                                            <input type="email" class="form-control" name="email" id="formrow-email-input" value="{{ Auth::user()->email }}">
+                                                            <small class="text-muted"><i class="icon-info-circle me-1"></i>Changing your email requires OTP verification sent to the new email. Your current login email remains active until confirmed.</small>
+                                                            @if(Auth::user()->pending_email)
+                                                                <div class="alert alert-warning py-2 px-3 small mt-2">
+                                                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                                                        <div>
+                                                                            <i class="icon-clock me-1 text-warning"></i>
+                                                                            Pending verification: <strong>{{ Auth::user()->pending_email }}</strong>
+                                                                            <div class="text-muted" style="font-size: 11px;">Current login: <strong>{{ Auth::user()->email }}</strong></div>
+                                                                        </div>
+                                                                        <div>
+                                                                            <button type="button" class="btn btn-sm btn-primary" onclick="openVerifyNewEmailModal()">
+                                                                                <i class="icon-shield-check me-1"></i>Verify OTP
+                                                                            </button>
+                                                                            <a href="{{ route('admin.profile.cancel-email') }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Cancel pending email change?')">
+                                                                                <i class="icon-times me-1"></i>Cancel
+                                                                            </a>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            @endif
+                                                        @else
+                                                            <input type="email" class="form-control" name="email" id="formrow-email-input" value="{{ Auth::user()->email }}" readonly>
+                                                            <small class="text-muted"><i class="icon-lock me-1"></i>Only Super Admin can change email address.</small>
+                                                        @endif
                                                     </div>
                                                 </div>
 
@@ -63,7 +88,7 @@
                                 <!-- end card -->
                             </div>
                             <!-- end col -->
-                            <div class="col-xl-4">
+                            <div class="col-xl-6">
                                 <div class="card">
                                     <div class="card-body">
                                         <h4 class="card-title mb-4">Change Password</h4>
@@ -104,85 +129,38 @@
                                 <!-- end card -->
                             </div>
                             <!-- end col -->
-                            <div class="col-xl-4">
-                                <div class="card">
-                                    <div class="card-body">
-                                        <h4 class="card-title mb-4">
-                                            <i class="icon-shield-alt me-2 text-primary"></i>Company 2FA Security
-                                        </h4>
-
-                                        @php
-                                            $is2faActive = !empty(Auth::user()->two_factor_confirmed_at) || !empty(Auth::user()->two_factor_secret);
-                                        @endphp
-
-                                        <div class="text-center mb-3">
-                                            @if($is2faActive)
-                                                <i class="icon-check-circle fa-2x text-success mb-2"></i>
-                                                <p class="text-success fw-bold mb-1">Company 2FA is Active</p>
-                                                <small class="text-muted d-block">Logins are verified via your company email:</small>
-                                                <span class="badge bg-soft-primary text-primary mt-1 font-size-12 px-2 py-1">{{ Auth::user()->email }}</span>
-                                            @else
-                                                <i class="icon-exclamation-triangle fa-2x text-warning mb-2"></i>
-                                                <p class="text-warning fw-bold mb-1">2FA is Disabled</p>
-                                                <small class="text-muted d-block">Protect your account with email OTP verification:</small>
-                                                <span class="badge bg-soft-secondary text-secondary mt-1 font-size-12 px-2 py-1">{{ Auth::user()->email }}</span>
-                                            @endif
-                                        </div>
-
-                                        <div class="d-grid mt-3">
-                                            @if($is2faActive)
-                                                <button type="button" class="btn btn-outline-danger" onclick="openDisable2FAModal()">
-                                                    <i class="icon-times me-2"></i>Disable 2FA
-                                                </button>
-                                            @else
-                                                <button type="button" class="btn btn-primary" onclick="startEnable2FA()">
-                                                    <i class="icon-shield-check me-2"></i>Enable Company 2FA
-                                                </button>
-                                            @endif
-                                        </div>
-
-                                        <div class="mt-3 text-center">
-                                            <small class="text-muted">
-                                                <i class="icon-info-circle me-1"></i>
-                                                A 6-digit OTP code will be sent to your registered @cancard.com inbox whenever you sign in.
-                                            </small>
-                                        </div>
-                                    </div>
-                                    <!-- end card body -->
-                                </div>
-                                <!-- end card -->
-                            </div>
-                            <!-- end col -->
                         </div>
                         <!-- end row -->
 
                         <!-- end page title -->
 </div>
 
-<!-- Enable Company 2FA Modal -->
-<div class="modal fade" id="enableCompany2FAModal" tabindex="-1" aria-hidden="true">
+<!-- Verify New Email Modal -->
+<div class="modal fade" id="verifyNewEmailModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">
-                    <i class="icon-shield-check me-2 text-primary"></i>Enable Company 2FA
+                    <i class="icon-envelope me-2 text-primary"></i>Verify New Email Address
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <form id="enableCompany2FAForm">
+            <form action="{{ route('admin.profile.verify-email') }}" method="POST">
                 @csrf
                 <div class="modal-body">
                     <div class="alert alert-info small mb-3">
                         <i class="icon-info-circle me-1"></i>
-                        A 6-digit verification code has been dispatched to your authorized company email:
-                        <strong>{{ Auth::user()->email }}</strong>
+                        A 6-digit verification code has been dispatched to:
+                        <strong>{{ Auth::user()->pending_email }}</strong>
+                        <div class="mt-1 text-muted" style="font-size: 11px;">
+                            Your current login email (<strong>{{ Auth::user()->email }}</strong>) remains active until this code is verified. If you entered a wrong email by mistake, click Cancel below.
+                        </div>
                     </div>
 
                     <div class="form-group mb-3">
                         <label class="form-label fw-bold">Enter 6-Digit Verification Code</label>
                         <input type="text"
                                name="code"
-                               id="enable2FACodeInput"
                                class="form-control text-center font-monospace fs-4"
                                placeholder="••••••"
                                maxlength="6"
@@ -191,46 +169,17 @@
                     </div>
 
                     <div class="text-center">
-                        <button type="button" class="btn btn-link btn-sm text-decoration-none" onclick="resendEnableCode()">
+                        <button type="button" class="btn btn-link btn-sm text-decoration-none" onclick="resendNewEmailOtp()">
                             <i class="icon-sync me-1"></i>Resend Code
                         </button>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" id="btnSubmitEnable2FA" class="btn btn-success">
-                        <i class="icon-check me-1"></i>Confirm &amp; Enable 2FA
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<!-- Disable 2FA Confirmation Modal -->
-<div class="modal fade" id="disable2FAModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">
-                    <i class="icon-exclamation-triangle me-2 text-warning"></i>Disable Two-Factor Authentication
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <form id="disable2FAForm">
-                @csrf
-                <div class="modal-body">
-                    <p class="text-muted small">Are you sure you want to disable two-factor authentication? Sign-ins will no longer require email OTP verification.</p>
-
-                    <div class="form-group mb-3">
-                        <label for="disablePassword" class="form-label fw-bold">Enter your account password to confirm:</label>
-                        <input type="password" class="form-control" id="disablePassword" name="password" required autocomplete="current-password">
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" id="btnSubmitDisable2FA" class="btn btn-danger">
-                        <i class="icon-times me-1"></i>Disable 2FA
+                    <a href="{{ route('admin.profile.cancel-email') }}" class="btn btn-outline-danger" onclick="return confirm('Cancel pending email change?')">
+                        <i class="icon-times me-1"></i>Cancel Change
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="icon-check me-1"></i>Confirm &amp; Update Email
                     </button>
                 </div>
             </form>
@@ -254,132 +203,28 @@ toastr.options = {
     "extendedTimeOut": "1000"
 };
 
-window.openDisable2FAModal = function() {
-    $('#disablePassword').val('');
-    $('#disable2FAModal').modal('show');
+window.openVerifyNewEmailModal = function() {
+    $('#verifyNewEmailModal').modal('show');
 };
 
-window.startEnable2FA = function() {
-    var btn = event ? $(event.target).closest('button') : null;
-    if (btn) btn.prop('disabled', true);
-
+window.resendNewEmailOtp = function() {
     $.ajax({
-        url: '{{ route("admin.2fa.generate") }}',
+        url: '{{ route("admin.profile.resend-email-otp") }}',
         type: 'POST',
-        data: {
-            _token: '{{ csrf_token() }}'
-        },
+        data: { _token: '{{ csrf_token() }}' },
         success: function(response) {
-            if (btn) btn.prop('disabled', false);
-            toastr.success(response.message || 'Verification code sent to your company email.');
-            $('#enable2FACodeInput').val('');
-            $('#enableCompany2FAModal').modal('show');
-            setTimeout(function() {
-                $('#enable2FACodeInput').focus();
-            }, 500);
+            toastr.success(response.message || 'Verification code resent.');
         },
         error: function(xhr) {
-            if (btn) btn.prop('disabled', false);
-            var msg = 'Failed to generate verification code. Please try again.';
-            if (xhr.responseJSON && (xhr.responseJSON.error || xhr.responseJSON.message)) {
-                msg = xhr.responseJSON.error || xhr.responseJSON.message;
-            }
-            toastr.error(msg);
+            toastr.error((xhr.responseJSON && xhr.responseJSON.message) || 'Failed to resend verification code.');
         }
     });
 };
 
-window.resendEnableCode = function() {
-    $.ajax({
-        url: '{{ route("admin.2fa.generate") }}',
-        type: 'POST',
-        data: {
-            _token: '{{ csrf_token() }}'
-        },
-        success: function(response) {
-            toastr.success(response.message || 'A new verification code has been dispatched.');
-        },
-        error: function(xhr) {
-            var msg = 'Failed to resend code. Please try again.';
-            if (xhr.responseJSON && (xhr.responseJSON.error || xhr.responseJSON.message)) {
-                msg = xhr.responseJSON.error || xhr.responseJSON.message;
-            }
-            toastr.error(msg);
-        }
+@if(session('open_email_verify_modal'))
+    $(document).ready(function() {
+        $('#verifyNewEmailModal').modal('show');
     });
-};
-
-$(document).ready(function() {
-    // Handle Enable 2FA form submission
-    $('#enableCompany2FAForm').on('submit', function(e) {
-        e.preventDefault();
-        var submitBtn = $('#btnSubmitEnable2FA');
-        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1" role="status"></span> Verifying...');
-
-        $.ajax({
-            url: '{{ route("admin.2fa.enable") }}',
-            type: 'POST',
-            data: $(this).serialize(),
-            success: function(response) {
-                submitBtn.prop('disabled', false).html('<i class="icon-check me-1"></i>Confirm &amp; Enable 2FA');
-                $('#enableCompany2FAModal').modal('hide');
-                toastr.success(response.success || 'Company 2FA enabled successfully!');
-                setTimeout(function() {
-                    location.reload();
-                }, 1200);
-            },
-            error: function(xhr) {
-                submitBtn.prop('disabled', false).html('<i class="icon-check me-1"></i>Confirm &amp; Enable 2FA');
-                var msg = 'Invalid verification code. Please try again.';
-                if (xhr.responseJSON && xhr.responseJSON.error) {
-                    msg = xhr.responseJSON.error;
-                } else if (xhr.responseJSON && xhr.responseJSON.errors) {
-                    var msgs = [];
-                    for (var k in xhr.responseJSON.errors) {
-                        msgs.push(xhr.responseJSON.errors[k][0]);
-                    }
-                    msg = msgs.join(', ');
-                }
-                toastr.error(msg);
-            }
-        });
-    });
-
-    // Handle Disable 2FA form submission
-    $('#disable2FAForm').on('submit', function(e) {
-        e.preventDefault();
-        var submitBtn = $('#btnSubmitDisable2FA');
-        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1" role="status"></span> Disabling...');
-
-        $.ajax({
-            url: '{{ route("admin.2fa.disable") }}',
-            type: 'POST',
-            data: $(this).serialize(),
-            dataType: 'json',
-            success: function(response) {
-                submitBtn.prop('disabled', false).html('<i class="icon-times me-1"></i>Disable 2FA');
-                $('#disable2FAModal').modal('hide');
-                toastr.success(response.success || '2FA disabled successfully.');
-                setTimeout(function() {
-                    location.reload();
-                }, 1200);
-            },
-            error: function(xhr) {
-                submitBtn.prop('disabled', false).html('<i class="icon-times me-1"></i>Disable 2FA');
-                var msg = 'Failed to disable 2FA. Please verify your password.';
-                if (xhr.responseJSON && xhr.responseJSON.error) {
-                    msg = xhr.responseJSON.error;
-                } else if (xhr.responseJSON && xhr.responseJSON.errors) {
-                    var msgs = [];
-                    for (var k in xhr.responseJSON.errors) {
-                        msgs.push(xhr.responseJSON.errors[k][0]);
-                    }
-                    msg = msgs.join(', ');
-                }
-                toastr.error(msg);
-            }
-        });
-    });
-});
+@endif
 </script>
 @endpush

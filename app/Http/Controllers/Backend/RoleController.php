@@ -51,6 +51,8 @@ class RoleController extends Controller
 
             $role->syncPermissions($request->permissions);
 
+            app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+
             DB::commit();
 
             return redirect()->route('admin.roles.index')->with(['message' => 'Role created successfully', 'alert-type' => 'success']);
@@ -85,6 +87,8 @@ class RoleController extends Controller
             ]);
 
             $role->syncPermissions($request->permissions);
+
+            app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
             DB::commit();
 
@@ -127,7 +131,10 @@ class RoleController extends Controller
      */
     protected function permissionGroupsForForm(): array
     {
-        $permissions = Permission::where('guard_name', 'admin')->orderBy('name')->get();
+        $permissions = Permission::where('guard_name', 'admin')
+            ->where('name', 'not like', 'admin.vendors.%')
+            ->orderBy('name')
+            ->get();
         $groups = [];
 
         foreach ($permissions as $permission) {
@@ -160,8 +167,49 @@ class RoleController extends Controller
             $groups[$resource][$action] = $permission;
         }
 
+        $sidebarOrder = [
+            'dashboard',
+            'products',
+            'product-pricing',
+            'productcategories',
+            'applications',
+            'customers',
+            'credit-approvals',
+            'customertype',
+            'customer-import',
+            'customer-pricing',
+            'service-tickets',
+            'orders',
+            'refunds',
+            'quotes',
+            'coupons',
+            'brochure-requests',
+            'blog',
+            'blogcategory',
+            'productadvice',
+            'homepage-sliders',
+            'reviews',
+            'testimonials',
+            'subscribers',
+            'email-templates',
+            'admins',
+            'roles',
+            'permissions',
+            'currencies',
+            'order-statuses',
+            'settings',
+        ];
+
+        $orderedGroups = [];
+        foreach ($sidebarOrder as $key) {
+            if (isset($groups[$key])) {
+                $orderedGroups[$key] = $groups[$key];
+                unset($groups[$key]);
+            }
+        }
+
         ksort($groups);
 
-        return $groups;
+        return array_merge($orderedGroups, $groups);
     }
 }

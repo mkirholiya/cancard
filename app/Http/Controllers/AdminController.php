@@ -94,64 +94,42 @@ class AdminController extends Controller
             Hash::check($request->password, $admin->password) &&
             $admin->status === 'Active') {
 
-            // Check if 2FA is enabled
-            $is2faEnabled = !empty($admin->two_factor_confirmed_at) || !empty($admin->two_factor_secret);
+            // Compulsory Email OTP verification for all admin logins
+            $request->session()->put([
+                'login.id' => $admin->getKey(),
+                'login.remember' => $request->filled('remember'),
+                'admin.2fa.email' => $admin->email,
+            ]);
 
-            if ($is2faEnabled) {
-                // Store session for 2FA
-                $request->session()->put([
-                    'login.id' => $admin->getKey(),
-                    'login.remember' => $request->filled('remember'),
-                    'admin.2fa.email' => $admin->email,
-                ]);
+            // Generate 6-digit OTP
+            $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+            $expiresAt = now()->addMinutes(10);
 
-                // Generate 6-digit OTP
-                $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-                $expiresAt = now()->addMinutes(10);
+            Cache::put('admin_2fa_otp_' . $admin->id, [
+                'otp' => $otp,
+                'attempts' => 0,
+                'expires_at' => $expiresAt,
+            ], $expiresAt);
 
-                Cache::put('admin_2fa_otp_' . $admin->id, [
-                    'otp' => $otp,
-                    'attempts' => 0,
-                    'expires_at' => $expiresAt,
-                ], $expiresAt);
+            Cache::put('admin_2fa_resend_' . $admin->id, true, now()->addSeconds(60));
 
-                Cache::put('admin_2fa_resend_' . $admin->id, true, now()->addSeconds(60));
-
-                try {
-                    Mail::to($admin->email)->send(new AdminTwoFactorOtpMail($otp, $admin));
-                } catch (\Exception $e) {
-                    Log::error('Admin 2FA OTP Email Dispatch Error: ' . $e->getMessage());
-                }
-
-                Log::info("Admin 2FA OTP Generated for {$admin->email}: {$otp}");
-
-                if ($wantsJson) {
-                    return response()->json([
-                        'success' => true,
-                        'message' => __('Two-factor authentication code sent to your company email.'),
-                        'redirect' => route('admin.2fa.challenge'),
-                    ]);
-                }
-
-                return redirect()->route('admin.2fa.challenge');
+            try {
+                Mail::to($admin->email)->send(new AdminTwoFactorOtpMail($otp, $admin));
+            } catch (\Exception $e) {
+                Log::error('Admin 2FA OTP Email Dispatch Error: ' . $e->getMessage());
             }
 
-            // Login without 2FA
-            Auth::guard('admin')->login($admin, $request->filled('remember'));
-            $request->session()->regenerate();
+            Log::info("Admin 2FA OTP Generated for {$admin->email}: {$otp}");
 
-            $defaultUrl = $admin->getRedirectUrl();
             if ($wantsJson) {
-                $targetUrl = $request->session()->pull('url.intended', $defaultUrl);
-
                 return response()->json([
                     'success' => true,
-                    'message' => __('Logged in successfully.'),
-                    'redirect' => $targetUrl,
+                    'message' => __('Verification code sent to your company email.'),
+                    'redirect' => route('admin.2fa.challenge'),
                 ]);
             }
 
-            return redirect()->intended($defaultUrl);
+            return redirect()->route('admin.2fa.challenge');
         }
 
         $message = trans('auth.failed');

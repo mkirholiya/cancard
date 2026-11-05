@@ -20,6 +20,19 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class ServiceTicketController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:admin.service-tickets.index')->only(['index']);
+        $this->middleware('permission:admin.service-tickets.export|admin.service-tickets.index')->only(['export']);
+        $this->middleware('permission:admin.service-tickets.show|admin.service-tickets.index')->only(['show']);
+        $this->middleware('permission:admin.service-tickets.create')->only(['store']);
+        $this->middleware('permission:admin.service-tickets.edit')->only(['edit', 'update']);
+        $this->middleware('permission:admin.service-tickets.reply')->only(['reply']);
+        $this->middleware('permission:admin.service-tickets.status')->only(['updateStatus']);
+        $this->middleware('permission:admin.service-tickets.assign')->only(['assignTicket']);
+        $this->middleware('permission:admin.service-tickets.upload-attachment|admin.service-tickets.create|admin.service-tickets.reply')->only(['uploadAttachment']);
+    }
+
     /**
      * Display a listing of service tickets for the administrator.
      */

@@ -26,12 +26,12 @@ class ProductController extends Controller
     public function __construct()
     {
         $this->middleware('permission:admin.products.index', ['only' => ['productlist', 'index']]);
-        $this->middleware('permission:admin.products.show', ['only' => ['editproduct']]);
-        $this->middleware('permission:admin.products.create', ['only' => ['addproduct']]);
+        $this->middleware('permission:admin.products.show|admin.products.edit', ['only' => ['editproduct']]);
+        $this->middleware('permission:admin.products.create', ['only' => ['addproduct', 'storeproduct']]);
         $this->middleware('permission:admin.products.edit', ['only' => ['updateproduct']]);
         $this->middleware('permission:admin.products.delete', ['only' => ['deleteproduct']]);
         $this->middleware('permission:admin.products.export', ['only' => ['exportproducts']]);
-        $this->middleware('permission:admin.products.import', ['only' => ['productpricingimport','productpricingimportprocess']]);
+        $this->middleware('permission:admin.product-pricing.import', ['only' => ['productpricingimport','productpricingimportprocess']]);
     }
 
     public function productlist(Request $request)

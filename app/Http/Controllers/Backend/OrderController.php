@@ -36,8 +36,9 @@ class OrderController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('permission:admin.orders.index')->only(['myorders', 'customerOrders', 'customerQuotes', 'exportOrders']);
-        $this->middleware('permission:admin.orders.show')->only(['orderdetail', 'orderInvoice']);
+        $this->middleware('permission:admin.orders.index')->only(['myorders', 'customerOrders', 'customerQuotes']);
+        $this->middleware('permission:admin.orders.export|admin.orders.index')->only(['exportOrders']);
+        $this->middleware('permission:admin.orders.show|admin.orders.edit|admin.orders.index')->only(['orderdetail', 'orderInvoice']);
         $this->middleware('permission:admin.orders.edit')->only([
             'orderupdate',
             'adminOrderInvoiceTypeUpdate',
@@ -47,8 +48,8 @@ class OrderController extends Controller
         ]);
 
         $this->middleware('permission:admin.quotes.index')->only(['myquotes']);
-        $this->middleware('permission:admin.quotes.edit')->only(['myquotedetail']);
-        $this->middleware('permission:admin.quotes.upload')->only(['uploadQuote']);
+        $this->middleware('permission:admin.quotes.show|admin.quotes.edit|admin.quotes.index')->only(['myquotedetail']);
+        $this->middleware('permission:admin.quotes.upload|admin.quotes.edit')->only(['uploadQuote']);
         $this->middleware('permission:admin.quotes.delete')->only(['deletequote']);
     }
 

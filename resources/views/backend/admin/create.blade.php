@@ -40,6 +40,7 @@
                                 <label for="email" class="col-sm-2 col-form-label">Email</label>
                                 <div class="col-sm-10">
                                     <input class="form-control" type="email" name="email" id="email" value="{{ old('email') }}">
+                                    <small class="text-muted"><i class="icon-shield-check me-1"></i>New admin will be required to verify email OTP and reset their password on first sign-in.</small>
                                 </div>
                             </div>
 

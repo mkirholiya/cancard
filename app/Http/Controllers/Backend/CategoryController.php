@@ -14,8 +14,8 @@ class CategoryController extends Controller
     public function __construct()
     {
         $this->middleware('permission:admin.productcategories.index', ['only' => ['categorylist']]);
-        $this->middleware('permission:admin.productcategories.show', ['only' => ['editcategory']]);
-        $this->middleware('permission:admin.productcategories.create', ['only' => ['addcategory']]);
+        $this->middleware('permission:admin.productcategories.show|admin.productcategories.edit', ['only' => ['editcategory']]);
+        $this->middleware('permission:admin.productcategories.create', ['only' => ['addcategory', 'insertcategory']]);
         $this->middleware('permission:admin.productcategories.edit', ['only' => ['updatecategory']]);
         $this->middleware('permission:admin.productcategories.delete', ['only' => ['deletecategory']]);
 

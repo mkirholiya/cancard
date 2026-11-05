@@ -124,25 +124,42 @@ class TwoFactorController extends Controller
             Cache::forget($cacheKey);
             Cache::forget('admin_2fa_resend_' . $admin->id);
 
+            // Mark email verified
+            $admin->email_verified_at = now();
+            $admin->save();
+
             $remember = session('login.remember', false);
             session()->forget(['login.id', 'login.remember', 'admin.2fa.email']);
 
             Auth::guard('admin')->login($admin, $remember);
             $request->session()->regenerate();
+            $request->session()->forget('url.intended');
             session()->put(['admin.two_factor_confirmed_at' => now()]);
 
-            $defaultUrl = method_exists($admin, 'getRedirectUrl') ? $admin->getRedirectUrl() : route('admin.dashboard');
-            $targetUrl = $request->session()->pull('url.intended', $defaultUrl);
+            // If password reset required for new admin, redirect to reset page
+            if (!empty($admin->must_reset_password)) {
+                if ($request->expectsJson() || $request->ajax()) {
+                    return response()->json([
+                        'success' => true,
+                        'message' => 'Email verified. Please reset your password to continue.',
+                        'redirect' => route('admin.password.must_reset'),
+                    ]);
+                }
+
+                return redirect()->route('admin.password.must_reset');
+            }
+
+            $redirectUrl = method_exists($admin, 'getRedirectUrl') ? $admin->getRedirectUrl() : route('admin.dashboard');
 
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json([
                     'success' => true,
                     'message' => 'Two-factor authentication successful.',
-                    'redirect' => $targetUrl,
+                    'redirect' => $redirectUrl,
                 ]);
             }
 
-            return redirect()->intended($targetUrl);
+            return redirect()->to($redirectUrl);
         }
 
         // Failed attempt
