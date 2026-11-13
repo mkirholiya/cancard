@@ -117,7 +117,7 @@ class EmailTemplateSeeder extends Seeder
   1 =>
   array (
     'key' => 'customer_email',
-    'description' => 'Customer login email/username',
+    'description' => 'Customer login email',
     'example' => 'sarah@example.com',
   ),
   2 =>
@@ -150,7 +150,7 @@ class EmailTemplateSeeder extends Seeder
 Please use the credentials below to login.</p>
 
 <div class="panel">
-    <p style="margin: 0 0 8px 0;"><strong>Email / Username:</strong> <code>{{user_email}}</code></p>
+    <p style="margin: 0 0 8px 0;"><strong>Email:</strong> <code>{{user_email}}</code></p>
     <p style="margin: 0;"><strong>Temporary Password:</strong> <code>{{temporary_password}}</code></p>
 </div>
 

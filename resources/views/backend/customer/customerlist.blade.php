@@ -272,7 +272,7 @@ const CustomerList = {
                 {
                     data: 'name', name: 'name',
                     render(d, type, row) {
-                        const name = row.name || row.username || '';
+                        const name = row.name || '';
                         return `<div class="fw-semibold py-1">${self.esc(name)}</div>`;
                     }
                 },

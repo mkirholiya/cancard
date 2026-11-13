@@ -27,14 +27,6 @@ class RegisterRequest extends FormRequest
             'account_type' => ['required'],
             'posttitle' => ['required', 'string', 'min:3', 'max:255'],
 
-            'username' => [
-                'required',
-                'string',
-                'min:3',
-                'max:255',
-                'regex:/^[a-zA-Z0-9_]+$/',
-                'unique:users,username',
-            ],
             'phoneno' => [
                 'required',
                 function ($attribute, $value, $fail) {
@@ -112,12 +104,6 @@ class RegisterRequest extends FormRequest
             'posttitle.required' => 'Company Role field is required.',
             'posttitle.min' => 'Company Role must be at least 3 characters.',
             'posttitle.max' => 'Company Role may not be greater than 255 characters.',
-
-            'username.required' => 'The username field is required.',
-            'username.min' => 'The username must be at least 3 characters.',
-            'username.max' => 'The username may not be greater than 255 characters.',
-            'username.regex' => 'The username can only contain letters, numbers, and underscores.',
-            'username.unique' => 'The username is already taken.',
 
             'phoneno.required' => 'The phone number field is required.',
             'phoneno.integer' => 'The phone number not valid.',

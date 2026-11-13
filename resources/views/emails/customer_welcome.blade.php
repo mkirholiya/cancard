@@ -5,7 +5,7 @@
     Please use the credentials below to login.
 
     @component('mail::panel')
-        **Email / Username:** `{{ $user->email }}`
+        **Email:** `{{ $user->email }}`
         **Temporary Password:** `{{ $temporaryPassword }}`
     @endcomponent
 

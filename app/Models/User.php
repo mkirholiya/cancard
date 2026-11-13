@@ -38,7 +38,6 @@ class User extends Authenticatable
         'account_type',
         'name',
         'posttitle',
-        'username',
         'phoneno',
         'company',
         'email',

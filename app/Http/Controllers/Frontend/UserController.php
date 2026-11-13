@@ -51,7 +51,6 @@ class UserController extends Controller
         return Validator::make(
             $data,
             [
-                'username' => 'required|alpha_dash|unique:users,username',
                 'phoneno' => 'required|phone',
                 'customer_id' => 'required',
                 'company' => 'required',
@@ -69,7 +68,6 @@ class UserController extends Controller
         $pass = Hash::make(trim($data['password']));
         return User::create([
             'customer_id' => $data['customer_id'],
-            'username' => $data['username'],
             'name' => $data['name'],
             'phoneno' => $data['phoneno'],
             'company' => $data['company'],
@@ -605,7 +603,6 @@ class UserController extends Controller
             $user = User::create([
                 'customer_id' => $customer_id,
                 'account_type' => $request->account_type,
-                'username' => $request->username,
                 'name' => $request->bill_firstname . ' ' . $request->bill_lastname,
                 'phoneno' => $request->phoneno,
                 'company' => $request->company,

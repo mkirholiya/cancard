@@ -166,10 +166,6 @@
                                                 <td>{{ $customerdetails->name ?? '—' }}</td>
                                             </tr>
                                             <tr>
-                                                <td class="text-muted fw-semibold">Username</td>
-                                                <td>{{ $customerdetails->username ?? '—' }}</td>
-                                            </tr>
-                                            <tr>
                                                 <td class="text-muted fw-semibold">Email</td>
                                                 <td>
                                                     @if($customerdetails->email)

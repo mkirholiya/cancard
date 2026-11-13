@@ -333,14 +333,7 @@
                                     </select>
                                 </div>
 
-                                <div class="col-md-4 mb-2">
-                                    <label for="username" class="font-weight-bold text-dark mb-1 small">Username*</label>
-                                    <input type="text" class="form-control form-control-sm text-dark" name="username"
-                                        id="username" value="{{ old('username') }}" autocomplete="off"
-                                        placeholder="johndoe">
-                                </div>
-
-                                <div class="col-md-4 mb-2">
+                                <div class="col-md-6 mb-2">
                                     <label for="password" class="font-weight-bold text-dark mb-1 small">Password*</label>
                                     <div class="input-group input-group-sm">
                                         <input type="password" class="form-control form-control-sm text-dark"
@@ -352,7 +345,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-md-4 mb-2">
+                                <div class="col-md-6 mb-2">
                                     <label for="password_confirmation"
                                         class="font-weight-bold text-dark mb-1 small">Confirm Password*</label>
                                     <div class="input-group input-group-sm">
@@ -650,7 +643,7 @@
 
     <script>
         $(function() {
-            // Prevent browser from autofilling saved email or username on initial load
+            // Prevent browser from autofilling saved email on initial load
             @if (!old('email'))
                 const $emailEl = $('#email');
                 const clearEmailAutofill = function() {
@@ -662,18 +655,6 @@
                 setTimeout(clearEmailAutofill, 50);
                 setTimeout(clearEmailAutofill, 250);
                 setTimeout(clearEmailAutofill, 600);
-            @endif
-
-            @if (!old('username'))
-                const $usernameEl = $('#username');
-                const clearUsernameAutofill = function() {
-                    if ($usernameEl.length && !$usernameEl.is(':focus')) {
-                        $usernameEl.val('');
-                    }
-                };
-                setTimeout(clearUsernameAutofill, 50);
-                setTimeout(clearUsernameAutofill, 250);
-                setTimeout(clearUsernameAutofill, 600);
             @endif
 
             const phoneMasks = {
