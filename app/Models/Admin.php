@@ -70,6 +70,17 @@ class Admin extends Authenticatable implements MustVerifyEmail
     ];
 
     /**
+     * Send the admin-specific password reset notification.
+     *
+     * @param  string  $token
+     * @return void
+     */
+    public function sendPasswordResetNotification($token)
+    {
+        $this->notify(new \App\Notifications\AdminResetPasswordNotification($token));
+    }
+
+    /**
      * Get default redirect URL for admin based on assigned permissions.
      * SuperAdmins always go to the dashboard.
      * Sub-admins are redirected to the first page they have access to.

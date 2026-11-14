@@ -42,6 +42,11 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('admin')->middleware(['admin:admin'])->group(function () {
     Route::get('login', [AdminController::class, 'loginForm']);
     Route::post('login', [AdminController::class, 'store'])->name('admin.login');
+
+    Route::get('forgot-password', [\App\Http\Controllers\Backend\AdminPasswordResetController::class, 'showForgotForm'])->name('admin.password.request');
+    Route::post('forgot-password', [\App\Http\Controllers\Backend\AdminPasswordResetController::class, 'sendResetLink'])->middleware('throttle:5,1')->name('admin.password.email');
+    Route::get('reset-password/{token}', [\App\Http\Controllers\Backend\AdminPasswordResetController::class, 'showResetForm'])->name('admin.password.reset');
+    Route::post('reset-password', [\App\Http\Controllers\Backend\AdminPasswordResetController::class, 'reset'])->name('admin.password.update.reset');
 });
 
 Route::prefix('admin')->middleware(['auth:admin'])->group(function () {

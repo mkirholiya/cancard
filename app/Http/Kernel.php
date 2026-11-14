@@ -7,6 +7,24 @@ use Illuminate\Foundation\Http\Kernel as HttpKernel;
 class Kernel extends HttpKernel
 {
     /**
+     * Use the CORS middleware that is actually installed: the legacy
+     * fruitcake/laravel-cors package (production) or the one built into
+     * Laravel 9 (when the package isn't installed, e.g. localhost).
+     */
+    public function __construct(\Illuminate\Contracts\Foundation\Application $app, \Illuminate\Routing\Router $router)
+    {
+        if (!class_exists(\Fruitcake\Cors\HandleCors::class)) {
+            foreach ($this->middleware as $i => $class) {
+                if ($class === \Fruitcake\Cors\HandleCors::class) {
+                    $this->middleware[$i] = \Illuminate\Http\Middleware\HandleCors::class;
+                }
+            }
+        }
+
+        parent::__construct($app, $router);
+    }
+
+    /**
      * The application's global HTTP middleware stack.
      *
      * These middleware are run during every request to your application.

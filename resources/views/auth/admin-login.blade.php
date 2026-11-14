@@ -174,11 +174,9 @@
                 </form>
 
                 <div class="admin-login-footer">
-                    @if (Route::has('password.request'))
-                        <a href="{{ route('password.request') }}" class="text-muted text-decoration-none">
-                            <i class="icon-mdi-lock-reset me-1"></i>{{ __('Forgot password?') }}
-                        </a>
-                    @endif
+                    <a href="{{ route('admin.password.request') }}" class="text-muted text-decoration-none">
+                        <i class="icon-mdi-lock-reset me-1"></i>{{ __('Forgot password?') }}
+                    </a>
                 </div>
             </div>
         </div>
