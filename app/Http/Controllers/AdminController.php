@@ -94,43 +94,6 @@ class AdminController extends Controller
             Hash::check($request->password, $admin->password) &&
             $admin->status === 'Active') {
 
-            // Bypass Two-Factor Authentication verification if APP_ENV is local or development
-            if (app()->environment(['local', 'development'])) {
-                if (empty($admin->email_verified_at)) {
-                    $admin->email_verified_at = now();
-                    $admin->save();
-                }
-
-                Auth::guard('admin')->login($admin, $request->filled('remember'));
-                $request->session()->regenerate();
-                $request->session()->forget('url.intended');
-                session()->put(['admin.two_factor_confirmed_at' => now()]);
-
-                if (!empty($admin->must_reset_password)) {
-                    if ($wantsJson) {
-                        return response()->json([
-                            'success' => true,
-                            'message' => __('Please reset your password to continue.'),
-                            'redirect' => route('admin.password.must_reset'),
-                        ]);
-                    }
-
-                    return redirect()->route('admin.password.must_reset');
-                }
-
-                $redirectUrl = method_exists($admin, 'getRedirectUrl') ? $admin->getRedirectUrl() : route('admin.dashboard');
-
-                if ($wantsJson) {
-                    return response()->json([
-                        'success' => true,
-                        'message' => __('Signed in successfully.'),
-                        'redirect' => $redirectUrl,
-                    ]);
-                }
-
-                return redirect()->to($redirectUrl);
-            }
-
             // Compulsory Email OTP verification for all admin logins
             $request->session()->put([
                 'login.id' => $admin->getKey(),

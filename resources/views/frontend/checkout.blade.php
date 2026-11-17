@@ -39,6 +39,40 @@
                     ============================= -->
                     <div class="col-12 col-md-7 col-lg-8 mb-4">
 
+                        <!-- DELIVERY OPTION (MOVED ABOVE BILLING ADDRESS) -->
+                        <div class="cart-item-card shadow-sm mb-3">
+                            <div class="card-header bg-light border font-weight-bold px-3 py-2">
+                                <h6 class="mb-0"><i class="icon-truck mr-2"></i>Delivery Option</h6>
+                            </div>
+                            <div class="card-body border p-2">
+                                <div class="row">
+                                    <div class="col-12 col-sm-6 mb-0">
+                                        <div class="p-2 border rounded delivery-method-choice" id="choice-shipping" style="cursor:pointer; border-width:1px !important; border-color:#dee2e6; background-color:#fff;">
+                                            <div class="custom-control custom-radio">
+                                                <input type="radio" class="custom-control-input" id="delivery_method_shipping" name="delivery_method" value="shipping">
+                                                <label class="custom-control-label font-weight-bold w-100" for="delivery_method_shipping" style="cursor:pointer; margin-bottom:0;">
+                                                    <i class="icon-box mr-1 text-primary"></i> Ship to Address
+                                                    <div class="text-muted small" style="margin-top:2px;">Delivery to your address</div>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-sm-6 mb-0">
+                                        <div class="p-2 border rounded delivery-method-choice active-delivery" id="choice-pickup" style="cursor:pointer; border-width:1px !important; border-color:#28a745 !important; background-color:#f4fbf7;">
+                                            <div class="custom-control custom-radio">
+                                                <input type="radio" class="custom-control-input" id="delivery_method_pickup" name="delivery_method" value="pickup" checked>
+                                                <label class="custom-control-label font-weight-bold w-100" for="delivery_method_pickup" style="cursor:pointer; margin-bottom:0;">
+                                                    <span class="badge badge-success float-right text-white" style="font-size:11px; padding:3px 6px;">FREE</span>
+                                                    <i class="icon-map-pin mr-1 text-success"></i> Local Pickup
+                                                    <div class="text-muted small" style="margin-top:2px;">Collect from outlet</div>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- BILLING ADDRESS -->
                         <div class="cart-item-card shadow-sm mb-4">
                             <div class="card-header bg-light border font-weight-bold px-4 py-2">
@@ -88,40 +122,6 @@
                                         @include('frontend.checkout-partials.billing-address-form')
                                     </fieldset>
                                 @endauth
-                            </div>
-                        </div>
-
-                        <!-- DELIVERY OPTION -->
-                        <div class="cart-item-card shadow-sm mb-4">
-                            <div class="card-header bg-light border font-weight-bold px-4 py-2">
-                                <h5 class="mb-0"><i class="icon-truck mr-2"></i>Delivery Option</h5>
-                            </div>
-                            <div class="card-body border">
-                                <div class="row">
-                                    <div class="col-12 col-sm-6 mb-2 mb-sm-0">
-                                        <div class="p-3 border rounded delivery-method-choice" id="choice-shipping" style="cursor:pointer; border-width:2px !important; border-color:#dee2e6; background-color:#fff;">
-                                            <div class="custom-control custom-radio">
-                                                <input type="radio" class="custom-control-input" id="delivery_method_shipping" name="delivery_method" value="shipping">
-                                                <label class="custom-control-label font-weight-bold w-100" for="delivery_method_shipping" style="cursor:pointer;">
-                                                    <i class="icon-box mr-1 text-primary"></i> Ship to Address
-                                                    <div class="text-muted small font-weight-normal mt-1">Direct delivery to your address via standard carrier</div>
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="p-3 border rounded delivery-method-choice active-delivery" id="choice-pickup" style="cursor:pointer; border-width:2px !important; border-color:#28a745 !important; background-color:#f4fbf7;">
-                                            <div class="custom-control custom-radio">
-                                                <input type="radio" class="custom-control-input" id="delivery_method_pickup" name="delivery_method" value="pickup" checked>
-                                                <label class="custom-control-label font-weight-bold w-100" for="delivery_method_pickup" style="cursor:pointer;">
-                                                    <span class="badge badge-success float-right text-white" style="font-size:11px; padding:4px 8px;">FREE</span>
-                                                    <i class="icon-map-pin mr-1 text-success"></i> Local Pickup
-                                                    <div class="text-muted small font-weight-normal mt-1">Collect your order directly from an outlet location</div>
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
 
