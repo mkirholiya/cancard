@@ -20,6 +20,8 @@ class RedirectMap
             '/category/lable-accessories' => '/category/label-accessories',
             '/category/pharmacy-automation' => '/category/pharmacy-counting-inventory',
             '/category/telehealth' => '/category/telemedicine-cart',
+            '/category/pvc-cards-color-orange' => '/category/orange-pvc-cards',
+            '/category/pvc-cards-color-red' => '/category/red-pvc-cards',
 
             // Product Redirects
             '/product/i-series-medical-cart-compact-4' => '/product/i-series-medical-cart-compact',
