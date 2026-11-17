@@ -70,6 +70,18 @@ class Admin extends Authenticatable implements MustVerifyEmail
     ];
 
     /**
+     * Superadmins and users holding the "admin" role can see and manage
+     * every service ticket (view, edit, reply, assign / re-assign).
+     * Other sub-admins only see tickets assigned to them.
+     *
+     * @return bool
+     */
+    public function canManageAllServiceTickets()
+    {
+        return $this->hasAnyRole(['superadmin', 'admin', 'Admin']);
+    }
+
+    /**
      * Send the admin-specific password reset notification.
      *
      * @param  string  $token

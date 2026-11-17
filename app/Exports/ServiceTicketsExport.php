@@ -40,7 +40,7 @@ class ServiceTicketsExport implements
     public function collection()
     {
         $admin = Auth::guard('admin')->user();
-        $isSuperAdmin = $admin ? $admin->hasRole('superadmin') : false;
+        $isSuperAdmin = $admin ? $admin->canManageAllServiceTickets() : false;
 
         $query = ServiceTicket::with(['assignedAdmin', 'responses', 'user']);
 

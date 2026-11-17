@@ -39,7 +39,7 @@ class ServiceTicketController extends Controller
     public function index(Request $request)
     {
         $admin = Auth::guard('admin')->user();
-        $isSuperAdmin = $admin ? $admin->hasRole('superadmin') : false;
+        $isSuperAdmin = $admin ? $admin->canManageAllServiceTickets() : false;
 
         if ($request->ajax()) {
             $query = ServiceTicket::with(['assignedAdmin', 'user']);
@@ -335,7 +335,7 @@ class ServiceTicketController extends Controller
         $admin = Auth::guard('admin')->user();
         $ticket = ServiceTicket::with(['assignedAdmin'])->findOrFail($id);
 
-        $isSuperAdmin = $admin ? $admin->hasRole('superadmin') : false;
+        $isSuperAdmin = $admin ? $admin->canManageAllServiceTickets() : false;
         if (!$isSuperAdmin && $ticket->assigned_to !== $admin->id) {
             return response()->json(['status' => 'error', 'message' => 'Unauthorized access.'], 403);
         }
@@ -376,7 +376,7 @@ class ServiceTicketController extends Controller
         $admin = Auth::guard('admin')->user();
         $ticket = ServiceTicket::findOrFail($id);
 
-        $isSuperAdmin = $admin ? $admin->hasRole('superadmin') : false;
+        $isSuperAdmin = $admin ? $admin->canManageAllServiceTickets() : false;
         if (!$isSuperAdmin && $ticket->assigned_to !== $admin->id) {
             return response()->json(['status' => 'error', 'message' => 'Unauthorized access.'], 403);
         }
@@ -494,7 +494,7 @@ class ServiceTicketController extends Controller
         $admin = Auth::guard('admin')->user();
         $ticket = ServiceTicket::with(['responses', 'assignedAdmin'])->findOrFail($id);
 
-        $isSuperAdmin = $admin ? $admin->hasRole('superadmin') : false;
+        $isSuperAdmin = $admin ? $admin->canManageAllServiceTickets() : false;
         if (!$isSuperAdmin && $ticket->assigned_to !== $admin->id) {
             abort(403, 'Unauthorized access. This service ticket is not assigned to you.');
         }
@@ -510,10 +510,10 @@ class ServiceTicketController extends Controller
     public function assignTicket(Request $request, $id)
     {
         $admin = Auth::guard('admin')->user();
-        $isSuperAdmin = $admin ? $admin->hasRole('superadmin') : false;
+        $isSuperAdmin = $admin ? $admin->canManageAllServiceTickets() : false;
 
         if (!$isSuperAdmin) {
-            return response()->json(['status' => 'error', 'message' => 'Only Super Admin can assign service tickets.'], 403);
+            return response()->json(['status' => 'error', 'message' => 'Only Super Admin or Admin can assign service tickets.'], 403);
         }
 
         $request->validate([
@@ -574,7 +574,7 @@ class ServiceTicketController extends Controller
         $admin = Auth::guard('admin')->user();
         $ticket = ServiceTicket::findOrFail($id);
 
-        $isSuperAdmin = $admin ? $admin->hasRole('superadmin') : false;
+        $isSuperAdmin = $admin ? $admin->canManageAllServiceTickets() : false;
         if (!$isSuperAdmin && $ticket->assigned_to !== $admin->id) {
             abort(403, 'Unauthorized access. This service ticket is not assigned to you.');
         }
@@ -630,7 +630,7 @@ class ServiceTicketController extends Controller
         $admin = Auth::guard('admin')->user();
         $ticket = ServiceTicket::findOrFail($id);
 
-        $isSuperAdmin = $admin ? $admin->hasRole('superadmin') : false;
+        $isSuperAdmin = $admin ? $admin->canManageAllServiceTickets() : false;
         if (!$isSuperAdmin && $ticket->assigned_to !== $admin->id) {
             abort(403, 'Unauthorized access. This service ticket is not assigned to you.');
         }
