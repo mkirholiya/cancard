@@ -204,10 +204,6 @@ class CustomerController extends Controller
     public function storecustomer(CustomerRequest $request){
         $sendWelcomeEmail = $request->boolean('send_welcome_email', true);
 
-        // Generate a secure random temporary password. Admin never sees or knows it.
-        $temporaryPassword = $this->generateSecureTemporaryPassword(14);
-        $hashedPassword = Hash::make($temporaryPassword);
-
         if($request['customertype']!=''){
             $customertype=$request['customertype'];
         }
@@ -227,7 +223,7 @@ class CustomerController extends Controller
             $status=0;
         }
 
-        // Create user with secure temporary password valid for 30 days
+        // Create user with a temporary placeholder password
         $user = User::create([
             'email' => $request['email'],
             'name' => $request['name'],
@@ -236,8 +232,7 @@ class CustomerController extends Controller
             'company' => $request['company'],
             'customertype' => $customertype,
             'status' => $status,
-            'password' => $hashedPassword,
-            'temporary_password_expires_at' => now()->addDays(30),
+            'password' => Hash::make(Str::random(32)),
             'discount' => $discount,
             'is_credit_approve' => $request->boolean('is_credit_approve') ? 'approved' : 'none',
         ]);
@@ -284,12 +279,11 @@ class CustomerController extends Controller
             $user->applications()->attach($request->applications);
         }
 
-        // Send welcome email with temporary password only if enabled
+        // Send welcome email with password reset link only if enabled
         if ($sendWelcomeEmail) {
             try {
-                $user->notify(new CustomerWelcomeNotification($user, $temporaryPassword, 30));
+                $user->sendNewAccountSetPasswordNotification();
             } catch (\Throwable $e) {
-                // Log failure without exposing plain-text password
                 Log::error('Failed to send customer welcome email', [
                     'user_id' => $user->id,
                     'customer_email' => $user->email,
@@ -297,9 +291,6 @@ class CustomerController extends Controller
                 ]);
             }
         }
-
-        // Immediately discard plain-text password from memory
-        unset($temporaryPassword);
 
         if ($request->ajax()) {
             return response()->json([

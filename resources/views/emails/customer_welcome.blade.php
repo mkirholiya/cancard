@@ -1,8 +1,7 @@
 @component('mail::message')
     # Hello {{ $user->name }},
 
-    Thanks for your registration request your account is now active.
-    Please use the credentials below to login.
+    Your account has been created successfully. You can now login with the credentials below.
 
     @component('mail::panel')
         **Email:** `{{ $user->email }}`
@@ -13,9 +12,11 @@
         Sign In to Your Account
     @endcomponent
 
-    > **Important Security Notice:**
-    > For your security, please change your password within 30 days.
-    > If you have any questions or require assistance, please feel free to contact our support team.
+    > **⚠️ IMPORTANT - Mandatory Password Reset:**
+    > For your account security, you will be required to set a new password on your first login.
+    > This temporary password is valid for {{ $expiryDays }} days. Please log in and set your permanent password as soon as possible.
+
+    If you have any questions or require assistance, please contact our support team.
 
     Thanks,<br>
     {{ config('app.name', 'Cancard') }}

@@ -332,7 +332,48 @@
                                         </option>
                                     </select>
                                 </div>
+                                <div class="col-md-4 mb-2">
+                                    <label for="phoneno" class="font-weight-bold text-dark mb-1 small">Phone Number*</label>
+                                    <div class="input-group input-group-sm">
+                                        <div class="input-group-prepend">
+                                            <span
+                                                class="input-group-text font-weight-bold text-dark bg-light px-2 country-code-text"
+                                                id="countrycode">(+1)</span>
+                                        </div>
+                                        <input type="tel" class="form-control form-control-sm text-dark"
+                                            name="phoneno" id="phoneno" value="{{ old('phoneno') }}"
+                                            placeholder="Phone" autocomplete="tel">
+                                    </div>
+                                </div>
 
+                                <!-- Email & OTP Block -->
+                                <div class="col-md-4 mb-2">
+                                    <label for="email" class="font-weight-bold text-dark mb-1 small">Username/Email Address*</label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="email" class="form-control form-control-sm text-dark"
+                                            name="email" id="email" value="{{ old('email') }}"
+                                            placeholder="example@gmail.com" autocomplete="off"
+                                            @if(!old('email')) readonly onfocus="this.removeAttribute('readonly');" onpointerdown="this.removeAttribute('readonly');" @endif>
+                                        <div class="input-group-append">
+                                            <button class="btn btn-primary-saas btn-sm font-weight-bold text-nowrap px-3"
+                                                type="button" id="send-email-otp">Get OTP</button>
+                                        </div>
+                                    </div>
+                                    <span id="send-otp-error" class="text-danger small mt-1 otp-message"></span>
+                                    <span id="send-otp-success" class="text-success small mt-1 otp-message"></span>
+                                </div>
+
+                                <div class="col-md-4 mb-2">
+                                    <label for="email_otp" class="font-weight-bold text-dark mb-1 small">Enter Verification OTP*</label>
+                                    <input type="text" class="form-control form-control-sm text-dark" name="email_otp"
+                                        id="email_otp" placeholder="4-digit verification code"
+                                        value="{{ old('email_otp') }}" autocomplete="one-time-code" maxlength="4">
+                                    @error('email_otp')
+                                        <div class="text-danger small mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                
+                                
                                 <div class="col-md-6 mb-2">
                                     <label for="password" class="font-weight-bold text-dark mb-1 small">Password*</label>
                                     <div class="input-group input-group-sm">
@@ -357,34 +398,27 @@
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+                        </div>
 
-                                <!-- Email & OTP Block -->
+                        <!-- Section 2: Company Information -->
+                        <div class="mb-4">
+                            <h6 class="font-weight-bold text-dark border-bottom pb-2 mb-3 d-flex align-items-center">
+                                <span class="section-header-icon"><i class="icon-bx-box"></i></span> 2. Company Profile
+                            </h6>
+                            <div class="form-row">
                                 <div class="col-md-4 mb-2">
-                                    <label for="email" class="font-weight-bold text-dark mb-1 small">Email Address*</label>
-                                    <div class="input-group input-group-sm">
-                                        <input type="email" class="form-control form-control-sm text-dark"
-                                            name="email" id="email" value="{{ old('email') }}"
-                                            placeholder="example@gmail.com" autocomplete="off"
-                                            @if(!old('email')) readonly onfocus="this.removeAttribute('readonly');" onpointerdown="this.removeAttribute('readonly');" @endif>
-                                        <div class="input-group-append">
-                                            <button class="btn btn-primary-saas btn-sm font-weight-bold text-nowrap px-3"
-                                                type="button" id="send-email-otp">Get OTP</button>
-                                        </div>
-                                    </div>
-                                    <span id="send-otp-error" class="text-danger small mt-1 otp-message"></span>
-                                    <span id="send-otp-success" class="text-success small mt-1 otp-message"></span>
+                                    <label for="company" class="font-weight-bold text-dark mb-1 small">Company Name*</label>
+                                    <input type="text" class="form-control form-control-sm text-dark" name="company"
+                                        id="company" value="{{ old('company') }}" placeholder="Acme Corporation"
+                                        autocomplete="organization">
                                 </div>
-
                                 <div class="col-md-4 mb-2">
-                                    <label for="email_otp" class="font-weight-bold text-dark mb-1 small">Enter Verification OTP*</label>
-                                    <input type="text" class="form-control form-control-sm text-dark" name="email_otp"
-                                        id="email_otp" placeholder="4-digit verification code"
-                                        value="{{ old('email_otp') }}" autocomplete="one-time-code" maxlength="4">
-                                    @error('email_otp')
-                                        <div class="text-danger small mt-1">{{ $message }}</div>
-                                    @enderror
+                                    <label for="posttitle" class="font-weight-bold text-dark mb-1 small">Your Role / Title*</label>
+                                    <input type="text" class="form-control form-control-sm text-dark" name="posttitle"
+                                        id="posttitle" value="{{ old('posttitle') }}" placeholder="Purchasing Manager"
+                                        autocomplete="organization-title">
                                 </div>
-
                                 <!-- Industry Type Multi-Select -->
                                 <div class="col-md-4 mb-1">
                                     <label for="industry_type" class="font-weight-bold text-dark mb-1 small">Industry Type / Applications</label>
@@ -400,53 +434,16 @@
                             </div>
                         </div>
 
-                        <!-- Section 2: Company Information -->
-                        <div class="mb-4">
-                            <h6 class="font-weight-bold text-dark border-bottom pb-2 mb-3 d-flex align-items-center">
-                                <span class="section-header-icon"><i class="icon-bx-box"></i></span> 2. Company Profile
-                            </h6>
-                            <div class="form-row">
-                                <div class="col-md-4 mb-2">
-                                    <label for="company" class="font-weight-bold text-dark mb-1 small">Company
-                                        Name*</label>
-                                    <input type="text" class="form-control form-control-sm text-dark" name="company"
-                                        id="company" value="{{ old('company') }}" placeholder="Acme Corporation"
-                                        autocomplete="organization">
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <label for="posttitle" class="font-weight-bold text-dark mb-1 small">Your Role /
-                                        Title*</label>
-                                    <input type="text" class="form-control form-control-sm text-dark" name="posttitle"
-                                        id="posttitle" value="{{ old('posttitle') }}" placeholder="Purchasing Manager"
-                                        autocomplete="organization-title">
-                                </div>
-                                <div class="col-md-4 mb-2">
-                                    <label for="phoneno" class="font-weight-bold text-dark mb-1 small">Phone
-                                        Number*</label>
-                                    <div class="input-group input-group-sm">
-                                        <div class="input-group-prepend">
-                                            <span
-                                                class="input-group-text font-weight-bold text-dark bg-light px-2 country-code-text"
-                                                id="countrycode">(+1)</span>
-                                        </div>
-                                        <input type="tel" class="form-control form-control-sm text-dark"
-                                            name="phoneno" id="phoneno" value="{{ old('phoneno') }}"
-                                            placeholder="Phone" autocomplete="tel">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
                         {{-- Section 3: Billing Address (hidden) --}}
                         
 
                         {{-- Section 4: Shipping Address (hidden) --}}
                         
 
-                        <!-- Section 2: Agreements & Consents -->
+                        <!-- Section 3: Agreements & Consents -->
                         <div class="mb-4">
                             <h6 class="font-weight-bold text-dark border-bottom pb-2 mb-3 d-flex align-items-center">
-                                <span class="section-header-icon"><i class="icon-bx-check-shield"></i></span> 2. Terms & Acceptance
+                                <span class="section-header-icon"><i class="icon-bx-check-shield"></i></span> 3. Terms & Acceptance
                             </h6>
                             <div class="mb-2">
                                 <div class="custom-control custom-checkbox mb-2">

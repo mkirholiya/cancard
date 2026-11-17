@@ -16,6 +16,7 @@ class AddPreferredCurrencyToUsersTable extends Migration
         Schema::table('users', function (Blueprint $table) {
             $table->string('currency', 20)->nullable()->after('email_verified_at');
             $table->index('currency');
+            $table->boolean('must_reset_password')->default(false)->after('temporary_password_expires_at')->comment('Force password reset on first login for admin-created customers');
         });
     }
 
@@ -29,6 +30,7 @@ class AddPreferredCurrencyToUsersTable extends Migration
         Schema::table('users', function (Blueprint $table) {
             $table->dropIndex(['currency']);
             $table->dropColumn('currency');
+            $table->dropColumn('must_reset_password');
         });
     }
 }

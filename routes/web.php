@@ -7,6 +7,7 @@ use App\Http\Controllers\Frontend\{
     CountryController,
     CurrencyController as FrontendCurrencyController,
     IndexController,
+    NewPasswordController,
     PaymentController,
     ProductAdviceController,
     ProvinceController,
@@ -68,6 +69,7 @@ Route::post('/ajaxlogin', [UserController::class, 'ajaxlogin'])->name('ajaxlogin
 Route::post('/customlogin', [UserController::class, 'customlogin'])->name('customlogin');
 Route::post('/subscribe', [UserController::class, 'subscribe'])->name('subscribe');
 Route::get('/user/logout', [IndexController::class, 'UserLogout'])->name('user.logout');
+Route::post('/reset-password', [NewPasswordController::class, 'store'])->name('password.update');
 Route::get('/exit-impersonation', [\App\Http\Controllers\Backend\CustomerController::class, 'exitImpersonation'])->name('admin.customer.exit-impersonation');
 Route::get('/category/{slug}', [WebproductController::class, 'categorydetail'])->name('categorydetail');
 

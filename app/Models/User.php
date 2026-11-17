@@ -43,6 +43,7 @@ class User extends Authenticatable
         'email',
         'password',
         'temporary_password_expires_at',
+        'must_reset_password',
         'currency',
         'terms_check',
         'marketing_check',
@@ -121,6 +122,15 @@ class User extends Authenticatable
     {
         $this->temporary_password_expires_at = null;
         $this->save();
+    }
+
+    /**
+     * Send password reset link for newly created accounts by admin.
+     */
+    public function sendNewAccountSetPasswordNotification(): void
+    {
+        $token = \Password::createToken($this);
+        $this->notify(new \App\Notifications\NewAccountSetPasswordNotification($this, $token));
     }
 
     /**
