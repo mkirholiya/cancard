@@ -30,6 +30,7 @@ use App\Notifications\QuoteFileReadyNotification;
 use App\Notifications\OrderPaymentLinkNotification;
 use Mail;
 use App\Exports\OrdersExport;
+use App\Exports\QuotesExport;
 use Maatwebsite\Excel\Facades\Excel;
 
 class OrderController extends Controller
@@ -48,6 +49,7 @@ class OrderController extends Controller
         ]);
 
         $this->middleware('permission:admin.quotes.index')->only(['myquotes']);
+        $this->middleware('permission:admin.quotes.export|admin.quotes.index')->only(['exportQuotes']);
         $this->middleware('permission:admin.quotes.show|admin.quotes.edit|admin.quotes.index')->only(['myquotedetail']);
         $this->middleware('permission:admin.quotes.upload|admin.quotes.edit')->only(['uploadQuote']);
         $this->middleware('permission:admin.quotes.delete')->only(['deletequote']);
@@ -633,6 +635,15 @@ class OrderController extends Controller
         }
 
         return view('backend.order.myquotes');
+    }
+
+    /**
+     * Export quotes to XLSX using Maatwebsite Excel.
+     */
+    public function exportQuotes(Request $request)
+    {
+        $fileName = 'Quotes_' . date('Ymd_His') . '.xlsx';
+        return Excel::download(new QuotesExport($request), $fileName, \Maatwebsite\Excel\Excel::XLSX);
     }
 
     public function myquotedetail(Request $request, $id)

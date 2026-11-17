@@ -39,8 +39,16 @@
                                 </div>
                             </div>
                             <div class="col-md-3 d-flex align-items-end">
-                                <button type="button" class="btn btn-primary px-4 me-2" id="filter-btn">Filter</button>
-                                <button type="button" class="btn btn-secondary px-4" id="reset-filters">Reset</button>
+                                <button type="button" class="btn btn-primary px-3 me-2" id="filter-btn">Filter</button>
+                                <button type="button" class="btn btn-secondary px-3 me-2" id="reset-filters">Reset</button>
+                                <button type="button"
+                                    class="btn d-flex align-items-center justify-content-center gap-1 px-3"
+                                    id="export-quotes-btn"
+                                    title="Export quotes to Excel (.xlsx)"
+                                    style="background: #107c41; border-color: #107c41; color: #ffffff;">
+                                    <i class="icon-mdi-download font-size-14"></i>
+                                    <span>Export</span>
+                                </button>
                             </div>
                         </div>
                         <div class="table-responsive">
@@ -120,6 +128,22 @@ const quoteTable = {
 
     bindEvents() {
         $('#filter-btn').on('click', () => this.table.draw());
+
+        $('#export-quotes-btn').on('click', () => {
+            const params = new URLSearchParams();
+            const status = $('#status-filter').val();
+            const startDate = $('#start-date').val();
+            const endDate = $('#end-date').val();
+            const searchVal = this.table ? this.table.search() : '';
+
+            if (status && status !== 'all') params.append('status', status);
+            if (startDate) params.append('start_date', startDate);
+            if (endDate) params.append('end_date', endDate);
+            if (searchVal) params.append('search', searchVal);
+
+            const qs = params.toString();
+            window.location.href = "{{ route('admin.quotes.export') }}" + (qs ? '?' + qs : '');
+        });
 
         $('#reset-filters').on('click', () => {
             $('#status-filter').val('all');

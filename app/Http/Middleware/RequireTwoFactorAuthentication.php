@@ -17,6 +17,10 @@ class RequireTwoFactorAuthentication
      */
     public function handle(Request $request, Closure $next)
     {
+        if (app()->environment(['local', 'development'])) {
+            return $next($request);
+        }
+
         $user = Auth::guard('admin')->user();
 
         if ($user && $user->two_factor_secret && !$user->two_factor_confirmed_at) {

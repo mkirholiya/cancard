@@ -224,6 +224,7 @@ Route::middleware(['auth:admin', 'admin.status'])->prefix('admin')->group(functi
 
     Route::post('admin-order-invoice-type-update/{id}', [OrderController::class, 'adminOrderInvoiceTypeUpdate'])->name('adminOrderInvoiceTypeUpdate');
     Route::post('updatetrackingdetails/{id}', [OrderController::class, 'updatetrackingdetails'])->name('updatetrackingdetails');
+    Route::get('myquotes/export', [OrderController::class, 'exportQuotes'])->name('admin.quotes.export');
     Route::get('myquotes', [OrderController::class, 'myquotes'])->name('adminmyquotes');
     Route::get('quotedetail/{id}', [OrderController::class, 'myquotedetail'])->name('adminmyquotedetail');
     Route::any('deletequote/{id}', [OrderController::class, 'deletequote'])->name('deletequote');
