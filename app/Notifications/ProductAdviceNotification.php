@@ -4,9 +4,10 @@ namespace App\Notifications;
 
 use App\Mail\ProductAdviceMail;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
-class ProductAdviceNotification extends Notification
+class ProductAdviceNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 

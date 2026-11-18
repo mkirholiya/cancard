@@ -572,27 +572,24 @@ class IndexController extends Controller
 
             return response()->json(['errors' => $errorsmessage]);
         }
-        /*else{
-            //return response()->json(['success' => 'Request successfully submitted','redirecturl'=>route('thankyou')]);
-        }*/
+
         try {
-            $details=['fullname' => $request->fullname,
-                    'email' => $request->email,
-                    'phoneno' => $request->phoneno,
-                    'comment' => $request->message,
-                 ];
+            $details = [
+                'fullname' => $request->fullname,
+                'email' => $request->email,
+                'phoneno' => $request->phoneno,
+                'comment' => $request->message,
+            ];
             $adminEmail = config('mail.admin_email', env('ADMIN_EMAIL', 'sales@cancard.com'));
-            Notification::route('mail', $adminEmail)->notifyNow(new ContactRequestNotification($details));
-             } catch (Exception $ex) {
-                 // Debug via $ex->getMessage();
-                 $messagetype="alerterror";
-                $message="Something went wrong. Please try again";
-               return redirect()->route('contactus')->with($messagetype, $message);
-             }
+
+            // Queue email to admin
+            Notification::route('mail', $adminEmail)->notify(new ContactRequestNotification($details));
+         } catch (Exception $ex) {
+             \Log::error('Ajax contact request failed: ' . $ex->getMessage());
+             return response()->json(['errors' => 'Something went wrong. Please try again']);
+         }
         return response()->json(['success' => 'Request successfully submitted','redirecturl'=>route('thankyou')]);
-       // return redirect()->route('thankyou');
     }
-    // public function contactrequest(Request $request){
 
 
     //     $validateData=$request->validate(
@@ -646,9 +643,11 @@ class IndexController extends Controller
             $adminEmail = config('mail.admin_email', env('ADMIN_EMAIL', 'sales@cancard.com'));
             $otherEmail = config('mail.other_email', env('OTHER_EMAIL', 'gmodak@cancard.com'));
 
-            Notification::route('mail', $adminEmail)->notifyNow(new ContactRequestNotification($details));
+            // Queue email to admin
+            Notification::route('mail', $adminEmail)->notify(new ContactRequestNotification($details));
+            // Queue email to other email if different
             if (!empty($otherEmail) && $otherEmail !== $adminEmail) {
-                Notification::route('mail', $otherEmail)->notifyNow(new ContactRequestNotification($details));
+                Notification::route('mail', $otherEmail)->notify(new ContactRequestNotification($details));
             }
             return redirect()->route('thankyou');
         } catch (\Exception $ex) {
@@ -678,7 +677,10 @@ class IndexController extends Controller
 
         try {
             $adminEmail = config('mail.admin_email', env('ADMIN_EMAIL', 'sales@cancard.com'));
-            Notification::route('mail', $adminEmail)->notifyNow(new ContactRequestNotification($details));
+
+            // Queue email to admin
+            Notification::route('mail', $adminEmail)->notify(new ContactRequestNotification($details));
+
             return redirect()->route('thankyou');
         } catch (\Exception $ex) {
             \Log::error('Blog contact form submission failed: ' . $ex->getMessage());

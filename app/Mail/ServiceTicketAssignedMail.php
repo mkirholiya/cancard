@@ -5,12 +5,14 @@ namespace App\Mail;
 use App\Models\Admin;
 use App\Models\ServiceTicket;
 use App\Services\EmailTemplateService;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
-class ServiceTicketAssignedMail extends Mailable
+class ServiceTicketAssignedMail extends Mailable implements ShouldQueue
 {
-    use SerializesModels;
+    use Queueable, SerializesModels;
 
     public $ticket;
     public $subAdmin;

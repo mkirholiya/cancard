@@ -5,10 +5,14 @@ namespace App\Notifications;
 use App\Mail\ServiceTicketAssignedMail;
 use App\Models\Admin;
 use App\Models\ServiceTicket;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
-class ServiceTicketAssignedNotification extends Notification
+class ServiceTicketAssignedNotification extends Notification implements ShouldQueue
 {
+    use Queueable;
+
     public ServiceTicket $ticket;
     public Admin $subAdmin;
 
