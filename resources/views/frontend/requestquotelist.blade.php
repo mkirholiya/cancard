@@ -178,20 +178,39 @@
             @else
 
                 <div class="col-12">
-                    <div class="quote-empty-state mx-auto">
-                        <div class="quote-empty-state__visual">
-                            <span class="quote-empty-state__ring"></span>
-                            <i class="icon-file-invoice quote-empty-state__icon" aria-hidden="true"></i>
+                    @if(session('alertsuccess'))
+                        {{-- Quote successfully submitted but items cleared from session --}}
+                        <div class="quote-empty-state mx-auto">
+                            <div class="quote-empty-state__visual">
+                                <span class="quote-empty-state__ring" style="background: #d4edda;"></span>
+                                <i class="icon-file-invoice quote-empty-state__icon text-success" aria-hidden="true" style="color: #28a745 !important;"></i>
+                            </div>
+                            <h2 class="quote-empty-state__title text-success">Your quote has been submitted!</h2>
+                            <p class="text-muted">Thank you for your quote request. Our team will review it and get back to you soon with a detailed quote.</p>
+                            <div class="quote-empty-state__actions">
+                                <a class="btn btn-primary btn-lg rounded-pill px-5 shadow-sm" href="{{ route('store') }}">
+                                    <i class="icon-store mr-2"></i>Continue shopping
+                                </a>
+                                <a class="btn btn-link text-secondary mt-2 d-block" href="{{ url('/') }}">Back to home</a>
+                            </div>
                         </div>
-                        <h2 class="quote-empty-state__title">No products in your quote list</h2>
-                        <p class="quote-empty-state__lead text-muted">Add items from the store for a quote. When you’re ready, you can send us the details from this page.</p>
-                        <div class="quote-empty-state__actions">
-                            <a class="btn btn-primary btn-lg rounded-pill px-5 shadow-sm" href="{{ route('store') }}">
-                                <i class="icon-store mr-2"></i>Browse the store
-                            </a>
-                            <a class="btn btn-link text-secondary mt-2 d-block" href="{{ url('/') }}">Back to home</a>
+                    @else
+                        {{-- No quote items and no success message --}}
+                        <div class="quote-empty-state mx-auto">
+                            <div class="quote-empty-state__visual">
+                                <span class="quote-empty-state__ring"></span>
+                                <i class="icon-file-invoice quote-empty-state__icon" aria-hidden="true"></i>
+                            </div>
+                            <h2 class="quote-empty-state__title">No products in your quote list</h2>
+                            <p class="quote-empty-state__lead text-muted">Add items from the store for a quote. When you're ready, you can send us the details from this page.</p>
+                            <div class="quote-empty-state__actions">
+                                <a class="btn btn-primary btn-lg rounded-pill px-5 shadow-sm" href="{{ route('store') }}">
+                                    <i class="icon-store mr-2"></i>Browse the store
+                                </a>
+                                <a class="btn btn-link text-secondary mt-2 d-block" href="{{ url('/') }}">Back to home</a>
+                            </div>
                         </div>
-                    </div>
+                    @endif
                 </div>
 
             @endif
