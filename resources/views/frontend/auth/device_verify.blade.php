@@ -42,7 +42,7 @@
 
 
                         <!-- Send OTP Action Box (when OTP has not been sent yet) -->
-                        <div id="sendOtpSection" class="p-3 mb-4 rounded text-center" style="background: #f0f7fc; border: 1px dashed #005dab; {{ (!empty($otpSent) || session('status')) ? 'display: none;' : '' }}">
+                        <div id="sendOtpSection" class="p-3 mb-4 rounded text-center" style="background: #f0f7fc; border: 1px dashed #005dab; display: none;">
                             <p class="text-dark font-weight-semibold mb-2" style="font-size: 14px;">
                                 <i class="icon-envelope mr-1 text-primary"></i> Step 1: Send One-Time Password (OTP)
                             </p>
@@ -219,6 +219,13 @@ $(document).ready(function() {
         if (otpInput) {
             otpInput.focus();
         }
+    @else
+        // Auto-focus OTP input after page load since OTP is now sent automatically
+        setTimeout(function() {
+            if (otpInput) {
+                otpInput.focus();
+            }
+        }, 300);
     @endif
 
     // Auto-submit OTP when last (6th) digit is entered

@@ -1219,6 +1219,13 @@ class UserController extends Controller
         }
 
         $otpSent = $deviceService->hasActiveOtp($user, $device);
+        
+        // Automatically send OTP if not already sent
+        if (!$otpSent) {
+            $deviceService->sendDeviceVerificationOtp($user, $device);
+            $otpSent = true;
+        }
+        
         $resendSeconds = $deviceService->getActiveOtpRemainingSeconds($user, $device);
 
         return response()->view('frontend.auth.device_verify', compact('user', 'device', 'otpSent', 'resendSeconds'))
