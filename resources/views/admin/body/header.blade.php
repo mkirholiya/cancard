@@ -78,6 +78,7 @@
         'admin.settings.*',
         'admin.email-templates.*',
     );
+    $isNotifications = request()->routeIs('admin.notifications.*');
 
     $productCategoryRoutes = [
         'allcategory',
@@ -438,6 +439,41 @@
                         </li>
                     @endcanany
 
+                    @canany(['admin.admins.index', 'admin.roles.index',
+                        'admin.permissions.index'])
+                        <li class="menu-title">Access control</li>
+                    @endcanany
+                    @can('admin.admins.index')
+                        <li class="{{ request()->routeIs('admin.admins.*') ? 'mm-active' : '' }}">
+                            <a href="{{ route('admin.admins.index') }}" class="waves-effect">
+                                <i class="icon-mdi-account-cog-outline sidebar-menu-icon" aria-hidden="true"></i>
+                                <span>Administrators</span>
+                            </a>
+                        </li>
+                    @endcan
+                    @canany(['admin.roles.index', 'admin.permissions.index'])
+                        <li class="{{ $isAccess && !request()->routeIs('admin.admins.*') ? 'mm-active' : '' }}">
+                            <a href="javascript: void(0);" class="has-arrow waves-effect">
+                                <i class="icon-mdi-shield-key-outline sidebar-menu-icon" aria-hidden="true"></i>
+                                <span>Roles &amp; permissions</span>
+                            </a>
+                            <ul class="sub-menu"
+                                aria-expanded="{{ $isAccess && !request()->routeIs('admin.admins.*') ? 'true' : 'false' }}">
+                                @can('admin.roles.index')
+                                    <li
+                                        class="{{ request()->routeIs('admin.roles.index') || request()->routeIs('admin.roles.edit') || request()->routeIs('admin.roles.show') ? 'mm-active' : '' }}">
+                                        <a href="{{ route('admin.roles.index') }}">Roles</a>
+                                    </li>
+                                @endcan
+                                @can('admin.permissions.index')
+                                    <li class="{{ $route == 'admin.permissions.index' ? 'mm-active' : '' }}">
+                                        <a href="{{ route('admin.permissions.index') }}">Permissions</a>
+                                    </li>
+                                @endcan
+                            </ul>
+                        </li>
+                    @endcanany
+
                     @canany(['admin.orders.index', 'admin.refunds.index', 'admin.quotes.index', 'admin.coupons.index',
                         'admin.brochure-requests.index', 'admin.brochure-requests.delete', 'admin.brochure-requests.export'])
                         <li class="menu-title">Sales</li>
@@ -564,41 +600,16 @@
                             </a>
                         </li>
                     @endcan
-
-                    @canany(['admin.admins.index', 'admin.roles.index',
-                        'admin.permissions.index'])
-                        <li class="menu-title">Access control</li>
-                    @endcanany
-                    @can('admin.admins.index')
-                        <li class="{{ request()->routeIs('admin.admins.*') ? 'mm-active' : '' }}">
-                            <a href="{{ route('admin.admins.index') }}" class="waves-effect">
-                                <i class="icon-mdi-account-cog-outline sidebar-menu-icon" aria-hidden="true"></i>
-                                <span>Administrators</span>
+                    @can('admin.notifications.index')
+                        <li class="{{ request()->routeIs('admin.notifications.*') ? 'mm-active' : '' }}">
+                            <a href="{{ route('admin.notifications.index') }}" class="waves-effect">
+                                <i class="icon-mdi-bell-outline sidebar-menu-icon" aria-hidden="true"></i>
+                                <span>Notifications</span>
                             </a>
                         </li>
                     @endcan
-                    @canany(['admin.roles.index', 'admin.permissions.index'])
-                        <li class="{{ $isAccess && !request()->routeIs('admin.admins.*') ? 'mm-active' : '' }}">
-                            <a href="javascript: void(0);" class="has-arrow waves-effect">
-                                <i class="icon-mdi-shield-key-outline sidebar-menu-icon" aria-hidden="true"></i>
-                                <span>Roles &amp; permissions</span>
-                            </a>
-                            <ul class="sub-menu"
-                                aria-expanded="{{ $isAccess && !request()->routeIs('admin.admins.*') ? 'true' : 'false' }}">
-                                @can('admin.roles.index')
-                                    <li
-                                        class="{{ request()->routeIs('admin.roles.index') || request()->routeIs('admin.roles.edit') || request()->routeIs('admin.roles.show') ? 'mm-active' : '' }}">
-                                        <a href="{{ route('admin.roles.index') }}">Roles</a>
-                                    </li>
-                                @endcan
-                                @can('admin.permissions.index')
-                                    <li class="{{ $route == 'admin.permissions.index' ? 'mm-active' : '' }}">
-                                        <a href="{{ route('admin.permissions.index') }}">Permissions</a>
-                                    </li>
-                                @endcan
-                            </ul>
-                        </li>
-                    @endcanany
+
+                    
 
                     @canany(['admin.currencies.index', 'admin.order-statuses.index', 'admin.settings.index',
                         'admin.email-templates.index'])

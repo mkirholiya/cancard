@@ -149,6 +149,10 @@ class RolePermissionSeeder extends Seeder
             'admin.email-templates.create',
             'admin.email-templates.edit',
             'admin.email-templates.delete',
+            'admin.notifications.index',
+            'admin.notifications.show',
+            'admin.notifications.delete',
+            'admin.notifications.read',
         ];
 
         foreach ($permissions as $name) {

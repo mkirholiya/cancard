@@ -51,4 +51,16 @@ class AdminNotificationController extends Controller
 
         return redirect()->back()->with('message', 'All notifications marked as read.')->with('alert-type', 'success');
     }
+
+    /**
+     * Delete a notification
+     */
+    public function destroy(string $id): RedirectResponse
+    {
+        $admin = Auth::guard('admin')->user();
+        $notification = $admin->notifications()->where('id', $id)->firstOrFail();
+        $notification->delete();
+
+        return redirect()->back()->with('message', 'Notification deleted successfully.')->with('alert-type', 'success');
+    }
 }

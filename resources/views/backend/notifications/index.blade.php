@@ -85,9 +85,20 @@
                                             <div class="text-muted" style="font-size: 0.75rem;">{{ $n->created_at ? $n->created_at->diffForHumans() : '' }}</div>
                                         </td>
                                         <td class="text-end">
-                                            <a href="{{ route('admin.notifications.read', ['id' => $n->id]) }}" class="btn btn-sm btn-primary">
-                                                Open
-                                            </a>
+                                            <div class="d-flex gap-1 justify-content-end">
+                                                <a href="{{ route('admin.notifications.read', ['id' => $n->id]) }}" class="btn btn-sm btn-primary" title="Mark as read">
+                                                    <i class="icon-eye"></i>
+                                                </a>
+                                                @can('admin.notifications.delete')
+                                                    <form method="POST" action="{{ route('admin.notifications.destroy', ['id' => $n->id]) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this notification?');">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="btn btn-sm btn-danger" title="Delete notification">
+                                                            <i class="icon-trash-alt"></i>
+                                                        </button>
+                                                    </form>
+                                                @endcan
+                                            </div>
                                         </td>
                                     </tr>
                                 @empty
