@@ -67,6 +67,8 @@ if (!function_exists('formatDate')) {
         if (empty($date)) {
             return '';
         }
+        
+        $format = $format ?? config('app.date_format', 'm-d-Y');
 
         $dateObject = null;
 

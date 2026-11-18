@@ -49,6 +49,7 @@ class User extends Authenticatable
         'marketing_check',
         'is_credit_approve',
         'credit_revoked_at',
+        'last_login',
     ];
 
     /**
@@ -72,6 +73,7 @@ class User extends Authenticatable
         'email_verified_at'              => 'datetime',
         'credit_revoked_at'              => 'datetime',
         'temporary_password_expires_at'  => 'datetime',
+        'last_login'                     => 'datetime',
     ];
 
     /**

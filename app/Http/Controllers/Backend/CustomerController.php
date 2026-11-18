@@ -99,6 +99,7 @@ class CustomerController extends Controller
                 5 => 'users.is_credit_approve',
                 6 => DB::raw('(SELECT totalamount FROM orders WHERE orders.user_id = users.id ORDER BY id DESC LIMIT 1)'),
                 7 => DB::raw('(SELECT created_at FROM orders WHERE orders.user_id = users.id ORDER BY id DESC LIMIT 1)'),
+                8 => 'users.last_login',
             ];
 
             $orderColIndex = $request->input('order.0.column');
@@ -141,6 +142,7 @@ class CustomerController extends Controller
                     'last_order_amount' => $latest_order ? formatAmount($latest_order->totalamount, '$', false) : null,
                     'last_order_raw'    => $latest_order ? (float)$latest_order->totalamount : null,
                     'created_at'        => formatDate($user->created_at),
+                    'last_login'        => $user->last_login ? formatDate($user->last_login) : null,
                     'status'                  => $user->status,
                     'is_credit_approve'        => $user->isCreditApproved(),
                     'toggle_status_url'        => route('customer.toggle.status', $user->id),
