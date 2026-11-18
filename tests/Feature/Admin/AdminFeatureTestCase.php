@@ -45,7 +45,7 @@ abstract class AdminFeatureTestCase extends TestCase
     protected function makeSuperAdmin(array $overrides = []): Admin
     {
         $admin = Admin::factory()->create(array_merge([
-            'email' => 'super-'.uniqid('', true).'@test.local',
+            'email' => 'super-'.uniqid('', true).'@cancard.com',
             'status' => 'Active',
         ], $overrides));
         $admin->assignRole('superadmin');
@@ -59,7 +59,7 @@ abstract class AdminFeatureTestCase extends TestCase
     protected function makeLimitedAdmin(array $overrides = []): Admin
     {
         $admin = Admin::factory()->create(array_merge([
-            'email' => 'limited-'.uniqid('', true).'@test.local',
+            'email' => 'limited-'.uniqid('', true).'@cancard.com',
             'status' => 'Active',
         ], $overrides));
         $admin->assignRole('admin');
