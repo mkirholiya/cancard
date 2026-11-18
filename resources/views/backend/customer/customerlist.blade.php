@@ -375,7 +375,7 @@ const CustomerList = {
                 {
                     data: 'last_login', name: 'last_login',
                     render(d, type, row) {
-                        if (!row.last_login) return '<span class="text-muted">Never</span>';
+                        if (!row.last_login) return '';
                         return `<span class="text-nowrap"><i class="icon-mdi-login text-muted font-size-14 me-1"></i>${self.esc(row.last_login)}</span>`;
                     }
                 },
