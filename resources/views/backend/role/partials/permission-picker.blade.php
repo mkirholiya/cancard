@@ -54,6 +54,9 @@
             'settings' => 'Application settings',
             'email-templates' => 'Email templates',
         ]],
+        [ 'title' => 'Notifications', 'icon' => 'icon-mdi-bell-outline', 'modules' => [
+            'notifications' => 'Notifications'
+        ]],
     ];
     // A module key may be "resource@action,action" (only those) or "resource@!action" (all except those).
     $rowActions = function ($key) use ($permissionGroups) {
