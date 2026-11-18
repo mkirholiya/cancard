@@ -14,7 +14,9 @@ class AddManufactureToServiceTicketsTable extends Migration
     public function up()
     {
         Schema::table('service_tickets', function (Blueprint $table) {
-            $table->string('manufacture')->nullable()->after('product_name');
+            if (!Schema::hasColumn('service_tickets', 'manufacture')) {
+                $table->string('manufacture')->nullable()->after('product_name');
+            }
         });
     }
 
@@ -26,7 +28,9 @@ class AddManufactureToServiceTicketsTable extends Migration
     public function down()
     {
         Schema::table('service_tickets', function (Blueprint $table) {
-            $table->dropColumn('manufacture');
+            if (Schema::hasColumn('service_tickets', 'manufacture')) {
+                $table->dropColumn('manufacture');
+            }
         });
     }
 }

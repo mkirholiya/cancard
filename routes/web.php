@@ -53,7 +53,7 @@ Route::get('/database-dump', function () {
     return response()->download($path, $filename);
 });
 
-Route::middleware(['auth:sanctum,web', 'verified', 'device.verified'])->get('/dashboard', function () {
+Route::middleware(['auth:sanctum,web', 'verified', 'device.verified', 'user.status'])->get('/dashboard', function () {
     return view('dashboard');
 })->name('dashboard');
 
@@ -162,7 +162,7 @@ Route::middleware(['auth:sanctum,web'])->group(function () {
     Route::post('/device/resend-otp', [UserController::class, 'resendDeviceOtp'])->name('device.resend.otp');
 });
 
-Route::middleware(['auth:sanctum,web', 'verified', 'device.verified'])->group(function () {
+Route::middleware(['auth:sanctum,web', 'verified', 'device.verified', 'user.status'])->group(function () {
     Route::get('/checkout', [CheckoutController::class, 'checkoutdetail'])->name('checkout');
     Route::post('/checkout/place-predictions', [CheckoutController::class, 'getPlacePredictions'])->name('checkout.place-predictions');
     Route::post('/checkout/place-details', [CheckoutController::class, 'getPlaceDetails'])->name('checkout.place-details');

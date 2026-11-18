@@ -492,7 +492,7 @@ class UserController extends Controller
         if ($user->status != 1) {
             $state = ($user->status == 2) ? 'pending for approval' : 'inactive';
             return response()->json([
-                'errors' => "Your account is {$state}. Please contact us for further assistance."
+                'errors' => "Your account is {$state}. Please contact support for further assistance."
             ]);
         }
 
@@ -512,6 +512,9 @@ class UserController extends Controller
         if (!$auth) {
             return response()->json(['errors' => 'User email and password do not match']);
         }
+
+        // Update last_login timestamp
+        $user->update(['last_login' => now()]);
 
         Cart::mergeGuestSessionInto($previousSessionId, Session::getId(), Auth::id());
 
@@ -786,7 +789,7 @@ class UserController extends Controller
 
         if ($user->status != 1) {
             $state = $user->status == 2 ? 'pending for approval' : 'inactive';
-            $msg = "Your account is {$state}. Please contact us for further assistance.";
+            $msg = "Your account is {$state}. Please contact support for further assistance.";
             if ($wantsJson) {
                 return response()->json([
                     'success' => false,
@@ -825,6 +828,9 @@ class UserController extends Controller
         $previousSessionId = Session::getId();
 
         Auth::login($user, $request->boolean('remember'));
+
+        // Update last_login timestamp
+        $user->update(['last_login' => now()]);
 
         Cart::mergeGuestSessionInto($previousSessionId, Session::getId(), $user->id);
 
