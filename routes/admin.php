@@ -83,7 +83,8 @@ Route::middleware(['auth:admin', 'admin.status'])->prefix('admin')->group(functi
     Route::name('admin.')->group(function () {
         Route::resource('admins', BackendAdminController::class);
         Route::resource('roles', RoleController::class);
-        Route::resource('permissions', PermissionController::class)->only(['index', 'store', 'update', 'destroy']);
+        // Permissions route disabled - only accessible via backend
+        // Route::resource('permissions', PermissionController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::resource('productadvice', ProductAdviceControllerBackend::class);
         Route::resource('reviews', ReviewController::class);
         Route::resource('testimonials', TestimonialController::class);
