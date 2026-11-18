@@ -71,7 +71,7 @@
         'updateblogcategory',
         'deleteblogcategory',
     );
-    $isAccess = request()->routeIs('admin.admins.*', 'admin.roles.*', 'admin.permissions.*');
+    $isAccess = request()->routeIs('admin.admins.*', 'admin.roles.*');
     $isSettings = request()->routeIs(
         'admin.currencies.*',
         'admin.order-statuses.*',
@@ -451,28 +451,14 @@
                             </a>
                         </li>
                     @endcan
-                    @canany(['admin.roles.index', 'admin.permissions.index'])
-                        <li class="{{ $isAccess && !request()->routeIs('admin.admins.*') ? 'mm-active' : '' }}">
-                            <a href="javascript: void(0);" class="has-arrow waves-effect">
+                    @can('admin.roles.index')
+                        <li class="{{ request()->routeIs('admin.roles.*') ? 'mm-active' : '' }}">
+                            <a href="{{ route('admin.roles.index') }}" class="waves-effect">
                                 <i class="icon-mdi-shield-key-outline sidebar-menu-icon" aria-hidden="true"></i>
-                                <span>Roles &amp; permissions</span>
+                                <span>Roles &amp; Permissions</span>
                             </a>
-                            <ul class="sub-menu"
-                                aria-expanded="{{ $isAccess && !request()->routeIs('admin.admins.*') ? 'true' : 'false' }}">
-                                @can('admin.roles.index')
-                                    <li
-                                        class="{{ request()->routeIs('admin.roles.index') || request()->routeIs('admin.roles.edit') || request()->routeIs('admin.roles.show') ? 'mm-active' : '' }}">
-                                        <a href="{{ route('admin.roles.index') }}">Roles</a>
-                                    </li>
-                                @endcan
-                                @can('admin.permissions.index')
-                                    <li class="{{ $route == 'admin.permissions.index' ? 'mm-active' : '' }}">
-                                        <a href="{{ route('admin.permissions.index') }}">Permissions</a>
-                                    </li>
-                                @endcan
-                            </ul>
                         </li>
-                    @endcanany
+                    @endcan
 
                     @canany(['admin.orders.index', 'admin.refunds.index', 'admin.quotes.index', 'admin.coupons.index',
                         'admin.brochure-requests.index', 'admin.brochure-requests.delete', 'admin.brochure-requests.export'])

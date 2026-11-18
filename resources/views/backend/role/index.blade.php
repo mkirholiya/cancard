@@ -33,10 +33,6 @@
         @endif
 
         <div class="card rbac-card">
-            <div class="card-header py-3 d-flex align-items-center justify-content-between">
-                <span><i class="icon-users-cog me-2 text-primary"></i>All roles</span>
-                <span class="text-muted small fw-normal">{{ $roles->count() }} total</span>
-            </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table id="roles-datatable" class="table rbac-table table-hover align-middle mb-0 w-100">
@@ -44,7 +40,7 @@
                             <tr>
                                 <th style="width:3rem">#</th>
                                 <th>Role</th>
-                                <th style="width:7rem">Guard</th>
+                                <!-- <th style="width:7rem">Guard</th> -->
                                 <th>Permission scope</th>
                                 <th style="width:8rem" class="text-end">Actions</th>
                             </tr>
@@ -62,7 +58,7 @@
                                             <span class="badge rounded-pill bg-dark ms-2">Full access</span>
                                         @endif
                                     </td>
-                                    <td><code>{{ $role->guard_name }}</code></td>
+                                    <!-- <td><code>{{ $role->guard_name }}</code></td> -->
                                     <td>
                                         @if ($role->name === 'superadmin')
                                             <span class="text-muted">All permissions</span>
