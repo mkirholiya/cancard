@@ -55,20 +55,19 @@ if (!function_exists('convertAmount')) {
 if (!function_exists('formatDate')) {
     /**
      * Format date according to specified format
-     * Default display format: m-d-Y
+     * Default display format: from config('app.date_format') - sourced from DATE_FORMAT env
+     * DateTime format: from config('app.datetime_format') - sourced from DATETIME_FORMAT env
      * Form submission format: Y-m-d
      *
      * @param mixed $date
-     * @param string $format
+     * @param string $format - Use 'submit' for form format, 'datetime' for date+time, or custom format string
      * @return string
      */
-    function formatDate($date, $format = 'm-d-Y')
+    function formatDate($date, $format = null)
     {
         if (empty($date)) {
             return '';
         }
-        
-        $format = $format ?? config('app.date_format', 'm-d-Y');
 
         $dateObject = null;
 
@@ -83,13 +82,20 @@ if (!function_exists('formatDate')) {
             return '';
         }
 
-        // Return format based on type
-        switch ($format) {
-            case 'submit':
-                return $dateObject->format('Y-m-d');
-            default:
-                return $dateObject->format($format);
+        // Determine format to use
+        if ($format === null) {
+            // Use default DATE_FORMAT from config
+            $format = config('app.date_format', 'm-d-Y');
+        } elseif ($format === 'submit') {
+            // Form submission format
+            return $dateObject->format('Y-m-d');
+        } elseif ($format === 'datetime') {
+            // Date+Time format from config
+            $format = config('app.datetime_format', 'm-d-Y h:i A');
         }
+
+        // Return formatted date using provided or config-based format
+        return $dateObject->format($format);
     }
 }
 
