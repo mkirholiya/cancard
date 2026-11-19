@@ -943,19 +943,36 @@ class UserController extends Controller
         return redirect()->route('profile')->with($notification);
     }
 
-    public function CustomerAddress()
+    public function CustomerAddress($id = null)
     {
-        $billingAddresses = Address::where('user_id', auth()->id())
+        $userId = auth()->id();
+
+        $billingAddresses = Address::where('user_id', $userId)
             ->where('address_type', 'billing')
             ->orderBy('is_default', 'desc')
             ->get();
 
-        $shippingAddresses = Address::where('user_id', auth()->id())
+        $shippingAddresses = Address::where('user_id', $userId)
             ->where('address_type', 'shipping')
             ->orderBy('is_default', 'desc')
             ->get();
 
-        return view('frontend.myaccount.addresses', compact('billingAddresses', 'shippingAddresses'));
+        $editAddressId = null;
+
+        // If an ID is provided, verify it belongs to the current user
+        if ($id) {
+            $address = Address::where('id', $id)
+                ->where('user_id', $userId)
+                ->first();
+
+            if (!$address) {
+                abort(404, 'Address not found.');
+            }
+
+            $editAddressId = $id;
+        }
+
+        return view('frontend.myaccount.addresses', compact('billingAddresses', 'shippingAddresses', 'editAddressId'));
     }
     public function CustomerBillingAddress()
     {
@@ -1033,25 +1050,27 @@ class UserController extends Controller
 
     public function updateCustomerMoreAddress(Request $request)
     {
-        // Validate required fields based on address type
-        $rules = [
+        // Validate using AddressRequest rules which includes ZipCodeRule
+        $validated = $request->validate([
+            'id' => 'required|integer|exists:addresses,id',
             'address1' => 'required|string|max:255',
+            'address2' => 'nullable|string|max:255',
             'city' => 'required|string|max:255',
-            'country_id' => 'required|exists:countries,id',
-            'province_id' => 'required|exists:provinces,id',
-            'zipcode' => 'required|string|max:255',
+            'country_id' => 'required|integer|exists:countries,id',
+            'province_id' => 'required|integer|exists:provinces,id',
+            'zipcode' => ['required', 'string', 'max:20', new \App\Rules\ZipCodeRule($request->country_id)],
             'address_type' => 'required|in:billing,shipping',
-        ];
-
-        // If billing address, require firstname and lastname
-        if ($request->address_type === 'billing') {
-            $rules['firstname'] = 'nullable|string|max:255';
-            $rules['lastname'] = 'nullable|string|max:255';
-        }
-
-        $request->validate($rules);
+            'firstname' => 'nullable|string|max:255',
+            'lastname' => 'nullable|string|max:255',
+        ]);
 
         $address = Address::find($request->id);
+
+        // Verify address belongs to current user
+        if ($address->user_id !== auth()->id()) {
+            abort(403, 'Unauthorized access');
+        }
+
         $address->firstname = $request->firstname ?? $address->firstname;
         $address->lastname = $request->lastname ?? $address->lastname;
         $address->address1 = $request->address1;

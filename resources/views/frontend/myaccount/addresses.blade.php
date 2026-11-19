@@ -364,6 +364,47 @@
         {!! JsValidator::formRequest('App\Http\Requests\Frontend\AddressRequest', '#address-form') !!}
 
         <script>
+            // Function to open edit modal for a given address ID
+            function openEditAddressModal(addressId) {
+                var path = "{{ route('edit.more.addresses') }}";
+                
+                $.ajax({
+                    type: 'GET',
+                    data: {
+                        'id': addressId,
+                    },
+                    url: path,
+                    beforeSend: function() {
+                        $('#address_edit_add').html(
+                            '<div class="text-center p-4"><i class="icon-spinner fa-spin fa-2x text-primary"></i><p class="mt-3">Loading form...</p></div>'
+                            );
+                    },
+                    success: function(response) {
+                        $("#address_edit_add").html(response);
+                        $("#myModal").modal('show');
+                        // Trigger address type change to show/hide firstname/lastname fields
+                        setTimeout(function() {
+                            $('input[name="address_type"]:checked').trigger('change');
+                        }, 100);
+                    },
+                    error: function() {
+                        $('#address_edit_add').html(
+                            '<div class="alert alert-danger m-3"><i class="icon-exclamation-triangle mr-2"></i>Error loading address form. Please try again.</div>'
+                        );
+                    }
+                });
+            }
+
+            // Auto-open edit modal if coming from route parameter (address/{id})
+            $(document).ready(function() {
+                // Get the address ID from the route parameter if present
+                const addressId = "{{ $editAddressId ?? null }}";
+                
+                if (addressId) {
+                    openEditAddressModal(addressId);
+                }
+            });
+
             $(document).on('click', '.add-shipping-address, .edit-shipping-address', function() {
                 var action = $(this).data('action');
                 var id = $(this).data('id') || '';

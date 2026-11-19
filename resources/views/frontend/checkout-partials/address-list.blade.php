@@ -1,13 +1,13 @@
 @forelse ($addressCollection as $address)
     <div class="col-12 mb-2">
         <label class="custom-control custom-radio">
-            <input type="radio" name="{{ $fieldName }}" value="{{ $address->id }}"
-                class="custom-control-input"
+            <input type="radio" name="{{ $fieldName }}" value="{{ $address->id }}" class="custom-control-input"
                 {{ $address->is_default == 1 ? 'checked' : '' }}
-                @if(isset($onChange)) onchange="{{ $onChange }}" @endif>
-            <span class="custom-control-label" style="cursor: pointer; display: flex; width: 100%;">
+                @if (isset($onChange)) onchange="{{ $onChange }}" @endif>
+            <span class="custom-control-label"
+                style="cursor: pointer; display: flex; width: 100%; align-items: flex-start;">
                 <span class="flex-grow-1">
-                    @if(!isset($hideNames) || !$hideNames)
+                    @if (!isset($hideNames) || !$hideNames)
                         <strong>{{ $address->firstname }} {{ $address->lastname }}</strong>
                     @endif
                     @if ($address->address1)
@@ -27,9 +27,15 @@
                         {{ $address->zipcode }}
                     @endif
                 </span>
-                @if ($address->is_default == 1)
-                    <span class="badge bg-soft-warning ml-2 mt-2">Default</span>
-                @endif
+                <span class="ml-auto" style="display: flex; align-items: center; gap: 10px;">
+                    @if ($address->is_default == 1)
+                        <span class="badge bg-soft-warning">Default</span>
+                    @endif
+                    <a href="{{ route('address.edit', $address->id) }}" class="btn btn-sm text-primary"
+                        title="Edit address">
+                        <i class="icon-edit"></i>
+                    </a>
+                </span>
             </span>
         </label>
     </div>

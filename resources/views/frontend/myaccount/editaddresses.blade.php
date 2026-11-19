@@ -146,7 +146,7 @@
                 toastr.success(response.message);
                 $('#myModal').modal('hide');
                 setTimeout(() => {
-                    window.location.reload();
+                    window.location.href = "{{ route('addresses') }}";
                 }, 2000);
             },
             error: function(response) {

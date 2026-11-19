@@ -183,6 +183,7 @@ Route::middleware(['auth:sanctum,web', 'verified', 'device.verified', 'user.stat
     Route::get('/billing-address', [UserController::class, 'CustomerBillingAddress'])->name('billingaddress');
     Route::post('/billing-address', [UserController::class, 'CustomerBillingAddressUpdate'])->name('billingaddress.update');
     Route::get('/address', [UserController::class, 'CustomerAddress'])->name('addresses');
+    Route::get('/address/{id}', [UserController::class, 'CustomerAddress'])->name('address.edit');
     Route::get('/add-shipping-address', [UserController::class, 'AddShippingCustomerMoreAddress'])->name('add.shipping.more.addresses');
     Route::post('/add-more-address', [UserController::class, 'CustomerMoreAddress'])->name('add.more.address');
     Route::get('/edit-shipping-address', [UserController::class, 'editCustomerMoreAddress'])->name('edit.more.addresses');
