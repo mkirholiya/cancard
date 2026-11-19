@@ -13,39 +13,54 @@ class RegisterRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation()
+    {
+        $isSkipped = $this->boolean('skip_step_3') || $this->input('skip_step_3') == '1' || $this->input('skip_step_3') === true;
+
+        if ($this->has('fullname') || $this->has('name')) {
+            $fullName = trim((string)$this->input('fullname', $this->input('name', '')));
+            if ($fullName !== '') {
+                $parts = explode(' ', $fullName, 2);
+                $firstName = isset($parts[0]) ? trim($parts[0]) : '';
+                $lastName = (isset($parts[1]) && trim($parts[1]) !== '') ? trim($parts[1]) : $firstName;
+                $this->merge([
+                    'bill_firstname' => $this->input('bill_firstname', $firstName),
+                    'bill_lastname'  => $this->input('bill_lastname', $lastName),
+                    'name'           => $fullName,
+                ]);
+            }
+        }
+
+        if ($isSkipped) {
+            $this->merge([
+                'terms_check' => 1,
+            ]);
+        }
+
+        if (!$this->filled('account_type')) {
+            $this->merge([
+                'account_type' => '2',
+            ]);
+        }
+    }
+
     protected function passedValidation()
     {
-        $cleanPhone = preg_replace('/[^0-9]/', '', $this->phoneno);
-        $this->merge([
-            'phoneno' => $cleanPhone,
-        ]);
+        if ($this->filled('phoneno')) {
+            $cleanPhone = preg_replace('/[^0-9]/', '', (string)$this->phoneno);
+            $this->merge([
+                'phoneno' => $cleanPhone,
+            ]);
+        }
     }
 
     public function rules(): array
     {
-        return [
-            'account_type' => ['required'],
-            'posttitle' => ['required', 'string', 'min:3', 'max:255'],
+        $isSkipped = $this->boolean('skip_step_3') || $this->input('skip_step_3') == '1' || $this->input('skip_step_3') === true;
 
-            'phoneno' => [
-                'required',
-                function ($attribute, $value, $fail) {
-                    // For UAE format (5-XXX-XXXX), we need to handle it specially
-                    if (preg_match('/^5-\d{3}-\d{4}$/', $value)) {
-                        // UAE format - 8 digits total (5 + 3 + 4 - 4 hyphens)
-                        return;
-                    }
-
-                    // For other formats, check for 10-11 digits
-                    $digits = preg_replace('/[^0-9]/', '', $value);
-                    $digitCount = strlen($digits);
-
-                    if ($digitCount < 9 || $digitCount > 11) {
-                        $fail('The phone number must be between 9 and 11 digits.');
-                    }
-                },
-            ],
-            'company' => ['required'],
+        $rules = [
+            'company' => ['required', 'string', 'min:1', 'max:255'],
+            'account_type' => ['nullable'],
             'email' => [
                 'required',
                 'email',
@@ -60,25 +75,8 @@ class RegisterRequest extends FormRequest
                 'min:10',
                 'regex:/^(?=.*[A-Z])(?=.*[0-9])(?=.*[@$!%*#?&]).+$/',
             ],
-            'industry_type' => ['nullable', 'array'],
-            'industry_type.*' => ['nullable', 'exists:applications,id'],
-            'bill_firstname'  => ['required', 'string', 'min:3', 'max:255'],
-            'bill_lastname'   => ['required', 'string', 'min:3', 'max:255'],
-            // 'bill_address1'   => ['required', 'string', 'min:3', 'max:255'],
-            // 'bill_address2'   => ['nullable'],
-            // 'bill_city'       => ['required'],
-            // 'bill_country'    => ['required'],
-            // 'bill_state'      => ['required'],
-            // 'bill_zipcode'    => ['required', new ZipCodeRule($this->bill_country)],
-            // 'ship_address1'   => ['required_unless:same_as_billing,1'],
-            // 'ship_address2'   => ['nullable'],
-            // 'ship_city'       => ['required_unless:same_as_billing,1'],
-            // 'ship_state'      => ['required_unless:same_as_billing,1'],
-            // 'ship_country'    => ['required_unless:same_as_billing,1'],
-            // 'ship_zipcode'    => [ 'required_unless:same_as_billing,1', 'nullable', new ZipCodeRule($this->ship_country), ],
-            'terms_check'     => ['required'],
-            'marketing_check' => ['nullable'],
-            'g-recaptcha-response' => in_array(request()->getHost(), ['localhost', '127.0.0.1']) ? ['nullable'] : ['required'],
+            'bill_firstname'  => ['required', 'string', 'min:1', 'max:255'],
+            'bill_lastname'   => ['nullable', 'string', 'max:255'],
             'email_otp' => [
                 'required',
                 'string',
@@ -92,7 +90,40 @@ class RegisterRequest extends FormRequest
                     }
                 }
             ],
+            'marketing_check' => ['nullable'],
+            'g-recaptcha-response' => in_array(request()->getHost(), ['localhost', '127.0.0.1']) ? ['nullable'] : ['required'],
         ];
+
+        if ($isSkipped) {
+            $rules['posttitle'] = ['nullable', 'string', 'max:255'];
+            $rules['phoneno'] = ['nullable'];
+            $rules['terms_check'] = ['nullable'];
+            $rules['industry_type'] = ['nullable', 'array'];
+            $rules['industry_type.*'] = ['nullable', 'exists:applications,id'];
+        } else {
+            $rules['posttitle'] = ['required', 'string', 'min:2', 'max:255'];
+            $rules['terms_check'] = ['required'];
+            $rules['industry_type'] = ['nullable', 'array'];
+            $rules['industry_type.*'] = ['nullable', 'exists:applications,id'];
+            $rules['phoneno'] = [
+                'nullable',
+                function ($attribute, $value, $fail) {
+                    if (empty($value)) {
+                        return;
+                    }
+                    if (preg_match('/^5-\d{3}-\d{4}$/', $value)) {
+                        return;
+                    }
+                    $digits = preg_replace('/[^0-9]/', '', $value);
+                    $digitCount = strlen($digits);
+                    if ($digitCount < 9 || $digitCount > 11) {
+                        $fail('The phone number must be between 9 and 11 digits.');
+                    }
+                },
+            ];
+        }
+
+        return $rules;
     }
 
     public function messages(): array

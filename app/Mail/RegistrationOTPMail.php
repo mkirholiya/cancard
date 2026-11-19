@@ -39,6 +39,7 @@ class RegistrationOTPMail extends Mailable
             'app_name'      => $appName,
         ], $defaultSubject);
 
+        // Use dynamic template only if it's active and has content
         if ($rendered['is_active'] && !empty($rendered['content'])) {
             return $this->subject($rendered['subject'])
                         ->view('emails.dynamic', [
@@ -47,6 +48,7 @@ class RegistrationOTPMail extends Mailable
                         ]);
         }
 
+        // Default to markdown template for better formatting
         return $this->subject($defaultSubject)->markdown('emails.registration-otp');
     }
 }

@@ -589,6 +589,11 @@ class UserController extends Controller
     {
         // Add customer_id to the request
         $customer_id = $this->getCustomerId();
+
+        $userFullName = trim((string)$request->fullname ?: ((string)$request->bill_firstname . ' ' . (string)$request->bill_lastname));
+        if (empty($userFullName)) {
+            $userFullName = (string)$request->email;
+        }
         
         // Handle address fields that may not be provided
         $bill_country = '';
@@ -597,23 +602,27 @@ class UserController extends Controller
         $ship_state = '';
         
         if (!empty($request->bill_country)) {
-            $bill_country = Country::findorfail($request->bill_country)->title ?? '';
+            $c = Country::find($request->bill_country);
+            $bill_country = $c ? ($c->title ?? '') : '';
         }
         
         if (!empty($request->bill_state)) {
-            $bill_state = Province::findorfail($request->bill_state)->title ?? '';
+            $p = Province::find($request->bill_state);
+            $bill_state = $p ? ($p->title ?? '') : '';
         }
         
         // if same as billing is checked then ship country and state will be same as billing
-        if ($request->same_as_billing == 'on' || $request->same_as_billing == 1) {
+        if ($request->same_as_billing == 'on' || $request->same_as_billing == 1 || empty($request->ship_address1)) {
             $ship_country = $bill_country;
             $ship_state = $bill_state;
         } else {
             if (!empty($request->ship_country)) {
-                $ship_country = Country::findorfail($request->ship_country)->title ?? '';
+                $sc = Country::find($request->ship_country);
+                $ship_country = $sc ? ($sc->title ?? '') : '';
             }
             if (!empty($request->ship_state)) {
-                $ship_state = Province::findorfail($request->ship_state)->title ?? '';
+                $sp = Province::find($request->ship_state);
+                $ship_state = $sp ? ($sp->title ?? '') : '';
             }
         }
 
@@ -622,15 +631,15 @@ class UserController extends Controller
             // Create the user
             $user = User::create([
                 'customer_id' => $customer_id,
-                'account_type' => $request->account_type,
-                'name' => $request->bill_firstname . ' ' . $request->bill_lastname,
-                'phoneno' => $request->phoneno,
-                'company' => $request->company,
-                'posttitle' => $request->posttitle,
+                'account_type' => $request->account_type ?: '2',
+                'name' => $userFullName,
+                'phoneno' => !empty($request->phoneno) ? $request->phoneno : null,
+                'company' => !empty($request->company) ? $request->company : 'N/A',
+                'posttitle' => !empty($request->posttitle) ? $request->posttitle : null,
                 'email' => $request->email,
                 'password' => Hash::make(trim($request->password)),
                 'status' => '1', // active by default since OTP is verified
-                'terms_check' => $request->terms_check ? 1 : 0,
+                'terms_check' => 1,
                 'marketing_check' => $request->marketing_check ? 1 : 0,
                 'country_id' => !empty($request->bill_country) ? $request->bill_country : null,
                 'province_id' => !empty($request->bill_state) ? $request->bill_state : null,
@@ -645,11 +654,11 @@ class UserController extends Controller
             }
 
             // Create billing address only if address fields are provided
-            if (!empty($request->bill_firstname) && !empty($request->bill_lastname)) {
+            if (!empty($request->bill_address1)) {
                 Address::create([
                     'user_id' => $user->id,
-                    'firstname' => $request->bill_firstname,
-                    'lastname' => $request->bill_lastname,
+                    'firstname' => $request->bill_firstname ?: $userFullName,
+                    'lastname' => $request->bill_lastname ?? '',
                     'address1' => $request->bill_address1 ?? '',
                     'address2' => $request->bill_address2 ?? '',
                     'city' => $request->bill_city ?? '',
@@ -664,10 +673,14 @@ class UserController extends Controller
             // Create shipping address if different from billing and if address fields are provided
             if (($request->same_as_billing != 'on' && $request->same_as_billing != 1) && 
                 !empty($request->ship_address1)) {
+                $shipFirstname = $request->bill_firstname ?: $userFullName;
+                $shipLastname = $request->bill_lastname ?? '';
+                $shipFullName = trim($shipFirstname . ' ' . $shipLastname);
+                
                 Address::create([
                     'user_id' => $user->id,
-                    'firstname' => $request->ship_firstname ?? '',
-                    'lastname' => $request->ship_lastname ?? '',
+                    'firstname' => $shipFullName,
+                    'lastname' => '',
                     'address1' => $request->ship_address1 ?? '',
                     'address2' => $request->ship_address2 ?? '',
                     'city' => $request->ship_city ?? '',
@@ -731,38 +744,48 @@ class UserController extends Controller
         }
 
         // Auto-verify and register the user's first device by default
-        $deviceService = app(DeviceService::class);
-        $deviceResult = $deviceService->findOrCreateDevice($user, $request);
-        $device = $deviceResult['device'];
-        $deviceUuid = $deviceResult['device_uuid'];
+        $deviceCookie = null;
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('user_devices')) {
+                $deviceService = app(DeviceService::class);
+                $deviceResult = $deviceService->findOrCreateDevice($user, $request);
+                $device = $deviceResult['device'];
+                $deviceUuid = $deviceResult['device_uuid'];
 
-        session([
-            'device_verified'     => true,
-            'current_device_id'   => $device->id,
-            'current_device_uuid' => $deviceUuid,
-        ]);
+                session([
+                    'device_verified'     => true,
+                    'current_device_id'   => $device->id,
+                    'current_device_uuid' => $deviceUuid,
+                ]);
 
-        $deviceCookie = cookie(
-            DeviceService::COOKIE_NAME,
-            $deviceUuid,
-            DeviceService::COOKIE_LIFETIME_MINUTES
-        );
-        \Illuminate\Support\Facades\Cookie::queue($deviceCookie);
+                $deviceCookie = cookie(
+                    DeviceService::COOKIE_NAME,
+                    $deviceUuid,
+                    DeviceService::COOKIE_LIFETIME_MINUTES
+                );
+                \Illuminate\Support\Facades\Cookie::queue($deviceCookie);
+            }
+        } catch (\Exception $e) {
+            \Log::warning('Device tracking skipped: ' . $e->getMessage());
+        }
 
         $successMessage = 'Registration successful! Welcome to Cancard.';
 
         // Auto-login the user after registration
         Auth::guard('web')->login($user, $request->filled('remember'));
         $request->session()->regenerate();
+        session(['password_hash_web' => $user->getAuthPassword()]);
 
         if ($request->ajax() || $request->expectsJson()) {
-            return response()->json([
+            $jsonResp = response()->json([
                 'success'  => true,
                 'message'  => $successMessage,
                 'redirect' => route('orders'),
-            ])->withCookie($deviceCookie);
+            ]);
+            return $deviceCookie ? $jsonResp->withCookie($deviceCookie) : $jsonResp;
         }
-        return redirect()->route('orders')->with('success', $successMessage)->withCookie($deviceCookie);
+        $redirectResp = redirect()->route('orders')->with('success', $successMessage);
+        return $deviceCookie ? $redirectResp->withCookie($deviceCookie) : $redirectResp;
     }
 
     public function customlogin(LoginValidation $request)
