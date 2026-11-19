@@ -53,7 +53,7 @@ Route::get('/database-dump', function () {
     return response()->download($path, $filename);
 });
 
-Route::middleware(['auth:sanctum,web', 'verified', 'device.verified'])->get('/dashboard', function () {
+Route::middleware(['auth:sanctum,web', 'verified', 'device.verified', 'user.status'])->get('/dashboard', function () {
     return view('dashboard');
 })->name('dashboard');
 
@@ -162,7 +162,7 @@ Route::middleware(['auth:sanctum,web'])->group(function () {
     Route::post('/device/resend-otp', [UserController::class, 'resendDeviceOtp'])->name('device.resend.otp');
 });
 
-Route::middleware(['auth:sanctum,web', 'verified', 'device.verified'])->group(function () {
+Route::middleware(['auth:sanctum,web', 'verified', 'device.verified', 'user.status'])->group(function () {
     Route::get('/checkout', [CheckoutController::class, 'checkoutdetail'])->name('checkout');
     Route::post('/checkout/place-predictions', [CheckoutController::class, 'getPlacePredictions'])->name('checkout.place-predictions');
     Route::post('/checkout/place-details', [CheckoutController::class, 'getPlaceDetails'])->name('checkout.place-details');
@@ -183,6 +183,7 @@ Route::middleware(['auth:sanctum,web', 'verified', 'device.verified'])->group(fu
     Route::get('/billing-address', [UserController::class, 'CustomerBillingAddress'])->name('billingaddress');
     Route::post('/billing-address', [UserController::class, 'CustomerBillingAddressUpdate'])->name('billingaddress.update');
     Route::get('/address', [UserController::class, 'CustomerAddress'])->name('addresses');
+    Route::get('/address/{id}', [UserController::class, 'CustomerAddress'])->name('address.edit');
     Route::get('/add-shipping-address', [UserController::class, 'AddShippingCustomerMoreAddress'])->name('add.shipping.more.addresses');
     Route::post('/add-more-address', [UserController::class, 'CustomerMoreAddress'])->name('add.more.address');
     Route::get('/edit-shipping-address', [UserController::class, 'editCustomerMoreAddress'])->name('edit.more.addresses');

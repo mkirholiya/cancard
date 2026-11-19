@@ -176,6 +176,7 @@
                                     <th>Credit Approve?</th>
                                     <th>Last Order</th>
                                     <th>Order Date</th>
+                                    <th>Last Login</th>
                                     <th class="text-end">Actions</th>
                                 </tr>
                             </thead>
@@ -370,7 +371,15 @@ const CustomerList = {
                         return `<span class="text-nowrap"><i class="icon-mdi-calendar-clock text-muted font-size-14 me-1"></i>${self.esc(row.last_ordered_at)}</span>`;
                     }
                 },
-                /* 8 — Actions */
+                /* 8 — Last Login */
+                {
+                    data: 'last_login', name: 'last_login',
+                    render(d, type, row) {
+                        if (!row.last_login) return '-';
+                        return `<span class="text-nowrap"><i class="icon-mdi-login text-muted font-size-14 me-1"></i>${self.esc(row.last_login)}</span>`;
+                    }
+                },
+                /* 9 — Actions */
                 {
                     data: null, orderable: false, searchable: false, className: 'text-end',
                     render(d, type, row) {

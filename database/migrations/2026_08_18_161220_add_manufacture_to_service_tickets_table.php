@@ -13,11 +13,11 @@ class AddManufactureToServiceTicketsTable extends Migration
      */
     public function up()
     {
-        if (!Schema::hasColumn('service_tickets', 'manufacture')) {
-            Schema::table('service_tickets', function (Blueprint $table) {
-                $table->string('manufacture')->nullable()->after('equipment');
-            });
-        }
+        Schema::table('service_tickets', function (Blueprint $table) {
+            if (!Schema::hasColumn('service_tickets', 'manufacture')) {
+                $table->string('manufacture')->nullable()->after('product_name');
+            }
+        });
     }
 
     /**
@@ -27,10 +27,10 @@ class AddManufactureToServiceTicketsTable extends Migration
      */
     public function down()
     {
-        if (Schema::hasColumn('service_tickets', 'manufacture')) {
-            Schema::table('service_tickets', function (Blueprint $table) {
+        Schema::table('service_tickets', function (Blueprint $table) {
+            if (Schema::hasColumn('service_tickets', 'manufacture')) {
                 $table->dropColumn('manufacture');
-            });
-        }
+            }
+        });
     }
 }

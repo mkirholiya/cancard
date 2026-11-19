@@ -15,6 +15,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Fortify;
 use Laravel\Fortify\Http\Requests\LoginRequest;
 use App\Models\User;
@@ -55,27 +56,43 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
 
-        /*Fortify::authenticateUsing(function (LoginRequest $request) {
-            // Check if this is admin login based on route prefix
-            if ($request->route() && $request->route()->getPrefix() === '/admin') {
+        Fortify::authenticateUsing(function (LoginRequest $request) {
+            // Detect if this is admin login by checking the current route name
+            $isAdminLogin = $request->routeIs('admin.login');
+
+            if ($isAdminLogin) {
                 $admin = \App\Models\Admin::where('email', $request->email)->first();
 
-                if ($admin &&
-                    Hash::check($request->password, $admin->password) &&
-                    $admin->status === 'Active') {
+                if ($admin && Hash::check($request->password, $admin->password)) {
+                    if ($admin->status !== 'Active') {
+                        throw ValidationException::withMessages([
+                            'email' => ['Your account is inactive. Please contact the administrator.'],
+                        ]);
+                    }
                     return $admin;
                 }
             } else {
                 // Regular user authentication
-                $user = User::where('email', $request->email)->where('status', '1')->first();
+                $user = User::where('email', $request->email)->first();
 
-                if ($user && Hash::check($request->password, $user->password) && $user->status=='1' ) {
+                if ($user && Hash::check($request->password, $user->password)) {
+                    if ($user->status !== 1) {
+                        throw ValidationException::withMessages([
+                            'email' => ['Your account is inactive. Please contact the administrator.'],
+                        ]);
+                    }
+
+                    // Update last_login for regular users
+                    if (!session()->has('impersonated_by_admin')) {
+                        $user->update(['last_login' => now()]);
+                    }
+
                     return $user;
                 }
             }
 
             return null;
-        });*/
+        });
 
         Fortify::registerView(function () {
             $countries = \App\Models\Country::where('status', 'active')->get();

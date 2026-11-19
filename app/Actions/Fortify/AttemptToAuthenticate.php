@@ -54,6 +54,13 @@ class AttemptToAuthenticate
             $request->only(Fortify::username(), 'password'),
             $request->filled('remember'))
         ) {
+            // Update last_login timestamp for web guard (customers)
+            if ($this->guard->getName() === 'web') {
+                $user = $this->guard->user();
+                if ($user && !session()->has('impersonated_by_admin')) {
+                    $user->update(['last_login' => now()]);
+                }
+            }
             return $next($request);
         }
 
