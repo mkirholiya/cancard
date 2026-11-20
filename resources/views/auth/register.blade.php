@@ -23,7 +23,7 @@
         .amazon-top-bar {
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            justify-content: center;
             padding: 16px 0 20px;
         }
 
@@ -103,14 +103,15 @@
 
         @media (max-width: 650px) {
             .amazon-top-bar {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 12px;
+                flex-direction: row;
+                justify-content: center;
+                align-items: center;
+                gap: 0;
             }
 
             .amazon-stepper {
                 width: 100%;
-                justify-content: space-between;
+                justify-content: center;
             }
 
             .stepper-step {
@@ -350,6 +351,106 @@
             height: 1px;
             opacity: 0;
         }
+
+        /* ===== MOBILE RESPONSIVENESS ===== */
+        @media (max-width: 575px) {
+            .amazon-reg-wrapper {
+                padding: 4px 6px 24px;
+            }
+
+            /* Card padding reduced */
+            .amazon-card {
+                padding: 18px 14px;
+                border-radius: 6px;
+            }
+
+            /* Title font smaller */
+            .amazon-card-title {
+                font-size: 20px !important;
+            }
+
+            .amazon-card-subtitle {
+                font-size: 13px;
+                margin-bottom: 12px;
+            }
+
+            /* Step 3 header: stack vertically */
+            .step3-header-row {
+                flex-direction: column !important;
+                gap: 10px;
+                align-items: stretch !important;
+            }
+
+            .step3-header-row .btn-amazon-secondary {
+                width: 100% !important;
+                height: 36px !important;
+            }
+
+            /* Section titles */
+            .step3-section-title {
+                font-size: 13px;
+                margin: 16px 0 10px;
+            }
+
+            /* Bottom action buttons: stack & full-width */
+            #btn-step3-submit {
+                width: 100% !important;
+                min-width: unset !important;
+            }
+
+            #btn-skip-bottom {
+                width: 100% !important;
+            }
+
+            /* Form spacing */
+            .form-group.mb-3 { margin-bottom: 0.65rem !important; }
+            .form-group.mb-2 { margin-bottom: 0.5rem !important; }
+        }
+
+        @media (max-width: 480px) {
+            /* Stepper: smaller circles and text to prevent wrapping */
+            .stepper-step {
+                font-size: 9px !important;
+                letter-spacing: 0.1px !important;
+            }
+
+            .stepper-circle {
+                width: 20px !important;
+                height: 20px !important;
+                font-size: 10px !important;
+                margin-right: 4px !important;
+                flex-shrink: 0;
+            }
+
+            .stepper-divider {
+                width: 10px !important;
+                margin: 0 4px !important;
+            }
+        }
+
+        @media (max-width: 400px) {
+            /* Very small phones: keep all 3 steps in one row, let label text wrap */
+            .amazon-stepper {
+                align-items: center;
+            }
+
+            .stepper-step {
+                align-items: center !important;
+                flex-direction: row;
+            }
+
+            .stepper-step span:last-child {
+                white-space: normal;
+                word-break: break-word;
+                max-width: 52px;
+                line-height: 1.2;
+                text-align: left;
+            }
+
+            #stepper-tab-3 span:last-child {
+                max-width: 36px; /* "FINISH" is short, no wrapping needed */
+            }
+        }
     </style>
 @endpush
 
@@ -421,6 +522,33 @@
                         <input type="text" class="form-control amazon-input" id="company" name="company"
                             placeholder="Company Name" value="{{ old('company') }}" autocomplete="organization">
                         <div class="amazon-field-error" id="err-company">Company Name is required.</div>
+                    </div>
+
+                    <!-- Phone Number -->
+                    <div class="form-group mb-2">
+                        <label for="phoneno" class="amazon-label">Phone Number</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text font-weight-bold text-dark bg-light px-2"
+                                    id="countrycode" style="font-size: 12px; border-color: #888c8c;">(+1)</span>
+                            </div>
+                            <input type="tel" class="form-control amazon-input" id="phoneno" name="phoneno"
+                                placeholder="Phone number" value="{{ old('phoneno') }}" autocomplete="tel">
+                        </div>
+                        <div class="amazon-field-error" id="err-phoneno">Please enter a valid phone number.</div>
+                    </div>
+
+                    <!-- Industry Type / Applications -->
+                    <div class="form-group mb-2">
+                        <label for="industry_type" class="amazon-label">Industry Type / Applications</label>
+                        <select name="industry_type[]" id="industry_type" multiple class="form-control select2">
+                            @foreach ($applications as $item)
+                                <option value="{{ $item->id }}"
+                                    {{ is_array(old('industry_type')) && in_array($item->id, old('industry_type')) ? 'selected' : '' }}>
+                                    {{ $item->applicationname }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
 
                     <!-- Password -->
@@ -522,13 +650,13 @@
                 <!-- STEP 3: BUSINESS INFORMATION & FINISH                          -->
                 <!-- ============================================================= -->
                 <div id="step-pane-3" class="amazon-card amazon-card-wide" style="display: none;">
-                    <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div class="d-flex justify-content-between align-items-start mb-2 step3-header-row">
                         <div>
                             <h2 class="amazon-card-title mb-1" style="font-size: 24px;">Business Information</h2>
                             <p class="text-muted small mb-0">Provide your company details and shipping address, or skip
                                 this step to finish now.</p>
                         </div>
-                        <button type="button" class="btn btn-amazon-secondary px-3 btn-sm" id="btn-skip-top">
+                        <button type="button" class="btn btn-amazon-secondary px-3 btn-sm flex-shrink-0" id="btn-skip-top">
                             Skip this step &raquo;
                         </button>
                     </div>
@@ -555,30 +683,6 @@
                             </select>
                         </div>
 
-                        <div class="col-md-6 mb-3">
-                            <label for="phoneno" class="amazon-label">Phone Number</label>
-                            <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text font-weight-bold text-dark bg-light px-2"
-                                        id="countrycode" style="font-size: 12px; border-color: #888c8c;">(+1)</span>
-                                </div>
-                                <input type="tel" class="form-control amazon-input" id="phoneno" name="phoneno"
-                                    placeholder="Phone number" value="{{ old('phoneno') }}" autocomplete="tel">
-                            </div>
-                            <div class="amazon-field-error" id="err-phoneno">Please enter a valid phone number.</div>
-                        </div>
-
-                        <div class="col-md-6 mb-3">
-                            <label for="industry_type" class="amazon-label">Industry Type / Applications</label>
-                            <select name="industry_type[]" id="industry_type" multiple class="form-control select2">
-                                @foreach ($applications as $item)
-                                    <option value="{{ $item->id }}"
-                                        {{ is_array(old('industry_type')) && in_array($item->id, old('industry_type')) ? 'selected' : '' }}>
-                                        {{ $item->applicationname }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
                     </div>
 
                     <!-- Section: Billing Address -->
