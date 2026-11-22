@@ -32,8 +32,8 @@
 
                                                 <div class="col-md-5">
                                                     <div class="mb-3">
-                                                        <label for="categoryname" class="form-label">Name</label>
-                                                        <input name="name" type="text" class="form-control" id="categoryname" value="{{ $category->name}}">
+                                                        <label for="categoryname-edit" class="form-label">Name</label>
+                                                        <input name="name" type="text" class="form-control" id="categoryname-edit" value="{{ $category->name}}">
                                                         @error('name')
                                                             <span class="input-invalid-feedback" role="alert">
                                                                 <strong>{{ $message }}</strong>

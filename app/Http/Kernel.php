@@ -11,18 +11,18 @@ class Kernel extends HttpKernel
      * fruitcake/laravel-cors package (production) or the one built into
      * Laravel 9 (when the package isn't installed, e.g. localhost).
      */
-    public function __construct(\Illuminate\Contracts\Foundation\Application $app, \Illuminate\Routing\Router $router)
-    {
-        if (!class_exists(\Fruitcake\Cors\HandleCors::class)) {
-            foreach ($this->middleware as $i => $class) {
-                if ($class === \Fruitcake\Cors\HandleCors::class) {
-                    $this->middleware[$i] = \Illuminate\Http\Middleware\HandleCors::class;
-                }
-            }
-        }
+    // public function __construct(\Illuminate\Contracts\Foundation\Application $app, \Illuminate\Routing\Router $router)
+    // {
+    //     if (!class_exists(\Fruitcake\Cors\HandleCors::class)) {
+    //         foreach ($this->middleware as $i => $class) {
+    //             if ($class === \Fruitcake\Cors\HandleCors::class) {
+    //                 $this->middleware[$i] = \Illuminate\Http\Middleware\HandleCors::class;
+    //             }
+    //         }
+    //     }
 
-        parent::__construct($app, $router);
-    }
+    //     parent::__construct($app, $router);
+    // }
 
     /**
      * The application's global HTTP middleware stack.

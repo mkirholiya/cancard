@@ -29,6 +29,8 @@ class RedirectMap
             '/product/i-series-medical-cart-compact-2' => '/product/i-series-medical-cart-compact',
             '/product/m38e-registration-workstation-2' => '/product/m38e-registration-workstation',
             '/product/rt730i-thermal-transfer-desktop-printer-2' => '/product/rt730i-thermal-transfer-desktop-printer',
+            '/product/newborn-tag-conf-id-ent-dt-1-1-2-core-white-ducks-500-per-case-2' => '/product/newborn-tag-conf-id-ent-dt-1-1-2-core-white-ducks-500-per-case',
+            '/product/speedi-print-imprinter-wristband-vinyl-serialized-3pt-mother-infant-x-9-1-4-l-x-1-h-adult-6-1-2-l-x-3-4-h-infant-light-blue-300-per-box-2' => '/product/speedi-print-imprinter-wristband-vinyl-serialized-3pt-mother-infant-x-9-1-4-l-x-1-h-adult-6-1-2-l-x-3-4-h-infant-light-blue-300-per-box',
             '/product/tendercare-thermal-wristband-4pt-mother-father-baby-set-adhesive-closure-11-l-x-1-h-adult-8-l-x-7-8-h-infant-white-with-ducks-400-per-box-2' => '/product/tendercare-thermal-wristband-4pt-mother-father-baby-set-adhesive-closure-11-l-x-1-h-adult-8-l-x-7-8-h-infant-white-with-ducks-400-per-box',
             '/product/short-stay-write-on-tyvek-wristband-1-x-10-adult-pediatric-white-1000-per-box-2' => '/product/short-stay-write-on-tyvek-wristband-1-x-10-adult-pediatric-white-1000-per-box',
             '/product/short-stay-write-on-tyvek-wristband-1-x-10-adult-pediatric-red-1000-per-box-2' => '/product/short-stay-write-on-tyvek-wristband-1-x-10-adult-pediatric-red-1000-per-box',

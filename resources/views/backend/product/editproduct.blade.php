@@ -64,8 +64,8 @@
                             <div class="accordion-body p-4">
                                 <div class="row g-3">
                                     <div class="col-md-6">
-                                        <label for="productname" class="form-label">Name</label>
-                                        <input name="productname" type="text" class="form-control" id="productname" value="{{ $product->productname }}">
+                                        <label for="productname-edit" class="form-label">Name</label>
+                                        <input name="productname" type="text" class="form-control" id="productname-edit" value="{{ $product->productname }}">
                                         @error('productname')
                                             <span class="text-danger small d-block mt-1">{{ $message }}</span>
                                         @enderror
