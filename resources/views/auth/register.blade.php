@@ -797,7 +797,15 @@
                     </div>
 
                     <!-- Terms & Acceptance -->
-                    <div class="mb-3">
+                    <div class="mb-3 mt-3 pt-3 border-top">
+                        <div class="custom-control custom-checkbox mb-2">
+                            <input class="custom-control-input" type="checkbox" name="terms_check"
+                                id="terms_check" value="1">
+                            <label class="custom-control-label text-dark font-weight-bold" for="terms_check">
+                                I agree to the <a href="{{ route('termsandconditions') }}" target="_blank" class="text-primary text-decoration-underline">Terms and Conditions</a> and <a href="{{ route('privacypolicy') }}" target="_blank" class="text-primary text-decoration-underline">Privacy Policy</a> *
+                            </label>
+                            <div class="amazon-field-error" id="err-terms-check">You must agree to the Terms and Conditions to continue.</div>
+                        </div>
                         <div class="custom-control custom-checkbox mb-1">
                             <input class="custom-control-input" type="checkbox" name="marketing_check"
                                 id="marketing_check" value="1">
@@ -1366,6 +1374,14 @@
                 if (!posttitle) {
                     $('#err-posttitle').show();
                     $('#posttitle').addClass('is-invalid').focus();
+                    hasError = true;
+                }
+
+                if (!$('#terms_check').is(':checked')) {
+                    $('#err-terms-check').show();
+                    if (!hasError) {
+                        document.getElementById('terms_check').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
                     hasError = true;
                 }
 
