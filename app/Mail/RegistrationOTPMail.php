@@ -3,12 +3,14 @@
 namespace App\Mail;
 
 use App\Services\EmailTemplateService;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
-class RegistrationOTPMail extends Mailable
+class RegistrationOTPMail extends Mailable implements ShouldQueue
 {
-    use SerializesModels;
+    use Queueable, SerializesModels;
 
     public $otp;
 
@@ -21,6 +23,7 @@ class RegistrationOTPMail extends Mailable
     public function __construct($otp)
     {
         $this->otp = $otp;
+        $this->connection = 'database';
     }
 
     /**

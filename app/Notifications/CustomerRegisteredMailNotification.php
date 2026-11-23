@@ -4,9 +4,10 @@ namespace App\Notifications;
 
 use App\Mail\RegisterMail;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
-class CustomerRegisteredMailNotification extends Notification
+class CustomerRegisteredMailNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
@@ -15,6 +16,7 @@ class CustomerRegisteredMailNotification extends Notification
     public function __construct(array $details)
     {
         $this->details = $details;
+        $this->connection = 'database';
     }
 
     public function via($notifiable): array
