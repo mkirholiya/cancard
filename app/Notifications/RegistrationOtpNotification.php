@@ -3,15 +3,20 @@
 namespace App\Notifications;
 
 use App\Mail\RegistrationOTPMail;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
-class RegistrationOtpNotification extends Notification
+class RegistrationOtpNotification extends Notification implements ShouldQueue
 {
+    use Queueable;
+
     public string $otp;
 
     public function __construct(string $otp)
     {
         $this->otp = $otp;
+        $this->connection = 'database';
     }
 
     public function via($notifiable): array

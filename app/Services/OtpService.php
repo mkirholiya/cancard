@@ -66,7 +66,7 @@ class OtpService
 
             if ($request->input('purpose') === 'registration') {
                 if (\App\Models\User::withTrashed()->where('email', $target)->exists()) {
-                    throw new Exception("The email is already taken.");
+                    throw new Exception("Email already registered, try reset password if you forgot your password.");
                 }
             }
         }
@@ -108,9 +108,9 @@ class OtpService
 
             case 'email':
                 if ($request->input('purpose') === 'registration') {
-                    Notification::route('mail', $target)->notifyNow(new RegistrationOtpNotification($otp));
+                    Notification::route('mail', $target)->notify(new RegistrationOtpNotification($otp));
                 } else {
-                    Notification::route('mail', $target)->notifyNow(new OtpVerificationNotification($otp));
+                    Notification::route('mail', $target)->notify(new OtpVerificationNotification($otp));
                 }
                 break;
         }

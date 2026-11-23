@@ -5,9 +5,10 @@ namespace App\Notifications;
 use App\Mail\CustomerWelcomeMail;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
-class CustomerWelcomeNotification extends Notification
+class CustomerWelcomeNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
@@ -20,6 +21,7 @@ class CustomerWelcomeNotification extends Notification
         $this->user = $user;
         $this->temporaryPassword = $temporaryPassword;
         $this->expiryDays = $expiryDays;
+        $this->connection = 'database';
     }
 
     public function via($notifiable): array

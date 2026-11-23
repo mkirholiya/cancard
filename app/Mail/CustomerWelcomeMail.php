@@ -5,10 +5,11 @@ namespace App\Mail;
 use App\Models\User;
 use App\Services\EmailTemplateService;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
-class CustomerWelcomeMail extends Mailable
+class CustomerWelcomeMail extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 
@@ -31,6 +32,7 @@ class CustomerWelcomeMail extends Mailable
         $this->temporaryPassword = $temporaryPassword;
         $this->loginUrl = route('login');
         $this->expiryDays = $expiryDays;
+        $this->connection = 'database';
     }
 
     /**
