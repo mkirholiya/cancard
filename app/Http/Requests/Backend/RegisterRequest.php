@@ -145,7 +145,7 @@ class RegisterRequest extends FormRequest
             'email.email' => 'The email must be a valid email address.',
             'email.regex' => 'The email must be a valid email address.',
             'email.max' => 'The email may not be greater than 255 characters.',
-            'email.unique' => 'The email is already taken.',
+            'email.unique' => 'Email already registered, try reset password if you forgot your password.',
 
             'password.required' => 'The password field is required.',
             'password.confirmed' => 'The password confirmation does not match.',

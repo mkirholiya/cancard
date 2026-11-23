@@ -66,7 +66,7 @@ class OtpService
 
             if ($request->input('purpose') === 'registration') {
                 if (\App\Models\User::withTrashed()->where('email', $target)->exists()) {
-                    throw new Exception("The email is already taken.");
+                    throw new Exception("Email already registered, try reset password if you forgot your password.");
                 }
             }
         }
