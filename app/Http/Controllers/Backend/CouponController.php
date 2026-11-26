@@ -101,33 +101,35 @@ class CouponController extends Controller
                     $item->start_date_formatted = $item->start_date_formatted;
                     $item->coupon_validity_formatted = $item->coupon_validity_formatted;
                     $item->actions = '
-                        <button
-                            data-id="' . $item->id . '"
-                            data-coupon_name="' . e($item->coupon_name) . '"
-                            data-discount_type="' . e($item->discount_type) . '"
-                            data-coupon_discount="' . e($item->coupon_discount) . '"
-                            data-maximum_discount_amount="' . e($item->maximum_discount_amount) . '"
-                            data-minimum_spend="' . e($item->minimum_spend) . '"
-                            data-usage_limit="' . e($item->usage_limit) . '"
-                            data-coupon_count="' . e($item->coupon_count) . '"
-                            data-used_count="' . e($item->used_count) . '"
-                            data-start_date="' . e($item->start_date ? $item->start_date->format('Y-m-d') : null) . '"
-                            data-coupon_validity="' . e($item->coupon_validity ? $item->coupon_validity->format('Y-m-d') : null) . '"
-                            data-allow_free_shipping="' . e($item->allow_free_shipping) . '"
-                            data-status="' . e($item->status) . '"
-                            data-products="' . e(json_encode($item->products ?: []), false) . '"
-                            data-categories="' . e(json_encode($item->categories ?: []), false) . '"
-                            data-users="' . e(json_encode($item->users ?: []), false) . '"
-                            class="btn btn-sm btn-primary btn-edit"
-                            data-bs-toggle="modal"
-                            data-bs-target="#promoCodeModal">
-                            <i class="icon-mdi-pencil"></i>
-                        </button>
-                        <button
-                            data-id="' . $item->id . '"
-                            class="btn btn-sm btn-danger btn-delete">
-                            <i class="icon-mdi-delete"></i>
-                        </button>
+                        <div class="d-flex gap-2 justify-content-center">
+                            <button
+                                data-id="' . $item->id . '"
+                                data-coupon_name="' . e($item->coupon_name) . '"
+                                data-discount_type="' . e($item->discount_type) . '"
+                                data-coupon_discount="' . e($item->coupon_discount) . '"
+                                data-maximum_discount_amount="' . e($item->maximum_discount_amount) . '"
+                                data-minimum_spend="' . e($item->minimum_spend) . '"
+                                data-usage_limit="' . e($item->usage_limit) . '"
+                                data-coupon_count="' . e($item->coupon_count) . '"
+                                data-used_count="' . e($item->used_count) . '"
+                                data-start_date="' . e($item->start_date ? $item->start_date->format('Y-m-d') : null) . '"
+                                data-coupon_validity="' . e($item->coupon_validity ? $item->coupon_validity->format('Y-m-d') : null) . '"
+                                data-allow_free_shipping="' . e($item->allow_free_shipping) . '"
+                                data-status="' . e($item->status) . '"
+                                data-products="' . e(json_encode($item->products ?: []), false) . '"
+                                data-categories="' . e(json_encode($item->categories ?: []), false) . '"
+                                data-users="' . e(json_encode($item->users ?: []), false) . '"
+                                class="btn btn-sm btn-primary btn-edit"
+                                data-bs-toggle="modal"
+                                data-bs-target="#promoCodeModal">
+                                <i class="icon-mdi-pencil"></i>
+                            </button>
+                            <button
+                                data-id="' . $item->id . '"
+                                class="btn btn-sm btn-danger btn-delete">
+                                <i class="icon-mdi-delete"></i>
+                            </button>
+                        </div>
                     ';
 
                     return $item;

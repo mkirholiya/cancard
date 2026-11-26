@@ -34,8 +34,8 @@
                         <table class="table table-hover align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th style="width: 100px;">Status</th>
                                     <th>Notification</th>
+                                    <th style="width: 100px;">Status</th>
                                     <th style="width: 160px;">When</th>
                                     <th style="width: 100px;" class="text-end">Action</th>
                                 </tr>
@@ -62,6 +62,18 @@
                                         }
                                     @endphp
                                     <tr class="{{ $isUnread ? 'table-light' : '' }}">
+
+                                        <td>
+                                            <div class="d-flex align-items-start gap-2">
+                                                <span class="text-primary mt-1"><i class="mdi {{ $icon }} font-size-18"></i></span>
+                                                <div>
+                                                    <div class="fw-semibold">{{ $title }}</div>
+                                                    @if ($body !== '')
+                                                        <div class="text-muted mt-1">{{ \Illuminate\Support\Str::limit($body, 200) }}</div>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        </td>
                                         <td>
                                             @if ($isUnread)
                                                 <span class="badge badge-soft-primary font-size-11">Unread</span>
@@ -69,18 +81,7 @@
                                                 <span class="badge badge-soft-secondary font-size-11">Read</span>
                                             @endif
                                         </td>
-                                        <td>
-                                            <div class="d-flex align-items-start gap-2">
-                                                <span class="text-primary mt-1"><i class="mdi {{ $icon }} font-size-18"></i></span>
-                                                <div>
-                                                    <div class="fw-semibold small">{{ $title }}</div>
-                                                    @if ($body !== '')
-                                                        <div class="text-muted small mt-1">{{ \Illuminate\Support\Str::limit($body, 200) }}</div>
-                                                    @endif
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td class="text-muted small">
+                                        <td class="text-muted">
                                             {{ $n->created_at ? $n->created_at->format('M j, Y g:i A') : '—' }}
                                             <div class="text-muted" style="font-size: 0.75rem;">{{ $n->created_at ? $n->created_at->diffForHumans() : '' }}</div>
                                         </td>

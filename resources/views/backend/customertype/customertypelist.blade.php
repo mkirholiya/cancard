@@ -36,13 +36,13 @@
                                             <div class="d-flex gap-3">
                                                 @can('admin.customertype.edit')
                                                 <a href="{{ route('editcustomertype', $customertype->id) }}"
-                                                    class="btn btn-success waves-effect waves-light"><i
-                                                        class="icon-mdi-pencil font-size-18"></i></a>
+                                                    class="btn btn-sm btn-success waves-effect waves-light"><i
+                                                        class="icon-mdi-pencil"></i></a>
                                                 @endcan
                                                 @can('admin.customertype.delete')
                                                 <a href="{{ route('deletecustomertype', $customertype->id) }}"
                                                     class="btn btn-danger waves-effect waves-light deleteaction"><i
-                                                        class="icon-mdi-delete font-size-18"></i></a>
+                                                        class="icon-mdi-delete"></i></a>
                                                 @endcan
                                             </div>
                                         </td>
@@ -63,8 +63,7 @@
                             <form action="{{ route('addcustomertype') }}" method="post">
                                 @csrf
                                 <div class="mb-3">
-                                    <label for="ctname" class="form-label">Name</label>
-                                    <input name="ctname" type="text" class="form-control" id="ctname">
+                                    <input name="ctname" type="text" class="form-control" id="ctname" placeholder="Enter Name">
                                     @error('ctname')
                                         <span class="input-invalid-feedback" role="alert">
                                             <strong>{{ $message }}</strong>
@@ -72,8 +71,7 @@
                                     @enderror
                                 </div>
                                 <div class="mb-3">
-                                    <label for="description" class="form-label">Details</label>
-                                    <input name="description" type="text" class="form-control" id="description">
+                                    <input name="description" type="text" class="form-control" id="description" placeholder="Enter Details">
                                     @error('description')
                                         <span class="input-invalid-feedback" role="alert">
                                             <strong>{{ $message }}</strong>

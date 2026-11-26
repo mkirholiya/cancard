@@ -207,7 +207,6 @@ body[data-layout="horizontal"] .page-content {
     background-color: transparent;
     padding: 0; }
   .page-title-box h4 {
-    text-transform: uppercase;
     font-weight: 600;
     font-size: 16px !important; }
 
@@ -874,10 +873,10 @@ body[data-layout="horizontal"][data-layout-size="boxed"] .container-fluid, body[
 
 /*!
  * Waves v0.7.6
- * http://fian.my.id/Waves 
- * 
- * Copyright 2014-2018 Alfiana E. Sibuea and other contributors 
- * Released under the MIT license 
+ * http://fian.my.id/Waves
+ *
+ * Copyright 2014-2018 Alfiana E. Sibuea and other contributors
+ * Released under the MIT license
  * https://github.com/fians/Waves/blob/master/LICENSE */
 .waves-effect {
   position: relative;
@@ -2613,7 +2612,7 @@ input[switch="dark"]:checked + label {
     .wizard.vertical-wizard .content > .body {
       padding: 0; }
 
-/* 
+/*
 Datatable
 */
 div.dataTables_wrapper div.dataTables_filter {

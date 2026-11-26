@@ -1,0 +1,232 @@
+{
+    "records": [
+        {
+            "recordType": "MAIL",
+            "subject": "Cancard Introduction - Charles Farag",
+            "body": "Dear Carol,\nI hope you're doing well. I wanted to take a moment to introduce my colleague, Charles Farag our Director of Sales, Marketing.\nOver the coming weeks/months, Charles will be traveling through your area to visit some of our long-standing customers—including those, like you, who regularly purchase tags and have invested in our embossing solutions. His goal is simple: to check in, see how everything is working for your team, gather feedback, and explore how we can better support your evolving needs.\nWhether it's ensuring smooth workflows with your current solutions, discussing potential upgrades, or exploring additional tools that could enhance your operations, Charles is here to help.\nYou can also reach Charles directly by phone: 514-476-0309, or by email: charles@cancard.com.\nWe truly appreciate your continued partnership and look forward to supporting your success.\n\nKevin Hansen\nCancard Inc.\n90 Nolan Court, Unit 14\nMarkham ON   L3R 4L9\nDirect:  647-276-0129\n",
+            "note": null,
+            "email": {
+                "id": 1473,
+                "subject": "Cancard Introduction - Charles Farag",
+                "body": "Dear Carol,\nI hope you're doing well. I wanted to take a moment to introduce my colleague, Charles Farag our Director of Sales, Marketing.\nOver the coming weeks/months, Charles will be traveling through your area to visit some of our long-standing customers—including those, like you, who regularly purchase tags and have invested in our embossing solutions. His goal is simple: to check in, see how everything is working for your team, gather feedback, and explore how we can better support your evolving needs.\nWhether it's ensuring smooth workflows with your current solutions, discussing potential upgrades, or exploring additional tools that could enhance your operations, Charles is here to help.\nYou can also reach Charles directly by phone: 514-476-0309, or by email: charles@cancard.com.\nWe truly appreciate your continued partnership and look forward to supporting your success.\n\nKevin Hansen\nCancard Inc.\n90 Nolan Court, Unit 14\nMarkham ON   L3R 4L9\nDirect:  647-276-0129\n",
+                "to": [
+                    {
+                        "name": "",
+                        "email": "Carol.Bowen@adfgroup.com"
+                    }
+                ],
+                "cc": [
+                    {
+                        "name": "",
+                        "email": "charles@cancard.com"
+                    },
+                    {
+                        "name": "",
+                        "email": "dsharma@cancard.com"
+                    }
+                ],
+                "bcc": [
+                    {
+                        "name": "",
+                        "email": "spireadmin@cancard.com"
+                    }
+                ],
+                "sent": "2025-07-10T18:16:49.439057",
+                "sentBy": "KH"
+            },
+            "created": "2025-07-10T18:14:49.097684",
+            "createdBy": "KH",
+            "modified": "2025-07-10T18:16:49.453611",
+            "modifiedBy": "KH",
+            "links": {
+                "self": "http://cloud.cancard.com:8443/api/v2/companies/testcancard/email/messages/1473"
+            }
+        },
+        {
+            "recordType": "MAIL",
+            "subject": "ADF Tag Quote",
+            "body": "Good afternoon Carol,\n\nAttached is the updated quote for tags.\n\nThank for the opportunity to quote.\n\nKevin",
+            "note": null,
+            "email": {
+                "id": 617,
+                "subject": "ADF Tag Quote",
+                "body": "Good afternoon Carol,\n\nAttached is the updated quote for tags.\n\nThank for the opportunity to quote.\n\nKevin",
+                "to": [
+                    {
+                        "name": "Carol Bowen",
+                        "email": "Carol.Bowen@adfgroup.com"
+                    }
+                ],
+                "cc": [
+                    {
+                        "name": "Kevin Hansen",
+                        "email": "kevin@cancard.com"
+                    }
+                ],
+                "bcc": [
+                    {
+                        "name": "",
+                        "email": "spireadmin@cancard.com"
+                    }
+                ],
+                "sent": "2025-01-13T18:05:09.148915",
+                "sentBy": "KH"
+            },
+            "created": "2025-01-13T18:03:54.603793",
+            "createdBy": "KH",
+            "modified": "2025-01-13T18:05:09.148915",
+            "modifiedBy": "KH",
+            "links": {
+                "self": "http://cloud.cancard.com:8443/api/v2/companies/testcancard/email/messages/617"
+            }
+        },
+        {
+            "recordType": "NOTE",
+            "subject": "01ADF",
+            "body": "JoAnn Robinson is no longer with ADF International Inc.\n\nPlease reach out to Carol Bowen at the following email carol.bowen@adfgroup.com or 406-315-3783  Ext 3034. \n\nFor any IT Support or questions please contact the support desk in Terrabonne  support@adfgroup.com  1-450-965-0131  Ext 2444\n",
+            "note": {
+                "id": 7422,
+                "subject": "01ADF",
+                "body": "JoAnn Robinson is no longer with ADF International Inc.\n\nPlease reach out to Carol Bowen at the following email carol.bowen@adfgroup.com or 406-315-3783  Ext 3034. \n\nFor any IT Support or questions please contact the support desk in Terrabonne  support@adfgroup.com  1-450-965-0131  Ext 2444\n",
+                "dueDate": null,
+                "completedDate": null,
+                "attention": null,
+                "displayType": null,
+                "groupType": null,
+                "qty": null,
+                "assignedTo": {
+                    "id": null,
+                    "uuid": null,
+                    "username": null
+                }
+            },
+            "email": null,
+            "created": "2023-06-12T14:59:36.590000",
+            "createdBy": "KH",
+            "modified": null,
+            "modifiedBy": null,
+            "links": {
+                "self": "http://cloud.cancard.com:8443/api/v2/companies/testcancard/crm/notes/7422"
+            }
+        },
+        {
+            "recordType": "NOTE",
+            "subject": "01ADF",
+            "body": "AP\nMelodi Wald\nAccounts Payable\nMelodi.wald@adfgroup.com\n406-315-3783  Ext 3009\n\n\nPurchasing\nJoAnn Robinson <JoAnn.Robinson@adfgroup.com>",
+            "note": {
+                "id": 7348,
+                "subject": "01ADF",
+                "body": "AP\nMelodi Wald\nAccounts Payable\nMelodi.wald@adfgroup.com\n406-315-3783  Ext 3009\n\n\nPurchasing\nJoAnn Robinson <JoAnn.Robinson@adfgroup.com>",
+                "dueDate": null,
+                "completedDate": null,
+                "attention": null,
+                "displayType": null,
+                "groupType": null,
+                "qty": null,
+                "assignedTo": {
+                    "id": null,
+                    "uuid": null,
+                    "username": null
+                }
+            },
+            "email": null,
+            "created": "2021-08-10T16:27:11.150000",
+            "createdBy": "MS",
+            "modified": null,
+            "modifiedBy": null,
+            "links": {
+                "self": "http://cloud.cancard.com:8443/api/v2/companies/testcancard/crm/notes/7348"
+            }
+        },
+        {
+            "recordType": "NOTE",
+            "subject": "01ADF",
+            "body": "Melodi Wald\nAccounts Payable\nMelodi.wald@adfgroup.com\n\n\nJoAnn Robinson <JoAnn.Robinson@adfgroup.com>\nPurchaser",
+            "note": {
+                "id": 7349,
+                "subject": "01ADF",
+                "body": "Melodi Wald\nAccounts Payable\nMelodi.wald@adfgroup.com\n\n\nJoAnn Robinson <JoAnn.Robinson@adfgroup.com>\nPurchaser",
+                "dueDate": null,
+                "completedDate": null,
+                "attention": null,
+                "displayType": null,
+                "groupType": null,
+                "qty": null,
+                "assignedTo": {
+                    "id": null,
+                    "uuid": null,
+                    "username": null
+                }
+            },
+            "email": null,
+            "created": "2021-08-10T16:25:53.540000",
+            "createdBy": "MS",
+            "modified": null,
+            "modifiedBy": null,
+            "links": {
+                "self": "http://cloud.cancard.com:8443/api/v2/companies/testcancard/crm/notes/7349"
+            }
+        },
+        {
+            "recordType": "NOTE",
+            "subject": "01ADF",
+            "body": "Hi,\n \nPlease take note that the new person in charge of the Account Payable is Sylvie Larivée.\n \nPlease  send all the invoices, statements or any demands to Sylvie.larivee@adfgroup.com\n \nThank you and have a nice day\n \n \nAnnabelle Da Silva\nAnalyste Financière\nADF Groupe / ADF International\nCourriel : annabelle.dasilva@adfgroup.com\nTel : 450-965-0131 Ext. 2250\n\n11-May-2017 08:36:26:89am DG",
+            "note": {
+                "id": 6296,
+                "subject": "01ADF",
+                "body": "Hi,\n \nPlease take note that the new person in charge of the Account Payable is Sylvie Larivée.\n \nPlease  send all the invoices, statements or any demands to Sylvie.larivee@adfgroup.com\n \nThank you and have a nice day\n \n \nAnnabelle Da Silva\nAnalyste Financière\nADF Groupe / ADF International\nCourriel : annabelle.dasilva@adfgroup.com\nTel : 450-965-0131 Ext. 2250\n\n11-May-2017 08:36:26:89am DG",
+                "dueDate": null,
+                "completedDate": null,
+                "attention": null,
+                "displayType": null,
+                "groupType": null,
+                "qty": null,
+                "assignedTo": {
+                    "id": null,
+                    "uuid": null,
+                    "username": null
+                }
+            },
+            "email": null,
+            "created": "2017-05-11T08:36:13.180000",
+            "createdBy": "DG",
+            "modified": null,
+            "modifiedBy": null,
+            "links": {
+                "self": "http://cloud.cancard.com:8443/api/v2/companies/testcancard/crm/notes/6296"
+            }
+        },
+        {
+            "recordType": "NOTE",
+            "subject": "01ADF",
+            "body": "Tax ID for ADF International is : 65-0370294 17-Jun-2014 09:13:34:77am DG",
+            "note": {
+                "id": 5183,
+                "subject": "01ADF",
+                "body": "Tax ID for ADF International is : 65-0370294 17-Jun-2014 09:13:34:77am DG",
+                "dueDate": null,
+                "completedDate": null,
+                "attention": null,
+                "displayType": null,
+                "groupType": null,
+                "qty": null,
+                "assignedTo": {
+                    "id": null,
+                    "uuid": null,
+                    "username": null
+                }
+            },
+            "email": null,
+            "created": "2014-06-17T09:13:28.830000",
+            "createdBy": "DG",
+            "modified": null,
+            "modifiedBy": null,
+            "links": {
+                "self": "http://cloud.cancard.com:8443/api/v2/companies/testcancard/crm/notes/5183"
+            }
+        }
+    ],
+    "start": 0,
+    "limit": 10,
+    "count": 7
+}

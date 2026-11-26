@@ -595,7 +595,7 @@
                         </li>
                     @endcan
 
-                    
+
 
                     @canany(['admin.currencies.index', 'admin.order-statuses.index', 'admin.settings.index',
                         'admin.email-templates.index'])

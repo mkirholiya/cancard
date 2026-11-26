@@ -217,7 +217,7 @@
                     <div class="d-flex flex-wrap align-items-center gap-2">
                         <!-- Total Requests -->
                         <div class="credit-stat-card d-flex align-items-center gap-2 px-3 py-2 border bg-white"
-                            style="min-width: 130px;">
+                            style="min-width: 100px;">
                             <span class="credit-stat-icon" style="background: rgba(9, 88, 163, 0.12); color: #0958a3;">
                                 <i class="icon-mdi-file-document-outline"></i>
                             </span>
@@ -230,7 +230,7 @@
 
                         <!-- Pending Review -->
                         <div class="credit-stat-card d-flex align-items-center gap-2 px-3 py-2 border bg-white"
-                            style="min-width: 130px;">
+                            style="min-width: 100px;">
                             <span class="credit-stat-icon" style="background: rgba(245, 158, 11, 0.12); color: #f59e0b;">
                                 <i class="icon-mdi-clock-outline"></i>
                             </span>
@@ -243,7 +243,7 @@
 
                         <!-- Approved -->
                         <div class="credit-stat-card d-flex align-items-center gap-2 px-3 py-2 border bg-white"
-                            style="min-width: 130px;">
+                            style="min-width: 100px;">
                             <span class="credit-stat-icon" style="background: rgba(16, 185, 129, 0.12); color: #10b981;">
                                 <i class="icon-mdi-check-circle-outline"></i>
                             </span>
@@ -256,7 +256,7 @@
 
                         <!-- Rejected -->
                         <div class="credit-stat-card d-flex align-items-center gap-2 px-3 py-2 border bg-white"
-                            style="min-width: 130px;">
+                            style="min-width: 100px;">
                             <span class="credit-stat-icon" style="background: rgba(100, 116, 139, 0.12); color: #64748b;">
                                 <i class="icon-mdi-logout"></i>
                             </span>
@@ -269,7 +269,7 @@
 
                         <!-- Disabled -->
                         <div class="credit-stat-card d-flex align-items-center gap-2 px-3 py-2 border bg-white"
-                            style="min-width: 130px;">
+                            style="min-width: 100px;">
                             <span class="credit-stat-icon" style="background: rgba(239, 68, 68, 0.12); color: #ef4444;">
                                 <i class="icon-mdi-close"></i>
                             </span>

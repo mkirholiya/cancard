@@ -334,8 +334,8 @@ class OrderController extends Controller
 
             $data = [];
             foreach ($orders as $order) {
-                $notesBadge = !empty($order->ordernotes) ? '<span class="badge badge-soft-warning font-size-11 text-nowrap" title="' . e($order->ordernotes) . '">Note</span>' : '';
-                $newBadge = ($order->status == 'pending') ? '<span class="badge badge-soft-success font-size-11 text-nowrap">New</span>' : '';
+                $notesBadge = !empty($order->ordernotes) ? '<span class="badge badge-soft-warning text-nowrap" title="' . e($order->ordernotes) . '">Note</span>' : '';
+                $newBadge = ($order->status == 'pending') ? '<span class="badge badge-soft-success text-nowrap">New</span>' : '';
                 $tags = array_filter([$newBadge, $notesBadge]);
                 $tagsHtml = !empty($tags) ? '<div class="d-flex align-items-center gap-1 mt-1 flex-nowrap text-nowrap">' . implode('', $tags) . '</div>' : '';
 

@@ -61,7 +61,7 @@ class OrderStatusController extends Controller
                 $color = $status->badge_color ?: 'secondary';
                 $iconClass = $status->icon;
                 $iconCell = $iconClass
-                    ? '<i class="bx ' . e($iconClass) . ' font-size-18 text-primary"></i> <span class="text-muted small">' . e($iconClass) . '</span>'
+                    ? '<i class="bx ' . e($iconClass) . ' text-primary"></i> <span class="">' . e($iconClass) . '</span>'
                     : '<span class="text-muted">—</span>';
                 $data[] = [
                     'id' => $status->id,

@@ -123,7 +123,7 @@
                                     aria-selected="{{ $loop->first ? 'true' : 'false' }}">
                                 <i class="{{ $meta['icon'] ?? 'icon-mdi-cog-outline' }} me-2 font-size-18"></i>
                                 <span class="flex-grow-1 text-truncate">{{ $meta['title'] }}</span>
-                                
+
                                 @if($isSecurity && $secSetting)
                                     @if($devVerifyOn)
                                         <span class="badge bg-success-subtle text-success me-1 px-2 py-1" style="font-size: 10px;" title="Device Verification Available">
@@ -135,7 +135,7 @@
                                         </span>
                                     @endif
                                 @endif
-                                
+
                                 <span class="badge rounded-pill bg-light text-muted ms-1">{{ $count }}</span>
                             </button>
                         @endforeach
@@ -149,7 +149,7 @@
                     <h6 class="fw-bold text-dark font-size-13 mb-2">
                         <i class="icon-mdi-information-outline me-1 text-primary"></i> Administrator Tip
                     </h6>
-                    <p class="text-muted small mb-0">
+                    <p class="mb-0">
                         Toggle switches allow instantaneous updates without needing full page reloads. Built-in keys are permanently mapped to core application subsystems.
                     </p>
                 </div>
@@ -267,7 +267,7 @@
                                                                                data-id="{{ $setting->id }}"
                                                                                data-key="{{ $setting->key }}"
                                                                                {{ $setting->value == '1' ? 'checked' : '' }}>
-                                                                        <label class="form-check-label text-muted small ms-2 cursor-pointer" for="quick-toggle-{{ $setting->id }}">
+                                                                        <label class="form-check-label ms-2 cursor-pointer" for="quick-toggle-{{ $setting->id }}">
                                                                             <span class="toggle-action-label">{{ $setting->value == '1' ? 'Turn Off OTP' : 'Turn On OTP' }}</span>
                                                                         </label>
                                                                     </div>
@@ -291,7 +291,7 @@
                                                                                data-id="{{ $setting->id }}"
                                                                                data-key="{{ $setting->key }}"
                                                                                {{ $setting->value == '1' ? 'checked' : '' }}>
-                                                                        <label class="form-check-label text-muted small ms-2 cursor-pointer" for="quick-toggle-{{ $setting->id }}">
+                                                                        <label class="form-check-label ms-2 cursor-pointer" for="quick-toggle-{{ $setting->id }}">
                                                                             <span class="toggle-action-label">{{ $setting->value == '1' ? 'Disable Modal' : 'Enable Modal' }}</span>
                                                                         </label>
                                                                     </div>
@@ -308,23 +308,23 @@
                                                             <!-- Multiplier Display -->
                                                             <div class="d-flex align-items-baseline">
                                                                 <span class="fw-bold font-size-15 text-dark setting-value">{{ $setting->value ?? '—' }}</span>
-                                                                <span class="text-muted small ms-1">multiplier factor</span>
+                                                                <span class="ms-1">multiplier factor</span>
                                                             </div>
                                                         @elseif(str_contains($setting->key, 'tax') && is_numeric($setting->value))
                                                             <!-- Tax Percentage Display -->
                                                             <div class="d-flex align-items-baseline">
                                                                 <span class="fw-bold font-size-15 text-dark setting-value">{{ ((float)$setting->value * 100) }}%</span>
-                                                                <span class="text-muted small ms-1">({{ $setting->value }})</span>
+                                                                <span class="ms-1">({{ $setting->value }})</span>
                                                             </div>
                                                         @elseif((str_contains($setting->key, 'rate') || str_contains($setting->key, 'threshold')) && is_numeric($setting->value))
                                                             <!-- Currency Display in Base Currency (USD) -->
                                                             <div class="d-flex align-items-baseline">
                                                                 <span class="fw-bold font-size-15 text-dark setting-value">{{ $baseCurrency->currency_symbol ?? '$' }}{{ number_format((float)$setting->value, 2) }}</span>
-                                                                <span class="text-muted small ms-1">{{ $baseCurrency->code ?? 'USD' }}</span>
+                                                                <span class="ms-1">{{ $baseCurrency->code ?? 'USD' }}</span>
                                                             </div>
                                                         @elseif($sectionId === 'shop_messages')
                                                             <!-- Storefront Message Preview -->
-                                                            <div class="p-2 bg-light border-start border-3 border-primary text-muted small setting-value" style="max-height: 80px; overflow-y: auto;">
+                                                            <div class="p-2 bg-light border-start border-3 border-primary setting-value" style="max-height: 80px; overflow-y: auto;">
                                                                 {{ $setting->value ?? '— (No message configured)' }}
                                                             </div>
                                                         @else
@@ -434,14 +434,14 @@
                         <!-- 1. Dedicated Device Verification Options -->
                         <div class="mb-3 d-none" id="value-device-verify-wrap">
                             <label class="form-label d-block fw-bold mb-2">Device Verification Enforcement</label>
-                            
+
                             <div class="card border mb-2 p-3 option-radio-card" onclick="$('#dev_verify_yes').prop('checked', true)">
                                 <div class="form-check">
                                     <input class="form-check-input" type="radio" name="value_device_verify" id="dev_verify_yes" value="1">
                                     <label class="form-check-label fw-bold text-success cursor-pointer" for="dev_verify_yes">
                                         <i class="icon-mdi-shield-check me-1"></i> Available (Enabled - Active OTP)
                                     </label>
-                                    <div class="text-muted small mt-1">
+                                    <div class="mt-1">
                                         Enforce 6-digit email OTP verification whenever customers sign in from unrecognized browsers or devices. Unverified devices must complete verification to access account features.
                                     </div>
                                 </div>
@@ -453,7 +453,7 @@
                                     <label class="form-check-label fw-bold text-secondary cursor-pointer" for="dev_verify_no">
                                         <i class="icon-mdi-shield-off me-1"></i> Unavailable (Disabled - Bypass OTP)
                                     </label>
-                                    <div class="text-muted small mt-1">
+                                    <div class="mt-1">
                                         Bypass device verification completely. Customers log in directly from any computer or mobile browser without receiving OTP prompts.
                                     </div>
                                 </div>

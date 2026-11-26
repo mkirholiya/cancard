@@ -55,7 +55,7 @@
         {{-- Table --}}
         <div class="card">
             <div class="card-body">
-                <div class="table-responsive">
+                <div class="">
                     <table class="table table-bordered" id="promo-code-datatable">
                         <thead>
                             <tr>
@@ -63,12 +63,12 @@
                                 <th class="text-center">Type</th>
                                 <th class="text-center">Amount</th>
                                 <th class="text-center">Status</th>
-                                <th class="text-center">&nbsp;&nbsp;Start&nbsp;Date&nbsp;&nbsp;</th>
-                                <th class="text-center">&nbsp;&nbsp;End&nbsp;Date&nbsp;&nbsp;</th>
+                                <th class="text-center">Start&nbsp;Date</th>
+                                <th class="text-center">End&nbsp;Date</th>
                                 <th class="text-center">Usage Limit</th>
                                 <th class="text-center">Coupon Count</th>
                                 <th class="text-center">Used Count</th>
-                                <th class="text-center">&nbsp;&nbsp;&nbsp;Actions&nbsp;&nbsp;&nbsp;</th>
+                                <th class="text-center">Actions</th>
                             </tr>
                         </thead>
                     </table>

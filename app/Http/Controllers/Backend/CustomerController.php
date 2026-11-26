@@ -28,6 +28,9 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use App\Services\DeviceService;
+use App\Services\SpireService;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\CustomersExport;
 
 class CustomerController extends Controller
 {
@@ -37,7 +40,7 @@ class CustomerController extends Controller
         $this->middleware('permission:admin.customers.index,admin', ['only' => ['customerlist']]);
         $this->middleware('permission:admin.customers.show|admin.customers.edit,admin', ['only' => ['editcustomer', 'customerProfileView']]);
         $this->middleware('permission:admin.customers.create,admin', ['only' => ['addcustomer', 'storecustomer']]);
-        $this->middleware('permission:admin.customers.edit,admin', ['only' => ['updatecustomer', 'toggleStatus', 'loginAsUser']]);
+        $this->middleware('permission:admin.customers.edit,admin', ['only' => ['updatecustomer', 'toggleStatus', 'loginAsUser', 'syncSpireCustomers']]);
         $this->middleware('permission:admin.customers.export,admin', ['only' => ['exportcustomers']]);
         $this->middleware('permission:admin.credit-approvals.index|admin.customers.index,admin', ['only' => ['creditApprovalList']]);
         $this->middleware('permission:admin.credit-approvals.edit|admin.customers.edit,admin', ['only' => ['creditApprovalAction', 'toggleCreditApprove']]);
@@ -49,7 +52,7 @@ class CustomerController extends Controller
     public function customerlist(Request $request)
     {
         if ($request->ajax()) {
-            $query = User::with('orders', 'addresses');
+            $query = User::with('orders', 'addresses', 'applications');
 
             // Global Search
             if ($request->has('search') && !empty($request->search['value'])) {
@@ -100,6 +103,14 @@ class CustomerController extends Controller
                 6 => DB::raw('(SELECT totalamount FROM orders WHERE orders.user_id = users.id ORDER BY id DESC LIMIT 1)'),
                 7 => DB::raw('(SELECT created_at FROM orders WHERE orders.user_id = users.id ORDER BY id DESC LIMIT 1)'),
                 8 => 'users.last_login',
+                9 => 'users.company',
+                10 => 'users.customer_id',
+                11 => 'users.account_type',
+                12 => 'users.created_at',
+                13 => 'users.industry_type',
+                14 => 'users.posttitle',
+                15 => 'users.currency',
+                16 => 'users.marketing_check',
             ];
 
             $orderColIndex = $request->input('order.0.column');
@@ -126,6 +137,7 @@ class CustomerController extends Controller
             $data = [];
             foreach ($users as $user) {
                 $latest_order = $user->orders->sortByDesc('id')->first();
+                $industryTypes = $user->applications->pluck('applicationname')->filter()->implode(', ');
 
                 $data[] = [
                     'id'                => $user->id,
@@ -135,13 +147,15 @@ class CustomerController extends Controller
                     'customer_number'   => $user->customer_id,
                     'customerno'        => $user->customerno,
                     'company_name'      => $user->company,
-                    'country'           => $user->country,
-                    'province'          => $user->province,
                     'user_type'         => $user->account_type,
                     'last_ordered_at'   => $latest_order ? formatDate($latest_order->created_at) : null,
                     'last_order_amount' => $latest_order ? formatAmount($latest_order->totalamount, '$', false) : null,
                     'last_order_raw'    => $latest_order ? (float)$latest_order->totalamount : null,
                     'created_at'        => formatDate($user->created_at),
+                    'industry_type'     => $industryTypes !== '' ? $industryTypes : null,
+                    'title'             => $user->posttitle,
+                    'currency'          => $user->currency,
+                    'marketing_check'   => $user->marketing_check,
                     'last_login'        => $user->last_login ? formatDate($user->last_login) : null,
                     'status'                  => $user->status,
                     'is_credit_approve'        => $user->isCreditApproved(),
@@ -164,6 +178,36 @@ class CustomerController extends Controller
         }
 
         return view('backend.customer.customerlist');
+    }
+
+    public function exportcustomers(Request $request)
+    {
+        $fileName = 'Customers_' . date('Ymd_His') . '.xlsx';
+
+        return Excel::download(
+            new CustomersExport($request),
+            $fileName,
+            \Maatwebsite\Excel\Excel::XLSX
+        );
+    }
+
+    public function syncSpireCustomers(SpireService $spireService)
+    {
+        try {
+            $stats = $spireService->syncCustomerNumbers();
+        } catch (\Throwable $e) {
+            Log::error('Spire customer sync failed: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Spire sync failed: ' . $e->getMessage(),
+            ], 500);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => "Spire sync complete. {$stats['updated']} customer(s) updated.",
+            'stats'   => $stats,
+        ]);
     }
 
 
@@ -1033,7 +1077,7 @@ class CustomerController extends Controller
     /**
      * View Customer Profile page (read-only, with all tabs)
      */
-    public function customerProfileView($id)
+    public function customerProfileView($id, SpireService $spireService)
     {
         $customerdetails   = User::with('addresses', 'orders', 'applications')->findOrFail($id);
         $billingAddress    = Address::where('user_id', $id)->where('address_type', 'billing')->first();
@@ -1041,6 +1085,29 @@ class CustomerController extends Controller
         $totalOrders       = $customerdetails->orders->count();
         $totalSpent        = $customerdetails->orders->sum('totalamount');
         $latestOrder       = $customerdetails->orders->sortByDesc('id')->first();
+        $communications    = [];
+        $notes             = [];
+        $communicationsError = null;
+
+        if ($customerdetails->customerno) {
+            try {
+                $records = $spireService->getCustomerCommunications((string) $customerdetails->customerno);
+                $communications = array_values(array_filter($records, static function ($record) {
+                    return ($record['recordType'] ?? null) === 'MAIL';
+                }));
+                $notes = array_values(array_filter($records, static function ($record) {
+                    return ($record['recordType'] ?? null) === 'NOTE';
+                }));
+            } catch (\RuntimeException $e) {
+                Log::warning('Unable to load customer communications from Spire', [
+                    'spire_customer_id' => $customerdetails->customerno,
+                    'error'       => $e->getMessage(),
+                ]);
+                $communicationsError = 'Customer communications could not be loaded from Spire.';
+            }
+        } else {
+            $communicationsError = 'No Spire customer ID is linked to this account.';
+        }
 
         return view('backend.customer.customerprofile', compact(
             'customerdetails',
@@ -1048,7 +1115,10 @@ class CustomerController extends Controller
             'shippingAddress',
             'totalOrders',
             'totalSpent',
-            'latestOrder'
+            'latestOrder',
+            'communications',
+            'notes',
+            'communicationsError'
         ));
     }
 

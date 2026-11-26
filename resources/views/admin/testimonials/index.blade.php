@@ -95,8 +95,8 @@
 @push('styles')
 <style>
     .avatar-circle {
-        width: 40px;
-        height: 40px;
+        width: 26px;
+        height: 26px;
         border-radius: 50%;
         background: #556ee6;
         display: flex;
@@ -104,7 +104,7 @@
         justify-content: center;
         color: #fff;
         font-weight: 600;
-        font-size: 16px;
+        font-size: 14px;
     }
 </style>
 @endpush

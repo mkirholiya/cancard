@@ -1,0 +1,1217 @@
+{
+    "records": [
+        {
+            "id": 1,
+            "customerNo": " MAINL",
+            "name": "MAINLINE DISTRIBUTORS LTD.",
+            "hold": false,
+            "status": "I",
+            "creditType": 2,
+            "creditLimit": "1000",
+            "creditBalance": "0",
+            "creditApprovedBy": null,
+            "creditApprovedDate": null,
+            "openOrders": "0",
+            "lastInvoiceDate": "2005-10-27",
+            "specialCode": " ",
+            "lastYearSales": "0",
+            "thisYearSales": "0",
+            "nextYearSales": "0",
+            "lastYearGP": "0",
+            "thisYearGP": "0",
+            "nextYearGP": "0",
+            "currency": "",
+            "userDef1": "PAYS H.S.T.",
+            "userDef2": "",
+            "invoiceType": "F",
+            "statementType": "F",
+            "applyFinanceCharges": true,
+            "averageDaysToPay": "0",
+            "lastPaymentAmt": "0",
+            "lastPaymentDate": null,
+            "reference": "",
+            "poRequired": false,
+            "paymentTerms": {
+                "code": "01",
+                "description": "Net 30 days"
+            },
+            "foregroundColor": 0,
+            "backgroundColor": 16777215,
+            "discount": "0",
+            "receivableAccount": "11200",
+            "defaultShipTo": "",
+            "upload": false,
+            "lastModified": "2026-01-13T03:07:52.869586",
+            "address": {
+                "line1": "CARNELL BLDG, 15 PIPPY PLACE",
+                "line2": "",
+                "line3": "ST. JOHN'S",
+                "line4": "",
+                "city": "P O BOX 13727",
+                "postalCode": "A1B 4G3",
+                "provState": "NL",
+                "country": "CAN",
+                "phone": {
+                    "number": "+17097263310",
+                    "format": 1
+                },
+                "fax": {
+                    "number": "+17097267960",
+                    "format": 1
+                },
+                "contacts": [
+                    {
+                        "name": ""
+                    },
+                    {
+                        "name": ""
+                    },
+                    {
+                        "name": ""
+                    }
+                ],
+                "territory": {
+                    "code": "",
+                    "description": ""
+                },
+                "salesperson": {
+                    "code": "",
+                    "name": ""
+                },
+                "salesTaxes": [
+                    {
+                        "code": 3,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": "EX"
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    }
+                ],
+                "shipCode": "",
+                "shipDescription": "",
+                "sellLevel": 1,
+                "priceLevel": {
+                    "id": 1,
+                    "code": "01",
+                    "description": "Price Level 1",
+                    "foregroundColor": 0,
+                    "backgroundColor": 16777215
+                },
+                "email": "",
+                "defaultWarehouse": "00"
+            },
+            "salesTaxAssociation": {
+                "id": null,
+                "externalKey": null
+            },
+            "created": "2007-12-17T15:57:12.960000",
+            "createdBy": "jsc",
+            "modified": "2019-11-28T09:12:35.110000",
+            "modifiedBy": "DG",
+            "links": {
+                "self": "http://cloud.cancard.com:8443/api/v2/companies/testcancard/customers/1"
+            }
+        },
+        {
+            "id": 2,
+            "customerNo": "01A1TAGS",
+            "name": "A-1 TAGS",
+            "hold": false,
+            "status": "I",
+            "creditType": 1,
+            "creditLimit": null,
+            "creditBalance": "0",
+            "creditApprovedBy": null,
+            "creditApprovedDate": null,
+            "openOrders": "0",
+            "lastInvoiceDate": "2009-09-18",
+            "specialCode": " ",
+            "lastYearSales": "0",
+            "thisYearSales": "0",
+            "nextYearSales": "0",
+            "lastYearGP": "0",
+            "thisYearGP": "0",
+            "nextYearGP": "0",
+            "currency": "USD",
+            "userDef1": "US",
+            "userDef2": "",
+            "invoiceType": "F",
+            "statementType": "F",
+            "applyFinanceCharges": true,
+            "averageDaysToPay": "-998",
+            "lastPaymentAmt": "146.5",
+            "lastPaymentDate": "2009-10-27",
+            "reference": "",
+            "poRequired": false,
+            "paymentTerms": {
+                "code": "10",
+                "description": "CREDIT CARD"
+            },
+            "foregroundColor": 0,
+            "backgroundColor": 16777215,
+            "discount": "0",
+            "receivableAccount": "11200",
+            "defaultShipTo": "",
+            "upload": false,
+            "lastModified": "2026-01-13T03:07:52.869586",
+            "address": {
+                "line1": "2525 LAUREL AVE",
+                "line2": "",
+                "line3": "",
+                "line4": "",
+                "city": "BEAUMONT",
+                "postalCode": "77702",
+                "provState": "TX",
+                "country": "USA",
+                "phone": {
+                    "number": "+18002563400",
+                    "format": 1
+                },
+                "fax": {
+                    "number": "+14098386736",
+                    "format": 1
+                },
+                "contacts": [
+                    {
+                        "name": ""
+                    },
+                    {
+                        "name": ""
+                    },
+                    {
+                        "name": ""
+                    }
+                ],
+                "territory": {
+                    "code": "",
+                    "description": ""
+                },
+                "salesperson": {
+                    "code": "",
+                    "name": ""
+                },
+                "salesTaxes": [
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    }
+                ],
+                "shipCode": "BESTWAY",
+                "shipDescription": "Best way",
+                "sellLevel": 1,
+                "priceLevel": {
+                    "id": 1,
+                    "code": "01",
+                    "description": "Price Level 1",
+                    "foregroundColor": 0,
+                    "backgroundColor": 16777215
+                },
+                "email": "",
+                "defaultWarehouse": "00"
+            },
+            "salesTaxAssociation": {
+                "id": null,
+                "externalKey": null
+            },
+            "created": "2009-06-12T10:26:23",
+            "createdBy": "DG",
+            "modified": "2024-11-05T20:53:03.459768",
+            "modifiedBy": "KH",
+            "links": {
+                "self": "http://cloud.cancard.com:8443/api/v2/companies/testcancard/customers/2"
+            }
+        },
+        {
+            "id": 3,
+            "customerNo": "01ABNOTE",
+            "name": "ABnote Express Edwardstown",
+            "hold": false,
+            "status": "I",
+            "creditType": 1,
+            "creditLimit": null,
+            "creditBalance": "0",
+            "creditApprovedBy": null,
+            "creditApprovedDate": null,
+            "openOrders": "0",
+            "lastInvoiceDate": "2013-02-26",
+            "specialCode": " ",
+            "lastYearSales": "0",
+            "thisYearSales": "0",
+            "nextYearSales": "0",
+            "lastYearGP": "0",
+            "thisYearGP": "0",
+            "nextYearGP": "0",
+            "currency": "USD",
+            "userDef1": "ABN# 32 097 269 602",
+            "userDef2": "",
+            "invoiceType": "F",
+            "statementType": "F",
+            "applyFinanceCharges": true,
+            "averageDaysToPay": "-998",
+            "lastPaymentAmt": "4675",
+            "lastPaymentDate": "2013-04-22",
+            "reference": "",
+            "poRequired": false,
+            "paymentTerms": {
+                "code": "01",
+                "description": "Net 30 days"
+            },
+            "foregroundColor": 0,
+            "backgroundColor": 16777215,
+            "discount": "0",
+            "receivableAccount": "11200",
+            "defaultShipTo": "",
+            "upload": false,
+            "lastModified": "2026-01-13T03:07:52.869586",
+            "address": {
+                "line1": "31 - 35 Conmurra Ave",
+                "line2": "",
+                "line3": "",
+                "line4": "",
+                "city": "Edwardstown",
+                "postalCode": "SA 5039",
+                "provState": "SK",
+                "country": "AUS",
+                "phone": {
+                    "number": "+61883743677",
+                    "format": 1
+                },
+                "fax": {
+                    "number": "+61883743688",
+                    "format": 1
+                },
+                "contacts": [
+                    {
+                        "name": ""
+                    },
+                    {
+                        "name": ""
+                    },
+                    {
+                        "name": ""
+                    }
+                ],
+                "territory": {
+                    "code": "",
+                    "description": ""
+                },
+                "salesperson": {
+                    "code": "",
+                    "name": ""
+                },
+                "salesTaxes": [
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    }
+                ],
+                "shipCode": "BESTWAY",
+                "shipDescription": "Best way",
+                "sellLevel": 1,
+                "priceLevel": {
+                    "id": 1,
+                    "code": "01",
+                    "description": "Price Level 1",
+                    "foregroundColor": 0,
+                    "backgroundColor": 16777215
+                },
+                "email": "",
+                "defaultWarehouse": "00"
+            },
+            "salesTaxAssociation": {
+                "id": null,
+                "externalKey": null
+            },
+            "created": "2010-11-24T08:53:40.210000",
+            "createdBy": "DG",
+            "modified": "2019-11-28T13:42:01.040000",
+            "modifiedBy": "DG",
+            "links": {
+                "self": "http://cloud.cancard.com:8443/api/v2/companies/testcancard/customers/3"
+            }
+        },
+        {
+            "id": 4,
+            "customerNo": "01ACIER",
+            "name": "Acier Fortin",
+            "hold": false,
+            "status": "A",
+            "creditType": 1,
+            "creditLimit": null,
+            "creditBalance": "0",
+            "creditApprovedBy": null,
+            "creditApprovedDate": null,
+            "openOrders": "0",
+            "lastInvoiceDate": "2015-09-16",
+            "specialCode": " ",
+            "lastYearSales": "0",
+            "thisYearSales": "0",
+            "nextYearSales": "0",
+            "lastYearGP": "0",
+            "thisYearGP": "0",
+            "nextYearGP": "0",
+            "currency": "USD",
+            "userDef1": "",
+            "userDef2": "",
+            "invoiceType": "F",
+            "statementType": "F",
+            "applyFinanceCharges": true,
+            "averageDaysToPay": "-998",
+            "lastPaymentAmt": "1707.3",
+            "lastPaymentDate": "2015-11-17",
+            "reference": "",
+            "poRequired": true,
+            "paymentTerms": {
+                "code": "NOW",
+                "description": "DUE NOW"
+            },
+            "foregroundColor": 0,
+            "backgroundColor": 16777215,
+            "discount": "0",
+            "receivableAccount": "11200",
+            "defaultShipTo": "",
+            "upload": false,
+            "lastModified": "2026-01-19T14:53:58.697065",
+            "address": {
+                "line1": "200, av. des Ateliers",
+                "line2": "",
+                "line3": "",
+                "line4": "",
+                "city": "Montmagny",
+                "postalCode": "G5V 4G1",
+                "provState": "QC",
+                "country": "CAN",
+                "phone": {
+                    "number": "+14182487904",
+                    "format": 1
+                },
+                "fax": {
+                    "number": "+14182480508",
+                    "format": 1
+                },
+                "contacts": [
+                    {
+                        "name": ""
+                    },
+                    {
+                        "name": ""
+                    },
+                    {
+                        "name": ""
+                    }
+                ],
+                "territory": {
+                    "code": "EQ0",
+                    "description": "Equipt (unassigned)"
+                },
+                "salesperson": {
+                    "code": "",
+                    "name": ""
+                },
+                "salesTaxes": [
+                    {
+                        "code": 1,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    }
+                ],
+                "shipCode": "BESTWAY",
+                "shipDescription": "Best way",
+                "sellLevel": 1,
+                "priceLevel": {
+                    "id": 1,
+                    "code": "01",
+                    "description": "Price Level 1",
+                    "foregroundColor": 0,
+                    "backgroundColor": 16777215
+                },
+                "email": "info@acierfortin.com",
+                "defaultWarehouse": "00"
+            },
+            "salesTaxAssociation": {
+                "id": null,
+                "externalKey": null
+            },
+            "created": "2014-02-04T10:12:45.500000",
+            "createdBy": "DG",
+            "modified": "2026-01-19T14:54:00.015245",
+            "modifiedBy": "KH",
+            "links": {
+                "self": "http://cloud.cancard.com:8443/api/v2/companies/testcancard/customers/4"
+            }
+        },
+        {
+            "id": 5,
+            "customerNo": "01ACTARI",
+            "name": "ACTARIS US GAS INC.",
+            "hold": false,
+            "status": "I",
+            "creditType": 1,
+            "creditLimit": null,
+            "creditBalance": "0",
+            "creditApprovedBy": null,
+            "creditApprovedDate": null,
+            "openOrders": "0",
+            "lastInvoiceDate": "2011-04-05",
+            "specialCode": " ",
+            "lastYearSales": "0",
+            "thisYearSales": "0",
+            "nextYearSales": "0",
+            "lastYearGP": "0",
+            "thisYearGP": "0",
+            "nextYearGP": "0",
+            "currency": "USD",
+            "userDef1": "EIN 58-2650499",
+            "userDef2": "",
+            "invoiceType": "F",
+            "statementType": "F",
+            "applyFinanceCharges": true,
+            "averageDaysToPay": "-998",
+            "lastPaymentAmt": "5586.85",
+            "lastPaymentDate": "2011-05-12",
+            "reference": "",
+            "poRequired": true,
+            "paymentTerms": {
+                "code": "01",
+                "description": "Net 30 days"
+            },
+            "foregroundColor": 0,
+            "backgroundColor": 16777215,
+            "discount": "0",
+            "receivableAccount": "11200",
+            "defaultShipTo": "",
+            "upload": false,
+            "lastModified": "2026-01-13T03:07:52.869586",
+            "address": {
+                "line1": "970 HIGHWAY 127 NORTH",
+                "line2": "",
+                "line3": "",
+                "line4": "",
+                "city": "OWENTON",
+                "postalCode": "40359-9302",
+                "provState": "KY",
+                "country": "USA",
+                "phone": {
+                    "number": "+15024846251",
+                    "format": 1
+                },
+                "fax": {
+                    "number": "+15024846224",
+                    "format": 1
+                },
+                "contacts": [
+                    {
+                        "name": ""
+                    },
+                    {
+                        "name": ""
+                    },
+                    {
+                        "name": ""
+                    }
+                ],
+                "territory": {
+                    "code": "EQ0",
+                    "description": "Equipt (unassigned)"
+                },
+                "salesperson": {
+                    "code": "HOUSE",
+                    "name": "Unassigned"
+                },
+                "salesTaxes": [
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    }
+                ],
+                "shipCode": "03",
+                "shipDescription": "FEDEX",
+                "sellLevel": 1,
+                "priceLevel": {
+                    "id": 1,
+                    "code": "01",
+                    "description": "Price Level 1",
+                    "foregroundColor": 0,
+                    "backgroundColor": 16777215
+                },
+                "email": "",
+                "defaultWarehouse": "00"
+            },
+            "salesTaxAssociation": {
+                "id": null,
+                "externalKey": null
+            },
+            "created": "2008-11-27T16:33:19.650000",
+            "createdBy": "MS",
+            "modified": "2019-09-03T13:26:30.190000",
+            "modifiedBy": "KH",
+            "links": {
+                "self": "http://cloud.cancard.com:8443/api/v2/companies/testcancard/customers/5"
+            }
+        },
+        {
+            "id": 6,
+            "customerNo": "01ADF",
+            "name": "ADF International (Montana Division)",
+            "hold": false,
+            "status": "A",
+            "creditType": 1,
+            "creditLimit": null,
+            "creditBalance": "0",
+            "creditApprovedBy": null,
+            "creditApprovedDate": null,
+            "openOrders": "0",
+            "lastInvoiceDate": "2023-11-02",
+            "specialCode": " ",
+            "lastYearSales": "0",
+            "thisYearSales": "0",
+            "nextYearSales": "0",
+            "lastYearGP": "0",
+            "thisYearGP": "0",
+            "nextYearGP": "0",
+            "currency": "USD",
+            "userDef1": "STEEL TAGS",
+            "userDef2": "",
+            "invoiceType": "F",
+            "statementType": "F",
+            "applyFinanceCharges": true,
+            "averageDaysToPay": "-191.75",
+            "lastPaymentAmt": "7347.07",
+            "lastPaymentDate": "2024-01-16",
+            "reference": "AU DRAGON",
+            "poRequired": true,
+            "paymentTerms": {
+                "code": "01",
+                "description": "Net 30 days"
+            },
+            "foregroundColor": 0,
+            "backgroundColor": 16777215,
+            "discount": "0",
+            "receivableAccount": "11200",
+            "defaultShipTo": "SHIPPING INFO",
+            "upload": false,
+            "lastModified": "2026-11-05T14:28:47.170774",
+            "address": {
+                "line1": "1900, Great Bear Ave",
+                "line2": "",
+                "line3": "",
+                "line4": "",
+                "city": "Great Falls",
+                "postalCode": "59404",
+                "provState": "MT",
+                "country": "USA",
+                "phone": {
+                    "number": "+14509650131;ext=2506",
+                    "format": 1
+                },
+                "fax": {
+                    "number": "+14509651213",
+                    "format": 1
+                },
+                "contacts": [
+                    {
+                        "name": ""
+                    },
+                    {
+                        "name": ""
+                    },
+                    {
+                        "name": ""
+                    }
+                ],
+                "territory": {
+                    "code": "",
+                    "description": ""
+                },
+                "salesperson": {
+                    "code": "",
+                    "name": ""
+                },
+                "salesTaxes": [
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    }
+                ],
+                "shipCode": "",
+                "shipDescription": "",
+                "sellLevel": 1,
+                "priceLevel": {
+                    "id": 1,
+                    "code": "01",
+                    "description": "Price Level 1",
+                    "foregroundColor": 0,
+                    "backgroundColor": 16777215
+                },
+                "email": "",
+                "defaultWarehouse": "00"
+            },
+            "salesTaxAssociation": {
+                "id": null,
+                "externalKey": null
+            },
+            "created": "2014-03-28T09:54:52.190000",
+            "createdBy": "DG",
+            "modified": "2026-11-05T14:28:47.783309",
+            "modifiedBy": "KH",
+            "links": {
+                "self": "http://cloud.cancard.com:8443/api/v2/companies/testcancard/customers/6"
+            }
+        },
+        {
+            "id": 7,
+            "customerNo": "01ADFGRP",
+            "name": "ADF GROUP INC.",
+            "hold": false,
+            "status": "A",
+            "creditType": 1,
+            "creditLimit": null,
+            "creditBalance": "0",
+            "creditApprovedBy": null,
+            "creditApprovedDate": null,
+            "openOrders": "0",
+            "lastInvoiceDate": "2023-10-27",
+            "specialCode": " ",
+            "lastYearSales": "0",
+            "thisYearSales": "0",
+            "nextYearSales": "0",
+            "lastYearGP": "0",
+            "thisYearGP": "0",
+            "nextYearGP": "0",
+            "currency": "USD",
+            "userDef1": "",
+            "userDef2": "",
+            "invoiceType": "F",
+            "statementType": "F",
+            "applyFinanceCharges": true,
+            "averageDaysToPay": "-458.5",
+            "lastPaymentAmt": "11427.68",
+            "lastPaymentDate": "2024-01-16",
+            "reference": "AU DRAGON",
+            "poRequired": false,
+            "paymentTerms": {
+                "code": "01",
+                "description": "Net 30 days"
+            },
+            "foregroundColor": 0,
+            "backgroundColor": 16777215,
+            "discount": "0",
+            "receivableAccount": "11200",
+            "defaultShipTo": "SHIPPING INFO",
+            "upload": false,
+            "lastModified": "2026-01-19T14:54:14.652889",
+            "address": {
+                "line1": "300 HENRI BESSEMER",
+                "line2": "",
+                "line3": "",
+                "line4": "",
+                "city": "TERREBONNE",
+                "postalCode": "J6Y 1T3",
+                "provState": "QC",
+                "country": "CAN",
+                "phone": {
+                    "number": "+14509651911",
+                    "format": 1
+                },
+                "fax": {
+                    "number": "+14509651213",
+                    "format": 1
+                },
+                "contacts": [
+                    {
+                        "name": ""
+                    },
+                    {
+                        "name": ""
+                    },
+                    {
+                        "name": ""
+                    }
+                ],
+                "territory": {
+                    "code": "",
+                    "description": ""
+                },
+                "salesperson": {
+                    "code": "",
+                    "name": ""
+                },
+                "salesTaxes": [
+                    {
+                        "code": 1,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    }
+                ],
+                "shipCode": "",
+                "shipDescription": "",
+                "sellLevel": 1,
+                "priceLevel": {
+                    "id": 1,
+                    "code": "01",
+                    "description": "Price Level 1",
+                    "foregroundColor": 0,
+                    "backgroundColor": 16777215
+                },
+                "email": "Annabelle.DaSilva@adfgroup.com",
+                "defaultWarehouse": "00"
+            },
+            "salesTaxAssociation": {
+                "id": null,
+                "externalKey": null
+            },
+            "created": "2015-03-30T09:43:12.680000",
+            "createdBy": "DG",
+            "modified": "2026-01-19T14:54:15.983358",
+            "modifiedBy": "KH",
+            "links": {
+                "self": "http://cloud.cancard.com:8443/api/v2/companies/testcancard/customers/7"
+            }
+        },
+        {
+            "id": 8,
+            "customerNo": "01ADI",
+            "name": "Addograph Distributors Inc.",
+            "hold": false,
+            "status": "I",
+            "creditType": 2,
+            "creditLimit": "500",
+            "creditBalance": "0",
+            "creditApprovedBy": null,
+            "creditApprovedDate": null,
+            "openOrders": "0",
+            "lastInvoiceDate": null,
+            "specialCode": " ",
+            "lastYearSales": "0",
+            "thisYearSales": "0",
+            "nextYearSales": "0",
+            "lastYearGP": "0",
+            "thisYearGP": "0",
+            "nextYearGP": "0",
+            "currency": "USD",
+            "userDef1": "",
+            "userDef2": "",
+            "invoiceType": "F",
+            "statementType": "F",
+            "applyFinanceCharges": true,
+            "averageDaysToPay": "0",
+            "lastPaymentAmt": "0",
+            "lastPaymentDate": null,
+            "reference": "ADDORGRAPH",
+            "poRequired": false,
+            "paymentTerms": {
+                "code": "05",
+                "description": "Net 10 days"
+            },
+            "foregroundColor": 0,
+            "backgroundColor": 16777215,
+            "discount": "0",
+            "receivableAccount": "11200",
+            "defaultShipTo": "",
+            "upload": false,
+            "lastModified": "2026-01-13T03:07:52.869586",
+            "address": {
+                "line1": "755 South Michigan Street",
+                "line2": "",
+                "line3": "",
+                "line4": "",
+                "city": "South Bend",
+                "postalCode": "46601",
+                "provState": "IN",
+                "country": "USA",
+                "phone": {
+                    "number": "+12192323226",
+                    "format": 1
+                },
+                "fax": {
+                    "number": "",
+                    "format": 1
+                },
+                "contacts": [
+                    {
+                        "name": ""
+                    },
+                    {
+                        "name": ""
+                    },
+                    {
+                        "name": ""
+                    }
+                ],
+                "territory": {
+                    "code": "",
+                    "description": ""
+                },
+                "salesperson": {
+                    "code": "",
+                    "name": ""
+                },
+                "salesTaxes": [
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": "EXEMPT"
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    }
+                ],
+                "shipCode": "",
+                "shipDescription": "",
+                "sellLevel": 1,
+                "priceLevel": {
+                    "id": 1,
+                    "code": "01",
+                    "description": "Price Level 1",
+                    "foregroundColor": 0,
+                    "backgroundColor": 16777215
+                },
+                "email": "",
+                "defaultWarehouse": "00"
+            },
+            "salesTaxAssociation": {
+                "id": null,
+                "externalKey": null
+            },
+            "created": "2008-11-27T16:46:20.140000",
+            "createdBy": "MS",
+            "modified": "2019-09-03T13:26:30.210000",
+            "modifiedBy": "KH",
+            "links": {
+                "self": "http://cloud.cancard.com:8443/api/v2/companies/testcancard/customers/8"
+            }
+        },
+        {
+            "id": 9,
+            "customerNo": "01ADI2",
+            "name": "ADDOGRAPH DISTRIBUTORS, INC.",
+            "hold": false,
+            "status": "I",
+            "creditType": 1,
+            "creditLimit": null,
+            "creditBalance": "0",
+            "creditApprovedBy": null,
+            "creditApprovedDate": null,
+            "openOrders": "0",
+            "lastInvoiceDate": null,
+            "specialCode": " ",
+            "lastYearSales": "0",
+            "thisYearSales": "0",
+            "nextYearSales": "0",
+            "lastYearGP": "0",
+            "thisYearGP": "0",
+            "nextYearGP": "0",
+            "currency": "USD",
+            "userDef1": "",
+            "userDef2": "",
+            "invoiceType": "F",
+            "statementType": "F",
+            "applyFinanceCharges": true,
+            "averageDaysToPay": "0",
+            "lastPaymentAmt": "0",
+            "lastPaymentDate": null,
+            "reference": "",
+            "poRequired": false,
+            "paymentTerms": {
+                "code": "05",
+                "description": "Net 10 days"
+            },
+            "foregroundColor": 0,
+            "backgroundColor": 16777215,
+            "discount": "0",
+            "receivableAccount": "11200",
+            "defaultShipTo": "",
+            "upload": false,
+            "lastModified": "2026-01-13T03:07:52.869586",
+            "address": {
+                "line1": "22405 U.S. HIGHWAY 12",
+                "line2": "",
+                "line3": "",
+                "line4": "",
+                "city": "EDWARDSBURG",
+                "postalCode": "49112-9765",
+                "provState": "MI",
+                "country": "USA",
+                "phone": {
+                    "number": "+16166999608",
+                    "format": 1
+                },
+                "fax": {
+                    "number": "+16166998019",
+                    "format": 1
+                },
+                "contacts": [
+                    {
+                        "name": ""
+                    },
+                    {
+                        "name": ""
+                    },
+                    {
+                        "name": ""
+                    }
+                ],
+                "territory": {
+                    "code": "",
+                    "description": ""
+                },
+                "salesperson": {
+                    "code": "",
+                    "name": ""
+                },
+                "salesTaxes": [
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": "EXEMPT"
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    }
+                ],
+                "shipCode": "",
+                "shipDescription": "",
+                "sellLevel": 1,
+                "priceLevel": {
+                    "id": 1,
+                    "code": "01",
+                    "description": "Price Level 1",
+                    "foregroundColor": 0,
+                    "backgroundColor": 16777215
+                },
+                "email": "",
+                "defaultWarehouse": "00"
+            },
+            "salesTaxAssociation": {
+                "id": null,
+                "externalKey": null
+            },
+            "created": "2008-11-27T16:49:41.390000",
+            "createdBy": "MS",
+            "modified": "2019-09-03T13:26:30.220000",
+            "modifiedBy": "KH",
+            "links": {
+                "self": "http://cloud.cancard.com:8443/api/v2/companies/testcancard/customers/9"
+            }
+        },
+        {
+            "id": 10,
+            "customerNo": "01ADVAD1",
+            "name": "ADVENTURES IN ADVERTISING",
+            "hold": false,
+            "status": "I",
+            "creditType": 1,
+            "creditLimit": null,
+            "creditBalance": "0",
+            "creditApprovedBy": null,
+            "creditApprovedDate": null,
+            "openOrders": "0",
+            "lastInvoiceDate": null,
+            "specialCode": " ",
+            "lastYearSales": "0",
+            "thisYearSales": "0",
+            "nextYearSales": "0",
+            "lastYearGP": "0",
+            "thisYearGP": "0",
+            "nextYearGP": "0",
+            "currency": "USD",
+            "userDef1": "",
+            "userDef2": "",
+            "invoiceType": "F",
+            "statementType": "F",
+            "applyFinanceCharges": true,
+            "averageDaysToPay": "0",
+            "lastPaymentAmt": "0",
+            "lastPaymentDate": null,
+            "reference": "",
+            "poRequired": false,
+            "paymentTerms": {
+                "code": "01",
+                "description": "Net 30 days"
+            },
+            "foregroundColor": 0,
+            "backgroundColor": 16777215,
+            "discount": "0",
+            "receivableAccount": "11200",
+            "defaultShipTo": "ADVADV",
+            "upload": false,
+            "lastModified": "2026-01-13T03:07:52.869586",
+            "address": {
+                "line1": "FRANCHISE INC.",
+                "line2": "400 CROWN COLONY DRIVE",
+                "line3": "",
+                "line4": "",
+                "city": "QUINCY",
+                "postalCode": "02169",
+                "provState": "MA",
+                "country": "USA",
+                "phone": {
+                    "number": "+16174729900",
+                    "format": 1
+                },
+                "fax": {
+                    "number": "+16174729976",
+                    "format": 1
+                },
+                "contacts": [
+                    {
+                        "name": ""
+                    },
+                    {
+                        "name": ""
+                    },
+                    {
+                        "name": ""
+                    }
+                ],
+                "territory": {
+                    "code": "",
+                    "description": ""
+                },
+                "salesperson": {
+                    "code": "",
+                    "name": ""
+                },
+                "salesTaxes": [
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    },
+                    {
+                        "code": 0,
+                        "exempt": ""
+                    }
+                ],
+                "shipCode": "01",
+                "shipDescription": "UPS",
+                "sellLevel": 1,
+                "priceLevel": {
+                    "id": 1,
+                    "code": "01",
+                    "description": "Price Level 1",
+                    "foregroundColor": 0,
+                    "backgroundColor": 16777215
+                },
+                "email": "",
+                "defaultWarehouse": "00"
+            },
+            "salesTaxAssociation": {
+                "id": null,
+                "externalKey": null
+            },
+            "created": "2008-11-27T16:52:11.140000",
+            "createdBy": "MS",
+            "modified": "2019-09-03T13:26:30.220000",
+            "modifiedBy": "KH",
+            "links": {
+                "self": "http://cloud.cancard.com:8443/api/v2/companies/testcancard/customers/10"
+            }
+        }
+    ],
+    "start": 0,
+    "limit": 10,
+    "count": 3791
+}

@@ -25,7 +25,7 @@
                     <tr>
                         <th class="text-center" style="width: 44px;" title="Reorder">
                             @can('admin.order-statuses.edit')
-                                <i class="icon-mdi-drag-vertical text-muted"></i>
+                                <i class="icon-mdi-drag-vertical text-muted font-size-18"></i>
                             @endcan
                         </th>
                         <th>Label</th>

@@ -16,7 +16,7 @@
                 </div>
                 <div>
                     @can('admin.roles.create')
-                        <a href="{{ route('admin.roles.create') }}" class="btn btn-primary">
+                        <a href="{{ route('admin.roles.create') }}" class="btn btn-sm btn-primary">
                             + Add
                         </a>
                     @endcan
@@ -68,20 +68,20 @@
                                         @else
                                             <span class="badge bg-primary rounded-pill">{{ $count }}</span>
                                             <span
-                                                class="text-muted small ms-1">permission{{ $count !== 1 ? 's' : '' }}</span>
+                                                class="text-muted ms-1">permission{{ $count !== 1 ? 's' : '' }}</span>
                                         @endif
                                     </td>
                                     <td class="text-end">
                                         @if ($role->name !== 'superadmin')
-                                            <div class="btn-group btn-group-sm">
+                                            <div class="">
                                                 @can('admin.roles.edit')
                                                     <a href="{{ route('admin.roles.edit', $role) }}"
-                                                        class="btn btn-outline-primary" title="Edit">
+                                                        class="btn btn-sm btn-primary" title="Edit">
                                                         <i class="icon-edit"></i>
                                                     </a>
                                                 @endcan
                                                 @can('admin.roles.delete')
-                                                    <button type="button" class="btn btn-outline-danger delete-role"
+                                                    <button type="button" class="btn btn-sm btn-danger delete-role"
                                                         data-id="{{ $role->id }}" title="Delete">
                                                         <i class="icon-trash-alt"></i>
                                                     </button>

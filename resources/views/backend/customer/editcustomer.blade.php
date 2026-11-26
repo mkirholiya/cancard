@@ -22,7 +22,7 @@
                 <div class="position-relative border-bottom" style="padding:1.25rem 1.5rem;">
                     <div class="row align-items-center">
                         <!-- Left: Avatar, Name, Badges & Actions -->
-                        <div class="col-lg-6 col-md-12 d-flex align-items-center gap-3 mb-2 mb-lg-0">
+                        <div class="col-lg-7 col-md-12 d-flex align-items-center gap-3 mb-2 mb-lg-0">
                             <span class="d-inline-flex align-items-center justify-content-center rounded-circle fw-bold text-white flex-shrink-0"
                                   style="width: 3.25rem; height: 3.25rem; background: linear-gradient(135deg, #0958a3, #0284c7); font-size: 1.15rem; letter-spacing: 0.5px;">
                                 {{ $initials ?: 'CU' }}
@@ -30,7 +30,7 @@
                             <div class="d-flex flex-column gap-1">
                                 <div class="d-flex align-items-center gap-2 flex-wrap">
                                     <h4 class="mb-0 fw-bold" style="font-size:1.3rem; letter-spacing:-.01em; color: #0f172a;">
-                                        {{ $name }}
+                                        {{ ucfirst($name) }}
                                     </h4>
                                     
                                     <div class="d-inline-flex gap-1 ms-2">
@@ -70,7 +70,7 @@
                         </div>
 
                         <!-- Right: Stats Widgets -->
-                        <div class="col-lg-6 col-md-12 d-flex flex-wrap align-items-center gap-2 justify-content-lg-end">
+                        <div class="col-lg-5 col-md-12 d-flex flex-wrap align-items-center gap-2 justify-content-lg-end">
                             <!-- Orders Count -->
                             <div class="d-flex align-items-center gap-2 px-2.5 py-1.5" style="border-radius: 8px; min-width:95px; border: 1px solid #f1f5f9; background:#fafafa;">
                                 <span class="d-inline-flex align-items-center justify-content-center rounded" style="width: 1.8rem; height: 1.8rem; background: rgba(9, 88, 163, 0.08); color: #0958a3;">
@@ -108,14 +108,9 @@
 
                             <!-- Member Since -->
                             <div class="d-flex align-items-center gap-2 px-2.5 py-1.5" style="border-radius: 8px; min-width:95px; border: 1px solid #f1f5f9; background:#fafafa;">
-                                <span class="d-inline-flex align-items-center justify-content-center rounded" style="width: 1.8rem; height: 1.8rem; background: rgba(6, 182, 212, 0.08); color: #06b6d4;">
-                                    <i class="icon-mdi-clock-outline font-size-14"></i>
-                                </span>
-                                <div>
-                                    <div style="color: #64748b; font-size:.62rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Member Since</div>
-                                    <div class="fw-bold font-size-13 mt-0.5" style="color: #0f172a; line-height:1.2;">
-                                        {{ $customerdetails->created_at ? $customerdetails->created_at->format('M d, Y') : '—' }}
-                                    </div>
+                                
+                                <div style="color: #64748b; font-size:.62rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Member Since
+                                    {{ $customerdetails->created_at ? $customerdetails->created_at->format('M d, Y') : '—' }}
                                 </div>
                             </div>
                         </div>
@@ -404,14 +399,7 @@
                                 <input type="hidden" name="email" value="{{ $customerdetails->email }}">
                                 <input type="hidden" name="status" value="{{ $customerdetails->status }}">
                                 
-                                <div class="d-flex justify-content-end mb-3">
-                                    <button type="button" id="copy-billing-to-shipping-edit"
-                                            class="btn btn-sm btn-light border d-flex align-items-center gap-1 text-primary"
-                                            style="border-radius:6px; font-weight:600; font-size:.78rem; padding: 4px 10px;">
-                                        <i class="icon-mdi-content-copy font-size-13"></i>
-                                        <span>Copy Billing to Shipping</span>
-                                    </button>
-                                </div>
+                                
 
                                 <div class="row g-4">
                                     {{-- Billing --}}
@@ -566,7 +554,7 @@
                                 
                                 <div class="row">
                                     <div class="col-md-6 col-lg-5">
-                                        <div class="p-2.5 px-3 rounded mb-3" style="background:#f8fafc; border:1px solid #e2e8f0; font-size:.82rem; color:#475569;">
+                                        <div class="p-2.5 px-3 mb-3" style="background:#f8fafc; border:1px solid #e2e8f0; font-size:.82rem; color:#475569;">
                                             <i class="icon-mdi-information-outline text-primary me-1"></i>
                                             Leave password fields blank if you do not wish to change the customer's password.
                                         </div>

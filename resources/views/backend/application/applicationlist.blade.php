@@ -7,7 +7,7 @@
                         <div class="row">
                             <div class="col-12">
                                 <div class="page-title-box d-sm-flex align-items-center justify-content-between">
-                                    <h4 class="mb-sm-0 font-size-18">Applications</h4>
+                                    <h4 class="mb-sm-0">Applications</h4>
 
                                 </div>
                             </div>
@@ -39,12 +39,12 @@
                                                          <span class="badge bg-danger">Inactive</span>
                                                      @endif</td>
                                                 <td>
-                                                    <div class="d-flex gap-3">
+                                                    <div class="d-flex gap-2">
                                                         @can('admin.applications.edit')
-                                                        <a href="{{ route('editapplication',$application->id) }}" class="btn btn-success waves-effect waves-light"><i class="icon-mdi-pencil font-size-18"></i></a>
+                                                        <a href="{{ route('editapplication',$application->id) }}" class="btn btn-sm btn-success waves-effect waves-light"><i class="icon-mdi-pencil"></i></a>
                                                         @endcan
                                                         @can('admin.applications.delete')
-                                                        <a href="{{ route('deleteapplication',$application->id) }}" class="btn btn-danger waves-effect waves-light deleteaction"><i class="icon-mdi-delete font-size-18"></i></a>
+                                                        <a href="{{ route('deleteapplication',$application->id) }}" class="btn btn-sm btn-danger waves-effect waves-light deleteaction"><i class="icon-mdi-delete"></i></a>
                                                         @endcan
                                                     </div>
                                                 </td>
@@ -104,7 +104,7 @@
                                                 @enderror
                                             </div>
                                             <div>
-                                                <button type="submit" class="btn btn-primary w-md">Submit</button>
+                                                <button type="submit" class="btn btn-sm btn-primary w-md">Submit</button>
                                             </div>
                                         </form>
                                     </div>

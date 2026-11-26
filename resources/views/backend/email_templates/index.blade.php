@@ -130,21 +130,21 @@
                                                     </div>
                                                 </td>
                                                 <td>
-                                                    <div class="btn-group btn-group-sm">
-                                                        <button type="button" class="btn btn-outline-secondary btn-preview"
+                                                    <div class="flex gap-1 d-flex justify-content-center">
+                                                        <button type="button" class="btn btn-info btn-preview"
                                                             data-id="{{ $template->id }}"
                                                             data-name="{{ $template->name }}" title="Quick Preview">
                                                             <i class="icon-mdi-eye-outline"></i>
                                                         </button>
                                                         <button type="button"
-                                                            class="btn btn-outline-secondary btn-send-test"
+                                                            class="btn btn-warning btn-send-test"
                                                             data-id="{{ $template->id }}"
                                                             data-name="{{ $template->name }}" title="Send Test Email">
                                                             <i class="icon-mdi-send"></i>
                                                         </button>
                                                         <a href="{{ route('admin.email-templates.edit', $template->id) }}"
                                                             class="btn btn-primary px-2" title="Edit Template">
-                                                            <i class="icon-mdi-pencil-outline me-1"></i> Edit
+                                                            <i class="icon-mdi-pencil-outline me-1"></i>
                                                         </a>
                                                     </div>
                                                 </td>

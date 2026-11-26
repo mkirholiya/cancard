@@ -186,6 +186,7 @@ Route::middleware(['auth:admin', 'admin.status'])->prefix('admin')->group(functi
 
     Route::prefix('customer')->group(function () {
         Route::get('lists', [CustomerController::class, 'customerlist'])->name('allcustomers');
+        Route::get('export', [CustomerController::class, 'exportcustomers'])->name('admin.customers.export');
         Route::get('add', [CustomerController::class, 'addcustomer'])->name('addcustomer');
         Route::post('store', [CustomerController::class, 'storecustomer'])->name('storecustomer');
         Route::any('edit/{id}', [CustomerController::class, 'editcustomer'])->name('editcustomer');
@@ -203,6 +204,7 @@ Route::middleware(['auth:admin', 'admin.status'])->prefix('admin')->group(functi
         Route::any('import-customerpricing/', [CustomerController::class, 'customerpricingimport'])->name('customerpricingimport');
         Route::any('import-customerpricing-process/', [CustomerController::class, 'customerpricingimportprocess'])->name('customerpricingimportprocess');
         Route::get('search', [CustomerController::class, 'search'])->name('customers.search');
+        Route::post('sync-spire', [CustomerController::class, 'syncSpireCustomers'])->name('customers.sync.spire');
     });
 
     Route::prefix('news')->group(function () {

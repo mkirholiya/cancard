@@ -24,31 +24,36 @@
                             <div class="d-flex flex-column gap-1">
                                 <div class="d-flex align-items-center gap-2 flex-wrap">
                                     <h4 class="mb-0 fw-bold" style="font-size:1.25rem; letter-spacing:-.01em; color: #0f172a;">
-                                        {{ $name }}
+                                        {{ ucfirst($name) }}
                                     </h4>
-                                    
+
                                     @can('admin.customers.edit')
-                                    <div class="d-inline-flex gap-1 ms-2">
+                                    <div class="d-inline-flex gap-2 ms-2">
                                         <a href="{{ route('admin.customer.login-as', $customerdetails->id) }}"
                                            target="_blank"
-                                           class="btn btn-xs btn-primary d-flex align-items-center gap-1"
+                                           class="btn btn-primary d-flex align-items-center gap-1"
                                            title="Login as {{ $customerdetails->name ?? $customerdetails->email }}">
                                             <span>Login&nbsp;as&nbsp;User</span>
                                         </a>
                                         <a href="{{ route('editcustomer', $customerdetails->id) }}"
-                                           class="btn btn-xs btn-primary d-flex align-items-center gap-1"
-                                           style="border-radius:.3rem; font-size:.72rem; color: #ffffff; font-weight: 600; background: #0958a3; border-color: #0958a3; line-height: 1.2; padding: 2px 8px;">
+                                           class="btn btn-primary d-flex align-items-center gap-1"
+                                           style="border-radius:.3rem; color: #ffffff; font-weight: 600; background: #0958a3; border-color: #0958a3;">
                                             <i class="icon-mdi-pencil-outline font-size-12"></i>
                                             <span>Edit</span>
                                         </a>
                                         <a href="{{ route('customerpricing', $customerdetails->id) }}"
-                                           class="btn btn-xs btn-success d-flex align-items-center gap-1"
-                                           style="border-radius:.3rem; font-size:.72rem; color: #ffffff; font-weight: 600; background: #10b981; border-color: #10b981; line-height: 1.2; padding: 2px 8px;">
+                                           class="btn btn-success d-flex align-items-center gap-1"
+                                           style="border-radius:.3rem; color: #ffffff; font-weight: 600; background: #10b981; border-color: #10b981;">
                                             <i class="icon-mdi-tag-outline font-size-12"></i>
                                             <span>Pricing</span>
                                         </a>
                                     </div>
                                     @endcan
+                                    <a href="{{ route('allcustomers') }}"
+                                        class="btn btn-success d-flex align-items-center gap-1"
+                                        style="border-radius:.3rem; color: #ffffff; font-weight: 600; background: #10b981; border-color: #10b981;">
+                                        <i class="icon-mdi-arrow-left font-size-14"></i> <span>Back</span>
+                                    </a>
                                 </div>
                                 <div class="d-flex flex-wrap align-items-center gap-2">
                                     <span class="badge {{ $statusCls }}" style="font-size:.7rem; padding: 0.15rem 0.4rem;">{{ $statusLbl }}</span>
@@ -78,7 +83,7 @@
                                     <div class="fw-bold font-size-12 mt-0.5" style="color: #0f172a; line-height:1.2;">{{ $totalOrders }}</div>
                                 </div>
                             </div>
-                            
+
                             <!-- Total Spent -->
                             <div class="d-flex align-items-center gap-2 px-2.5 py-1" style="border-radius: 8px; min-width:90px; border: 1px solid #f1f5f9;">
                                 <span class="d-inline-flex align-items-center justify-content-center rounded" style="width: 1.6rem; height: 1.6rem; background: rgba(16, 185, 129, 0.08); color: #10b981;">
@@ -105,9 +110,7 @@
 
                             <!-- Member Since -->
                             <div class="d-flex align-items-center gap-2 px-2.5 py-1" style="border-radius: 8px; min-width:90px; border: 1px solid #f1f5f9;">
-                                <span class="d-inline-flex align-items-center justify-content-center rounded" style="width: 1.6rem; height: 1.6rem; background: rgba(6, 182, 212, 0.08); color: #06b6d4;">
-                                    <i class="icon-mdi-clock-outline font-size-13"></i>
-                                </span>
+
                                 <div>
                                     <div style="color: #64748b; font-size:.6rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Member Since</div>
                                     <div class="fw-bold font-size-12 mt-0.5" style="color: #0f172a; line-height:1.2;">
@@ -141,6 +144,18 @@
                         <li class="nav-item">
                             <a class="nav-link" id="tab-address" data-bs-toggle="tab" href="#pane-address" role="tab">
                                 <i class="icon-mdi-map-marker-outline me-1"></i> Addresses
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" id="tab-communications" data-bs-toggle="tab" href="#pane-communications" role="tab">
+                                <i class="icon-mdi-email-outline me-1"></i> Communications
+                                <span class="badge badge-soft-primary ms-1">{{ count($communications) }}</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" id="tab-notes" data-bs-toggle="tab" href="#pane-notes" role="tab">
+                                <i class="icon-mdi-file-document-outline me-1"></i> Notes
+                                <span class="badge badge-soft-primary ms-1">{{ count($notes) }}</span>
                             </a>
                         </li>
                     </ul>
@@ -204,15 +219,15 @@
                                             <tr>
                                                 <td class="text-muted fw-semibold" style="width:40%">Customer ID</td>
                                                 <td>
-                                                    @if($customerdetails->customer_id)
-                                                        <span class="badge bg-light text-dark border fw-semibold">{{ $customerdetails->customer_id }}</span>
+                                                    @if($customerdetails->customerno)
+                                                        <span class="badge bg-light text-dark border fw-semibold">{{ $customerdetails->customerno }}</span>
                                                     @else —
                                                     @endif
                                                 </td>
                                             </tr>
                                             <tr>
                                                 <td class="text-muted fw-semibold">Customer No</td>
-                                                <td>{{ $customerdetails->customerno ?? '—' }}</td>
+                                                <td>{{ $customerdetails->customer_id ?? '—' }}</td>
                                             </tr>
                                             <tr>
                                                 <td class="text-muted fw-semibold">Account Type</td>
@@ -414,6 +429,217 @@
                         </div>
                         </div>
 
+                        <div class="tab-pane fade" id="pane-communications" role="tabpanel">
+                            <div class="p-3">
+                                @if($communicationsError)
+                                    <div class="alert alert-warning mb-0">{{ $communicationsError }}</div>
+                                @elseif(count($communications) === 0)
+                                    <div class="text-center  py-5">
+                                        <i class="icon-mdi-email-outline font-size-18 d-block mb-2"></i>
+                                        No communications found for this customer.
+                                    </div>
+                                @else
+                                    <div class="row g-3">
+                                        <div class="col-lg-4">
+                                            <div class="list-group" id="customer-communications-list" role="list" style="max-height: 36rem; overflow-y: auto;">
+                                                @foreach($communications as $index => $record)
+                                                    @php
+                                                        $email = is_array($record['email'] ?? null) ? $record['email'] : [];
+                                                        $subject = $email['subject'] ?? $record['subject'] ?? '(No subject)';
+                                                        $body = $email['body'] ?? $record['body'] ?? '';
+                                                        $sent = $email['sent'] ?? $record['created'] ?? null;
+                                                        $recipients = is_array($email['to'] ?? null) ? $email['to'] : [];
+                                                        $firstRecipient = $recipients[0] ?? null;
+                                                        $recipientLabel = is_array($firstRecipient)
+                                                            ? ($firstRecipient['name'] ?? $firstRecipient['email'] ?? '')
+                                                            : (string) $firstRecipient;
+                                                    @endphp
+                                                    <button type="button"
+                                                            class="list-group-item list-group-item-action text-start communication-select{{ $index === 0 ? ' active' : '' }}"
+                                                            data-communication-index="{{ $index }}"
+                                                            aria-controls="communication-detail-{{ $index }}"
+                                                            aria-selected="{{ $index === 0 ? 'true' : 'false' }}">
+                                                        <div class="d-flex justify-content-between align-items-start gap-2">
+                                                            <strong class="text-truncate">{{ $subject }}</strong>
+                                                            <small class=" text-nowrap">{{ $sent ? \Carbon\Carbon::parse($sent)->format('M j') : '' }}</small>
+                                                        </div>
+                                                        <div class="small  text-truncate">
+                                                            {{ $record['recordType'] ?? 'Communication' }}
+                                                            @if($recipientLabel) · {{ $recipientLabel }} @endif
+                                                        </div>
+                                                        <div class="small  mt-1">{{ \Illuminate\Support\Str::limit(preg_replace('/\s+/', ' ', $body), 90) }}</div>
+                                                    </button>
+                                                @endforeach
+                                            </div>
+                                        </div>
+
+                                        <div class="col-lg-8">
+                                            <div class="border rounded h-100" id="customer-communication-detail">
+                                                <div class="text-center text-muted py-5 d-none" id="communication-empty-detail">
+                                                    Select a communication to view its details.
+                                                </div>
+                                                @foreach($communications as $index => $record)
+                                                    @php
+                                                        $email = is_array($record['email'] ?? null) ? $record['email'] : [];
+                                                        $note = is_array($record['note'] ?? null) ? $record['note'] : [];
+                                                        $subject = $email['subject'] ?? $note['subject'] ?? $record['subject'] ?? '(No subject)';
+                                                        $body = $email['body'] ?? $note['body'] ?? $record['body'] ?? '';
+                                                        $recordType = $record['recordType'] ?? 'Communication';
+                                                        $recipients = [
+                                                            'To' => $email['to'] ?? [],
+                                                            'CC' => $email['cc'] ?? [],
+                                                            'BCC' => $email['bcc'] ?? [],
+                                                        ];
+                                                    @endphp
+                                                    <article class="communication-detail{{ $index === 0 ? '' : ' d-none' }}" id="communication-detail-{{ $index }}" data-communication-detail="{{ $index }}">
+                                                        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                                                            <div>
+                                                                <h5 class="mb-1">{{ $subject }}</h5>
+                                                                @if(!empty($email['sent']))
+                                                                    <div class="small text-muted">{{ \Carbon\Carbon::parse($email['sent'])->format('M j, Y g:i A') }}</div>
+                                                                @elseif(!empty($record['created']))
+                                                                    <div class="small text-muted">{{ \Carbon\Carbon::parse($record['created'])->format('M j, Y g:i A') }}</div>
+                                                                @endif
+                                                            </div>
+                                                            @if($recordType === 'MAIL')
+                                                                <button type="button" class="btn btn-primary btn-sm flex-shrink-0">Reply</button>
+                                                            @endif
+                                                        </div>
+
+                                                        <dl class="row small border-top border-bottom py-3 mb-3">
+                                                            @foreach($recipients as $label => $people)
+                                                                @if(is_array($people) && count($people))
+                                                                    <dt class="col-sm-2 text-muted">{{ $label }}</dt>
+                                                                    <dd class="col-sm-10 mb-2">
+                                                                        @foreach($people as $person)
+                                                                            <span class="d-block">
+                                                                                @if(is_array($person))
+                                                                                    @if(!empty($person['name'])){{ $person['name'] }} @endif
+                                                                                    {{ $person['email'] ?? '' }}
+                                                                                @else
+                                                                                    {{ $person }}
+                                                                                @endif
+                                                                            </span>
+                                                                        @endforeach
+                                                                    </dd>
+                                                                @endif
+                                                            @endforeach
+                                                            @if(!empty($email['sentBy']))
+                                                                <dt class="col-sm-2 text-muted">Sent by</dt>
+                                                                <dd class="col-sm-10 mb-2">{{ $email['sentBy'] }}</dd>
+                                                            @endif
+                                                            @if(!empty($email['id']))
+                                                                <dt class="col-sm-2 text-muted">Email ID</dt>
+                                                                <dd class="col-sm-10 mb-0">{{ $email['id'] }}</dd>
+                                                            @endif
+                                                        </dl>
+
+                                                        <div class="communication-body" style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ $body }}</div>
+
+                                                        @if(!empty($note['dueDate']) || !empty($note['completedDate']) || !empty($note['attention']) || !empty($note['displayType']) || !empty($note['groupType']) || !empty($note['qty']) || !empty($note['assignedTo']['username']))
+                                                            <dl class="row small border-top mt-3 pt-3 mb-0">
+                                                                @foreach(['Due date' => 'dueDate', 'Completed' => 'completedDate', 'Attention' => 'attention', 'Display type' => 'displayType', 'Group type' => 'groupType', 'Quantity' => 'qty'] as $label => $field)
+                                                                    @if(!empty($note[$field]))
+                                                                        <dt class="col-sm-3 text-muted">{{ $label }}</dt>
+                                                                        <dd class="col-sm-9">{{ $note[$field] }}</dd>
+                                                                    @endif
+                                                                @endforeach
+                                                                @if(!empty($note['assignedTo']['username']))
+                                                                    <dt class="col-sm-3 text-muted">Assigned to</dt>
+                                                                    <dd class="col-sm-9">{{ $note['assignedTo']['username'] }}</dd>
+                                                                @endif
+                                                            </dl>
+                                                        @endif
+                                                    </article>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="pane-notes" role="tabpanel">
+                            <div class="p-3">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 class="mb-0">Customer Notes</h5>
+                                    <button type="button" class="btn btn-primary btn-sm">
+                                        <i class="icon-mdi-plus me-1"></i> Add New Note
+                                    </button>
+                                </div>
+                                @if($communicationsError)
+                                    <div class="alert alert-warning mb-0">{{ $communicationsError }}</div>
+                                @else
+                                    <div class="row g-3">
+                                        <div class="col-lg-4">
+                                            <div class="list-group" id="customer-notes-list" role="list" style="max-height: 36rem; overflow-y: auto;">
+                                                @forelse($notes as $index => $record)
+                                                    @php
+                                                        $note = is_array($record['note'] ?? null) ? $record['note'] : [];
+                                                        $subject = $note['subject'] ?? $record['subject'] ?? '(No subject)';
+                                                        $body = $note['body'] ?? $record['body'] ?? '';
+                                                    @endphp
+                                                    <button type="button"
+                                                            class="list-group-item list-group-item-action text-start note-select{{ $index === 0 ? ' active' : '' }}"
+                                                            data-note-index="{{ $index }}"
+                                                            aria-controls="note-detail-{{ $index }}"
+                                                            aria-selected="{{ $index === 0 ? 'true' : 'false' }}">
+                                                        <div class="d-flex justify-content-between align-items-start gap-2">
+                                                            <strong class="text-truncate">{{ $subject }}</strong>
+                                                            <small class="text-nowrap">{{ !empty($record['created']) ? \Carbon\Carbon::parse($record['created'])->format('M j') : '' }}</small>
+                                                        </div>
+                                                        <div class="small mt-1">{{ \Illuminate\Support\Str::limit(preg_replace('/\s+/', ' ', $body), 90) }}</div>
+                                                    </button>
+                                                @empty
+                                                    <div class="list-group-item text-muted">No notes found for this customer.</div>
+                                                @endforelse
+                                            </div>
+                                        </div>
+
+                                        <div class="col-lg-8">
+                                            <div class="border rounded p-3 p-md-4 h-100" id="customer-note-detail">
+                                                @if(count($notes) === 0)
+
+                                                @else
+                                                    @foreach($notes as $index => $record)
+                                                        @php
+                                                            $note = is_array($record['note'] ?? null) ? $record['note'] : [];
+                                                            $subject = $note['subject'] ?? $record['subject'] ?? '(No subject)';
+                                                            $body = $note['body'] ?? $record['body'] ?? '';
+                                                        @endphp
+                                                        <article class="note-detail{{ $index === 0 ? '' : ' d-none' }}" id="note-detail-{{ $index }}" data-note-detail="{{ $index }}">
+                                                            <div class="mb-3">
+                                                                <span class="badge badge-soft-primary mb-2">NOTE</span>
+                                                                <h5 class="mb-1">{{ $subject }}</h5>
+                                                                @if(!empty($record['created']))
+                                                                    <div class="small text-muted">{{ \Carbon\Carbon::parse($record['created'])->format('M j, Y g:i A') }}</div>
+                                                                @endif
+                                                            </div>
+                                                            <div style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ $body }}</div>
+                                                            @if(!empty($note['dueDate']) || !empty($note['completedDate']) || !empty($note['attention']) || !empty($note['displayType']) || !empty($note['groupType']) || !empty($note['qty']) || !empty($note['assignedTo']['username']))
+                                                                <dl class="row small border-top mt-3 pt-3 mb-0">
+                                                                    @foreach(['Due date' => 'dueDate', 'Completed' => 'completedDate', 'Attention' => 'attention', 'Display type' => 'displayType', 'Group type' => 'groupType', 'Quantity' => 'qty'] as $label => $field)
+                                                                        @if(!empty($note[$field]))
+                                                                            <dt class="col-sm-3 text-muted">{{ $label }}</dt>
+                                                                            <dd class="col-sm-9">{{ $note[$field] }}</dd>
+                                                                        @endif
+                                                                    @endforeach
+                                                                    @if(!empty($note['assignedTo']['username']))
+                                                                        <dt class="col-sm-3 text-muted">Assigned to</dt>
+                                                                        <dd class="col-sm-9">{{ $note['assignedTo']['username'] }}</dd>
+                                                                    @endif
+                                                                </dl>
+                                                            @endif
+                                                        </article>
+                                                    @endforeach
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+
                     </div>{{-- /tab-content --}}
                 </div>{{-- /card-body --}}
             </div>{{-- /card --}}
@@ -594,6 +820,25 @@
     $(() => {
         // Lazy init DataTables so hidden tabs don't break column widths
         let ordersInit = false, quotesInit = false;
+
+        $('.communication-select').on('click', function () {
+            const index = $(this).attr('data-communication-index');
+
+            $('.communication-select').removeClass('active').attr('aria-selected', 'false');
+            $(this).addClass('active').attr('aria-selected', 'true');
+            $('.communication-detail').addClass('d-none');
+            $('#communication-detail-' + index).removeClass('d-none');
+            $('#communication-empty-detail').addClass('d-none');
+        });
+
+        $('.note-select').on('click', function () {
+            const index = $(this).attr('data-note-index');
+
+            $('.note-select').removeClass('active').attr('aria-selected', 'false');
+            $(this).addClass('active').attr('aria-selected', 'true');
+            $('.note-detail').addClass('d-none');
+            $('#note-detail-' + index).removeClass('d-none');
+        });
 
         $('#tab-orders').on('shown.bs.tab', () => {
             if (!ordersInit) { initOrdersTable(); ordersInit = true; }

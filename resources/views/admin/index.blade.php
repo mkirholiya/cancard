@@ -127,7 +127,7 @@
         .dash-stat-meta {
             display: flex;
             align-items: center;
-            font-size: 0.72rem;
+            font-size: 0.82rem;
             color: #64748b;
             padding-top: 0.35rem;
             margin-top: 0.25rem;
@@ -223,7 +223,7 @@
         }
 
         .dash-card-subtitle {
-            font-size: 0.75rem;
+            font-size: 0.85rem;
             color: #64748b;
             margin-bottom: 0;
         }
@@ -280,7 +280,7 @@
             vertical-align: middle;
             border-bottom: 1px solid #f1f5f9;
             color: #1e293b;
-            font-size: 0.8rem;
+            font-size: 0.85rem;
             white-space: nowrap;
         }
 
