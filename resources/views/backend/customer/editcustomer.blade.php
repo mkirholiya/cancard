@@ -1,5 +1,111 @@
 @extends('admin.adminmaster')
+
+@push('styles')
+<style>
+    #customer-edit-page .card {
+        border-radius: .75rem;
+    }
+
+    #customer-edit-page .form-label {
+        color: #334155 !important;
+        margin-bottom: .4rem;
+    }
+
+    #customer-edit-page .form-control,
+    #customer-edit-page .form-select {
+        border-color: #cbd5e1 !important;
+        border-radius: .45rem;
+        min-height: 38px;
+        transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    #customer-edit-page .form-control:focus,
+    #customer-edit-page .form-select:focus {
+        border-color: #60a5fa !important;
+        box-shadow: 0 0 0 .2rem rgba(9, 88, 163, .12);
+    }
+
+    #customer-edit-page .nav-tabs-custom .nav-link {
+        border-radius: .5rem .5rem 0 0;
+        color: #64748b;
+        white-space: nowrap;
+    }
+
+    #customer-edit-page .nav-tabs-custom .nav-link.active {
+        color: #0958a3;
+    }
+
+    #customer-edit-page .select2-container {
+        width: 100% !important;
+    }
+
+    #customer-edit-page .select2-container--default .select2-selection--multiple {
+        min-height: 38px;
+        border: 1px solid #cbd5e1;
+        border-radius: .45rem;
+        padding: 2px 6px;
+    }
+
+    #customer-edit-page .select2-container--default.select2-container--focus .select2-selection--multiple {
+        border-color: #60a5fa;
+        box-shadow: 0 0 0 .2rem rgba(9, 88, 163, .12);
+    }
+
+    #customer-edit-page .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        background: #eff6ff;
+        border-color: #bfdbfe;
+        border-radius: .35rem;
+        color: #1e3a8a;
+        margin-top: 3px;
+    }
+
+    #customer-edit-page .customer-field-help {
+        color: #64748b;
+        display: block;
+        font-size: .75rem;
+        margin-top: .35rem;
+    }
+
+    #customer-edit-page .form-actions {
+        flex-wrap: wrap;
+    }
+
+    @media (max-width: 767.98px) {
+        #customer-edit-page > .container-fluid {
+            padding-left: .5rem;
+            padding-right: .5rem;
+        }
+
+        #customer-edit-page #editTabs {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+
+        #customer-edit-page #editTabs .nav-item {
+            flex: 0 0 auto;
+        }
+
+        #customer-edit-page .tab-pane .card-body {
+            padding: 1rem !important;
+        }
+
+        #customer-edit-page .border-end-md {
+            border-right: 0 !important;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 1rem;
+        }
+
+        #customer-edit-page .form-actions .btn {
+            flex: 1 1 auto;
+            justify-content: center;
+        }
+    }
+</style>
+@endpush
+
 @section('admincontent')
+<div id="customer-edit-page">
 <div class="container-fluid">
 
     @php
@@ -32,7 +138,7 @@
                                     <h4 class="mb-0 fw-bold" style="font-size:1.3rem; letter-spacing:-.01em; color: #0f172a;">
                                         {{ ucfirst($name) }}
                                     </h4>
-                                    
+
                                     <div class="d-inline-flex gap-1 ms-2">
                                         <a href="{{ route('customer.profile.view', $customerdetails->id) }}"
                                            class="btn btn-xs btn-primary d-flex align-items-center gap-1"
@@ -81,7 +187,7 @@
                                     <div class="fw-bold font-size-13 mt-0.5" style="color: #0f172a; line-height:1.2;">{{ $totalOrders }}</div>
                                 </div>
                             </div>
-                            
+
                             <!-- Total Spent -->
                             <div class="d-flex align-items-center gap-2 px-2.5 py-1.5" style="border-radius: 8px; min-width:95px; border: 1px solid #f1f5f9; background:#fafafa;">
                                 <span class="d-inline-flex align-items-center justify-content-center rounded" style="width: 1.8rem; height: 1.8rem; background: rgba(16, 185, 129, 0.08); color: #10b981;">
@@ -108,7 +214,7 @@
 
                             <!-- Member Since -->
                             <div class="d-flex align-items-center gap-2 px-2.5 py-1.5" style="border-radius: 8px; min-width:95px; border: 1px solid #f1f5f9; background:#fafafa;">
-                                
+
                                 <div style="color: #64748b; font-size:.62rem; text-transform:uppercase; letter-spacing:.05em; line-height:1; font-weight: 600;">Member Since
                                     {{ $customerdetails->created_at ? $customerdetails->created_at->format('M d, Y') : '—' }}
                                 </div>
@@ -191,7 +297,7 @@
                             <form id="edit-basic-form" action="{{ route('updatecustomer', $customerdetails->id) }}" method="post" enctype="multipart/form-data">
                                 @csrf
                                 <input type="hidden" name="cid" value="{{ $customerdetails->id }}">
-                                
+
                                 <div class="row g-4">
                                     {{-- Left: Contact & Profile --}}
                                     <div class="col-md-6 border-end-md">
@@ -255,6 +361,29 @@
                                             </div>
                                         </div>
 
+                                        <div class="row g-2">
+                                            <div class="col-sm-6 mb-3">
+                                                <label class="form-label fw-semibold small text-secondary" for="city">City</label>
+                                                <input id="city" name="city" type="text" class="form-control"
+                                                       style="border-color:#cbd5e1;"
+                                                       value="{{ $customerdetails->city }}">
+                                            </div>
+                                            <div class="col-sm-6 mb-3">
+                                                <label class="form-label fw-semibold small text-secondary" for="province">Province</label>
+                                                <input id="province" name="province" type="text" class="form-control"
+                                                       style="border-color:#cbd5e1;"
+                                                       value="{{ $customerdetails->province }}">
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold small text-secondary" for="spire_salesperson">Salesperson</label>
+                                            <input id="spire_salesperson" type="text" class="form-control bg-light"
+                                                   style="border-color:#cbd5e1;"
+                                                   value="{{ $customerdetails->spire_salesperson }}" readonly>
+                                            <small class="customer-field-help">Synced from Spire.</small>
+                                        </div>
+
                                         <div class="mb-3">
                                             <label class="form-label fw-semibold small text-secondary" for="customer_id">Customer ID</label>
                                             <div class="input-group">
@@ -266,6 +395,40 @@
                                                        value="{{ $customerdetails->customer_id }}" readonly>
                                             </div>
                                         </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold small text-secondary" for="target_product">Target Product</label>
+                                            <input type="hidden" name="target_product_present" value="1">
+                                            <select id="target_product" name="target_product[]" class="form-select" multiple
+                                                    data-placeholder="Type at least 2 characters to search products"
+                                                    style="border-color:#cbd5e1;">
+                                                @foreach($selectedTargetProducts as $product)
+                                                    <option value="{{ $product->id }}" selected>{{ $product->productname }}</option>
+                                                @endforeach
+                                                @foreach($legacyTargetProducts as $legacyTargetProduct)
+                                                    <option value="legacy:{{ $legacyTargetProduct }}" selected>{{ $legacyTargetProduct }}</option>
+                                                @endforeach
+                                            </select>
+                                            <small class="customer-field-help">Search by product name after typing at least 2 characters. You can select multiple products.</small>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold small text-secondary" for="products_sold">Products Sold</label>
+                                            <input type="hidden" name="products_sold_present" value="1">
+                                            <select id="products_sold" name="products_sold[]" class="form-select" multiple
+                                                    data-placeholder="Type at least 2 characters to search products"
+                                                    style="border-color:#cbd5e1;">
+                                                @foreach($selectedSoldProducts as $product)
+                                                    <option value="{{ $product->id }}" selected>{{ $product->productname }}</option>
+                                                @endforeach
+                                                @foreach($legacySoldProducts as $legacyProduct)
+                                                    <option value="legacy:{{ $legacyProduct }}" selected>{{ $legacyProduct }}</option>
+                                                @endforeach
+                                            </select>
+                                            <small class="customer-field-help">Select the products this customer has purchased.</small>
+                                        </div>
+
+
                                     </div>
 
                                     {{-- Right: Classification & Terms --}}
@@ -286,7 +449,7 @@
                                                 </span>
                                                 <input id="customerno" name="customerno" type="text" class="form-control border-start-0 ps-0"
                                                        style="border-color:#cbd5e1;"
-                                                       value="{{ $customerdetails->customerno }}">
+                                                       value="{{ $customerdetails->customerno }}" disabled>
                                             </div>
                                         </div>
 
@@ -304,12 +467,32 @@
                                         </div>
 
                                         <div class="mb-3">
+                                            <label class="form-label fw-semibold small text-secondary" for="parent_name">Parent</label>
+                                            <input id="parent_name" name="parent_name" type="text" class="form-control"
+                                                   style="border-color:#cbd5e1;"
+                                                   value="{{ $customerdetails->parent_name }}">
+                                        </div>
+
+                                        <div class="mb-3">
                                             <label class="form-label fw-semibold small text-secondary">Industry Types</label>
                                             <select id="applications" class="form-select select2-multiple" name="applications[]" multiple style="border-color:#cbd5e1;">
                                                 @foreach($applications as $application)
                                                     <option value="{{ $application->id }}"
                                                         {{ in_array($application->id, $customerApplications ?? []) ? 'selected' : '' }}>
                                                         {{ $application->applicationname }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold small text-secondary" for="segment">Segment</label>
+                                            <select id="segment" name="segment" class="form-select" style="border-color:#cbd5e1;">
+                                                <option value="">Not selected</option>
+                                                @foreach(['Retail', 'Wholesale', 'Industrial'] as $segmentOption)
+                                                    <option value="{{ $segmentOption }}"
+                                                        {{ $customerdetails->segment === $segmentOption ? 'selected' : '' }}>
+                                                        {{ $segmentOption }}
                                                     </option>
                                                 @endforeach
                                             </select>
@@ -370,10 +553,15 @@
                                                 </div>
                                             </div>
                                         </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold small text-secondary" for="plan_notes">Plan / Notes</label>
+                                            <textarea id="plan_notes" name="plan_notes" rows="3" class="form-control"
+                                                      style="border-color:#cbd5e1;">{{ $customerdetails->plan_notes }}</textarea>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <div class="d-flex gap-2 pt-3 mt-3 border-top">
+                                <div class="d-flex gap-2 pt-3 mt-3 border-top form-actions">
                                     <button type="submit" class="btn btn-primary px-4 py-2 d-flex align-items-center gap-1.5"
                                             style="background: #0958a3; border-color: #0958a3; font-weight: 600; border-radius: 6px;">
                                         <i class="icon-mdi-content-save-outline font-size-15"></i>
@@ -398,8 +586,8 @@
                                 <input type="hidden" name="name" value="{{ $customerdetails->name }}">
                                 <input type="hidden" name="email" value="{{ $customerdetails->email }}">
                                 <input type="hidden" name="status" value="{{ $customerdetails->status }}">
-                                
-                                
+
+
 
                                 <div class="row g-4">
                                     {{-- Billing --}}
@@ -527,7 +715,7 @@
                                     </div>
                                 </div>
 
-                                <div class="d-flex gap-2 pt-3 mt-3 border-top">
+                                <div class="d-flex gap-2 pt-3 mt-3 border-top form-actions">
                                     <button type="submit" class="btn btn-primary px-4 py-2 d-flex align-items-center gap-1.5"
                                             style="background: #0958a3; border-color: #0958a3; font-weight: 600; border-radius: 6px;">
                                         <i class="icon-mdi-content-save-outline font-size-15"></i>
@@ -551,7 +739,7 @@
                                 <input type="hidden" name="name" value="{{ $customerdetails->name }}">
                                 <input type="hidden" name="email" value="{{ $customerdetails->email }}">
                                 <input type="hidden" name="status" value="{{ $customerdetails->status }}">
-                                
+
                                 <div class="row">
                                     <div class="col-md-6 col-lg-5">
                                         <div class="p-2.5 px-3 mb-3" style="background:#f8fafc; border:1px solid #e2e8f0; font-size:.82rem; color:#475569;">
@@ -593,7 +781,7 @@
                                             </div>
                                         </div>
 
-                                        <div class="d-flex gap-2 pt-2 mt-3 border-top">
+                                        <div class="d-flex gap-2 pt-2 mt-3 border-top form-actions">
                                             <button type="submit" class="btn btn-primary d-flex align-items-center gap-1.5"
                                                     style="background: #0958a3; border-color: #0958a3; font-weight: 600; border-radius: 6px;">
                                                 <i class="icon-mdi-lock-reset font-size-15"></i>
@@ -701,6 +889,7 @@
 </div>
 
 @include('partials.backend.quotemodal')
+</div>
 @endsection
 
 @push('scripts')
@@ -844,6 +1033,34 @@
     /* ─── Lazy-init DataTables on tab switch ───────────────────────── */
     $(() => {
         let ordersInit = false, quotesInit = false;
+
+        const initProductSelect = selector => $(selector).select2({
+            width: '100%',
+            placeholder: $(selector).data('placeholder'),
+            closeOnSelect: false,
+            minimumInputLength: 2,
+            ajax: {
+                url: "{{ route('products.search') }}",
+                dataType: 'json',
+                delay: 250,
+                data: params => ({
+                    q: params.term,
+                    page: params.page || 1
+                }),
+                processResults: response => ({
+                    results: response.data.map(product => ({
+                        id: product.id,
+                        text: product.name
+                    })),
+                    pagination: {
+                        more: response.pagination.more
+                    }
+                })
+            }
+        });
+
+        initProductSelect('#target_product');
+        initProductSelect('#products_sold');
 
         $('#tab-orders').on('shown.bs.tab', () => {
             if (!ordersInit) { initOrdersTable(); ordersInit = true; }

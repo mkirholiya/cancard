@@ -259,6 +259,42 @@
                                     <input type="checkbox" class="form-check-input customer-column-toggle" data-column="16">
                                     Marketing Opt-in
                                 </label>
+                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
+                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="17" checked>
+                                    Parent
+                                </label>
+                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
+                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="18" checked>
+                                    Segment
+                                </label>
+                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
+                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="19" checked>
+                                    City
+                                </label>
+                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
+                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="20" checked>
+                                    Province
+                                </label>
+                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
+                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="21" checked>
+                                    Salesperson
+                                </label>
+                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
+                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="22" checked>
+                                    Last Invoice
+                                </label>
+                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
+                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="23" checked>
+                                    Products Sold
+                                </label>
+                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
+                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="24" checked>
+                                    Target Product
+                                </label>
+                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
+                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="25" checked>
+                                    Plan / Notes
+                                </label>
                             </div>
                         </div>
                     </div>
@@ -287,6 +323,15 @@
                                     <th>Title</th>
                                     <th>Currency</th>
                                     <th>Marketing<br> Opt-in</th>
+                                    <th>Parent</th>
+                                    <th>Segment</th>
+                                    <th>City</th>
+                                    <th>Province</th>
+                                    <th>Salesperson</th>
+                                    <th>Last Invoice</th>
+                                    <th>Products Sold</th>
+                                    <th>Target Product</th>
+                                    <th>Plan / Notes</th>
                                     <th class="text-end">Actions</th>
                                 </tr>
                             </thead>
@@ -384,7 +429,8 @@ const CustomerList = {
                     data: 'name', name: 'name',
                     render(d, type, row) {
                         const name = row.name || '';
-                        return `<div class="fw-semibold py-1">${self.esc(name)}</div>`;
+                        const nameClass = row.is_credit_approve ? 'text-body' : 'text-danger';
+                        return `<div class="fw-semibold py-1 ${nameClass}">${self.esc(name)}</div>`;
                     }
                 },
                 /* 1 — Customer Code */
@@ -551,7 +597,74 @@ const CustomerList = {
                         return row.marketing_check == null ? '<span class="text-muted">—</span>' : (parseInt(row.marketing_check, 10) === 1 ? 'Yes' : 'No');
                     }
                 },
-                /* 17 — Actions */
+                /* 17 — Parent */
+                {
+                    data: 'parent_name', name: 'parent_name',
+                    render(d, type, row) {
+                        return row.parent_name ? self.esc(row.parent_name) : '<span class="text-muted">—</span>';
+                    }
+                },
+                /* 18 — Segment */
+                {
+                    data: 'segment', name: 'segment',
+                    render(d, type, row) {
+                        return row.segment ? self.esc(row.segment) : '<span class="text-muted">—</span>';
+                    }
+                },
+                /* 19 — City */
+                {
+                    data: 'city', name: 'city',
+                    render(d, type, row) {
+                        return row.city ? self.esc(row.city) : '<span class="text-muted">—</span>';
+                    }
+                },
+                /* 20 — Province */
+                {
+                    data: 'province', name: 'province',
+                    render(d, type, row) {
+                        return row.province ? self.esc(row.province) : '<span class="text-muted">—</span>';
+                    }
+                },
+                /* 21 — Salesperson */
+                {
+                    data: 'salesperson', name: 'salesperson',
+                    render(d, type, row) {
+                        return row.salesperson ? self.esc(row.salesperson) : '<span class="text-muted">—</span>';
+                    }
+                },
+                /* 22 — Last Invoice */
+                {
+                    data: 'last_invoice', name: 'last_invoice',
+                    render(d, type, row) {
+                        return row.last_invoice ? self.esc(row.last_invoice) : '<span class="text-muted">—</span>';
+                    }
+                },
+                /* 23 — Products Sold */
+                {
+                    data: 'products_sold', name: 'products_sold',
+                    render(d, type, row) {
+                        return row.products_sold
+                            ? `<span class="d-inline-block text-truncate" style="max-width:15rem;" title="${self.esc(row.products_sold)}">${self.esc(row.products_sold)}</span>`
+                            : '<span class="text-muted">—</span>';
+                    }
+                },
+                /* 24 — Target Product */
+                {
+                    data: 'target_product', name: 'target_product',
+                    render(d, type, row) {
+                        return row.target_product ? self.esc(row.target_product) : '<span class="text-muted">—</span>';
+                    }
+                },
+                /* 25 — Plan / Notes */
+                {
+                    data: 'plan_notes', name: 'plan_notes',
+                    render(d, type, row) {
+                        return row.plan_notes
+                            ? `<span class="d-inline-block text-truncate" style="max-width:15rem;" title="${self.esc(row.plan_notes)}">${self.esc(row.plan_notes)}</span>`
+                            : '<span class="text-muted">—</span>';
+                    }
+                },
+                /* 26 — Actions */
                 {
                     data: null, orderable: false, searchable: false, className: 'text-end',
                     render(d, type, row) {

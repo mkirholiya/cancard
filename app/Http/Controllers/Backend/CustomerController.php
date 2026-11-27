@@ -111,6 +111,15 @@ class CustomerController extends Controller
                 14 => 'users.posttitle',
                 15 => 'users.currency',
                 16 => 'users.marketing_check',
+                17 => 'users.parent_name',
+                18 => 'users.segment',
+                19 => 'users.city',
+                20 => 'users.province',
+                21 => 'users.spire_salesperson',
+                22 => 'users.spire_last_invoice',
+                23 => 'users.products_sold',
+                24 => 'users.target_product',
+                25 => 'users.plan_notes',
             ];
 
             $orderColIndex = $request->input('order.0.column');
@@ -133,6 +142,34 @@ class CustomerController extends Controller
             $adminUser = Auth::guard('admin')->user() ?: auth()->user();
             $canEdit = $adminUser ? $adminUser->can('admin.customers.edit') : false;
             $canLoginAs = $adminUser ? $adminUser->can('admin.customers.edit') : false;
+
+            $targetProductIds = $users->flatMap(function ($user) {
+                return collect([$user->target_product, $user->products_sold])->flatMap(function ($storedProducts) {
+                    $products = json_decode((string) $storedProducts, true);
+
+                    return is_array($products)
+                        ? array_filter($products, function ($productId) {
+                            return ctype_digit((string) $productId);
+                        })
+                        : [];
+                });
+            })->unique()->values();
+            $targetProductNames = $targetProductIds->isNotEmpty()
+                ? Product::whereIn('id', $targetProductIds)->pluck('productname', 'id')
+                : collect();
+            $formatProducts = function ($storedValue) use ($targetProductNames) {
+                $products = json_decode((string) $storedValue, true);
+                if (!is_array($products)) {
+                    return $storedValue;
+                }
+
+                return collect($products)->map(function ($product) use ($targetProductNames) {
+                    $product = (string) $product;
+                    return ctype_digit($product)
+                        ? ($targetProductNames[(int) $product] ?? null)
+                        : $product;
+                })->filter()->unique()->implode(', ');
+            };
 
             $data = [];
             foreach ($users as $user) {
@@ -157,6 +194,15 @@ class CustomerController extends Controller
                     'currency'          => $user->currency,
                     'marketing_check'   => $user->marketing_check,
                     'last_login'        => $user->last_login ? formatDate($user->last_login) : null,
+                    'parent_name'       => $user->parent_name,
+                    'segment'           => $user->segment,
+                    'city'              => $user->city,
+                    'province'          => $user->province,
+                    'salesperson'       => $user->spire_salesperson,
+                    'last_invoice'      => $user->spire_last_invoice ? \Carbon\Carbon::parse($user->spire_last_invoice)->format('Y-m-d') : null,
+                    'products_sold'     => $formatProducts($user->products_sold),
+                    'target_product'    => $formatProducts($user->target_product),
+                    'plan_notes'        => $user->plan_notes,
                     'status'                  => $user->status,
                     'is_credit_approve'        => $user->isCreditApproved(),
                     'toggle_status_url'        => route('customer.toggle.status', $user->id),
@@ -277,6 +323,10 @@ class CustomerController extends Controller
             'phoneno' => $request['phoneno'],
             'company' => $request['company'],
             'customertype' => $customertype,
+            'parent_name' => $request['parent_name'],
+            'segment' => $request['segment'],
+            'target_product' => $request['target_product'],
+            'plan_notes' => $request['plan_notes'],
             'status' => $status,
             'password' => Hash::make(Str::random(32)),
             'discount' => $discount,
@@ -379,6 +429,52 @@ class CustomerController extends Controller
         }
         if ($request->has('company')) {
             $updateData['company'] = $request['company'];
+        }
+        if ($request->has('city')) {
+            $updateData['city'] = $request['city'];
+        }
+        if ($request->has('province')) {
+            $updateData['province'] = $request['province'];
+        }
+        if ($request->has('parent_name')) {
+            $updateData['parent_name'] = $request['parent_name'];
+        }
+        if ($request->has('segment')) {
+            $updateData['segment'] = $request['segment'];
+        }
+        foreach (['target_product', 'products_sold'] as $productField) {
+            if (!$request->boolean($productField . '_present')) {
+                continue;
+            }
+
+            $legacyProducts = [];
+            $selectedProductIds = [];
+            foreach ((array) $request->input($productField, []) as $productValue) {
+                $productValue = (string) $productValue;
+                if (strpos($productValue, 'legacy:') === 0) {
+                    $legacyValue = trim(substr($productValue, 7));
+                    if ($legacyValue !== '') {
+                        $legacyProducts[] = $legacyValue;
+                    }
+                } elseif (ctype_digit($productValue)) {
+                    $selectedProductIds[] = (int) $productValue;
+                }
+            }
+
+            $validProductIds = Product::whereIn('id', array_unique($selectedProductIds))
+                ->pluck('id')
+                ->map(function ($id) {
+                    return (string) $id;
+                })
+                ->all();
+
+            $updateData[$productField] = json_encode(
+                array_values(array_unique(array_merge($validProductIds, $legacyProducts))),
+                JSON_UNESCAPED_UNICODE
+            );
+        }
+        if ($request->has('plan_notes')) {
+            $updateData['plan_notes'] = $request['plan_notes'];
         }
         if ($request->has('customertype')) {
             $updateData['customertype'] = !empty($request['customertype']) ? $request['customertype'] : null;
@@ -488,13 +584,48 @@ class CustomerController extends Controller
         $customertypes=Customertype::latest()->get();
         $applications=Application::where('status', '1')->latest()->get();
         $customerApplications = $customerdetails->applications->pluck('id')->toArray();
+        $parseStoredProducts = function ($storedValue) {
+            $values = json_decode((string) $storedValue, true);
+            if (!is_array($values)) {
+                $legacyValue = trim((string) $storedValue);
+                return [[], $legacyValue !== '' ? [$legacyValue] : []];
+            }
+
+            $productIds = array_values(array_filter($values, function ($value) {
+                return ctype_digit((string) $value);
+            }));
+            $legacyValues = array_values(array_filter($values, function ($value) {
+                return !ctype_digit((string) $value);
+            }));
+
+            return [$productIds, $legacyValues];
+        };
+        [$selectedTargetProductIds, $legacyTargetProducts] = $parseStoredProducts($customerdetails->target_product);
+        [$selectedSoldProductIds, $legacySoldProducts] = $parseStoredProducts($customerdetails->products_sold);
+        $selectedTargetProducts = Product::whereIn('id', $selectedTargetProductIds)
+            ->orderBy('productname')
+            ->get(['id', 'productname']);
+        $selectedSoldProducts = Product::whereIn('id', $selectedSoldProductIds)
+            ->orderBy('productname')
+            ->get(['id', 'productname']);
         $billingAddress = Address::where('user_id', $id)
             ->where('address_type', 'billing')
             ->first();
         $shippingAddress = Address::where('user_id', $id)
             ->where('address_type', 'shipping')
             ->first();
-        return view('backend.customer.editcustomer',compact('customerdetails','customertypes','applications','customerApplications','billingAddress','shippingAddress'));
+        return view('backend.customer.editcustomer',compact(
+            'customerdetails',
+            'customertypes',
+            'applications',
+            'customerApplications',
+            'billingAddress',
+            'shippingAddress',
+            'selectedTargetProducts',
+            'legacyTargetProducts',
+            'selectedSoldProducts',
+            'legacySoldProducts'
+        ));
     }
 
     function csvToArray($filename = '', $delimiter = ',')

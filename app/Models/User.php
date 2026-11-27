@@ -50,6 +50,15 @@ class User extends Authenticatable
         'is_credit_approve',
         'credit_revoked_at',
         'last_login',
+        'parent_name',
+        'segment',
+        'target_product',
+        'plan_notes',
+        'products_sold',
+        'city',
+        'province',
+        'spire_salesperson',
+        'spire_last_invoice',
     ];
 
     /**

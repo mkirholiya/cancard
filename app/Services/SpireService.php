@@ -160,22 +160,16 @@ class SpireService
             'updated_users' => [],
         ];
 
-        $stats['skipped'] = User::where(function ($q) {
-                $q->whereNotNull('customerno')
-                    ->where('customerno', '!=', '');
-            })
-            ->whereNotNull('email')
-            ->count();
+        $stats['skipped'] = 0;
 
         if (empty($emailMap)) {
             return $stats;
         }
 
-        $users = User::where(function ($q) {
-                $q->whereNull('customerno')->orWhere('customerno', '');
-            })
-            ->whereNotNull('email')
-            ->get(['id', 'email', 'customerno']);
+        $users = User::whereNotNull('email')->get([
+            'id', 'email', 'customer_id', 'customerno', 'company',
+            'city', 'province', 'spire_salesperson', 'spire_last_invoice',
+        ]);
 
         foreach ($users as $user) {
             $email = $this->normalizeEmail($user->email);
@@ -190,22 +184,34 @@ class SpireService
             $spireCustomerId = $spireCustomer['id'];
 
             // Keep each Spire customer number and record ID unique locally.
-            $alreadyAssigned = User::where('customer_id', $customerNo)->where('id', '!=', $user->id)->exists();
-            if (!$alreadyAssigned && $spireCustomerId !== null && $spireCustomerId !== '') {
-                $alreadyAssigned = User::where('customerno', $spireCustomerId)->where('id', '!=', $user->id)->exists();
+            $address = $spireCustomer['address'] ?? [];
+            $salesperson = trim((string) ($address['salesperson']['name'] ?? ''));
+            $lastInvoice = trim((string) ($spireCustomer['lastInvoiceDate'] ?? ''));
+
+            $updateData = [
+                'customer_id' => $customerNo,
+                'customerno' => $spireCustomerId !== null && $spireCustomerId !== '' ? $spireCustomerId : $user->customerno,
+                'company' => $spireCustomer['name'] !== '' ? $spireCustomer['name'] : $user->company,
+                'city' => trim((string) ($address['city'] ?? '')) ?: null,
+                'province' => trim((string) ($address['provState'] ?? '')) ?: null,
+                'spire_salesperson' => $salesperson ?: null,
+                'spire_last_invoice' => $lastInvoice !== '' ? $lastInvoice : null,
+            ];
+
+            $changed = false;
+            foreach ($updateData as $field => $value) {
+                if ($user->{$field} != $value) {
+                    $changed = true;
+                    break;
+                }
             }
-            if ($alreadyAssigned) {
+
+            if (!$changed) {
                 $stats['skipped']++;
                 continue;
             }
 
-            $user->customer_id = $customerNo;
-            if ($spireCustomerId !== null && $spireCustomerId !== '') {
-                $user->customerno = $spireCustomerId;
-            }
-            if ($spireCustomer['name'] !== '') {
-                $user->company = $spireCustomer['name'];
-            }
+            $user->fill($updateData);
             $user->save();
 
             $stats['updated']++;
@@ -241,6 +247,8 @@ class SpireService
                 'customerNo' => $customerNo,
                 'id' => isset($record['id']) ? (string) $record['id'] : null,
                 'name' => trim((string) ($record['name'] ?? '')),
+                'address' => $record['address'] ?? [],
+                'lastInvoiceDate' => $record['lastInvoiceDate'] ?? null,
             ];
 
             $email = $this->normalizeEmail($record['address']['email'] ?? null);
