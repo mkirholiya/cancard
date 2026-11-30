@@ -6,6 +6,7 @@ use App\Models\User;
 use Generator;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -137,7 +138,6 @@ class SpireService
             'duplicate_email'       => 0,
             'missing_email'         => 0,
             'invalid_records'       => 0,
-            'salesperson_updated'   => 0,
         ];
 
         // Same password for every imported user; hash once and reuse.
@@ -176,7 +176,7 @@ class SpireService
                 'Authorization' => 'Basic ' . $this->authToken,
                 'Accept'        => 'application/json',
             ])
-            ->connectTimeout(self::CONNECT_TIMEOUT)
+            ->withOptions(['connect_timeout' => self::CONNECT_TIMEOUT])
             ->timeout($this->timeout)
             ->retry(self::RETRY_TIMES, self::RETRY_SLEEP_MS, null, false);
     }
@@ -191,6 +191,9 @@ class SpireService
         } catch (ConnectionException $e) {
             Log::error("Spire {$label} request failed", $context + ['url' => $url, 'error' => $e->getMessage()]);
             throw new RuntimeException("Spire {$label} request could not be completed.", 0, $e);
+        } catch (RequestException $e) {
+            // Older Laravel (<8.69) ignores $throw=false on retry() and throws RequestException on 4xx/5xx.
+            $response = $e->response;
         }
 
         if ($response->failed()) {
@@ -238,9 +241,6 @@ class SpireService
         foreach ($candidates as $c) {
             $duplicate = $this->duplicateType($c, $existing, $seen);
             if ($duplicate !== null) {
-                if ($duplicate === 'duplicate_customerno') {
-                    $this->syncExistingSalesperson($c, $existing, $stats);
-                }
                 $stats['skipped']++;
                 $stats[$duplicate]++;
                 continue;
@@ -315,44 +315,10 @@ class SpireService
         }
 
         return [
-            'ids'     => $this->loadExistingIds($ids),
+            'ids'     => array_fill_keys(User::withTrashed()->whereIn('customerno', $ids)->pluck('customerno')->all(), true),
             'numbers' => array_fill_keys(User::withTrashed()->whereIn('username', $numbers)->pluck('username')->all(), true),
             'emails'  => $existingEmails,
         ];
-    }
-
-    /**
-     * Map existing Spire ids to their user id and current salesperson relation.
-     */
-    protected function loadExistingIds(array $ids): array
-    {
-        $map = [];
-        $rows = User::withTrashed()
-            ->whereIn('customerno', $ids)
-            ->get(['id', 'customerno', 'salesperson_code']);
-
-        foreach ($rows as $row) {
-            $map[$row->customerno] = ['id' => $row->id, 'salesperson_code' => $row->salesperson_code];
-        }
-
-        return $map;
-    }
-
-    /**
-     * Keep the salesperson code in sync for customers that already exist.
-     */
-    protected function syncExistingSalesperson(array $c, array $existing, array &$stats): void
-    {
-        $current = $existing['ids'][$c['spire_customer_id']] ?? null;
-        $newCode = $this->extractSalesperson($c['record'])[1];
-
-        // Never wipe a stored relation when the API has no salesperson.
-        if (!$current || $newCode === null || $current['salesperson_code'] === $newCode) {
-            return;
-        }
-
-        User::withTrashed()->where('id', $current['id'])->update(['salesperson_code' => $newCode]);
-        $stats['salesperson_updated']++;
     }
 
     /**
