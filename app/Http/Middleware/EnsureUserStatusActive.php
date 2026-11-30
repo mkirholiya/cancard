@@ -24,14 +24,16 @@ class EnsureUserStatusActive
             $user->refresh();
 
             // Account status check - user status must be 1 (active)
-            if ($user->status !== 1) {
+            if ((int) $user->status !== 1) {
                 Auth::guard('web')->logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
 
-                return redirect()->route('login')->withErrors([
-                    'email' => 'Your account is inactive. Please contact the administrator.',
-                ]);
+                $message = (int) $user->status === 2
+                    ? 'Your account is pending approval. Our team will review your registration and contact you once it is approved.'
+                    : 'Your account is inactive. Please contact our team for assistance.';
+
+                return redirect()->route('login')->with('notification', $message);
             }
         }
 

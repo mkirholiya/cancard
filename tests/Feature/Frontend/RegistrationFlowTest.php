@@ -123,14 +123,25 @@ class RegistrationFlowTest extends TestCase
             dump($response->getSession()->get('errors')->all());
         }
         $response->assertRedirect(route('login'));
-        $response->assertSessionHas('success');
+        $response->assertSessionHas('notification');
 
         $this->assertDatabaseHas('users', [
             'email' => $email,
-            'username' => $username,
             'name' => 'John Doe',
-            'status' => '1',
+            'status' => '2',
         ]);
+        $this->assertGuest();
+
+        $loginResponse = $this->postJson(route('customlogin'), [
+            'email' => $email,
+            'password' => 'Password@2026',
+        ]);
+        $loginResponse->assertStatus(422)->assertJson([
+            'success' => false,
+            'pending_approval' => true,
+            'message' => 'Your account is pending approval. Our team will review your registration and contact you once it is approved.',
+        ]);
+        $this->assertGuest();
 
         $this->assertDatabaseHas('addresses', [
             'address_type' => 'billing',
@@ -185,12 +196,12 @@ class RegistrationFlowTest extends TestCase
 
         $response = $this->post(route('customregister'), $payload);
         $response->assertRedirect(route('login'));
-        $response->assertSessionHas('success');
+        $response->assertSessionHas('notification');
 
         $this->assertDatabaseHas('users', [
             'email' => $email,
-            'username' => $username,
             'name' => 'Alice Smith',
+            'status' => '2',
         ]);
 
         $this->assertDatabaseHas('addresses', [
@@ -245,13 +256,14 @@ class RegistrationFlowTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertJson([
-            'success' => true,
+            'success' => 'Registration received. Our team will review your account and contact you once it is approved.',
             'redirect' => route('login'),
         ]);
 
         $this->assertDatabaseHas('users', [
             'email' => $email,
-            'username' => $username,
+            'status' => '2',
         ]);
+        $this->assertGuest();
     }
 }

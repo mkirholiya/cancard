@@ -1288,10 +1288,10 @@
                                 icon: 'success',
                                 title: 'Registration Successful!',
                                 html: '<p class="mb-2">' + (response.message ||
-                                        'Your Cancard account is now ready.') +
+                                        'Your registration is awaiting approval.') +
                                     '</p>' +
-                                    '<p class="text-muted small mb-0">Redirecting to dashboard in <b id="swal-redirect-timer">5</b> seconds...</p>',
-                                confirmButtonText: 'Continue to Account Now',
+                                    '<p class="text-muted small mb-0">Redirecting to sign in in <b id="swal-redirect-timer">5</b> seconds...</p>',
+                                confirmButtonText: 'Continue to Sign In',
                                 confirmButtonColor: '#ffd814',
                                 customClass: {
                                     confirmButton: 'text-dark font-weight-bold'
@@ -1316,10 +1316,10 @@
                                 }
                             }).then(function() {
                                 window.location.href = response.redirect ||
-                                    "{{ route('orders') }}";
+                                    "{{ route('login') }}";
                             });
                         } else {
-                            window.location.href = response.redirect || "{{ route('orders') }}";
+                            window.location.href = response.redirect || "{{ route('login') }}";
                         }
                     },
                     error: function(xhr) {

@@ -308,7 +308,11 @@ const CustomerLogin = {
                     }
                 }
                 if (typeof toastr !== 'undefined') {
-                    toastr.error(msg);
+                    if (xhr.responseJSON && xhr.responseJSON.pending_approval) {
+                        toastr.info(msg);
+                    } else {
+                        toastr.error(msg);
+                    }
                 }
                 $btn.prop('disabled', false).html(originalHtml);
             });

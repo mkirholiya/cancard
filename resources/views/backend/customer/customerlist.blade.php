@@ -191,110 +191,12 @@
                                     Show all columns
                                 </label>
                                 <div class="small text-muted px-2 pb-1">Choose columns</div>
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="0" checked>
-                                    Customer Name
-                                </label>
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="1" checked>
-                                    Customer Code
-                                </label>
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="2" checked>
-                                    Phone
-                                </label>
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="3" checked>
-                                    Email
-                                </label>
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="4" checked>
-                                    Status
-                                </label>
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="5" checked>
-                                    Credit Approve?
-                                </label>
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="6" checked>
-                                    Last Order
-                                </label>
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="7" checked>
-                                    Order Date
-                                </label>
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="8" checked>
-                                    Last Login
-                                </label>
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="9">
-                                    Company
-                                </label>
-                                {{-- <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="10">
-                                    Customer ID
-                                </label> --}}
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="11">
-                                    Account Type
-                                </label>
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="12">
-                                    Created Date
-                                </label>
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="13">
-                                    Industry Type
-                                </label>
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="14">
-                                    Title
-                                </label>
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="15">
-                                    Currency
-                                </label>
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="16">
-                                    Marketing Opt-in
-                                </label>
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="17" checked>
-                                    Parent
-                                </label>
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="18" checked>
-                                    Segment
-                                </label>
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="19" checked>
-                                    City
-                                </label>
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="20" checked>
-                                    Province
-                                </label>
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="21" checked>
-                                    Salesperson
-                                </label>
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="22" checked>
-                                    Last Invoice
-                                </label>
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="23" checked>
-                                    Products Sold
-                                </label>
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="24" checked>
-                                    Target Product
-                                </label>
-                                <label class="dropdown-item d-flex align-items-center gap-1 px-2">
-                                    <input type="checkbox" class="form-check-input customer-column-toggle" data-column="25" checked>
-                                    Plan / Notes
-                                </label>
+                                @foreach (['Customer', 'Name', 'Parent Name', 'Industry Type (UDF)', 'Segment', 'City', 'Province', 'Salesperson', 'Last Invoice', 'Products Sold', 'Quotes (count)', 'Last Communication', 'Target Product', 'Plan / Notes'] as $columnIndex => $columnName)
+                                    <label class="dropdown-item d-flex align-items-center gap-1 px-2">
+                                        <input type="checkbox" class="form-check-input customer-column-toggle" data-column="{{ $columnIndex }}" checked>
+                                        {{ $columnName }}
+                                    </label>
+                                @endforeach
                             </div>
                         </div>
                     </div>
@@ -306,30 +208,18 @@
                         <table id="user-datatable" class="table align-middle mb-0 dt-responsive nowrap w-100">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Customer Name</th>
-                                    <th>Customer Code</th>
-                                    <th>Phone</th>
-                                    <th>Email</th>
-                                    <th>Status</th>
-                                    <th>Credit<br> Approve?</th>
-                                    <th>Last Order</th>
-                                    <th>Order Date</th>
-                                    <th>Last Login</th>
-                                    <th>Company</th>
-                                    {{-- <th>Customer ID</th> --}}
-                                    <th>Account Type</th>
-                                    <th>Created Date</th>
-                                    <th>Industry Type</th>
-                                    <th>Title</th>
-                                    <th>Currency</th>
-                                    <th>Marketing<br> Opt-in</th>
+                                    <th>Customer</th>
+                                    <th>Name</th>
                                     <th>Parent</th>
+                                    <th>Industry Type</th>
                                     <th>Segment</th>
                                     <th>City</th>
                                     <th>Province</th>
                                     <th>Salesperson</th>
                                     <th>Last Invoice</th>
                                     <th>Products Sold</th>
+                                    <th>Quotes</th>
+                                    <th>Last Communication</th>
                                     <th>Target Product</th>
                                     <th>Plan / Notes</th>
                                     <th class="text-end">Actions</th>
@@ -421,225 +311,89 @@ const CustomerList = {
                     d.start_date = $('#start-date').val();
                     d.end_date   = $('#end-date').val();
                     d.search     = { value: $('#cust-search').val() };
+                    const serverColumnIndexes = [9, 0, 17, 13, 18, 19, 20, 21, 22, 23, null, null, 24, 25, null];
+                    if (d.order && d.order.length) {
+                        d.order = d.order.reduce((mappedOrders, order) => {
+                            const serverColumn = serverColumnIndexes[order.column];
+                            if (serverColumn !== null && serverColumn !== undefined) {
+                                mappedOrders.push({ ...order, column: serverColumn });
+                            }
+                            return mappedOrders;
+                        }, []);
+                    }
                 }
             },
             columns: [
-                /* 0 — Customer Name */
+                /* 0 — Customer */
+                {
+                    data: 'company_name', name: 'company_name',
+                    render(d, type, row) {
+                        const company = row.company_name;
+                        return company
+                            ? `<span class="badge bg-light border fw-semibold px-2 py-1">${self.esc(company)}</span>`
+                            : '<span class="text-muted">—</span>';
+                    }
+                },
+                /* 1 — Name */
                 {
                     data: 'name', name: 'name',
                     render(d, type, row) {
-                        const name = row.name || '';
-                        const nameClass = row.is_credit_approve ? 'text-body' : 'text-danger';
+                        const name = row.username || '';
+                        const hasCustomerNo = row.customerno !== null && String(row.customerno).trim() !== '';
+                        const nameClass = hasCustomerNo ? 'text-body' : 'text-danger';
                         return `<div class="fw-semibold py-1 ${nameClass}">${self.esc(name)}</div>`;
                     }
                 },
-                /* 1 — Customer Code */
-                {
-                    data: 'customerno', name: 'customerno',
-                    render(d, type, row) {
-                        const code = row.customer_number || row.customerno || '';
-                        if (!code) return '<span class="text-muted">—</span>';
-                        return `<span class="badge bg-light border fw-semibold px-2 py-1"
-                            style="letter-spacing:.03em;">${self.esc(code)}</span>`;
-                    }
-                },
-                /* 2 — Phone */
-                {
-                    data: 'phone', name: 'phoneno',
-                    render(d, type, row) {
-                        if (!row.phone) return '<span class="text-muted">—</span>';
-                        return `<a href="tel:${self.esc(row.phone)}" class="d-flex align-items-center gap-1 text-body text-decoration-none">
-                            <i class="icon-mdi-phone-outline text-primary"></i>
-                            <span>${self.esc(row.phone)}</span>
-                        </a>`;
-                    }
-                },
-                /* 3 — Email */
-                {
-                    data: 'email', name: 'email',
-                    render(d, type, row) {
-                        if (!row.email) return '<span class="text-muted">—</span>';
-                        return `<a href="mailto:${self.esc(row.email)}" class="d-flex align-items-center gap-1 text-body text-decoration-none">
-                            <i class="icon-mdi-email-outline text-primary"></i>
-                            <span class="text-truncate d-inline-block" style="max-width:14rem;">${self.esc(row.email)}</span>
-                        </a>`;
-                    }
-                },
-                /* 4 — Status toggle */
-                {
-                    data: 'status', name: 'status',
-                    render(d, type, row) {
-                        const isActive  = parseInt(row.status) === 1;
-                        const isPending = parseInt(row.status) === 2;
-
-                        if (isPending) {
-                            return `<span class="badge badge-soft-warning">Pending</span>`;
-                        }
-
-                        const checked = isActive ? 'checked' : '';
-                        return `<div class="form-check form-switch mb-0">
-                            <input class="form-check-input status-toggle" type="checkbox" role="switch"
-                                id="toggle-${row.id}"
-                                data-id="${row.id}"
-                                data-url="${row.toggle_status_url}"
-                                data-current="${row.status}"
-                                ${checked}
-                                style="width:2.2em;height:1.15em;cursor:pointer;">
-                        </div>`;
-                    }
-                },
-                /* 5 — Credit Approved toggle */
-                {
-                    data: 'is_credit_approve', name: 'is_credit_approve',
-                    render(d, type, row) {
-                        const approved = row.is_credit_approve;
-                        const checked  = approved ? 'checked' : '';
-                        return `<div class="form-check form-switch mb-0">
-                            <input class="form-check-input credit-toggle" type="checkbox" role="switch"
-                                id="credit-${row.id}"
-                                data-id="${row.id}"
-                                data-url="${row.toggle_credit_url}"
-                                ${checked}
-                                style="width:2.2em;height:1.15em;cursor:pointer;">
-                        </div>`;
-                    }
-                },
-                /* 6 — Last Order (amount) */
-                {
-                    data: 'last_order_amount', name: 'last_order_amount',
-                    render(d, type, row) {
-                        if (!row.last_order_amount && !row.last_ordered_at) {
-                            return `<span class="text-muted d-flex align-items-center gap-1">No&nbsp;orders</span>`;
-                        }
-                        return `<div class="fw-semibold text-success">${self.esc(row.last_order_amount || '—')}</div>`;
-                    }
-                },
-                /* 7 — Order Date */
-                {
-                    data: 'last_ordered_at', name: 'last_ordered_at',
-                    render(d, type, row) {
-                        if (!row.last_ordered_at) return '<span class="text-muted">—</span>';
-                        return `<span class="text-nowrap"><i class="icon-mdi-calendar-clock text-muted  me-1"></i>${self.esc(row.last_ordered_at)}</span>`;
-                    }
-                },
-                /* 8 — Last Login */
-                {
-                    data: 'last_login', name: 'last_login',
-                    render(d, type, row) {
-                        if (!row.last_login) return '-';
-                        return `<span class="text-nowrap"><i class="icon-mdi-login text-muted  me-1"></i>${self.esc(row.last_login)}</span>`;
-                    }
-                },
-                /* 9 — Company */
-                {
-                    data: 'company_name', name: 'company',
-                    visible: false,
-                    render(d, type, row) {
-                        return row.company_name ? self.esc(row.company_name) : '<span class="text-muted">—</span>';
-                    }
-                },
-                /* 10 — Customer ID */
-                // {
-                //     data: 'customer_number', name: 'customer_id',
-                //     visible: false,
-                //     render(d, type, row) {
-                //         return row.customer_number ? self.esc(row.customer_number) : '<span class="text-muted">—</span>';
-                //     }
-                // },
-                /* 11 — Account Type */
-                {
-                    data: 'user_type', name: 'account_type',
-                    visible: false,
-                    render(d, type, row) {
-                        if (row.user_type == null || row.user_type === '') {
-                            return '<span class="text-muted">—</span>';
-                        }
-                        return String(row.user_type) === '2' ? 'Corporate' : 'Individual';
-                    }
-                },
-                /* 12 — Created Date */
-                {
-                    data: 'created_at', name: 'created_at',
-                    visible: false,
-                    render(d, type, row) {
-                        return row.created_at ? `<span class="text-nowrap">${self.esc(row.created_at)}</span>` : '<span class="text-muted">—</span>';
-                    }
-                },
-                /* 13 — Industry Type */
-                {
-                    data: 'industry_type', name: 'industry_type',
-                    visible: false,
-                    render(d, type, row) {
-                        return row.industry_type ? self.esc(row.industry_type) : '<span class="text-muted">—</span>';
-                    }
-                },
-                /* 14 — Title */
-                {
-                    data: 'title', name: 'posttitle',
-                    visible: false,
-                    render(d, type, row) {
-                        return row.title ? self.esc(row.title) : '<span class="text-muted">—</span>';
-                    }
-                },
-                /* 15 — Currency */
-                {
-                    data: 'currency', name: 'currency',
-                    visible: false,
-                    render(d, type, row) {
-                        return row.currency ? self.esc(row.currency) : '<span class="text-muted">—</span>';
-                    }
-                },
-                /* 16 — Marketing Opt-in */
-                {
-                    data: 'marketing_check', name: 'marketing_check',
-                    visible: false,
-                    render(d, type, row) {
-                        return row.marketing_check == null ? '<span class="text-muted">—</span>' : (parseInt(row.marketing_check, 10) === 1 ? 'Yes' : 'No');
-                    }
-                },
-                /* 17 — Parent */
+                /* 2 — Parent */
                 {
                     data: 'parent_name', name: 'parent_name',
                     render(d, type, row) {
                         return row.parent_name ? self.esc(row.parent_name) : '<span class="text-muted">—</span>';
                     }
                 },
-                /* 18 — Segment */
+                /* 3 — Industry Type (UDF) */
+                {
+                    data: 'industry_type', name: 'industry_type',
+                    render(d, type, row) {
+                        return row.industry_type ? self.esc(row.industry_type) : '<span class="text-muted">—</span>';
+                    }
+                },
+                /* 4 — Segment */
                 {
                     data: 'segment', name: 'segment',
                     render(d, type, row) {
                         return row.segment ? self.esc(row.segment) : '<span class="text-muted">—</span>';
                     }
                 },
-                /* 19 — City */
+                /* 5 — City */
                 {
                     data: 'city', name: 'city',
                     render(d, type, row) {
                         return row.city ? self.esc(row.city) : '<span class="text-muted">—</span>';
                     }
                 },
-                /* 20 — Province */
+                /* 6 — Province */
                 {
                     data: 'province', name: 'province',
                     render(d, type, row) {
                         return row.province ? self.esc(row.province) : '<span class="text-muted">—</span>';
                     }
                 },
-                /* 21 — Salesperson */
+                /* 7 — Salesperson */
                 {
                     data: 'salesperson', name: 'salesperson',
                     render(d, type, row) {
                         return row.salesperson ? self.esc(row.salesperson) : '<span class="text-muted">—</span>';
                     }
                 },
-                /* 22 — Last Invoice */
+                /* 8 — Last Invoice */
                 {
                     data: 'last_invoice', name: 'last_invoice',
                     render(d, type, row) {
                         return row.last_invoice ? self.esc(row.last_invoice) : '<span class="text-muted">—</span>';
                     }
                 },
-                /* 23 — Products Sold */
+                /* 9 — Products Sold */
                 {
                     data: 'products_sold', name: 'products_sold',
                     render(d, type, row) {
@@ -648,14 +402,23 @@ const CustomerList = {
                             : '<span class="text-muted">—</span>';
                     }
                 },
-                /* 24 — Target Product */
+                /* 10 — Quotes (count) */
+                {
+                    data: 'quotes', name: 'quotes', orderable: false, searchable: false, defaultContent: ''
+                },
+                /* 11 — Last Communication (source not yet specified) */
+                {
+                    data: 'last_communication', name: 'last_communication', orderable: false, searchable: false,
+                    defaultContent: ''
+                },
+                /* 12 — Target Product */
                 {
                     data: 'target_product', name: 'target_product',
                     render(d, type, row) {
                         return row.target_product ? self.esc(row.target_product) : '<span class="text-muted">—</span>';
                     }
                 },
-                /* 25 — Plan / Notes */
+                /* 13 — Plan / Notes */
                 {
                     data: 'plan_notes', name: 'plan_notes',
                     render(d, type, row) {
@@ -664,7 +427,7 @@ const CustomerList = {
                             : '<span class="text-muted">—</span>';
                     }
                 },
-                /* 26 — Actions */
+                /* 14 — Actions */
                 {
                     data: null, orderable: false, searchable: false, className: 'text-end',
                     render(d, type, row) {
@@ -702,8 +465,6 @@ const CustomerList = {
             createdRow(row, data) {
                 if (data.customerno) {
                     $(row).addClass('customer-number-row');
-                    $(row).css('background-color', '#e8f5e9');
-                    $(row).find('td').css('background-color', '#e8f5e9');
                 }
             },
             drawCallback() {
@@ -717,7 +478,7 @@ const CustomerList = {
     bindEvents() {
         $('#filter-btn').on('click', () => this.table.draw());
 
-        const columnPreferenceKey = 'customerListVisibleColumnsV3';
+        const columnPreferenceKey = 'customerListVisibleColumnsV4';
         const savedColumns = JSON.parse(localStorage.getItem(columnPreferenceKey) || '{}');
         const updateAllToggle = () => {
             const $toggles = $('.customer-column-toggle');
@@ -967,6 +728,7 @@ $(document).on('click', '#sync-spire-btn', function () {
                         title: 'Spire Sync Complete',
                         html: `Spire records: <strong>${s.spire_records ?? 0}</strong><br>
                                Updated: <strong>${s.updated ?? 0}</strong><br>
+                               Username conflicts (left unchanged): <strong>${s.username_conflicts ?? 0}</strong><br>
                                Skipped (customer no. already set): <strong>${s.skipped ?? 0}</strong>`,
                         confirmButtonColor: '#0958a3',
                     });

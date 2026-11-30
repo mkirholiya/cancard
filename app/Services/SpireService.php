@@ -37,11 +37,14 @@ class SpireService
     }
 
     /**
-     * Fetch a single page of customers from Spire (or the mock JSON file).
+     * Fetch customers from Spire; a zero limit requests all records.
      */
     public function getCustomers(int $start = 0, ?int $limit = null): array
     {
-        $limit = min($this->pageLimit, max(1, $limit ?? $this->pageLimit));
+        $requestedLimit = $limit ?? $this->pageLimit;
+        $limit = $requestedLimit === 0
+            ? 0
+            : min($this->pageLimit, max(1, $requestedLimit));
 
         if ($this->useMock) {
             return $this->getMockCustomers($start, $limit);
@@ -143,12 +146,12 @@ class SpireService
     }
 
     /**
-     * Update local customer numbers only when the local email matches a Spire
+     * Sync local customer details only when the local email matches a Spire
      * customer address or contact email.
      */
     public function syncCustomerNumbers(): array
     {
-        $page     = $this->getCustomers(0, 10);
+        $page     = $this->getCustomers(0, 0);
         $records  = $page['records'] ?? [];
         $emailMap = $this->buildEmailMap($records);
 
@@ -157,7 +160,7 @@ class SpireService
             'updated'       => 0,
             'skipped'       => 0,
             'not_matched'   => 0,
-            'updated_users' => [],
+            'username_conflicts' => 0,
         ];
 
         $stats['skipped'] = 0;
@@ -166,64 +169,77 @@ class SpireService
             return $stats;
         }
 
-        $users = User::whereNotNull('email')->get([
-            'id', 'email', 'customer_id', 'customerno', 'company',
-            'city', 'province', 'spire_salesperson', 'spire_last_invoice',
-        ]);
+        User::whereNotNull('email')
+            ->select([
+                'id', 'username', 'email', 'customer_id', 'customerno', 'company',
+                'city', 'province', 'spire_salesperson', 'spire_last_invoice',
+            ])
+            ->chunkById(100, function ($users) use ($emailMap, &$stats) {
+                foreach ($users as $user) {
+                    $email = $this->normalizeEmail($user->email);
 
-        foreach ($users as $user) {
-            $email = $this->normalizeEmail($user->email);
+                    if (!isset($emailMap[$email])) {
+                        $stats['not_matched']++;
+                        continue;
+                    }
 
-            if (!isset($emailMap[$email])) {
-                $stats['not_matched']++;
-                continue;
-            }
+                    $spireCustomer = $emailMap[$email];
+                    $customerNo = $spireCustomer['customerNo'];
+                    $spireCustomerId = $spireCustomer['id'];
 
-            $spireCustomer = $emailMap[$email];
-            $customerNo = $spireCustomer['customerNo'];
-            $spireCustomerId = $spireCustomer['id'];
+                    // Keep each Spire customer number and record ID unique locally.
+                    $address = $spireCustomer['address'] ?? [];
+                    $salesperson = trim((string) ($address['salesperson']['name'] ?? ''));
+                    $lastInvoice = trim((string) ($spireCustomer['lastInvoiceDate'] ?? ''));
+                    $spireName = trim((string) $spireCustomer['name']);
 
-            // Keep each Spire customer number and record ID unique locally.
-            $address = $spireCustomer['address'] ?? [];
-            $salesperson = trim((string) ($address['salesperson']['name'] ?? ''));
-            $lastInvoice = trim((string) ($spireCustomer['lastInvoiceDate'] ?? ''));
+                    $updateData = [
+                        'customer_id' => $customerNo,
+                        'username' => $customerNo !== '' ? $customerNo : $user->username,
+                        'customerno' => $spireCustomerId !== null && $spireCustomerId !== '' ? $spireCustomerId : $user->customerno,
+                        'company' => $spireName !== '' ? $spireName : $user->company,
+                        'city' => trim((string) ($address['city'] ?? '')) ?: null,
+                        'province' => trim((string) ($address['provState'] ?? '')) ?: null,
+                        'spire_salesperson' => $salesperson ?: null,
+                        'spire_last_invoice' => $lastInvoice !== '' ? $lastInvoice : null,
+                    ];
 
-            $updateData = [
-                'customer_id' => $customerNo,
-                'customerno' => $spireCustomerId !== null && $spireCustomerId !== '' ? $spireCustomerId : $user->customerno,
-                'company' => $spireCustomer['name'] !== '' ? $spireCustomer['name'] : $user->company,
-                'city' => trim((string) ($address['city'] ?? '')) ?: null,
-                'province' => trim((string) ($address['provState'] ?? '')) ?: null,
-                'spire_salesperson' => $salesperson ?: null,
-                'spire_last_invoice' => $lastInvoice !== '' ? $lastInvoice : null,
-            ];
+                    $usernameConflict = $customerNo !== ''
+                        && User::where('username', $customerNo)->where('id', '!=', $user->id)->exists();
 
-            $changed = false;
-            foreach ($updateData as $field => $value) {
-                if ($user->{$field} != $value) {
-                    $changed = true;
-                    break;
+                    if ($usernameConflict) {
+                        $updateData['username'] = $user->username;
+                        $stats['username_conflicts']++;
+                        Log::warning('Spire customer number conflicts with an existing username', [
+                            'user_id' => $user->id,
+                            'spire_customer_id' => $spireCustomerId,
+                        ]);
+                    }
+
+                    $changed = false;
+                    foreach ($updateData as $field => $value) {
+                        if ($user->{$field} != $value) {
+                            $changed = true;
+                            break;
+                        }
+                    }
+
+                    if (!$changed) {
+                        $stats['skipped']++;
+                        continue;
+                    }
+
+                    $user->fill($updateData);
+                    if (!$usernameConflict && $customerNo !== '') {
+                        $user->username = $customerNo;
+                    }
+                    $user->save();
+
+                    $stats['updated']++;
                 }
-            }
+            });
 
-            if (!$changed) {
-                $stats['skipped']++;
-                continue;
-            }
-
-            $user->fill($updateData);
-            $user->save();
-
-            $stats['updated']++;
-            $stats['updated_users'][] = [
-                'id' => $user->id,
-                'email' => $user->email,
-                'customerno' => $spireCustomerId,
-                'customer_id' => $customerNo,
-            ];
-        }
-
-        Log::info('Spire customer sync completed', array_diff_key($stats, ['updated_users' => true]));
+        Log::info('Spire customer sync completed', $stats);
 
         return $stats;
     }
@@ -284,7 +300,9 @@ class SpireService
         }
 
         $all     = $data['records'] ?? [];
-        $records = array_slice($all, $start, $limit);
+        $records = $limit === 0
+            ? array_slice($all, $start)
+            : array_slice($all, $start, $limit);
 
         return [
             'start'   => $start,

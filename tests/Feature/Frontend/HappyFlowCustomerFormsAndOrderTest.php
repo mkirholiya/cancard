@@ -249,13 +249,12 @@ class HappyFlowCustomerFormsAndOrderTest extends TestCase
 
         $regResponse = $this->post(route('customregister'), $regData);
         $regResponse->assertRedirect(route('login'));
-        $regResponse->assertSessionHas('success');
+        $regResponse->assertSessionHas('notification');
 
         // Assert User in SQLite DB
         $this->assertDatabaseHas('users', [
             'email'    => $email,
-            'username' => $username,
-            'status'   => '1',
+            'status'   => '2',
         ]);
 
         // Assert Address in SQLite DB
@@ -495,6 +494,17 @@ class HappyFlowCustomerFormsAndOrderTest extends TestCase
 
         $user = User::where('email', $email)->first();
         $this->assertNotNull($user);
+        $this->assertSame(2, (int) $user->status);
+
+        $pendingLoginResponse = $this->postJson(route('customlogin'), [
+            'email'    => $email,
+            'password' => 'E2eSecurePass123!',
+        ]);
+        $pendingLoginResponse->assertStatus(422)->assertJson([
+            'success' => false,
+            'pending_approval' => true,
+        ]);
+        $this->assertGuest();
 
         // Approve credit limit
         CreditApproval::create([
@@ -502,6 +512,8 @@ class HappyFlowCustomerFormsAndOrderTest extends TestCase
             'status'       => 'approved',
             'credit_limit' => 30000,
         ]);
+
+        $user->update(['status' => 1]);
 
         // --- STEP 2: LOGIN ---
         $loginResponse = $this->withSession(['device_verified' => true])

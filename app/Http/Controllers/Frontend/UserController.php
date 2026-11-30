@@ -75,7 +75,7 @@ class UserController extends Controller
             'email' => $data['email'],
             //'password' => bcrypt($data['password']),
             'password' => $pass,
-            'status' => '0',
+            'status' => 2,
         ]);
     }
 
@@ -489,10 +489,16 @@ class UserController extends Controller
             return response()->json(['errors' => 'User email and password do not match']);
         }
 
+        if (!Hash::check($password, $user->password)) {
+            return response()->json(['errors' => 'User email and password do not match']);
+        }
+
         if ($user->status != 1) {
-            $state = ($user->status == 2) ? 'pending for approval' : 'inactive';
+            $state = (int) $user->status === 2
+                ? 'pending approval. Our team will review your registration and contact you once it is approved'
+                : 'inactive. Please contact our team for assistance';
             return response()->json([
-                'errors' => "Your account is {$state}. Please contact support for further assistance."
+                'errors' => "Your account is {$state}."
             ]);
         }
 
@@ -638,7 +644,7 @@ class UserController extends Controller
                 'posttitle' => !empty($request->posttitle) ? $request->posttitle : null,
                 'email' => $request->email,
                 'password' => Hash::make(trim($request->password)),
-                'status' => '1', // active by default since OTP is verified
+                'status' => 2,
                 'terms_check' => 1,
                 'marketing_check' => $request->marketing_check ? 1 : 0,
                 'country_id' => !empty($request->bill_country) ? $request->bill_country : null,
@@ -769,22 +775,17 @@ class UserController extends Controller
             \Log::warning('Device tracking skipped: ' . $e->getMessage());
         }
 
-        $successMessage = 'Registration successful! Welcome to Cancard.';
-
-        // Auto-login the user after registration
-        Auth::guard('web')->login($user, $request->filled('remember'));
-        $request->session()->regenerate();
-        session(['password_hash_web' => $user->getAuthPassword()]);
+        $successMessage = 'Registration received. Our team will review your account and contact you once it is approved.';
 
         if ($request->ajax() || $request->expectsJson()) {
             $jsonResp = response()->json([
-                'success'  => true,
+                'success'  => $successMessage,
                 'message'  => $successMessage,
-                'redirect' => route('orders'),
+                'redirect' => route('login'),
             ]);
             return $deviceCookie ? $jsonResp->withCookie($deviceCookie) : $jsonResp;
         }
-        $redirectResp = redirect()->route('orders')->with('success', $successMessage);
+        $redirectResp = redirect()->route('login')->with('notification', $successMessage);
         return $deviceCookie ? $redirectResp->withCookie($deviceCookie) : $redirectResp;
     }
 
@@ -810,19 +811,6 @@ class UserController extends Controller
             return back()->withErrors('User email and password do not match')->withInput();
         }
 
-        if ($user->status != 1) {
-            $state = $user->status == 2 ? 'pending for approval' : 'inactive';
-            $msg = "Your account is {$state}. Please contact support for further assistance.";
-            if ($wantsJson) {
-                return response()->json([
-                    'success' => false,
-                    'message' => $msg,
-                ], 422);
-            }
-
-            return back()->withErrors($msg)->withInput();
-        }
-
         if (!Hash::check($password, $user->password)) {
             if ($wantsJson) {
                 return response()->json([
@@ -832,6 +820,27 @@ class UserController extends Controller
             }
 
             return back()->withErrors('User email and password do not match')->withInput();
+        }
+
+        if ((int) $user->status !== 1) {
+            $isPending = (int) $user->status === 2;
+            $msg = $isPending
+                ? 'Your account is pending approval. Our team will review your registration and contact you once it is approved.'
+                : 'Your account is inactive. Please contact our team for assistance.';
+
+            if ($wantsJson) {
+                return response()->json([
+                    'success' => false,
+                    'pending_approval' => $isPending,
+                    'message' => $msg,
+                ], 422);
+            }
+
+            if ($isPending) {
+                return back()->with('notification', $msg)->withInput();
+            }
+
+            return back()->withErrors($msg)->withInput();
         }
 
         if ($user->hasExpiredTemporaryPassword()) {
