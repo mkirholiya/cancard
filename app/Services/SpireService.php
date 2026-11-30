@@ -2,115 +2,65 @@
 
 namespace App\Services;
 
-use App\Models\User;
-use Generator;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 class SpireService
 {
     private const IMPORT_PASSWORD   = 'Test@12345';
-    private const CONNECT_TIMEOUT   = 15;
-    private const RETRY_TIMES       = 3;
-    private const RETRY_SLEEP_MS    = 1000;
-    private const LOG_BODY_LIMIT    = 1000;
+    private const INSERT_BATCH_SIZE = 1000;
+    private const UPDATE_BATCH_SIZE = 500;
+    private const SYNC_FIELDS       = 'id,customerNo,name,lastInvoiceDate,address';
+    private const SYNC_COLUMNS      = [
+        'city',
+        'province',
+        'spire_salesperson',
+        'salesperson_code',
+        'spire_last_invoice',
+    ];
 
-    protected int $lastTempStamp = 0;
     protected string $baseUrl;
     protected string $company;
     protected ?string $authToken;
-    protected int $timeout;
-    protected int $pageLimit;
-    protected bool $useMock;
-    protected string $mockCustomersFile;
-    protected string $mockCommunicationsFile;
+    protected string $username;
+    protected string $password;
 
     public function __construct()
     {
         $config = config('services.spire', []);
 
         $this->baseUrl   = rtrim((string) ($config['base_url'] ?? ''), '/');
-        $this->company   = (string) ($config['company'] ?? '');
-        $this->timeout   = (int) ($config['timeout'] ?? 30);
-        $this->pageLimit = max(1, (int) ($config['page_limit'] ?? 10));
-        $this->useMock   = filter_var($config['use_mock'] ?? false, FILTER_VALIDATE_BOOLEAN);
-        $this->mockCustomersFile        = $config['mock_customers_file'] ?? resource_path('mock/spire/customers.json');
-        $this->mockCommunicationsFile   = $config['mock_communications_file'] ?? resource_path('mock/spire/communications.json');
-
+        $this->company   = trim((string) ($config['company'] ?? ''));
         $this->authToken = $config['auth_token'] ?? null;
-        if (empty($this->authToken) && !empty($config['username'])) {
-            $this->authToken = base64_encode($config['username'] . ':' . ($config['password'] ?? ''));
-        }
+        $this->username  = (string) ($config['username'] ?? '');
+        $this->password  = (string) ($config['password'] ?? '');
     }
 
-    /* ---------------------------------------------------------------
-     |  Public API
-     | ------------------------------------------------------------- */
-
-    /**
-     * Fetch one page of customers; a zero limit requests all records.
-     */
-    public function getCustomers(int $start = 0, ?int $limit = null): array
+    public function getCustomers(int $start = 0, int $limit = 0, ?string $fields = null): array
     {
-        $requestedLimit = $limit ?? $this->pageLimit;
-        $limit = $requestedLimit === 0
-            ? 0
-            : min($this->pageLimit, max(1, $requestedLimit));
-
-        if ($this->useMock) {
-            return $this->getMockCustomers($start, $limit);
+        $query = ['start' => max(0, $start), 'limit' => max(0, $limit)];
+        if ($fields !== null && $fields !== '') {
+            $query['fields'] = $fields;
         }
 
-        return $this->request($this->customersUrl(), ['start' => $start, 'limit' => $limit], 'customers');
+        return $this->request($this->customersPath(), $query, 'customers');
     }
 
-    /**
-     * Fetch every customer record. Prefer iterateCustomerPages() for big datasets.
-     */
-    public function getAllCustomers(): array
+    public function getAllCustomers(?string $fields = null): array
     {
-        $records = [];
-        foreach ($this->iterateCustomerPages() as $items) {
-            array_push($records, ...$items);
-        }
-
-        return $records;
+        return $this->extractRecords($this->getCustomers(0, 0, $fields), 'customer records');
     }
 
-    /**
-     * Lazily yield one page of customer records at a time (flat memory use).
-     */
-    public function iterateCustomerPages(): Generator
-    {
-        $start = 0;
-
-        do {
-            $page = $this->getCustomers($start, $this->pageLimit);
-            $items = $this->extractRecords($page, 'customer records');
-            $start += count($items);
-
-            if ($items) {
-                yield $items;
-            }
-        } while (count($items) >= $this->pageLimit);
-    }
-
-    /**
-     * Fetch communication records for a Spire customer (or the mock JSON file).
-     */
     public function getCustomerCommunications(string $customerId): array
     {
-        if ($this->useMock) {
-            return $this->getMockCommunications();
-        }
-
-        $url  = $this->customersUrl() . rawurlencode($customerId) . '/communications/';
-        $data = $this->request($url, [], 'customer communications', ['customer_id' => $customerId]);
+        $path = $this->customersPath() . rawurlencode($customerId) . '/communications/';
+        $data = $this->request($path, [], 'customer communications', ['customer_id' => $customerId]);
 
         return array_values(array_filter(
             $this->extractRecords($data, 'customer communications'),
@@ -118,20 +68,21 @@ class SpireService
         ));
     }
 
-    /**
-     * Import Spire customers not already present in the users table.
-     * Existing spire id / customer number / email are skipped, so re-runs are safe.
-     */
     public function syncCustomerNumbers(?callable $progress = null): array
     {
-        // Long imports must not be killed by PHP's max_execution_time.
         @set_time_limit(0);
         @ini_set('memory_limit', '512M');
-        ignore_user_abort(true);
+        if (function_exists('ignore_user_abort')) {
+            ignore_user_abort(true);
+        }
+
+        $records = $this->getAllCustomers(self::SYNC_FIELDS);
 
         $stats = [
-            'spire_records'         => 0,
+            'spire_records'         => count($records),
             'inserted'              => 0,
+            'updated'               => 0,
+            'unchanged'             => 0,
             'skipped'               => 0,
             'duplicate_customerno'  => 0,
             'duplicate_customer_no' => 0,
@@ -140,16 +91,118 @@ class SpireService
             'invalid_records'       => 0,
         ];
 
-        // Same password for every imported user; hash once and reuse.
-        $passwordHash = Hash::make(self::IMPORT_PASSWORD);
+        if ($records === []) {
+            Log::info('Spire customer sync completed (no records)', $stats);
+            return $stats;
+        }
 
-        foreach ($this->iterateCustomerPages() as $page) {
-            $stats['spire_records'] += count($page);
-            $this->importCustomerChunk($page, $stats, $passwordHash);
+        [$existingIds, $existingNumbers, $existingEmails] = $this->loadExistingUsers();
 
-            if ($progress) {
-                $progress($stats);
+        $seenIds      = [];
+        $seenNumbers  = [];
+        $seenEmails   = [];
+        $insertRows   = [];
+        $updateRows   = [];
+        $passwordHash = null;
+        $now          = now()->format('Y-m-d H:i:s');
+        $tempBase     = (int) (microtime(true) * 1000000);
+        $tempSeq      = 0;
+
+        foreach ($records as $record) {
+            if (!is_array($record)) {
+                $stats['skipped']++;
+                $stats['invalid_records']++;
+                continue;
             }
+
+            $customerNo      = trim((string) ($record['customerNo'] ?? ''));
+            $spireCustomerId = trim((string) ($record['id'] ?? ''));
+
+            if ($customerNo === '' || $spireCustomerId === '') {
+                $stats['skipped']++;
+                $stats['invalid_records']++;
+                continue;
+            }
+
+            if (isset($seenIds[$spireCustomerId])) {
+                $stats['skipped']++;
+                $stats['duplicate_customerno']++;
+                continue;
+            }
+
+            // Existing user by Spire ID -> check metadata updates
+            if (isset($existingIds[$spireCustomerId])) {
+                $seenIds[$spireCustomerId] = true;
+                $seenNumbers[$customerNo]  = true;
+
+                $diff = $this->buildChangedSyncRow($record, $existingIds[$spireCustomerId]);
+                if ($diff !== null) {
+                    $updateRows[] = $diff;
+                } else {
+                    $stats['unchanged']++;
+                }
+                continue;
+            }
+
+            // Duplicate username / customerNo
+            if (isset($existingNumbers[$customerNo]) || isset($seenNumbers[$customerNo])) {
+                $stats['skipped']++;
+                $stats['duplicate_customer_no']++;
+                $seenIds[$spireCustomerId] = true;
+                $seenNumbers[$customerNo]  = true;
+                continue;
+            }
+
+            $email = $this->getCustomerEmail($record);
+            if ($email === '') {
+                $email = 'temp' . ($tempBase + (++$tempSeq)) . '@example.invalid';
+                $stats['missing_email']++;
+            } elseif (isset($existingEmails[$email]) || isset($seenEmails[$email])) {
+                $email = 'temp' . ($tempBase + (++$tempSeq)) . '@example.invalid';
+                $stats['duplicate_email']++;
+            }
+
+            $passwordHash ??= Hash::make(self::IMPORT_PASSWORD);
+            $spireName       = trim((string) ($record['name'] ?? ''));
+            $meta            = $this->extractSpireMetadata($record);
+
+            $insertRows[] = [
+                'customer_id'        => $customerNo,
+                'username'           => $customerNo,
+                'customerno'         => $spireCustomerId,
+                'name'               => $spireName !== '' ? $spireName : $customerNo,
+                'company'            => $spireName !== '' ? $spireName : null,
+                'email'              => $email,
+                'password'           => $passwordHash,
+                'status'             => 2,
+                'is_credit_approve'  => 'none',
+                'city'               => $meta['city'],
+                'province'           => $meta['province'],
+                'spire_salesperson'  => $meta['spire_salesperson'],
+                'salesperson_code'   => $meta['salesperson_code'],
+                'spire_last_invoice' => $meta['spire_last_invoice'],
+                'created_at'         => $now,
+                'updated_at'         => $now,
+            ];
+
+            $seenIds[$spireCustomerId] = true;
+            $seenNumbers[$customerNo]  = true;
+            $seenEmails[$email]        = true;
+        }
+
+        DB::transaction(function () use ($insertRows, $updateRows, $now, &$stats) {
+            foreach (array_chunk($insertRows, self::INSERT_BATCH_SIZE) as $chunk) {
+                $stats['inserted'] += DB::table('users')->insertOrIgnore($chunk);
+            }
+
+            if ($updateRows !== []) {
+                $this->batchUpdateUsers($updateRows, $now);
+                $stats['updated'] = count($updateRows);
+            }
+        });
+
+        if ($progress) {
+            $progress($stats);
         }
 
         Log::info('Spire customer sync completed', $stats);
@@ -158,49 +211,47 @@ class SpireService
     }
 
     /* ---------------------------------------------------------------
-     |  HTTP helpers
+     |  HTTP Helpers
      | ------------------------------------------------------------- */
 
-    protected function customersUrl(): string
+    protected function customersPath(): string
     {
-        return "{$this->baseUrl}/companies/{$this->company}/customers/";
+        if ($this->baseUrl === '' || $this->company === '') {
+            throw new RuntimeException('Spire base URL or company is not configured.');
+        }
+
+        return '/companies/' . rawurlencode($this->company) . '/customers/';
     }
 
     protected function client(): PendingRequest
     {
-        if (empty($this->authToken)) {
-            throw new RuntimeException('Spire API credentials are not configured.');
+        $request = Http::baseUrl($this->baseUrl)->acceptJson();
+
+        if (!empty($this->authToken)) {
+            return $request->withHeaders(['Authorization' => 'Basic ' . $this->authToken]);
         }
 
-        return Http::withHeaders([
-                'Authorization' => 'Basic ' . $this->authToken,
-                'Accept'        => 'application/json',
-            ])
-            ->withOptions(['connect_timeout' => self::CONNECT_TIMEOUT])
-            ->timeout($this->timeout)
-            ->retry(self::RETRY_TIMES, self::RETRY_SLEEP_MS, null, false);
+        if ($this->username !== '') {
+            return $request->withBasicAuth($this->username, $this->password);
+        }
+
+        throw new RuntimeException('Spire API credentials are not configured.');
     }
 
-    /**
-     * Perform a GET and return decoded JSON, with uniform logging/errors.
-     */
-    protected function request(string $url, array $query, string $label, array $context = []): array
+    protected function request(string $path, array $query, string $label, array $context = []): array
     {
         try {
-            $response = $this->client()->get($url, $query);
+            $response = $this->client()->get($path, $query);
         } catch (ConnectionException $e) {
-            Log::error("Spire {$label} request failed", $context + ['url' => $url, 'error' => $e->getMessage()]);
+            Log::error("Spire {$label} request failed", $context + ['path' => $path, 'error' => $e->getMessage()]);
             throw new RuntimeException("Spire {$label} request could not be completed.", 0, $e);
-        } catch (RequestException $e) {
-            // Older Laravel (<8.69) ignores $throw=false on retry() and throws RequestException on 4xx/5xx.
-            $response = $e->response;
         }
 
         if ($response->failed()) {
             Log::error("Spire {$label} request failed", $context + [
-                'url'    => $url,
+                'path'   => $path,
                 'status' => $response->status(),
-                'body'   => mb_substr($response->body(), 0, self::LOG_BODY_LIMIT),
+                'body'   => Str::limit($response->body(), 1000),
             ]);
             throw new RuntimeException("Spire {$label} request failed with status {$response->status()}.");
         }
@@ -223,242 +274,130 @@ class SpireService
     }
 
     /* ---------------------------------------------------------------
-     |  Import
+     |  Batch DB Helpers
      | ------------------------------------------------------------- */
 
-    protected function importCustomerChunk(array $recordChunk, array &$stats, string $passwordHash): void
+    protected function loadExistingUsers(): array
     {
-        $candidates = $this->buildCandidates($recordChunk, $stats);
-        if (empty($candidates)) {
-            return;
-        }
+        $select = array_merge(['id', 'customerno', 'username', 'email'], self::SYNC_COLUMNS);
 
-        $existing = $this->loadExisting($candidates);
-        $seen     = ['ids' => [], 'numbers' => [], 'emails' => []];
-        $rows     = [];
-        $now      = now();
+        $ids     = [];
+        $numbers = [];
+        $emails  = [];
 
-        foreach ($candidates as $c) {
-            $duplicate = $this->duplicateType($c, $existing, $seen);
-            if ($duplicate !== null) {
-                $stats['skipped']++;
-                $stats[$duplicate]++;
-                continue;
+        // cursor() streams rows one-by-one without hydrating a giant Collection in memory
+        foreach (DB::table('users')->select($select)->cursor() as $row) {
+            if ($row->customerno !== null && $row->customerno !== '') {
+                $ids[(string) $row->customerno] = [
+                    'id'                 => (int) $row->id,
+                    'city'               => $row->city,
+                    'province'           => $row->province,
+                    'spire_salesperson'  => $row->spire_salesperson,
+                    'salesperson_code'   => $row->salesperson_code,
+                    'spire_last_invoice' => $row->spire_last_invoice,
+                ];
             }
 
-            // Email is never a skip reason: if it is already taken, use a placeholder.
-            if (isset($existing['emails'][$c['email']]) || isset($seen['emails'][$c['email']])) {
-                $c['email'] = $this->generateTempEmail();
-                $stats['duplicate_email']++; // counts emails replaced, not records skipped
+            if ($row->username !== null && $row->username !== '') {
+                $numbers[(string) $row->username] = true;
             }
 
-            $rows[] = $this->buildUserRow($c, $passwordHash, $now);
-
-            $seen['ids'][$c['spire_customer_id']] = true;
-            $seen['numbers'][$c['customer_no']]   = true;
-            $seen['emails'][$c['email']]          = true;
+            if ($row->email !== null && $row->email !== '') {
+                $emails[strtolower(trim((string) $row->email))] = true;
+            }
         }
 
-        if ($rows) {
-            User::insert($rows);
-            $stats['inserted'] += count($rows);
-        }
+        return [$ids, $numbers, $emails];
     }
 
-    /**
-     * Validate raw records and keep only those with id, customer number and email.
-     */
-    protected function buildCandidates(array $recordChunk, array &$stats): array
+    protected function buildChangedSyncRow(array $record, array $current): ?array
     {
-        $candidates = [];
+        $meta    = $this->extractSpireMetadata($record);
+        $changed = false;
+        $payload = ['id' => $current['id']];
 
-        foreach ($recordChunk as $record) {
-            $customerNo      = is_array($record) ? trim((string) ($record['customerNo'] ?? '')) : '';
-            $spireCustomerId = is_array($record) ? trim((string) ($record['id'] ?? '')) : '';
+        foreach (self::SYNC_COLUMNS as $col) {
+            $effectiveVal  = $meta[$col] ?? $current[$col];
+            $payload[$col] = $effectiveVal;
 
-            if ($customerNo === '' || $spireCustomerId === '') {
-                $stats['skipped']++;
-                $stats['invalid_records']++;
-                continue;
+            if ($effectiveVal !== $current[$col]) {
+                $changed = true;
+            }
+        }
+
+        return $changed ? $payload : null;
+    }
+
+    protected function batchUpdateUsers(array $rows, string $now): void
+    {
+        foreach (array_chunk($rows, self::UPDATE_BATCH_SIZE) as $chunk) {
+            $ids        = array_column($chunk, 'id');
+            $setClauses = [];
+            $bindings   = [];
+
+            foreach (self::SYNC_COLUMNS as $col) {
+                $cases = [];
+                foreach ($chunk as $row) {
+                    $cases[]    = 'WHEN ? THEN ?';
+                    $bindings[] = $row['id'];
+                    $bindings[] = $row[$col];
+                }
+                $setClauses[] = "`{$col}` = CASE `id` " . implode(' ', $cases) . ' END';
             }
 
-            $email = $this->getCustomerEmail($record);
-            if ($email === '') {
-                // No email in Spire: generate a unique placeholder instead of skipping.
-                $email = $this->generateTempEmail();
-                $stats['missing_email']++;
-            }
+            $setClauses[] = '`updated_at` = ?';
+            $bindings[]   = $now;
 
-            $candidates[] = [
-                'record'            => $record,
-                'customer_no'       => $customerNo,
-                'spire_customer_id' => $spireCustomerId,
-                'email'             => $email,
-            ];
+            $placeholders = implode(',', array_fill(0, count($ids), '?'));
+            array_push($bindings, ...$ids);
+
+            DB::update(
+                'UPDATE `users` SET ' . implode(', ', $setClauses) . " WHERE `id` IN ({$placeholders})",
+                $bindings
+            );
         }
-
-        return $candidates;
     }
 
-    /**
-     * Look up (in 3 queries) which ids / numbers / emails already exist, incl. soft-deleted.
-     */
-    protected function loadExisting(array $candidates): array
+    protected function extractSpireMetadata(array $record): array
     {
-        $ids     = array_unique(array_column($candidates, 'spire_customer_id'));
-        $numbers = array_unique(array_column($candidates, 'customer_no'));
-        $emails  = array_unique(array_column($candidates, 'email'));
-
-        $existingEmails = [];
-        foreach (User::withTrashed()->whereIn('email', $emails)->pluck('email') as $email) {
-            $existingEmails[$this->normalizeEmail($email)] = true;
-        }
-
-        return [
-            'ids'     => array_fill_keys(User::withTrashed()->whereIn('customerno', $ids)->pluck('customerno')->all(), true),
-            'numbers' => array_fill_keys(User::withTrashed()->whereIn('username', $numbers)->pluck('username')->all(), true),
-            'emails'  => $existingEmails,
-        ];
-    }
-
-    /**
-     * @return array{0: ?string, 1: ?string} [name, code] from address.salesperson
-     */
-    protected function extractSalesperson(array $record): array
-    {
-        $address = is_array($record['address'] ?? null) ? $record['address'] : [];
-        $sp      = is_array($address['salesperson'] ?? null) ? $address['salesperson'] : [];
-
-        $name = trim((string) ($sp['name'] ?? ''));
-        $code = trim((string) ($sp['code'] ?? ''));
-
-        return [$name !== '' ? $name : null, $code !== '' ? $code : null];
-    }
-
-    /**
-     * Return the stats key to bump if the customer number / id already exists, else null.
-     */
-    protected function duplicateType(array $c, array $existing, array $seen): ?string
-    {
-        if (isset($existing['ids'][$c['spire_customer_id']]) || isset($seen['ids'][$c['spire_customer_id']])) {
-            return 'duplicate_customerno';
-        }
-        if (isset($existing['numbers'][$c['customer_no']]) || isset($seen['numbers'][$c['customer_no']])) {
-            return 'duplicate_customer_no';
-        }
-        return null;
-    }
-
-    protected function buildUserRow(array $c, string $passwordHash, $now): array
-    {
-        $record      = $c['record'];
         $address     = is_array($record['address'] ?? null) ? $record['address'] : [];
-        $spireName   = trim((string) ($record['name'] ?? ''));
-        [$salespersonName, $salespersonCode] = $this->extractSalesperson($record);
-        $lastInvoice = trim((string) ($record['lastInvoiceDate'] ?? ''));
+        $salesperson = is_array($address['salesperson'] ?? null) ? $address['salesperson'] : [];
+
+        $city = trim((string) ($address['city'] ?? ''));
+        $prov = trim((string) ($address['provState'] ?? ''));
+        $name = trim((string) ($salesperson['name'] ?? ''));
+        $code = trim((string) ($salesperson['code'] ?? ''));
+        $inv  = trim((string) ($record['lastInvoiceDate'] ?? ''));
 
         return [
-            'customer_id'        => $c['customer_no'],
-            'username'           => $c['customer_no'],
-            'customerno'         => $c['spire_customer_id'],
-            'name'               => $spireName !== '' ? $spireName : $c['customer_no'],
-            'company'            => $spireName !== '' ? $spireName : null,
-            'email'              => $c['email'],
-            'password'           => $passwordHash,
-            'status'             => 2,      // 2: pending
-            'is_credit_approve'  => 'none', // not credit approved
-            'city'               => trim((string) ($address['city'] ?? '')) ?: null,
-            'province'           => trim((string) ($address['provState'] ?? '')) ?: null,
-            'spire_salesperson'  => $salespersonName,
-            'salesperson_code'   => $salespersonCode,
-            'spire_last_invoice' => $lastInvoice !== '' ? $lastInvoice : null,
-            'created_at'         => $now,
-            'updated_at'         => $now,
+            'city'               => $city !== '' ? $city : null,
+            'province'           => $prov !== '' ? $prov : null,
+            'spire_salesperson'  => $name !== '' ? $name : null,
+            'salesperson_code'   => $code !== '' ? $code : null,
+            'spire_last_invoice' => strlen($inv) >= 10 && preg_match('/^\d{4}-\d{2}-\d{2}/', $inv, $m) ? $m[0] : null,
         ];
     }
 
-    /**
-     * Use the primary email, falling back to the first contact email.
-     */
     protected function getCustomerEmail(array $record): string
     {
         $address = is_array($record['address'] ?? null) ? $record['address'] : [];
 
-        $primary = $this->normalizeEmail($this->scalarString($address['email'] ?? null));
-        if ($primary !== '') {
-            return $primary;
+        if (is_scalar($address['email'] ?? null)) {
+            $primary = strtolower(trim((string) $address['email']));
+            if ($primary !== '') {
+                return $primary;
+            }
         }
 
         foreach ($address['contacts'] ?? [] as $contact) {
-            if (!is_array($contact)) {
-                continue;
-            }
-
-            $email = $this->normalizeEmail($this->scalarString($contact['email'] ?? null));
-            if ($email !== '') {
-                return $email;
+            if (is_array($contact) && is_scalar($contact['email'] ?? null)) {
+                $email = strtolower(trim((string) $contact['email']));
+                if ($email !== '') {
+                    return $email;
+                }
             }
         }
 
         return '';
-    }
-
-    /**
-     * Placeholder email like temp1764522067123456@gmail.com (microsecond timestamp, strictly increasing).
-     */
-    protected function generateTempEmail(): string
-    {
-        $stamp = (int) (microtime(true) * 1000000);
-        $stamp = max($stamp, $this->lastTempStamp + 1);
-        $this->lastTempStamp = $stamp;
-
-        return "temp{$stamp}@gmail.com";
-    }
-
-    protected function scalarString($value): ?string
-    {
-        return is_scalar($value) ? (string) $value : null;
-    }
-
-    protected function normalizeEmail(?string $email): string
-    {
-        return strtolower(trim((string) $email));
-    }
-
-    /* ---------------------------------------------------------------
-     |  Mock data
-     | ------------------------------------------------------------- */
-
-    protected function getMockCustomers(int $start, int $limit): array
-    {
-        $all = $this->readMockFile($this->mockCustomersFile, 'customers')['records'] ?? [];
-
-        return [
-            'start'   => $start,
-            'limit'   => $limit,
-            'count'   => count($all),
-            'records' => $limit === 0 ? array_slice($all, $start) : array_slice($all, $start, $limit),
-        ];
-    }
-
-    protected function getMockCommunications(): array
-    {
-        $data = $this->readMockFile($this->mockCommunicationsFile, 'communications');
-
-        return array_values(array_filter($this->extractRecords($data, 'mock communications'), 'is_array'));
-    }
-
-    protected function readMockFile(string $file, string $label): array
-    {
-        if (!is_file($file)) {
-            throw new RuntimeException("Spire mock {$label} file not found: {$file}");
-        }
-
-        $data = json_decode(file_get_contents($file), true);
-        if (!is_array($data)) {
-            throw new RuntimeException("Spire mock {$label} file contains invalid JSON.");
-        }
-
-        return $data;
     }
 }

@@ -72,12 +72,6 @@ return [
         'company'    => env('SPIRE_COMPANY', 'testcancard'),
         // Base64 "username:password" token, as used in the "Authorization: Basic ..." header
         'auth_token' => env('SPIRE_AUTH_TOKEN'),
-        'timeout'    => (int) env('SPIRE_TIMEOUT', 30),
-        'page_limit' => (int) env('SPIRE_PAGE_LIMIT', 100),
-        // When true, customers are read from the local JSON file instead of the live Spire API
-        'use_mock'   => env('SPIRE_USE_MOCK', true),
-        'mock_customers_file' => resource_path('mock/spire/customers.json'),
-        'mock_communications_file' => resource_path('mock/spire/communications.json'),
     ],
 
 ];

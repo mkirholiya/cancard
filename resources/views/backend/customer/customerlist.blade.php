@@ -226,7 +226,7 @@
                                         Show all columns
                                     </label>
                                     <div class="small text-muted px-2 pb-1">Choose columns</div>
-                                    @foreach (['Customer', 'Name', 'Parent Name', 'Industry Type (UDF)', 'Segment', 'City', 'Province', 'Salesperson', 'Last Invoice', 'Products Sold', 'Quotes (count)', 'Last Communication', 'Target Product', 'Plan / Notes'] as $columnIndex => $columnName)
+                                    @foreach (['Name', 'Customer', 'Parent Name', 'Industry Type (UDF)', 'Segment', 'City', 'Province', 'Salesperson', 'Last Invoice', 'Products Sold', 'Quotes (count)', 'Last Communication', 'Target Product', 'Plan / Notes'] as $columnIndex => $columnName)
                                         <label class="dropdown-item d-flex align-items-center gap-1 px-2">
                                             <input type="checkbox" class="form-check-input customer-column-toggle"
                                                 data-column="{{ $columnIndex }}" checked>
@@ -244,8 +244,8 @@
                             <table id="user-datatable" class="table align-middle mb-0 dt-responsive nowrap w-100">
                                 <thead class="table-light">
                                     <tr>
-                                        <th>Customer Name</th>
                                         <th>Name</th>
+                                        <th>Customer</th>
                                         <th>Parent</th>
                                         <th>Industry Type</th>
                                         <th>Segment</th>

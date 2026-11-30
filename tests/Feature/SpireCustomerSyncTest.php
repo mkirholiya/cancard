@@ -40,7 +40,6 @@ class SpireCustomerSyncTest extends TestCase
     private function fakeSpireCustomer(string $email, string $name): void
     {
         config([
-            'services.spire.use_mock' => false,
             'services.spire.base_url' => 'https://spire.example.test/api',
             'services.spire.company' => 'test-company',
             'services.spire.auth_token' => 'test-token',
