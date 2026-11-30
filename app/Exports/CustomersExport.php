@@ -26,15 +26,17 @@ class CustomersExport implements
     WithEvents
 {
     protected $request;
+    protected $admin;
 
-    public function __construct($request = null)
+    public function __construct($request = null, $admin = null)
     {
         $this->request = $request;
+        $this->admin = $admin;
     }
 
     public function collection()
     {
-        $query = User::with([
+        $query = User::visibleToAdmin($this->admin)->with([
             'addresses.country',
             'addresses.province',
             'orders',

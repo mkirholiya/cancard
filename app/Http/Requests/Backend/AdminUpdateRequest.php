@@ -35,6 +35,7 @@ class AdminUpdateRequest extends FormRequest
             ],
             'password' => 'nullable|string|min:8|confirmed|regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/',
             'status' => 'required|in:Active,Inactive',
+            'salesperson_code' => 'nullable|string|max:50',
         ];
 
         // Only require roles if the user is a superadmin and roles are being updated

@@ -76,13 +76,9 @@ class FortifyServiceProvider extends ServiceProvider
                 $user = User::where('email', $request->email)->first();
 
                 if ($user && Hash::check($request->password, $user->password)) {
-                    if ((int) $user->status !== 1) {
-                        $message = (int) $user->status === 2
-                            ? 'Your account is pending approval. Our team will review your registration and contact you once it is approved.'
-                            : 'Your account is inactive. Please contact our team for assistance.';
-
+                    if ($user->status !== 1) {
                         throw ValidationException::withMessages([
-                            'email' => [$message],
+                            'email' => ['Your account is inactive. Please contact the administrator.'],
                         ]);
                     }
 

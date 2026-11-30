@@ -58,8 +58,31 @@ class User extends Authenticatable
         'city',
         'province',
         'spire_salesperson',
+        'salesperson_code',
         'spire_last_invoice',
     ];
+
+    public function salesperson()
+    {
+        return $this->belongsTo(Admin::class, 'salesperson_code', 'salesperson_code');
+    }
+
+    /**
+     * Admins that have a salesperson code only see customers carrying that code,
+     * in addition to whatever permissions they were granted. Superadmins and
+     * admins without a code are not restricted.
+     */
+    public function scopeVisibleToAdmin($query, $admin)
+    {
+        if ($admin instanceof Admin && !$admin->hasRole('superadmin')) {
+            $code = trim((string) $admin->salesperson_code);
+            if ($code !== '') {
+                $query->where('users.salesperson_code', $code);
+            }
+        }
+
+        return $query;
+    }
 
     /**
      * The attributes that should be hidden for arrays.

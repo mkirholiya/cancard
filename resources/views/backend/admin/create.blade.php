@@ -70,6 +70,17 @@
 
                             @if($isSuperAdmin)
                             <div class="row mb-3">
+                                <label for="salesperson_code" class="col-sm-2 col-form-label">Salesperson Code</label>
+                                <div class="col-sm-10">
+                                    <input class="form-control" type="text" name="salesperson_code" id="salesperson_code" maxlength="50" value="{{ old('salesperson_code') }}">
+                                    <small class="text-muted">Optional Spire salesperson code. If set, this admin only sees customers with this code (in addition to their permissions).</small>
+                                    @error('salesperson_code')<div class="text-danger small">{{ $message }}</div>@enderror
+                                </div>
+                            </div>
+                            @endif
+
+                            @if($isSuperAdmin)
+                            <div class="row mb-3">
                                 <label class="col-sm-2 col-form-label">Roles</label>
                                 <div class="col-sm-10">
                                     @foreach($roles as $role)

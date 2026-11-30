@@ -25,6 +25,7 @@ class CreateAdminsTable extends Migration
             $table->foreignId('current_team_id')->nullable();
             $table->text('profile_photo_path')->nullable();
             $table->enum('status', ['Active', 'Inactive'])->default('Active');
+            $table->string('salesperson_code', 50)->nullable()->index();
             $table->timestamps();
         });
     }

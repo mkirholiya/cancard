@@ -28,6 +28,7 @@ class CreateUsersTable extends Migration
             $table->text('plan_notes')->nullable();
             $table->text('products_sold')->nullable();
             $table->string('spire_salesperson')->nullable();
+            $table->string('salesperson_code', 50)->nullable()->index();
             $table->date('spire_last_invoice')->nullable();
             $table->boolean('terms_check')->nullable();
             $table->boolean('marketing_check')->nullable();

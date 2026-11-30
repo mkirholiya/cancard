@@ -52,7 +52,8 @@ class CustomerController extends Controller
     public function customerlist(Request $request)
     {
         if ($request->ajax()) {
-            $query = User::with('orders', 'addresses', 'applications');
+            $adminUser = Auth::guard('admin')->user() ?: auth()->user();
+            $query = User::with('orders', 'addresses', 'applications')->visibleToAdmin($adminUser);
 
             // Global Search
             if ($request->has('search') && !empty($request->search['value'])) {
@@ -89,7 +90,7 @@ class CustomerController extends Controller
             }
 
             // Total Counts
-            $recordsTotal = User::count();
+            $recordsTotal = User::visibleToAdmin($adminUser)->count();
             $recordsFiltered = $query->count();
 
             // Ordering
@@ -139,7 +140,6 @@ class CustomerController extends Controller
                         ->offset($start)
                         ->get();
 
-            $adminUser = Auth::guard('admin')->user() ?: auth()->user();
             $canEdit = $adminUser ? $adminUser->can('admin.customers.edit') : false;
             $canLoginAs = $adminUser ? $adminUser->can('admin.customers.edit') : false;
 
@@ -200,6 +200,7 @@ class CustomerController extends Controller
                     'city'              => $user->city,
                     'province'          => $user->province,
                     'salesperson'       => $user->spire_salesperson,
+                    'salesperson_code'  => $user->salesperson_code,
                     'last_invoice'      => $user->spire_last_invoice ? \Carbon\Carbon::parse($user->spire_last_invoice)->format('Y-m-d') : null,
                     'products_sold'     => $formatProducts($user->products_sold),
                     'target_product'    => $formatProducts($user->target_product),
@@ -232,7 +233,7 @@ class CustomerController extends Controller
         $fileName = 'Customers_' . date('Ymd_His') . '.xlsx';
 
         return Excel::download(
-            new CustomersExport($request),
+            new CustomersExport($request, Auth::guard('admin')->user()),
             $fileName,
             \Maatwebsite\Excel\Excel::XLSX
         );
@@ -252,7 +253,7 @@ class CustomerController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Spire sync complete. {$stats['updated']} customer(s) updated.",
+            'message' => "Spire sync complete. {$stats['inserted']} customer(s) imported.",
             'stats'   => $stats,
         ]);
     }
@@ -581,7 +582,7 @@ class CustomerController extends Controller
         return redirect()->route('allcustomers')->with($notification);
     }
     public function editcustomer($id){
-        $customerdetails= User::with('orders','applications')->findorfail($id);
+        $customerdetails= User::with('orders','applications')->visibleToAdmin(Auth::guard('admin')->user())->findorfail($id);
         $customertypes=Customertype::latest()->get();
         $applications=Application::where('status', '1')->latest()->get();
         $customerApplications = $customerdetails->applications->pluck('id')->toArray();
@@ -1211,7 +1212,7 @@ class CustomerController extends Controller
      */
     public function customerProfileView($id, SpireService $spireService)
     {
-        $customerdetails   = User::with('addresses', 'orders', 'applications')->findOrFail($id);
+        $customerdetails   = User::with('addresses', 'orders', 'applications')->visibleToAdmin(Auth::guard('admin')->user())->findOrFail($id);
         $billingAddress    = Address::where('user_id', $id)->where('address_type', 'billing')->first();
         $shippingAddress   = Address::where('user_id', $id)->where('address_type', 'shipping')->first();
         $totalOrders       = $customerdetails->orders->count();

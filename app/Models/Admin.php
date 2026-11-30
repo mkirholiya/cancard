@@ -36,6 +36,7 @@ class Admin extends Authenticatable implements MustVerifyEmail
         'password',
         'status',
         'must_reset_password',
+        'salesperson_code',
     ];
 
     /**
@@ -79,6 +80,14 @@ class Admin extends Authenticatable implements MustVerifyEmail
     public function canManageAllServiceTickets()
     {
         return $this->hasAnyRole(['superadmin', 'admin', 'Admin']);
+    }
+
+    /**
+     * Customers carrying this admin's Spire salesperson code.
+     */
+    public function customers()
+    {
+        return $this->hasMany(User::class, 'salesperson_code', 'salesperson_code');
     }
 
     /**

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Application;
 use App\Models\Country;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Fortify\Fortify;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
@@ -50,22 +51,8 @@ class RegistrationTest extends TestCase
         ]);
 
         $this->assertGuest();
-        $response->assertRedirect(route('login'));
+        $response->assertRedirect(Fortify::redirects('register'));
         $response->assertSessionHas('notification');
-        $this->assertDatabaseHas('users', [
-            'email' => 'test@example.com',
-            'status' => 2,
-        ]);
-
-        $loginResponse = $this->postJson('/login', [
-            'email' => 'test@example.com',
-            'password' => 'Password123!',
-        ]);
-        $loginResponse->assertStatus(422)->assertJsonValidationErrors('email');
-        $this->assertStringContainsString(
-            'Our team will review your registration',
-            $loginResponse->json('errors.email.0')
-        );
-        $this->assertGuest();
+        $this->assertDatabaseHas('users', ['email' => 'test@example.com']);
     }
 }

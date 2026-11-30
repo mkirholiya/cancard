@@ -41,6 +41,10 @@ class AdminController extends Controller
             'status' => $request->status,
             'email_verified_at' => null,
             'must_reset_password' => true,
+            // Only a superadmin may set the salesperson code (it restricts which customers the admin sees).
+            'salesperson_code' => auth('admin')->user()->hasRole('superadmin') && $request->filled('salesperson_code')
+                ? trim($request->salesperson_code)
+                : null,
         ]);
 
         if (auth('admin')->user()->hasRole('superadmin') && $request->has('roles')) {
@@ -117,6 +121,10 @@ class AdminController extends Controller
             'email' => $newEmail,
             'status' => $request->status,
         ];
+
+        if ($isSuperAdmin) {
+            $data['salesperson_code'] = $request->filled('salesperson_code') ? trim($request->salesperson_code) : null;
+        }
 
         if ($emailChanged) {
             $data['email_verified_at'] = null;

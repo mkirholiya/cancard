@@ -10,8 +10,6 @@ class RolePermissionSeeder extends Seeder
 {
     public function run()
     {
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
-
         $permissions = [
             'admin.admins.create',
             'admin.admins.delete',

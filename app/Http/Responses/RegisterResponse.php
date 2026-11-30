@@ -17,16 +17,7 @@ class RegisterResponse extends FortifyRegisterResponse
     public function toResponse($request)
     {
         $this->guard->logout();
-        $message = 'Registration received. Our team will review your account and contact you once it is approved.';
-
-        if ($request->expectsJson()) {
-            return response()->json([
-                'success' => true,
-                'message' => $message,
-                'redirect' => route('login'),
-            ]);
-        }
-
-        return redirect()->route('login')->with('notification', $message);
+        $request->session()->flash('notification', 'Thank you for signup.Once Our team approve you will be able to login');
+        return parent::toResponse($request);
     }
 }

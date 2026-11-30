@@ -38,7 +38,7 @@ class CreateNewUser implements CreatesNewUsers
             'posttitle' => $input['posttitle'],
             //'bill_address1' => $input['bill_address1'],
             'corporateaddress' => $input['corporateaddress'],
-            'status' => 2,
+            'status' => 0,
             'actionstatus' => 1,
             'password' => Hash::make($input['password']),
         ]);

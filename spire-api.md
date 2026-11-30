@@ -1,6 +1,6 @@
 # Spire Customer API Integration
 
-This document describes the Spire customer API calls used by the customer-number sync. The integration reads customer records from Spire and updates matching local customer records; it does not create or modify records in Spire.
+This document describes how the customer-list sync imports customer records from Spire into the local `users` table. It does not create or modify records in Spire.
 
 Implementation: [`app/Services/SpireService.php`](./app/Services/SpireService.php)
 
@@ -36,7 +36,7 @@ Accept: application/json
 
 The response is expected to be JSON with a `records` array. The service requests pages starting at `0`, incrementing `start` by the number of records returned, until a page contains fewer records than the configured page limit.
 
-The fields used for matching are:
+The fields used by the import include:
 
 ```json
 {
@@ -51,20 +51,15 @@ The fields used for matching are:
 }
 ```
 
-`id` is the Spire record ID; `customerNo` is the Spire customer number. The customer address email and contact emails are eligible for matching.
+`id` is stored in `users.customerno`; `customerNo` is stored in both `users.customer_id` and `users.username`. The primary address email is used for `users.email`, falling back to the first contact email if needed.
 
-## Matching and local updates
+## Import behavior
 
-The sync:
+The sync fetches every Spire page into memory, then processes the result in batches of 400:
 
-1. Normalizes email addresses by trimming whitespace and converting to lowercase.
-2. Uses the primary address email before contact emails when an email appears in both.
-3. Considers only local users with an email and no existing `customerno`.
-4. Skips a match if that Spire `customerNo` is already assigned to another local user.
-5. On a match, stores Spire `customerNo` in `users.customer_id`, Spire `id` in `users.customerno`, and Spire `name` in `users.company`.
-6. Leaves users with an existing `customerno` unchanged on later syncs.
+For each new user, the import keeps the existing Spire field mapping: customer number to `customer_id` and `username`, Spire record ID to `customerno`, Spire name to `company`, and address city/province plus salesperson and last invoice to their corresponding Spire columns. The Spire name is also used for the required `users.name` field. Imported accounts receive a random password hash and remain at the table's default status.
 
-Records without a non-empty `customerNo` are not used to build the email map. If a Spire record has no `id`, the sync can still set `customer_id`, but leaves `customerno` unchanged. The customer profile uses `users.customerno` (the Spire record ID) when requesting communications.
+Records are skipped when the Spire ID or customer number is missing, the email is missing or already in use, or the Spire ID/customer number is already present locally. The sync reports imported and skipped totals and skip reasons. Running it again does not insert already-imported Spire IDs.
 
 ## Admin sync endpoint
 
@@ -79,9 +74,12 @@ This endpoint requires an authenticated admin with the `admin.customers.edit` pe
 | Statistic | Meaning |
 | --- | --- |
 | `spire_records` | Number of records retrieved from Spire |
-| `updated` | Number of local users updated |
-| `skipped` | Users already holding a customer number, plus matches skipped because the Spire customer number is already assigned |
-| `not_matched` | Eligible local users whose email did not match Spire |
-| `updated_users` | Local user ID, email, Spire customer number, and Spire record ID for each updated user |
+| `inserted` | Number of new local users inserted |
+| `skipped` | Total skipped records |
+| `duplicate_customerno` | Records whose Spire ID is already stored in `users.customerno` |
+| `duplicate_customer_no` | Records whose Spire customer number is already used as a username |
+| `missing_email` | Records with no usable primary or contact email |
+| `duplicate_email` | Records whose email is already used locally or by another record in the import |
+| `invalid_records` | Records without a Spire ID or customer number |
 
 Request failures and invalid API responses are logged and returned as an unsuccessful JSON response.
