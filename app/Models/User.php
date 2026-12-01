@@ -248,6 +248,14 @@ class User extends Authenticatable
         return $this->hasMany(Address::class);
     }
 
+    /**
+     * Contacts imported from Spire (name, phone, cell, fax, email, contact type).
+     */
+    public function contacts()
+    {
+        return $this->hasMany(CustomerContact::class);
+    }
+
     public function orders()
     {
         return $this->hasMany(Order::class);

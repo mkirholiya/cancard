@@ -21,6 +21,12 @@ class Address extends Model
         'country_id',
         'address_type',
         'is_default',
+        'company_name',
+        'phone',
+        'fax',
+        'email',
+        'ship_id',
+        'spire_address_id',
     ];
 
     protected $table = 'addresses';
@@ -28,6 +34,16 @@ class Address extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function contacts()
+    {
+        return $this->hasMany(CustomerContact::class);
+    }
+
+    public function isFromSpire(): bool
+    {
+        return !empty($this->spire_address_id);
     }
 
     public function country()

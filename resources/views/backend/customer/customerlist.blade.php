@@ -35,6 +35,41 @@
             border-color: #dc3545;
             background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
         }
+
+        /* Compact customer table: no outer side padding, tighter cells */
+        .customer-table-wrap {
+            padding: 0 !important;
+        }
+
+        .customer-table-wrap .table-responsive {
+            border-left: 0 !important;
+            border-right: 0 !important;
+            border-radius: 0 !important;
+        }
+
+        #user-datatable {
+            font-size: .8rem;
+        }
+
+        #user-datatable> :not(caption)>*>* {
+            padding: .25rem .35rem;
+        }
+
+        #user-datatable thead th {
+            white-space: nowrap;
+            font-size: .74rem;
+        }
+
+        #user-datatable .badge {
+            font-size: .73rem;
+            padding: .2rem .4rem !important;
+        }
+
+        #user-datatable .btn-action {
+            padding: .15rem .4rem;
+            font-size: .74rem;
+            line-height: 1.2;
+        }
     </style>
 @endpush
 
@@ -46,7 +81,7 @@
             <div class="col-12">
                 <div class="card border shadow-sm overflow-hidden" style="border-radius:.75rem; background: #ffffff;">
                     {{-- Clean White Banner --}}
-                    <div class="position-relative border-bottom" style="padding:1.25rem 1.5rem;">
+                    <div class="position-relative border-bottom" style="padding:.85rem 1rem;">
 
                         {{-- Compact layout --}}
                         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
@@ -152,7 +187,7 @@
                     </div>
 
                     {{-- Filters --}}
-                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-3 px-3"
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 px-2"
                         style="background: #ffffff;">
                         <!-- Search Box -->
                         <div class="position-relative flex-grow-1" style="max-width: 320px;">
@@ -226,7 +261,7 @@
                                         Show all columns
                                     </label>
                                     <div class="small text-muted px-2 pb-1">Choose columns</div>
-                                    @foreach (['Name', 'Customer', 'Parent Name', 'Industry Type (UDF)', 'Segment', 'City', 'Province', 'Salesperson', 'Last Invoice', 'Products Sold', 'Quotes (count)', 'Last Communication', 'Target Product', 'Plan / Notes'] as $columnIndex => $columnName)
+                                    @foreach (['Customer Code', 'Name', 'Parent Name', 'Industry', 'Segment', 'City', 'Prov', 'Salesperson', 'Last Invoice', 'Products Sold', 'Quotes (count)', 'Last Comm', 'Target Product', 'Plan / Notes'] as $columnIndex => $columnName)
                                         <label class="dropdown-item d-flex align-items-center gap-1 px-2">
                                             <input type="checkbox" class="form-check-input customer-column-toggle"
                                                 data-column="{{ $columnIndex }}" checked>
@@ -239,23 +274,23 @@
                     </div>
 
                     {{-- Table --}}
-                    <div class="p-3">
-                        <div class="table-responsive border rounded-3">
-                            <table id="user-datatable" class="table align-middle mb-0 dt-responsive nowrap w-100">
+                    <div class="customer-table-wrap pt-2">
+                        <div class="table-responsive border-top border-bottom">
+                            <table id="user-datatable" class="table table-sm align-middle mb-0 dt-responsive nowrap w-100">
                                 <thead class="table-light">
                                     <tr>
-                                        <th>Name</th>
                                         <th>Customer</th>
+                                        <th>Name</th>
                                         <th>Parent</th>
-                                        <th>Industry Type</th>
+                                        <th>Industry</th>
                                         <th>Segment</th>
                                         <th>City</th>
-                                        <th>Province</th>
+                                        <th>Prov</th>
                                         <th>Salesperson</th>
                                         <th>Last Invoice</th>
                                         <th>Products Sold</th>
                                         <th>Quotes</th>
-                                        <th>Last Communication</th>
+                                        <th>Last Comm</th>
                                         <th>Target Product</th>
                                         <th>Plan / Notes</th>
                                         <th class="text-end">Actions</th>
@@ -374,7 +409,7 @@
                             d.search = {
                                 value: $('#cust-search').val()
                             };
-                            const serverColumnIndexes = [9, 0, 17, 13, 18, 19, 20, 21, 22, 23, null, null,
+                            const serverColumnIndexes = [26, 9, 17, 13, 18, 19, 20, 21, 22, 23, null, null,
                                 24, 25, null
                             ];
                             if (d.order && d.order.length) {
@@ -392,7 +427,21 @@
                         }
                     },
                     columns: [
-                        /* 0 — Customer */
+                        /* 0 — Customer Code */
+                        {
+                            data: 'username',
+                            name: 'username',
+                            render(d, type, row) {
+                                const code = row.username || '';
+                                const hasCustomerNo = row.customerno !== null && row.customerno !==
+                                    undefined && String(row.customerno).trim() !== '';
+                                const codeClass = hasCustomerNo ? 'text-body' : 'text-danger';
+                                return code ?
+                                    `<span class="fw-semibold ${codeClass}">${self.esc(code)}</span>` :
+                                    '<span class="text-muted">—</span>';
+                            }
+                        },
+                        /* 1 — Name */
                         {
                             data: 'company_name',
                             name: 'company_name',
@@ -410,18 +459,6 @@
                                 return company ?
                                     `<span class="badge bg-light border fw-semibold px-2 py-1">${self.esc(company)}</span>` :
                                     '<span class="text-muted">—</span>';
-                            }
-                        },
-                        /* 1 — Name */
-                        {
-                            data: 'name',
-                            name: 'name',
-                            render(d, type, row) {
-                                const name = row.username || '';
-                                const hasCustomerNo = row.customerno !== null && String(row.customerno)
-                                    .trim() !== '';
-                                const nameClass = hasCustomerNo ? 'text-body' : 'text-danger';
-                                return `<div class="fw-semibold py-1 ${nameClass}">${self.esc(name)}</div>`;
                             }
                         },
                         /* 2 — Parent */
@@ -539,17 +576,15 @@
                             className: 'text-end',
                             render(d, type, row) {
                                 let html =
-                                    '<div class="d-flex gap-2 justify-content-end flex-nowrap align-items-center">';
+                                    '<div class="d-flex gap-1 justify-content-end flex-nowrap align-items-center">';
                                 if (row.can_login_as && row.login_as_url) {
-                                    html += `<a href="${row.login_as_url}" target="_blank" class="btn btn-sm btn-info" title="Login as ${self.esc(row.name || row.email)}" >
-                                <span>Login&nbsp;as&nbsp;User</span>
-                            </a>`;
+                                    html += `<a href="${row.login_as_url}" target="_blank" class="btn btn-sm btn-info btn-action" title="Login as ${self.esc(row.name || row.email)}">User</a>`;
                                 }
                                 html +=
-                                    `<a href="${row.view_profile_url}" class="btn btn-sm btn-success" title="View Profile" >View</a>`;
+                                    `<a href="${row.view_profile_url}" class="btn btn-sm btn-success btn-action" title="View Profile">View</a>`;
                                 if (row.can_edit) {
                                     html +=
-                                        `<a href="${row.edit_url}" class="btn btn-sm btn-primary" title="Edit">Edit</a>`;
+                                        `<a href="${row.edit_url}" class="btn btn-sm btn-primary btn-action" title="Edit"><i class="icon-pencil-alt"></i></a>`;
                                 }
                                 html += '</div>';
                                 return html;
@@ -580,15 +615,15 @@
                     drawCallback() {
                         $(".dataTables_paginate > .pagination").addClass("pagination-rounded");
                     },
-                    dom: "<'row'<'col-sm-12'tr>>" +
-                        "<'row align-items-center px-3 py-3 '<'col-sm-12 col-md-6 d-flex flex-wrap align-items-center gap-3'l i><'col-sm-12 col-md-6 d-flex justify-content-md-end'p>>"
+                    dom: "<'row g-0'<'col-sm-12'tr>>" +
+                        "<'row align-items-center px-2 py-2'<'col-sm-12 col-md-6 d-flex flex-wrap align-items-center gap-2'l i><'col-sm-12 col-md-6 d-flex justify-content-md-end'p>>"
                 });
             },
 
             bindEvents() {
                 $('#filter-btn').on('click', () => this.table.draw());
 
-                const columnPreferenceKey = 'customerListVisibleColumnsV4';
+                const columnPreferenceKey = 'customerListVisibleColumnsV5';
                 const savedColumns = JSON.parse(localStorage.getItem(columnPreferenceKey) || '{}');
                 const updateAllToggle = () => {
                     const $toggles = $('.customer-column-toggle');
@@ -879,8 +914,10 @@
                                 title: 'Spire Sync Complete',
                                 html: `Spire records: <strong>${s.spire_records ?? 0}</strong><br>
                                Imported: <strong>${s.inserted ?? 0}</strong><br>
+                               Updated: <strong>${s.updated ?? 0}</strong><br>
+                               Addresses synced: <strong>${s.addresses_saved ?? 0}</strong><br>
+                               Contacts synced: <strong>${s.contacts_saved ?? 0}</strong><br>
                                Skipped: <strong>${s.skipped ?? 0}</strong><br>
-                               Already imported: <strong>${s.duplicate_customerno ?? 0}</strong><br>
                                Duplicate customer number: <strong>${s.duplicate_customer_no ?? 0}</strong><br>
                                Missing email: <strong>${s.missing_email ?? 0}</strong><br>
                                Duplicate email: <strong>${s.duplicate_email ?? 0}</strong><br>

@@ -26,7 +26,7 @@ class CustomerRequest extends FormRequest
         $customerId = $this->route('id') ?: $this->input('id') ?: $this->input('cid');
 
         return [
-            'name'               => 'required|string|max:255',
+            'name'               => $customerId ? 'nullable|string|max:255' : 'required|string|max:255',
             'email'              => 'required|email|max:255|unique:users,email,' . ($customerId ? $customerId . ',id' : 'NULL,id'),
             'status'             => 'required',
             'new_password'       => 'nullable|min:6|confirmed',

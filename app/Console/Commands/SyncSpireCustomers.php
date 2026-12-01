@@ -17,6 +17,10 @@ class SyncSpireCustomers extends Command
             $this->line("Processed {$s['spire_records']} | inserted {$s['inserted']} | skipped {$s['skipped']}");
         });
 
+        $this->info('Syncing customer addresses and contacts from Spire...');
+        $contactStats = $spire->syncCustomerContacts();
+        $stats = array_merge($stats, $contactStats);
+
         $this->info('Done.');
         $this->table(array_keys($stats), [array_values($stats)]);
 

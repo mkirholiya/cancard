@@ -16,6 +16,16 @@ class SpireService
     private const IMPORT_PASSWORD   = 'Test@12345';
     private const INSERT_BATCH_SIZE = 1000;
     private const UPDATE_BATCH_SIZE = 500;
+    private const CONTACT_PAGE_SIZE = 1000;
+    private const DB_CHUNK_SIZE     = 1000;
+    // Spire stores ISO alpha-3 country codes; the local `countries` table uses alpha-2.
+    private const COUNTRY_ALPHA3    = [
+        'CAN' => 'CA',
+        'USA' => 'US',
+        'MEX' => 'MX',
+        'IND' => 'IN',
+        'ARE' => 'AE',
+    ];
     private const SYNC_FIELDS       = 'id,customerNo,name,lastInvoiceDate,address';
     private const SYNC_COLUMNS      = [
         'city',
@@ -211,16 +221,344 @@ class SpireService
     }
 
     /* ---------------------------------------------------------------
+     |  Contacts & Addresses (billing / shipping)
+     | ------------------------------------------------------------- */
+
+    /**
+     * Fetch Spire contacts. Each contact embeds the billing ("B") or
+     * shipping ("S") address it belongs to.
+     *
+     * @param  string|null  $spireCustomerId  Limit to one customer (Spire customer `id`), or all customers.
+     */
+    public function getCustomerContacts(?string $spireCustomerId = null): array
+    {
+        if ($spireCustomerId !== null) {
+            $path = $this->customersPath() . rawurlencode($spireCustomerId) . '/contacts/';
+            $data = $this->request($path, ['start' => 0, 'limit' => 0], 'customer contacts', ['customer_id' => $spireCustomerId]);
+
+            return array_values(array_filter($this->extractRecords($data, 'customer contacts'), 'is_array'));
+        }
+
+        $path    = $this->companyPath() . 'contacts/';
+        $filter  = json_encode(['address.linkType' => 'CUST']);
+        $records = [];
+        $start   = 0;
+
+        do {
+            $data = $this->request($path, [
+                'start'  => $start,
+                'limit'  => self::CONTACT_PAGE_SIZE,
+                'filter' => $filter,
+            ], 'contacts', ['start' => $start]);
+
+            $page  = $this->extractRecords($data, 'contacts');
+            $total = (int) ($data['count'] ?? 0);
+
+            foreach ($page as $record) {
+                if (is_array($record)) {
+                    $records[] = $record;
+                }
+            }
+
+            $start += count($page);
+        } while ($page !== [] && $start < $total);
+
+        return $records;
+    }
+
+    /**
+     * Import Spire contacts and their billing / shipping addresses.
+     *
+     * Addresses are upserted into `addresses` (keyed by `spire_address_id`) and
+     * contacts into `customer_contacts` (keyed by `spire_contact_id`). Manually
+     * created addresses are never touched.
+     *
+     * @param  object|null  $onlyUser  A User model to sync just that customer; null syncs everyone.
+     */
+    public function syncCustomerContacts($onlyUser = null): array
+    {
+        @set_time_limit(0);
+        @ini_set('memory_limit', '512M');
+
+        $stats = [
+            'contacts_fetched'   => 0,
+            'contacts_saved'     => 0,
+            'contacts_removed'   => 0,
+            'addresses_saved'    => 0,
+            'unmatched_contacts' => 0,
+        ];
+
+        $userMap = [];
+        if ($onlyUser !== null) {
+            $spireCustomerId = trim((string) $onlyUser->customerno);
+            if ($spireCustomerId === '') {
+                throw new RuntimeException('This customer is not linked to Spire (no Spire customer ID).');
+            }
+            $records = $this->getCustomerContacts($spireCustomerId);
+        } else {
+            $records = $this->getCustomerContacts();
+            // Spire address `linkNo` is the customer number, stored locally in users.username
+            foreach (DB::table('users')->select('id', 'username')->whereNotNull('username')->cursor() as $row) {
+                $key = strtoupper(trim((string) $row->username));
+                if ($key !== '' && !isset($userMap[$key])) {
+                    $userMap[$key] = (int) $row->id;
+                }
+            }
+        }
+
+        $stats['contacts_fetched'] = count($records);
+        [$countryIds, $provinceIds] = $this->loadGeoMaps();
+
+        $addresses = [];
+        $contacts  = [];
+        $userIds   = [];
+
+        foreach ($records as $record) {
+            $address        = is_array($record['address'] ?? null) ? $record['address'] : [];
+            $spireAddressId = (int) ($address['id'] ?? 0);
+            $userId         = $onlyUser !== null
+                ? (int) $onlyUser->id
+                : ($userMap[strtoupper(trim((string) ($address['linkNo'] ?? '')))] ?? null);
+
+            if (!$userId || !$spireAddressId) {
+                $stats['unmatched_contacts']++;
+                continue;
+            }
+
+            $userIds[$userId] = true;
+            $addressType      = strtoupper(trim((string) ($address['type'] ?? 'B'))) === 'S' ? 'shipping' : 'billing';
+
+            if (!isset($addresses[$spireAddressId])) {
+                $addresses[$spireAddressId] = $this->buildSpireAddressRow($address, $userId, $addressType, $countryIds, $provinceIds);
+            }
+
+            $type        = is_array($record['type'] ?? null) ? $record['type'] : [];
+            $name        = $this->spireString($record['name'] ?? null);
+            $phone       = $this->spirePhone($record['phone'] ?? null);
+            $cell        = $this->spirePhone($record['cell'] ?? null);
+            $fax         = $this->spirePhone($record['fax'] ?? null);
+            $email       = $this->spireString($record['email'] ?? null);
+            $contactType = $this->spireString($type['name'] ?? null);
+
+            // The "Main" contact (type id 0) carries the address' own phone / fax / email
+            if ((int) ($type['id'] ?? -1) === 0) {
+                $addresses[$spireAddressId]['phone'] ??= $phone;
+                $addresses[$spireAddressId]['fax']   ??= $fax;
+                $addresses[$spireAddressId]['email'] ??= $email;
+            }
+
+            $spireContactId = (int) ($record['id'] ?? 0);
+            if (!$spireContactId || ($name === null && $phone === null && $cell === null && $fax === null && $email === null)) {
+                continue;
+            }
+
+            $contacts[$spireContactId] = [
+                'user_id'          => $userId,
+                'spire_contact_id' => $spireContactId,
+                'spire_address_id' => $spireAddressId,
+                'address_type'     => $addressType,
+                'ship_id'          => $addresses[$spireAddressId]['ship_id'],
+                'name'             => $this->spireLimit($name, 255),
+                'contact_type'     => $this->spireLimit($contactType, 100),
+                'phone'            => $this->spireLimit($phone, 50),
+                'cell'             => $this->spireLimit($cell, 50),
+                'fax'              => $this->spireLimit($fax, 50),
+                'email'            => $this->spireLimit($email, 255),
+            ];
+        }
+
+        $userIds = array_keys($userIds);
+
+        DB::transaction(function () use ($addresses, $contacts, $userIds, &$stats) {
+            $now = now()->format('Y-m-d H:i:s');
+
+            // Users that already have a default billing / shipping address keep it
+            $hasDefaultBilling  = [];
+            $hasDefaultShipping = [];
+            foreach (array_chunk($userIds, self::DB_CHUNK_SIZE) as $chunk) {
+                foreach (DB::table('addresses')->whereIn('user_id', $chunk)->where('is_default', 1)
+                    ->select('user_id', 'address_type')->get() as $existingDefault) {
+                    if ($existingDefault->address_type === 'billing') {
+                        $hasDefaultBilling[(int) $existingDefault->user_id] = true;
+                    } elseif ($existingDefault->address_type === 'shipping') {
+                        $hasDefaultShipping[(int) $existingDefault->user_id] = true;
+                    }
+                }
+            }
+
+            $addressRows = [];
+            foreach ($addresses as $row) {
+                $isDefault = 0;
+                if ($row['address_type'] === 'billing' && !isset($hasDefaultBilling[$row['user_id']])) {
+                    $isDefault = 1;
+                    $hasDefaultBilling[$row['user_id']] = true;
+                } elseif ($row['address_type'] === 'shipping' && !isset($hasDefaultShipping[$row['user_id']])) {
+                    $isDefault = 1;
+                    $hasDefaultShipping[$row['user_id']] = true;
+                }
+                $addressRows[] = $row + [
+                    'phone'               => $this->spireLimit($row['phone'], 50),
+                    'fax'                 => $this->spireLimit($row['fax'], 50),
+                    'email'               => $this->spireLimit($row['email'], 255),
+                    'is_default'          => $isDefault,
+                    'migrated_from_users' => 0,
+                    'created_at'          => $now,
+                    'updated_at'          => $now,
+                ];
+            }
+
+            $addressUpdateColumns = [
+                'user_id', 'address_type', 'ship_id', 'company_name', 'address1', 'address2',
+                'city', 'zipcode', 'country_id', 'province_id', 'phone', 'fax', 'email', 'updated_at',
+            ];
+            foreach (array_chunk($addressRows, self::INSERT_BATCH_SIZE) as $chunk) {
+                DB::table('addresses')->upsert($chunk, ['spire_address_id'], $addressUpdateColumns);
+                $stats['addresses_saved'] += count($chunk);
+            }
+
+            // spire_address_id => local addresses.id
+            $localAddressIds = [];
+            foreach (array_chunk(array_keys($addresses), self::DB_CHUNK_SIZE) as $chunk) {
+                foreach (DB::table('addresses')->whereIn('spire_address_id', $chunk)->pluck('id', 'spire_address_id') as $spireId => $id) {
+                    $localAddressIds[(int) $spireId] = (int) $id;
+                }
+            }
+
+            $contactRows = [];
+            foreach ($contacts as $row) {
+                $contactRows[] = $row + [
+                    'address_id' => $localAddressIds[$row['spire_address_id']] ?? null,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+
+            $contactUpdateColumns = [
+                'user_id', 'address_id', 'spire_address_id', 'address_type', 'ship_id',
+                'name', 'contact_type', 'phone', 'cell', 'fax', 'email', 'updated_at',
+            ];
+            foreach (array_chunk($contactRows, self::INSERT_BATCH_SIZE) as $chunk) {
+                DB::table('customer_contacts')->upsert($chunk, ['spire_contact_id'], $contactUpdateColumns);
+                $stats['contacts_saved'] += count($chunk);
+            }
+
+            // Remove Spire contacts that no longer exist in Spire for the synced customers
+            $staleIds = [];
+            foreach (array_chunk($userIds, self::DB_CHUNK_SIZE) as $chunk) {
+                foreach (DB::table('customer_contacts')->whereIn('user_id', $chunk)->whereNotNull('spire_contact_id')
+                    ->pluck('spire_contact_id', 'id') as $id => $spireContactId) {
+                    if (!isset($contacts[(int) $spireContactId])) {
+                        $staleIds[] = (int) $id;
+                    }
+                }
+            }
+            foreach (array_chunk($staleIds, self::DB_CHUNK_SIZE) as $chunk) {
+                $stats['contacts_removed'] += DB::table('customer_contacts')->whereIn('id', $chunk)->delete();
+            }
+        });
+
+        Log::info('Spire contact sync completed', $stats + ['user_id' => $onlyUser->id ?? null]);
+
+        return $stats;
+    }
+
+    protected function buildSpireAddressRow(array $address, int $userId, string $addressType, array $countryIds, array $provinceIds): array
+    {
+        $extraLines = array_values(array_filter(array_map(function ($line) {
+            return trim((string) $line);
+        }, [$address['line2'] ?? '', $address['line3'] ?? '', $address['line4'] ?? '']), function ($line) {
+            return $line !== '';
+        }));
+
+        $country    = strtoupper(trim((string) ($address['country'] ?? '')));
+        $countryIso = self::COUNTRY_ALPHA3[$country] ?? $country;
+        $province   = strtoupper(trim((string) ($address['provState'] ?? '')));
+        $countryId  = $countryIds[$countryIso] ?? null;
+        $provinceId = $provinceIds[$countryIso . '-' . $province] ?? null;
+
+        return [
+            'user_id'          => $userId,
+            'spire_address_id' => (int) $address['id'],
+            'address_type'     => $addressType,
+            'ship_id'          => $this->spireLimit($this->spireString($address['shipId'] ?? null), 100),
+            'company_name'     => $this->spireLimit($this->spireString($address['name'] ?? null), 255),
+            'address1'         => mb_substr(trim((string) ($address['line1'] ?? '')), 0, 255),
+            'address2'         => $extraLines !== [] ? mb_substr(implode(', ', $extraLines), 0, 255) : null,
+            'city'             => mb_substr(trim((string) ($address['city'] ?? '')), 0, 255),
+            'zipcode'          => mb_substr(trim((string) ($address['postalCode'] ?? '')), 0, 70),
+            // Same convention as the storefront: local ids when known, raw Spire value otherwise
+            'country_id'       => $countryId !== null ? (string) $countryId : mb_substr($country, 0, 255),
+            'province_id'      => $provinceId !== null ? (string) $provinceId : ($province !== '' ? mb_substr($province, 0, 255) : null),
+            'phone'            => null,
+            'fax'              => null,
+            'email'            => null,
+        ];
+    }
+
+    /**
+     * @return array{0: array<string,int>, 1: array<string,int>}  [alpha2 => country id, "CA-ON" => province id]
+     */
+    protected function loadGeoMaps(): array
+    {
+        $countries = [];
+        foreach (DB::table('countries')->select('id', 'iso_code')->get() as $row) {
+            $countries[strtoupper(trim((string) $row->iso_code))] = (int) $row->id;
+        }
+
+        $provinces = [];
+        foreach (DB::table('provinces')->select('id', 'iso_code')->get() as $row) {
+            $provinces[strtoupper(trim((string) $row->iso_code))] = (int) $row->id;
+        }
+
+        return [$countries, $provinces];
+    }
+
+    protected function spireString($value): ?string
+    {
+        if (!is_scalar($value)) {
+            return null;
+        }
+
+        $value = trim((string) $value);
+
+        return $value !== '' ? $value : null;
+    }
+
+    /**
+     * Spire phones come either as "+14509650131;ext=2230" or {"number": "..."}.
+     */
+    protected function spirePhone($value): ?string
+    {
+        if (is_array($value)) {
+            $value = $value['number'] ?? null;
+        }
+
+        $value = $this->spireString($value);
+
+        return $value !== null ? str_ireplace(';ext=', ' ext. ', $value) : null;
+    }
+
+    protected function spireLimit(?string $value, int $max): ?string
+    {
+        return $value !== null ? mb_substr($value, 0, $max) : null;
+    }
+
+    /* ---------------------------------------------------------------
      |  HTTP Helpers
      | ------------------------------------------------------------- */
 
-    protected function customersPath(): string
+    protected function companyPath(): string
     {
         if ($this->baseUrl === '' || $this->company === '') {
             throw new RuntimeException('Spire base URL or company is not configured.');
         }
 
-        return '/companies/' . rawurlencode($this->company) . '/customers/';
+        return '/companies/' . rawurlencode($this->company) . '/';
+    }
+
+    protected function customersPath(): string
+    {
+        return $this->companyPath() . 'customers/';
     }
 
     protected function client(): PendingRequest

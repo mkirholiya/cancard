@@ -28,7 +28,7 @@
                                     </h4>
 
                                     @can('admin.customers.edit')
-                                    <div class="d-inline-flex gap-2 ms-2">
+                                    <div class="d-inline-flex gap-2">
                                         <a href="{{ route('admin.customer.login-as', $customerdetails->id) }}"
                                            target="_blank"
                                            class="btn btn-primary d-flex align-items-center gap-1"
@@ -144,6 +144,12 @@
                         <li class="nav-item">
                             <a class="nav-link" id="tab-address" data-bs-toggle="tab" href="#pane-address" role="tab">
                                 <i class="icon-mdi-map-marker-outline me-1"></i> Addresses
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" id="tab-contacts" data-bs-toggle="tab" href="#pane-contacts" role="tab">
+                                <i class="icon-mdi-account-group-outline me-1"></i> Contacts
+                                <span class="badge badge-soft-primary ms-1">{{ isset($customerContacts) ? $customerContacts->count() : 0 }}</span>
                             </a>
                         </li>
                         <li class="nav-item">
@@ -380,20 +386,39 @@
                                             <span class="rounded-circle bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:2rem;height:2rem;">
                                                 <i class="icon-mdi-credit-card-outline font-size-14 text-white"></i>
                                             </span>
-                                            <h6 class="mb-0 fw-semibold">Billing Address</h6>
+                                            <h6 class="mb-0 fw-semibold">Billing Addresses ({{ isset($billingAddresses) ? $billingAddresses->count() : ($billingAddress ? 1 : 0) }})</h6>
                                         </div>
-                                        @if($billingAddress)
-                                            <address class="mb-0 text-body">
-                                                @if($billingAddress->firstname || $billingAddress->lastname)
-                                                    <strong>{{ trim(($billingAddress->firstname ?? '').' '.($billingAddress->lastname ?? '')) }}</strong><br>
-                                                @endif
-                                                @if($billingAddress->address1) {{ $billingAddress->address1 }}<br> @endif
-                                                @if($billingAddress->address2) {{ $billingAddress->address2 }}<br> @endif
-                                                @if($billingAddress->city || $billingAddress->province_id || $billingAddress->zipcode)
-                                                    {{ implode(', ', array_filter([$billingAddress->city, $billingAddress->province_id, $billingAddress->zipcode])) }}<br>
-                                                @endif
-                                                @if($billingAddress->country_id) {{ $billingAddress->country_id }} @endif
-                                            </address>
+                                        @if(isset($billingAddresses) && $billingAddresses->isNotEmpty())
+                                            <div class="d-flex flex-column gap-2">
+                                                @foreach($billingAddresses as $addr)
+                                                    @php
+                                                        $provLabel = $provinceNames[$addr->province_id] ?? $addr->province_id;
+                                                        $countryLabel = $countryNames[$addr->country_id] ?? $addr->country_id;
+                                                        $fullName = trim(($addr->firstname ?? '').' '.($addr->lastname ?? ''));
+                                                    @endphp
+                                                    <div class="border rounded-2 p-2.5 small">
+                                                        <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
+                                                            @if((int) $addr->is_default === 1)<span class="badge badge-soft-success">Default</span>@endif
+                                                            @if($addr->spire_address_id)<span class="badge badge-soft-info">Spire</span>@endif
+                                                            @if($addr->company_name)<strong>{{ $addr->company_name }}</strong>@elseif($fullName !== '')<strong>{{ $fullName }}</strong>@endif
+                                                        </div>
+                                                        @if($addr->company_name && $fullName !== '')<div class="text-secondary">{{ $fullName }}</div>@endif
+                                                        @if($addr->address1)<div>{{ $addr->address1 }}</div>@endif
+                                                        @if($addr->address2)<div>{{ $addr->address2 }}</div>@endif
+                                                        <div>
+                                                            {{ implode(', ', array_filter([$addr->city, $provLabel, $addr->zipcode])) }}
+                                                            @if($countryLabel) &middot; {{ $countryLabel }} @endif
+                                                        </div>
+                                                        @if($addr->phone || $addr->fax || $addr->email)
+                                                            <div class="text-muted mt-1 pt-1 border-top d-flex flex-wrap gap-3">
+                                                                @if($addr->phone)<span><i class="icon-mdi-phone-outline me-1"></i>{{ $addr->phone }}</span>@endif
+                                                                @if($addr->fax)<span><strong>Fax:</strong> {{ $addr->fax }}</span>@endif
+                                                                @if($addr->email)<span><i class="icon-mdi-email-outline me-1"></i>{{ $addr->email }}</span>@endif
+                                                            </div>
+                                                        @endif
+                                                    </div>
+                                                @endforeach
+                                            </div>
                                         @else
                                             <p class="text-muted mb-0"><i class="icon-mdi-information-outline me-1"></i>No billing address on file.</p>
                                         @endif
@@ -406,20 +431,40 @@
                                             <span class="rounded-circle bg-success bg-opacity-10 text-success d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:2rem;height:2rem;">
                                                 <i class="icon-mdi-truck-outline font-size-14 text-white"></i>
                                             </span>
-                                            <h6 class="mb-0 fw-semibold">Shipping Address</h6>
+                                            <h6 class="mb-0 fw-semibold">Shipping Addresses ({{ isset($shippingAddresses) ? $shippingAddresses->count() : ($shippingAddress ? 1 : 0) }})</h6>
                                         </div>
-                                        @if($shippingAddress)
-                                            <address class="mb-0 text-body">
-                                                @if($shippingAddress->firstname || $shippingAddress->lastname)
-                                                    <strong>{{ trim(($shippingAddress->firstname ?? '').' '.($shippingAddress->lastname ?? '')) }}</strong><br>
-                                                @endif
-                                                @if($shippingAddress->address1) {{ $shippingAddress->address1 }}<br> @endif
-                                                @if($shippingAddress->address2) {{ $shippingAddress->address2 }}<br> @endif
-                                                @if($shippingAddress->city || $shippingAddress->province_id || $shippingAddress->zipcode)
-                                                    {{ implode(', ', array_filter([$shippingAddress->city, $shippingAddress->province_id, $shippingAddress->zipcode])) }}<br>
-                                                @endif
-                                                @if($shippingAddress->country_id) {{ $shippingAddress->country_id }} @endif
-                                            </address>
+                                        @if(isset($shippingAddresses) && $shippingAddresses->isNotEmpty())
+                                            <div class="d-flex flex-column gap-2">
+                                                @foreach($shippingAddresses as $addr)
+                                                    @php
+                                                        $provLabel = $provinceNames[$addr->province_id] ?? $addr->province_id;
+                                                        $countryLabel = $countryNames[$addr->country_id] ?? $addr->country_id;
+                                                        $fullName = trim(($addr->firstname ?? '').' '.($addr->lastname ?? ''));
+                                                    @endphp
+                                                    <div class="border rounded-2 p-2.5 small">
+                                                        <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
+                                                            @if((int) $addr->is_default === 1)<span class="badge badge-soft-success">Default</span>@endif
+                                                            @if($addr->spire_address_id)<span class="badge badge-soft-info">Spire</span>@endif
+                                                            @if($addr->ship_id)<span class="badge bg-light text-dark border">{{ $addr->ship_id }}</span>@endif
+                                                            @if($addr->company_name)<strong>{{ $addr->company_name }}</strong>@elseif($fullName !== '')<strong>{{ $fullName }}</strong>@endif
+                                                        </div>
+                                                        @if($addr->company_name && $fullName !== '')<div class="text-secondary">{{ $fullName }}</div>@endif
+                                                        @if($addr->address1)<div>{{ $addr->address1 }}</div>@endif
+                                                        @if($addr->address2)<div>{{ $addr->address2 }}</div>@endif
+                                                        <div>
+                                                            {{ implode(', ', array_filter([$addr->city, $provLabel, $addr->zipcode])) }}
+                                                            @if($countryLabel) &middot; {{ $countryLabel }} @endif
+                                                        </div>
+                                                        @if($addr->phone || $addr->fax || $addr->email)
+                                                            <div class="text-muted mt-1 pt-1 border-top d-flex flex-wrap gap-3">
+                                                                @if($addr->phone)<span><i class="icon-mdi-phone-outline me-1"></i>{{ $addr->phone }}</span>@endif
+                                                                @if($addr->fax)<span><strong>Fax:</strong> {{ $addr->fax }}</span>@endif
+                                                                @if($addr->email)<span><i class="icon-mdi-email-outline me-1"></i>{{ $addr->email }}</span>@endif
+                                                            </div>
+                                                        @endif
+                                                    </div>
+                                                @endforeach
+                                            </div>
                                         @else
                                             <p class="text-muted mb-0"><i class="icon-mdi-information-outline me-1"></i>No shipping address on file.</p>
                                         @endif
@@ -427,6 +472,65 @@
                                 </div>
                             </div>
                         </div>
+                        </div>
+
+                        {{-- ══ TAB 5: Contacts ═══════════════════════════════════ --}}
+                        <div class="tab-pane fade" id="pane-contacts" role="tabpanel">
+                            <div class="p-4">
+                                @if(!isset($customerContacts) || $customerContacts->isEmpty())
+                                    <div class="text-center text-muted py-5">
+                                        <i class="icon-mdi-account-group-outline font-size-18 d-block mb-2"></i>
+                                        No contacts found for this customer.
+                                    </div>
+                                @else
+                                    <div class="table-responsive border rounded-3">
+                                        <table class="table table-sm align-middle mb-0">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>Name</th>
+                                                    <th>Contact Type</th>
+                                                    <th>Phone</th>
+                                                    <th>Cellphone</th>
+                                                    <th>Fax</th>
+                                                    <th>Email</th>
+                                                    <th>Address</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach($customerContacts as $contact)
+                                                    <tr>
+                                                        <td class="fw-semibold">{{ $contact->name ?: '—' }}</td>
+                                                        <td>
+                                                            @if($contact->contact_type)
+                                                                <span class="badge bg-light text-dark border">{{ $contact->contact_type }}</span>
+                                                            @else
+                                                                <span class="text-muted">—</span>
+                                                            @endif
+                                                        </td>
+                                                        <td>{{ $contact->phone ?: '—' }}</td>
+                                                        <td>{{ $contact->cell ?: '—' }}</td>
+                                                        <td>{{ $contact->fax ?: '—' }}</td>
+                                                        <td>
+                                                            @if($contact->email)
+                                                                <a href="mailto:{{ $contact->email }}">{{ $contact->email }}</a>
+                                                            @else
+                                                                <span class="text-muted">—</span>
+                                                            @endif
+                                                        </td>
+                                                        <td>
+                                                            @if($contact->address_type === 'shipping')
+                                                                <span class="badge badge-soft-success">Shipping{{ $contact->ship_id ? ' · ' . $contact->ship_id : '' }}</span>
+                                                            @else
+                                                                <span class="badge badge-soft-primary">Billing</span>
+                                                            @endif
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                @endif
+                            </div>
                         </div>
 
                         <div class="tab-pane fade" id="pane-communications" role="tabpanel">

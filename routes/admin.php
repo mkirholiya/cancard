@@ -205,6 +205,11 @@ Route::middleware(['auth:admin', 'admin.status'])->prefix('admin')->group(functi
         Route::any('import-customerpricing-process/', [CustomerController::class, 'customerpricingimportprocess'])->name('customerpricingimportprocess');
         Route::get('search', [CustomerController::class, 'search'])->name('customers.search');
         Route::post('sync-spire', [CustomerController::class, 'syncSpireCustomers'])->name('customers.sync.spire');
+        Route::post('{id}/sync-spire-contacts', [CustomerController::class, 'syncSingleCustomerSpireContacts'])->name('admin.customer.sync.spire.contacts');
+        Route::post('{id}/addresses', [CustomerController::class, 'storeCustomerAddress'])->name('admin.customer.addresses.store');
+        Route::put('{id}/addresses/{addressId}', [CustomerController::class, 'updateCustomerAddress'])->name('admin.customer.addresses.update');
+        Route::delete('{id}/addresses/{addressId}', [CustomerController::class, 'destroyCustomerAddress'])->name('admin.customer.addresses.destroy');
+        Route::patch('{id}/addresses/{addressId}/default', [CustomerController::class, 'setDefaultCustomerAddress'])->name('admin.customer.addresses.default');
     });
 
     Route::prefix('news')->group(function () {

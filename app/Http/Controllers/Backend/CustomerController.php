@@ -19,6 +19,9 @@ use Illuminate\Support\Facades\Hash;
 use Cviebrock\EloquentSluggable\Services\SlugService;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Address;
+use App\Models\Country;
+use App\Models\CustomerContact;
+use App\Models\Province;
 use App\Models\CreditApproval;
 use App\Http\Requests\Backend\CustomerRequest;
 use App\Notifications\CreditApprovedCustomerNotification;
@@ -40,7 +43,17 @@ class CustomerController extends Controller
         $this->middleware('permission:admin.customers.index,admin', ['only' => ['customerlist']]);
         $this->middleware('permission:admin.customers.show|admin.customers.edit,admin', ['only' => ['editcustomer', 'customerProfileView']]);
         $this->middleware('permission:admin.customers.create,admin', ['only' => ['addcustomer', 'storecustomer']]);
-        $this->middleware('permission:admin.customers.edit,admin', ['only' => ['updatecustomer', 'toggleStatus', 'loginAsUser', 'syncSpireCustomers']]);
+        $this->middleware('permission:admin.customers.edit,admin', ['only' => [
+            'updatecustomer',
+            'toggleStatus',
+            'loginAsUser',
+            'syncSpireCustomers',
+            'syncSingleCustomerSpireContacts',
+            'storeCustomerAddress',
+            'updateCustomerAddress',
+            'destroyCustomerAddress',
+            'setDefaultCustomerAddress',
+        ]]);
         $this->middleware('permission:admin.customers.export,admin', ['only' => ['exportcustomers']]);
         $this->middleware('permission:admin.credit-approvals.index|admin.customers.index,admin', ['only' => ['creditApprovalList']]);
         $this->middleware('permission:admin.credit-approvals.edit|admin.customers.edit,admin', ['only' => ['creditApprovalAction', 'toggleCreditApprove']]);
@@ -121,6 +134,7 @@ class CustomerController extends Controller
                 23 => 'users.products_sold',
                 24 => 'users.target_product',
                 25 => 'users.plan_notes',
+                26 => 'users.username',
             ];
 
             $orderColIndex = $request->input('order.0.column');
@@ -242,7 +256,9 @@ class CustomerController extends Controller
     public function syncSpireCustomers(SpireService $spireService)
     {
         try {
-            $stats = $spireService->syncCustomerNumbers();
+            $customerStats = $spireService->syncCustomerNumbers();
+            $contactStats  = $spireService->syncCustomerContacts();
+            $stats         = array_merge($customerStats, $contactStats);
         } catch (\Throwable $e) {
             Log::error('Spire customer sync failed: ' . $e->getMessage());
             return response()->json([
@@ -253,7 +269,7 @@ class CustomerController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Spire sync complete. {$stats['inserted']} customer(s) imported.",
+            'message' => "Spire sync complete. {$stats['inserted']} customer(s), {$stats['addresses_saved']} address(es), {$stats['contacts_saved']} contact(s) synced.",
             'stats'   => $stats,
         ]);
     }
@@ -418,14 +434,11 @@ class CustomerController extends Controller
 
         $user = User::findorfail($customerid);
 
+        // Name and customer code (Spire customer no / ID) are read-only on the edit page.
         $updateData = [
             'email' => $request['email'],
-            'name'  => $request['name'],
         ];
 
-        if ($request->has('customerno')) {
-            $updateData['customerno'] = $request['customerno'];
-        }
         if ($request->has('phoneno')) {
             $updateData['phoneno'] = $request['phoneno'];
         }
@@ -610,12 +623,28 @@ class CustomerController extends Controller
         $selectedSoldProducts = Product::whereIn('id', $selectedSoldProductIds)
             ->orderBy('productname')
             ->get(['id', 'productname']);
-        $billingAddress = Address::where('user_id', $id)
+        $billingAddresses = Address::where('user_id', $id)
             ->where('address_type', 'billing')
-            ->first();
-        $shippingAddress = Address::where('user_id', $id)
+            ->orderByDesc('is_default')
+            ->orderBy('id')
+            ->get();
+        $shippingAddresses = Address::where('user_id', $id)
             ->where('address_type', 'shipping')
-            ->first();
+            ->orderByDesc('is_default')
+            ->orderBy('id')
+            ->get();
+        $billingAddress = $billingAddresses->first();
+        $shippingAddress = $shippingAddresses->first();
+        $customerContacts = CustomerContact::where('user_id', $id)
+            ->orderByRaw("CASE WHEN address_type = 'billing' THEN 0 ELSE 1 END")
+            ->orderBy('ship_id')
+            ->orderBy('id')
+            ->get();
+        $countries = Country::orderByRaw("status = 'active' DESC")->orderBy('title')->get();
+        $provinces = Province::orderBy('title')->get();
+        $countryNames = $countries->pluck('title', 'id')->toArray();
+        $provinceNames = $provinces->pluck('title', 'id')->toArray();
+
         return view('backend.customer.editcustomer',compact(
             'customerdetails',
             'customertypes',
@@ -623,11 +652,199 @@ class CustomerController extends Controller
             'customerApplications',
             'billingAddress',
             'shippingAddress',
+            'billingAddresses',
+            'shippingAddresses',
+            'customerContacts',
+            'countries',
+            'provinces',
+            'countryNames',
+            'provinceNames',
             'selectedTargetProducts',
             'legacyTargetProducts',
             'selectedSoldProducts',
             'legacySoldProducts'
         ));
+    }
+
+    public function syncSingleCustomerSpireContacts($id, SpireService $spireService)
+    {
+        $user = User::visibleToAdmin(Auth::guard('admin')->user())->findOrFail($id);
+
+        try {
+            $stats = $spireService->syncCustomerContacts($user);
+        } catch (\Throwable $e) {
+            Log::error('Single customer Spire contact sync failed', [
+                'user_id' => $user->id,
+                'error'   => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => "Synced {$stats['addresses_saved']} address(es) and {$stats['contacts_saved']} contact(s) from Spire.",
+            'stats'   => $stats,
+        ]);
+    }
+
+    public function storeCustomerAddress(Request $request, $id)
+    {
+        $user = User::visibleToAdmin(Auth::guard('admin')->user())->findOrFail($id);
+        $data = $this->validateCustomerAddress($request);
+
+        $address = DB::transaction(function () use ($user, $data) {
+            $hasExistingOfType = Address::where('user_id', $user->id)
+                ->where('address_type', $data['address_type'])
+                ->exists();
+
+            $isDefault = !empty($data['is_default']) || !$hasExistingOfType ? 1 : 0;
+
+            if ($isDefault) {
+                Address::where('user_id', $user->id)
+                    ->where('address_type', $data['address_type'])
+                    ->update(['is_default' => 0]);
+            }
+
+            return Address::create([
+                'user_id'      => $user->id,
+                'address_type' => $data['address_type'],
+                'firstname'    => $data['firstname'] ?? null,
+                'lastname'     => $data['lastname'] ?? null,
+                'company_name' => $data['company_name'] ?? null,
+                'ship_id'      => $data['ship_id'] ?? null,
+                'address1'     => $data['address1'],
+                'address2'     => $data['address2'] ?? null,
+                'city'         => $data['city'],
+                'province_id'  => $data['province_id'] ?? null,
+                'zipcode'      => $data['zipcode'],
+                'country_id'   => $data['country_id'],
+                'phone'        => $data['phone'] ?? null,
+                'fax'          => $data['fax'] ?? null,
+                'email'        => $data['email'] ?? null,
+                'is_default'   => $isDefault,
+            ]);
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => ucfirst($address->address_type) . ' address added successfully.',
+            'address' => $address,
+        ]);
+    }
+
+    public function updateCustomerAddress(Request $request, $id, $addressId)
+    {
+        $user    = User::visibleToAdmin(Auth::guard('admin')->user())->findOrFail($id);
+        $address = Address::where('user_id', $user->id)->findOrFail($addressId);
+        $data    = $this->validateCustomerAddress($request);
+
+        DB::transaction(function () use ($user, $address, $data) {
+            $isDefault = !empty($data['is_default']) ? 1 : (int) $address->is_default;
+
+            if (!empty($data['is_default'])) {
+                Address::where('user_id', $user->id)
+                    ->where('address_type', $data['address_type'])
+                    ->where('id', '!=', $address->id)
+                    ->update(['is_default' => 0]);
+                $isDefault = 1;
+            } elseif ($address->address_type !== $data['address_type']) {
+                $isDefault = 0;
+            }
+
+            $address->update([
+                'address_type' => $data['address_type'],
+                'firstname'    => $data['firstname'] ?? null,
+                'lastname'     => $data['lastname'] ?? null,
+                'company_name' => $data['company_name'] ?? null,
+                'ship_id'      => $data['ship_id'] ?? null,
+                'address1'     => $data['address1'],
+                'address2'     => $data['address2'] ?? null,
+                'city'         => $data['city'],
+                'province_id'  => $data['province_id'] ?? null,
+                'zipcode'      => $data['zipcode'],
+                'country_id'   => $data['country_id'],
+                'phone'        => $data['phone'] ?? null,
+                'fax'          => $data['fax'] ?? null,
+                'email'        => $data['email'] ?? null,
+                'is_default'   => $isDefault,
+            ]);
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => ucfirst($address->address_type) . ' address updated successfully.',
+            'address' => $address->fresh(),
+        ]);
+    }
+
+    public function destroyCustomerAddress($id, $addressId)
+    {
+        $user    = User::visibleToAdmin(Auth::guard('admin')->user())->findOrFail($id);
+        $address = Address::where('user_id', $user->id)->findOrFail($addressId);
+        $type    = $address->address_type;
+        $wasDef  = (int) $address->is_default === 1;
+
+        DB::transaction(function () use ($user, $address, $type, $wasDef) {
+            $address->delete();
+
+            if ($wasDef) {
+                $next = Address::where('user_id', $user->id)
+                    ->where('address_type', $type)
+                    ->orderBy('id')
+                    ->first();
+                if ($next) {
+                    $next->update(['is_default' => 1]);
+                }
+            }
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => ucfirst($type) . ' address deleted successfully.',
+        ]);
+    }
+
+    public function setDefaultCustomerAddress($id, $addressId)
+    {
+        $user    = User::visibleToAdmin(Auth::guard('admin')->user())->findOrFail($id);
+        $address = Address::where('user_id', $user->id)->findOrFail($addressId);
+
+        DB::transaction(function () use ($user, $address) {
+            Address::where('user_id', $user->id)
+                ->where('address_type', $address->address_type)
+                ->update(['is_default' => 0]);
+            $address->update(['is_default' => 1]);
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Default ' . $address->address_type . ' address updated.',
+        ]);
+    }
+
+    protected function validateCustomerAddress(Request $request): array
+    {
+        return $request->validate([
+            'address_type' => 'required|in:billing,shipping',
+            'firstname'    => 'nullable|string|max:255',
+            'lastname'     => 'nullable|string|max:255',
+            'company_name' => 'nullable|string|max:255',
+            'ship_id'      => 'nullable|string|max:100',
+            'address1'     => 'required|string|max:255',
+            'address2'     => 'nullable|string|max:255',
+            'city'         => 'required|string|max:255',
+            'province_id'  => 'nullable|string|max:255',
+            'zipcode'      => 'required|string|max:70',
+            'country_id'   => 'required|string|max:255',
+            'phone'        => 'nullable|string|max:50',
+            'fax'          => 'nullable|string|max:50',
+            'email'        => 'nullable|email|max:255',
+            'is_default'   => 'nullable|boolean',
+        ]);
     }
 
     function csvToArray($filename = '', $delimiter = ',')
@@ -1213,8 +1430,17 @@ class CustomerController extends Controller
     public function customerProfileView($id, SpireService $spireService)
     {
         $customerdetails   = User::with('addresses', 'orders', 'applications')->visibleToAdmin(Auth::guard('admin')->user())->findOrFail($id);
-        $billingAddress    = Address::where('user_id', $id)->where('address_type', 'billing')->first();
-        $shippingAddress   = Address::where('user_id', $id)->where('address_type', 'shipping')->first();
+        $billingAddresses  = Address::where('user_id', $id)->where('address_type', 'billing')->orderByDesc('is_default')->orderBy('id')->get();
+        $shippingAddresses = Address::where('user_id', $id)->where('address_type', 'shipping')->orderByDesc('is_default')->orderBy('id')->get();
+        $billingAddress    = $billingAddresses->first();
+        $shippingAddress   = $shippingAddresses->first();
+        $customerContacts  = CustomerContact::where('user_id', $id)
+            ->orderByRaw("CASE WHEN address_type = 'billing' THEN 0 ELSE 1 END")
+            ->orderBy('ship_id')
+            ->orderBy('id')
+            ->get();
+        $countryNames      = Country::pluck('title', 'id')->toArray();
+        $provinceNames     = Province::pluck('title', 'id')->toArray();
         $totalOrders       = $customerdetails->orders->count();
         $totalSpent        = $customerdetails->orders->sum('totalamount');
         $latestOrder       = $customerdetails->orders->sortByDesc('id')->first();
@@ -1246,6 +1472,11 @@ class CustomerController extends Controller
             'customerdetails',
             'billingAddress',
             'shippingAddress',
+            'billingAddresses',
+            'shippingAddresses',
+            'customerContacts',
+            'countryNames',
+            'provinceNames',
             'totalOrders',
             'totalSpent',
             'latestOrder',
