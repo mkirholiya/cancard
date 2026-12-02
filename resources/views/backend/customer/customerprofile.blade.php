@@ -182,9 +182,23 @@
                                     </h6>
                                     <table class="table table-sm table-borderless mb-0">
                                         <tbody>
+                                            
                                             <tr>
-                                                <td class="text-muted fw-semibold" style="width:40%">Full Name</td>
-                                                <td>{{ $customerdetails->name ?? '—' }}</td>
+                                                <td class="text-muted fw-semibold">Customer</td>
+                                                <td>
+                                                    @if($customerdetails->username)
+                                                        <span class="fw-semibold">{{ $customerdetails->username }}</span>
+                                                    @else —
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted fw-semibold" style="width:40%">Name</td>
+                                                <td>{{ $customerdetails->company ?: ($customerdetails->name ?? '—') }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted fw-semibold">Parent</td>
+                                                <td>{{ $customerdetails->parent_name ?? '—' }}</td>
                                             </tr>
                                             <tr>
                                                 <td class="text-muted fw-semibold">Email</td>
@@ -205,8 +219,12 @@
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td class="text-muted fw-semibold">Company</td>
-                                                <td>{{ $customerdetails->company ?? '—' }}</td>
+                                                <td class="text-muted fw-semibold">City</td>
+                                                <td>{{ $customerdetails->city ?? '—' }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted fw-semibold">Prov</td>
+                                                <td>{{ $customerdetails->province ?? '—' }}</td>
                                             </tr>
                                             <tr>
                                                 <td class="text-muted fw-semibold">Website</td>
@@ -223,17 +241,16 @@
                                     <table class="table table-sm table-borderless mb-0">
                                         <tbody>
                                             <tr>
-                                                <td class="text-muted fw-semibold" style="width:40%">Customer ID</td>
-                                                <td>
-                                                    @if($customerdetails->customerno)
-                                                        <span class="badge bg-light text-dark border fw-semibold">{{ $customerdetails->customerno }}</span>
-                                                    @else —
-                                                    @endif
-                                                </td>
+                                                <td class="text-muted fw-semibold" style="width:40%">Lead</td>
+                                                <td>{{ $customerdetails->spire_salesperson ?? '—' }}</td>
                                             </tr>
                                             <tr>
-                                                <td class="text-muted fw-semibold">Customer No</td>
-                                                <td>{{ $customerdetails->customer_id ?? '—' }}</td>
+                                                <td class="text-muted fw-semibold">Segment</td>
+                                                <td>{{ $customerdetails->segment ?? '—' }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted fw-semibold">Last Invoice</td>
+                                                <td>{{ $customerdetails->spire_last_invoice ? \Carbon\Carbon::parse($customerdetails->spire_last_invoice)->format('Y-m-d') : '—' }}</td>
                                             </tr>
                                             <tr>
                                                 <td class="text-muted fw-semibold">Account Type</td>
@@ -265,11 +282,30 @@
                                         </tbody>
                                     </table>
                                 </div>
+                                {{-- Products & Plan --}}
+                                <div class="col-12">
+                                    <table class="table table-sm table-borderless mb-0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="text-muted fw-semibold" style="width:20%">Products Sold</td>
+                                                <td>{{ $productsSoldLabel ?? '—' }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted fw-semibold">Target Product</td>
+                                                <td>{{ $targetProductLabel ?? '—' }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted fw-semibold">Plan / Notes</td>
+                                                <td>{{ $customerdetails->plan_notes ?? '—' }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                                 {{-- Applications / Industry --}}
                                 @if($customerdetails->applications && $customerdetails->applications->count())
                                 <div class="col-12">
                                     <h6 class="fw-semibold text-uppercase text-muted font-size-11 mb-2 letter-spacing-1">
-                                        <i class="icon-mdi-label-outline me-1"></i> Industry Types
+                                        <i class="icon-mdi-label-outline me-1"></i> Industry
                                     </h6>
                                     <div class="d-flex flex-wrap gap-2">
                                         @foreach($customerdetails->applications as $app)

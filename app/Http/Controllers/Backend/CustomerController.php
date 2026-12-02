@@ -1444,6 +1444,40 @@ class CustomerController extends Controller
         $totalOrders       = $customerdetails->orders->count();
         $totalSpent        = $customerdetails->orders->sum('totalamount');
         $latestOrder       = $customerdetails->orders->sortByDesc('id')->first();
+
+        $profileProductIds = collect([$customerdetails->products_sold, $customerdetails->target_product])
+            ->flatMap(function ($storedProducts) {
+                $products = json_decode((string) $storedProducts, true);
+
+                return is_array($products)
+                    ? array_filter($products, fn ($productId) => ctype_digit((string) $productId))
+                    : [];
+            })->unique()->values();
+        $profileProductNames = $profileProductIds->isNotEmpty()
+            ? Product::whereIn('id', $profileProductIds)->pluck('productname', 'id')
+            : collect();
+        $formatProfileProducts = function ($storedValue) use ($profileProductNames) {
+            if ($storedValue === null || $storedValue === '') {
+                return null;
+            }
+            $products = json_decode((string) $storedValue, true);
+            if (!is_array($products)) {
+                return (string) $storedValue;
+            }
+
+            $formatted = collect($products)->map(function ($product) use ($profileProductNames) {
+                $product = (string) $product;
+
+                return ctype_digit($product)
+                    ? ($profileProductNames[(int) $product] ?? null)
+                    : $product;
+            })->filter()->unique()->implode(', ');
+
+            return $formatted !== '' ? $formatted : null;
+        };
+        $productsSoldLabel  = $formatProfileProducts($customerdetails->products_sold);
+        $targetProductLabel = $formatProfileProducts($customerdetails->target_product);
+
         $communications    = [];
         $notes             = [];
         $communicationsError = null;
@@ -1480,6 +1514,8 @@ class CustomerController extends Controller
             'totalOrders',
             'totalSpent',
             'latestOrder',
+            'productsSoldLabel',
+            'targetProductLabel',
             'communications',
             'notes',
             'communicationsError'

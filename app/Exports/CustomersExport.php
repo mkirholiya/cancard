@@ -2,7 +2,10 @@
 
 namespace App\Exports;
 
+use App\Models\Product;
 use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -27,19 +30,19 @@ class CustomersExport implements
 {
     protected $request;
     protected $admin;
+    protected Collection $productNames;
 
     public function __construct($request = null, $admin = null)
     {
         $this->request = $request;
         $this->admin = $admin;
+        $this->productNames = collect();
     }
 
     public function collection()
     {
         $query = User::visibleToAdmin($this->admin)->with([
-            'addresses.country',
-            'addresses.province',
-            'orders',
+            'applications',
         ]);
 
         if ($this->request) {
@@ -50,6 +53,7 @@ class CustomersExport implements
             if (!empty($search)) {
                 $query->where(function ($q) use ($search) {
                     $q->where('users.name', 'like', '%' . $search . '%')
+                        ->orWhere('users.username', 'like', '%' . $search . '%')
                         ->orWhere('users.email', 'like', '%' . $search . '%')
                         ->orWhere('users.phoneno', 'like', '%' . $search . '%')
                         ->orWhere('users.company', 'like', '%' . $search . '%')
@@ -79,76 +83,94 @@ class CustomersExport implements
             }
         }
 
-        return $query->orderBy('users.id', 'desc')->get();
+        $users = $query->orderBy('users.id', 'desc')->get();
+
+        $productIds = $users->flatMap(function ($user) {
+            return collect([$user->target_product, $user->products_sold])->flatMap(function ($storedProducts) {
+                $products = json_decode((string) $storedProducts, true);
+
+                return is_array($products)
+                    ? array_filter($products, function ($productId) {
+                        return ctype_digit((string) $productId);
+                    })
+                    : [];
+            });
+        })->unique()->values();
+
+        $this->productNames = $productIds->isNotEmpty()
+            ? Product::whereIn('id', $productIds)->pluck('productname', 'id')
+            : collect();
+
+        return $users;
     }
 
     public function headings(): array
     {
         return [
-            'Customer ID',
-            'Customer Number',
-            'Customer Name',
-            'Company',
-            'Email',
-            'Phone',
-            'Account Type',
-            'Status',
-            'Credit Status',
-            'Country',
-            'Province',
-            'Address',
+            'Customer',
+            'Name',
+            'Parent',
+            'Industry',
+            'Segment',
             'City',
-            'Postal Code',
-            'Last Order Number',
-            'Last Order Date',
-            'Last Order Amount',
-            'Created At',
-            'Last Login',
+            'Prov',
+            'Lead',
+            'Last Invoice',
+            'Products Sold',
+            'Quotes',
+            'Last Comm',
+            'Target Product',
+            'Plan / Notes',
         ];
     }
 
     public function map($user): array
     {
-        $address = $user->addresses
-            ? $user->addresses->sortByDesc('is_default')->sortByDesc('id')->first()
-            : null;
+        $hasCustomerNo = $user->customerno !== null && trim((string) $user->customerno) !== '';
+        $displayName = $hasCustomerNo
+            ? ($user->company ?: '')
+            : ($user->company ?: ($user->name ?: ($user->username ?: '')));
 
-        $latestOrder = $user->orders
-            ? $user->orders->sortByDesc('id')->first()
-            : null;
-
-        $status = [
-            0 => 'Inactive',
-            1 => 'Active',
-            2 => 'Pending',
-        ];
-
-        $addressParts = $address ? array_filter([
-            $address->address1,
-            $address->address2,
-        ]) : [];
+        $industry = $user->applications
+            ? $user->applications->pluck('applicationname')->filter()->implode(', ')
+            : '';
 
         return [
-            $user->customer_id ?: ('#' . $user->id),
-            $user->customerno ?: 'N/A',
-            $user->name ?: 'N/A',
-            $user->company ?: 'N/A',
-            $user->email ?: 'N/A',
-            $user->phoneno ?: 'N/A',
-            $user->account_type ?: 'N/A',
-            $status[(int) $user->status] ?? 'Unknown',
-            $user->isCreditApproved() ? 'Approved' : 'Not Approved',
-            $address && $address->country ? ($address->country->name ?? 'N/A') : 'N/A',
-            $address && $address->province ? ($address->province->name ?? 'N/A') : 'N/A',
-            $addressParts ? implode(', ', $addressParts) : 'N/A',
-            $address->city ?? 'N/A',
-            $address->zipcode ?? 'N/A',
-            $latestOrder->orderno ?? 'N/A',
-            $latestOrder && $latestOrder->created_at ? $latestOrder->created_at->format('Y-m-d H:i:s') : 'N/A',
-            $latestOrder ? number_format((float) $latestOrder->totalamount, 2, '.', '') : 'N/A',
-            $user->created_at ? $user->created_at->format('Y-m-d H:i:s') : 'N/A',
-            $user->last_login ? $user->last_login->format('Y-m-d H:i:s') : 'N/A',
+            $user->username ?: '',
+            $displayName,
+            $user->parent_name ?: '',
+            $industry,
+            $user->segment ?: '',
+            $user->city ?: '',
+            $user->province ?: '',
+            $user->spire_salesperson ?: '',
+            $user->spire_last_invoice ? Carbon::parse($user->spire_last_invoice)->format('Y-m-d') : '',
+            $this->formatProducts($user->products_sold),
+            '',
+            '',
+            $this->formatProducts($user->target_product),
+            $user->plan_notes ?: '',
         ];
+    }
+
+    protected function formatProducts($storedValue): string
+    {
+        if ($storedValue === null || $storedValue === '') {
+            return '';
+        }
+
+        $products = json_decode((string) $storedValue, true);
+        if (!is_array($products)) {
+            return (string) $storedValue;
+        }
+
+        return collect($products)->map(function ($product) {
+            $product = (string) $product;
+
+            return ctype_digit($product)
+                ? ($this->productNames[(int) $product] ?? null)
+                : $product;
+        })->filter()->unique()->implode(', ');
     }
 
     public function title(): string

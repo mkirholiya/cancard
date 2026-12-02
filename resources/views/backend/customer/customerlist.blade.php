@@ -261,7 +261,7 @@
                                         Show all columns
                                     </label>
                                     <div class="small text-muted px-2 pb-1">Choose columns</div>
-                                    @foreach (['Customer Code', 'Name', 'Parent Name', 'Industry', 'Segment', 'City', 'Prov', 'Salesperson', 'Last Invoice', 'Products Sold', 'Quotes (count)', 'Last Comm', 'Target Product', 'Plan / Notes'] as $columnIndex => $columnName)
+                                    @foreach (['Customer', 'Name', 'Parent', 'Industry', 'Segment', 'City', 'Prov', 'Lead', 'Last Invoice', 'Products Sold', 'Quotes', 'Last Comm', 'Target Product', 'Plan / Notes'] as $columnIndex => $columnName)
                                         <label class="dropdown-item d-flex align-items-center gap-1 px-2">
                                             <input type="checkbox" class="form-check-input customer-column-toggle"
                                                 data-column="{{ $columnIndex }}" checked>
@@ -275,8 +275,8 @@
 
                     {{-- Table --}}
                     <div class="customer-table-wrap pt-2">
-                        <div class="table-responsive border-top border-bottom">
-                            <table id="user-datatable" class="table table-sm align-middle mb-0 dt-responsive nowrap w-100">
+                        <div class="table-responsive px-2 border-top border-bottom">
+                            <table id="user-datatable" class="table table-sm align-middle mb-0 dt-responsive nowrap w-100 pt-1">
                                 <thead class="table-light">
                                     <tr>
                                         <th>Customer</th>
@@ -286,7 +286,7 @@
                                         <th>Segment</th>
                                         <th>City</th>
                                         <th>Prov</th>
-                                        <th>Salesperson</th>
+                                        <th>Lead</th>
                                         <th>Last Invoice</th>
                                         <th>Products Sold</th>
                                         <th>Quotes</th>
@@ -427,7 +427,7 @@
                         }
                     },
                     columns: [
-                        /* 0 — Customer Code */
+                        /* 0 — Customer */
                         {
                             data: 'username',
                             name: 'username',
@@ -435,9 +435,9 @@
                                 const code = row.username || '';
                                 const hasCustomerNo = row.customerno !== null && row.customerno !==
                                     undefined && String(row.customerno).trim() !== '';
-                                const codeClass = hasCustomerNo ? 'text-body' : 'text-danger';
+                                const codeClass = hasCustomerNo ? '' : ' text-danger';
                                 return code ?
-                                    `<span class="fw-semibold ${codeClass}">${self.esc(code)}</span>` :
+                                    `<span class="fw-semibold${codeClass}">${self.esc(code)}</span>` :
                                     '<span class="text-muted">—</span>';
                             }
                         },
@@ -453,11 +453,11 @@
                                 if (!hasCustomerNo) {
                                     const label = company || row.name || row.username || '';
                                     return label ?
-                                        `<span class="badge bg-light border fw-semibold px-2 py-1 text-danger" title="Not in Spire yet (no customer number)">${self.esc(label)}</span>` :
+                                        `<a href="${row.view_profile_url}" class="fw-semibold text-danger text-decoration-underline" title="Not in Spire yet (no customer number)">${self.esc(label)}</a>` :
                                         '<span class="text-muted">—</span>';
                                 }
                                 return company ?
-                                    `<span class="badge bg-light border fw-semibold px-2 py-1">${self.esc(company)}</span>` :
+                                    `<a href="${row.view_profile_url}" class="fw-semibold text-primary text-decoration-underline text-nowrap" title="View Customer Profile">${self.esc(company)}</a>` :
                                     '<span class="text-muted">—</span>';
                             }
                         },

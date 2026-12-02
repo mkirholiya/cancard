@@ -307,33 +307,50 @@
                                 <input type="hidden" name="cid" value="{{ $customerdetails->id }}">
 
                                 <div class="row g-4">
-                                    {{-- Left: Contact & Profile --}}
+                                    {{-- Left: Customer & Contact --}}
                                     <div class="col-md-6 border-end-md">
                                         <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
                                             <span class="rounded d-inline-flex align-items-center justify-content-center"
                                                   style="width:1.6rem;height:1.6rem;background:rgba(9,88,163,.1);color:#0958a3;">
                                                 <i class="icon-mdi-account-details-outline font-size-13"></i>
                                             </span>
-                                            <h6 class="mb-0 fw-bold" style="color:#0f172a; font-size:.9rem;">Identity & Contact</h6>
+                                            <h6 class="mb-0 fw-bold" style="color:#0f172a; font-size:.9rem;">Customer & Contact</h6>
                                         </div>
 
                                         <div class="mb-3">
-                                            <label class="form-label fw-semibold small text-secondary" for="name">
-                                                Full Name <span class="text-danger">*</span>
-                                            </label>
+                                            <label class="form-label fw-semibold small text-secondary" for="username">Customer</label>
                                             <div class="input-group">
                                                 <span class="input-group-text bg-light border-end-0 text-muted" style="border-color:#cbd5e1;">
-                                                    <i class="icon-mdi-account-outline"></i>
+                                                    #
                                                 </span>
-                                                <input id="name" name="name" type="text" class="form-control border-start-0 ps-0 bg-light"
+                                                <input id="username" type="text" class="form-control border-start-0 ps-0 bg-light"
                                                        style="border-color:#cbd5e1;"
-                                                       value="{{ $customerdetails->name }}" readonly>
+                                                       value="{{ $customerdetails->username }}" readonly>
                                             </div>
                                         </div>
 
                                         <div class="mb-3">
+                                            <label class="form-label fw-semibold small text-secondary" for="company">Name</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text bg-light border-end-0 text-muted" style="border-color:#cbd5e1;">
+                                                    <i class="icon-mdi-domain"></i>
+                                                </span>
+                                                <input id="company" name="company" type="text" class="form-control border-start-0 ps-0"
+                                                       style="border-color:#cbd5e1;"
+                                                       value="{{ $customerdetails->company ?: $customerdetails->name }}">
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold small text-secondary" for="parent_name">Parent</label>
+                                            <input id="parent_name" name="parent_name" type="text" class="form-control"
+                                                   style="border-color:#cbd5e1;"
+                                                   value="{{ $customerdetails->parent_name }}">
+                                        </div>
+
+                                        <div class="mb-3">
                                             <label class="form-label fw-semibold small text-secondary" for="email">
-                                                Email Address <span class="text-danger">*</span>
+                                                Email <span class="text-danger">*</span>
                                             </label>
                                             <div class="input-group">
                                                 <span class="input-group-text bg-light border-end-0 text-muted" style="border-color:#cbd5e1;">
@@ -346,7 +363,7 @@
                                         </div>
 
                                         <div class="mb-3">
-                                            <label class="form-label fw-semibold small text-secondary" for="phoneno">Phone Number</label>
+                                            <label class="form-label fw-semibold small text-secondary" for="phoneno">Phone</label>
                                             <div class="input-group">
                                                 <span class="input-group-text bg-light border-end-0 text-muted" style="border-color:#cbd5e1;">
                                                     <i class="icon-mdi-phone-outline"></i>
@@ -354,18 +371,6 @@
                                                 <input id="phoneno" name="phoneno" type="text" class="form-control border-start-0 ps-0"
                                                        style="border-color:#cbd5e1;"
                                                        value="{{ $customerdetails->phoneno }}">
-                                            </div>
-                                        </div>
-
-                                        <div class="mb-3">
-                                            <label class="form-label fw-semibold small text-secondary" for="company">Company Name</label>
-                                            <div class="input-group">
-                                                <span class="input-group-text bg-light border-end-0 text-muted" style="border-color:#cbd5e1;">
-                                                    <i class="icon-mdi-domain"></i>
-                                                </span>
-                                                <input id="company" name="company" type="text" class="form-control border-start-0 ps-0"
-                                                       style="border-color:#cbd5e1;"
-                                                       value="{{ $customerdetails->company }}">
                                             </div>
                                         </div>
 
@@ -377,47 +382,28 @@
                                                        value="{{ $customerdetails->city }}">
                                             </div>
                                             <div class="col-sm-6 mb-3">
-                                                <label class="form-label fw-semibold small text-secondary" for="province">Province</label>
+                                                <label class="form-label fw-semibold small text-secondary" for="province">Prov</label>
                                                 <input id="province" name="province" type="text" class="form-control"
                                                        style="border-color:#cbd5e1;"
                                                        value="{{ $customerdetails->province }}">
                                             </div>
                                         </div>
 
-                                        <div class="mb-3">
-                                            <label class="form-label fw-semibold small text-secondary" for="spire_salesperson">Salesperson</label>
-                                            <input id="spire_salesperson" type="text" class="form-control bg-light"
-                                                   style="border-color:#cbd5e1;"
-                                                   value="{{ $customerdetails->spire_salesperson }}" readonly>
-                                            <small class="customer-field-help">Synced from Spire.</small>
-                                        </div>
-
-                                        <div class="mb-3">
-                                            <label class="form-label fw-semibold small text-secondary" for="customer_id">Customer ID</label>
-                                            <div class="input-group">
-                                                <span class="input-group-text bg-light border-end-0 text-muted" style="border-color:#cbd5e1;">
-                                                    <i class="icon-mdi-identifier"></i>
-                                                </span>
-                                                <input id="customer_id" name="customer_id" type="text" class="form-control border-start-0 ps-0 bg-light"
+                                        <div class="row g-2 mb-3">
+                                            <div class="col-sm-6">
+                                                <label class="form-label fw-semibold small text-secondary" for="spire_salesperson">Lead</label>
+                                                <input id="spire_salesperson" type="text" class="form-control bg-light"
                                                        style="border-color:#cbd5e1;"
-                                                       value="{{ $customerdetails->customer_id }}" readonly>
+                                                       value="{{ $customerdetails->spire_salesperson }}" readonly>
+                                                <small class="customer-field-help">Synced from Spire.</small>
                                             </div>
-                                        </div>
-
-                                        <div class="mb-3">
-                                            <label class="form-label fw-semibold small text-secondary" for="target_product">Target Product</label>
-                                            <input type="hidden" name="target_product_present" value="1">
-                                            <select id="target_product" name="target_product[]" class="form-select" multiple
-                                                    data-placeholder="Type at least 2 characters to search products"
-                                                    style="border-color:#cbd5e1;">
-                                                @foreach($selectedTargetProducts as $product)
-                                                    <option value="{{ $product->id }}" selected>{{ $product->productname }}</option>
-                                                @endforeach
-                                                @foreach($legacyTargetProducts as $legacyTargetProduct)
-                                                    <option value="legacy:{{ $legacyTargetProduct }}" selected>{{ $legacyTargetProduct }}</option>
-                                                @endforeach
-                                            </select>
-                                            <small class="customer-field-help">Search by product name after typing at least 2 characters. You can select multiple products.</small>
+                                            <div class="col-sm-6">
+                                                <label class="form-label fw-semibold small text-secondary" for="spire_last_invoice">Last Invoice</label>
+                                                <input id="spire_last_invoice" type="text" class="form-control bg-light"
+                                                       style="border-color:#cbd5e1;"
+                                                       value="{{ $customerdetails->spire_last_invoice ? \Carbon\Carbon::parse($customerdetails->spire_last_invoice)->format('Y-m-d') : '' }}" readonly>
+                                                <small class="customer-field-help">Synced from Spire.</small>
+                                            </div>
                                         </div>
 
                                         <div class="mb-3">
@@ -436,7 +422,21 @@
                                             <small class="customer-field-help">Select the products this customer has purchased.</small>
                                         </div>
 
-
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold small text-secondary" for="target_product">Target Product</label>
+                                            <input type="hidden" name="target_product_present" value="1">
+                                            <select id="target_product" name="target_product[]" class="form-select" multiple
+                                                    data-placeholder="Type at least 2 characters to search products"
+                                                    style="border-color:#cbd5e1;">
+                                                @foreach($selectedTargetProducts as $product)
+                                                    <option value="{{ $product->id }}" selected>{{ $product->productname }}</option>
+                                                @endforeach
+                                                @foreach($legacyTargetProducts as $legacyTargetProduct)
+                                                    <option value="legacy:{{ $legacyTargetProduct }}" selected>{{ $legacyTargetProduct }}</option>
+                                                @endforeach
+                                            </select>
+                                            <small class="customer-field-help">Search by product name after typing at least 2 characters. You can select multiple products.</small>
+                                        </div>
                                     </div>
 
                                     {{-- Right: Classification & Terms --}}
@@ -450,39 +450,7 @@
                                         </div>
 
                                         <div class="mb-3">
-                                            <label class="form-label fw-semibold small text-secondary" for="customerno">Customer Code / Number</label>
-                                            <div class="input-group">
-                                                <span class="input-group-text bg-light border-end-0 text-muted" style="border-color:#cbd5e1;">
-                                                    #
-                                                </span>
-                                                <input id="customerno" type="text" class="form-control border-start-0 ps-0 bg-light"
-                                                       style="border-color:#cbd5e1;"
-                                                       value="{{ $customerdetails->customerno }}" readonly>
-                                            </div>
-                                        </div>
-
-                                        <div class="mb-3">
-                                            <label class="form-label fw-semibold small text-secondary">Customer Type</label>
-                                            <select id="customertype" class="form-select" name="customertype" style="border-color:#cbd5e1;">
-                                                <option value="">None (Standard)</option>
-                                                @foreach ($customertypes as $customertype)
-                                                    <option value="{{ $customertype->id }}"
-                                                        {{ $customerdetails->customertype == $customertype->id ? 'selected' : '' }}>
-                                                        {{ $customertype->ctname }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-
-                                        <div class="mb-3">
-                                            <label class="form-label fw-semibold small text-secondary" for="parent_name">Parent</label>
-                                            <input id="parent_name" name="parent_name" type="text" class="form-control"
-                                                   style="border-color:#cbd5e1;"
-                                                   value="{{ $customerdetails->parent_name }}">
-                                        </div>
-
-                                        <div class="mb-3">
-                                            <label class="form-label fw-semibold small text-secondary">Industry Types</label>
+                                            <label class="form-label fw-semibold small text-secondary" for="applications">Industry</label>
                                             <select id="applications" class="form-select select2-multiple" name="applications[]" multiple style="border-color:#cbd5e1;">
                                                 @foreach($applications as $application)
                                                     <option value="{{ $application->id }}"
@@ -501,6 +469,19 @@
                                                     <option value="{{ $segmentOption }}"
                                                         {{ $customerdetails->segment === $segmentOption ? 'selected' : '' }}>
                                                         {{ $segmentOption }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold small text-secondary" for="customertype">Customer Type</label>
+                                            <select id="customertype" class="form-select" name="customertype" style="border-color:#cbd5e1;">
+                                                <option value="">None (Standard)</option>
+                                                @foreach ($customertypes as $customertype)
+                                                    <option value="{{ $customertype->id }}"
+                                                        {{ $customerdetails->customertype == $customertype->id ? 'selected' : '' }}>
+                                                        {{ $customertype->ctname }}
                                                     </option>
                                                 @endforeach
                                             </select>
@@ -529,7 +510,7 @@
                                         </div>
 
                                         {{-- Credit Approval Toggle (Form Submit) --}}
-                                        <div class="mb-2">
+                                        <div class="mb-3">
                                             <label class="form-label fw-semibold small text-secondary d-block">
                                                 Credit Approval
                                                 <span class="text-muted small fw-normal ms-1">- Purchase Order terms</span>
@@ -561,6 +542,7 @@
                                                 </div>
                                             </div>
                                         </div>
+
                                         <div class="mb-3">
                                             <label class="form-label fw-semibold small text-secondary" for="plan_notes">Plan / Notes</label>
                                             <textarea id="plan_notes" name="plan_notes" rows="3" class="form-control"
@@ -1397,8 +1379,8 @@
             return false;
         }
         submitCustomerEditForm($(this), function (res) {
-            if (res.customer && res.customer.name) {
-                $('.card h4.fw-bold').first().text(res.customer.name);
+            if (res.customer && (res.customer.company || res.customer.name)) {
+                $('.card h4.fw-bold').first().text(res.customer.company || res.customer.name);
             }
         });
     });
