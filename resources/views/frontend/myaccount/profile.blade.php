@@ -46,22 +46,14 @@
                                             <div class="col-md-8">
                                                 <div class="form-row">
                                                     <div class="col-md-6">
-                                                        <label class="profile_label font-weight-bold text-muted">Full Name * </label>
+                                                        <label class="profile_label font-weight-bold text-muted">Name * </label>
                                                         <input type="text" class="input_field form-control form-control-sm" name="name"
-                                                            id="name" value="{{ $customerdata['name'] }}">
+                                                            id="name" value="{{ $customerdata['company'] ?: $customerdata['name'] }}">
                                                     </div>
                                                     <div class="col-md-6">
                                                         <label class="profile_label font-weight-bold text-muted">Title/Role * </label>
                                                         <input type="text" class="input_field form-control form-control-sm" name="posttitle"
                                                             id="posttitle" value="{{ $customerdata['posttitle'] }}">
-                                                    </div>
-                                                </div>
-        
-                                                <div class="form-row">
-                                                    <div class="col-md-12">
-                                                        <label class="profile_label font-weight-bold text-muted">Company Name * </label>
-                                                        <input type="text" class="input_field form-control form-control-sm" name="company"
-                                                            id="company" value="{{ $customerdata['company'] }}">
                                                     </div>
                                                 </div>
         

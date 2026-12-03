@@ -939,7 +939,7 @@ class UserController extends Controller
         $user->name = $request->name;
         $user->phoneno = $request->phoneno;
         $user->posttitle = $request->posttitle;
-        $user->company = $request->company;
+        $user->company = $request->filled('company') ? $request->company : $request->name;
         // $user->corporateaddress = $request->corporateaddress;
         $user->office_no = $request->officeno;
         $user->alt_email = $request->alt_email;

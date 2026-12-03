@@ -29,7 +29,7 @@ class ProfileRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'posttitle' => ['required', 'string'],
-            'company' => ['required', 'string', 'max:255'],
+            'company' => ['nullable', 'string', 'max:255'],
             'officeno' => ['nullable', 'phone'],
             'phoneno' => ['required', 'phone'],
             // 'corporateaddress' => ['required', 'string'],
