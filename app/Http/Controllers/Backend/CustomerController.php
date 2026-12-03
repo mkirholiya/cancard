@@ -333,23 +333,67 @@ class CustomerController extends Controller
             $status=0;
         }
 
+        $encodedProducts = [];
+        foreach (['target_product', 'products_sold'] as $productField) {
+            $rawProducts = $request->input($productField, []);
+            if (is_array($rawProducts)) {
+                $legacyProducts = [];
+                $selectedProductIds = [];
+                foreach ($rawProducts as $productValue) {
+                    $productValue = (string) $productValue;
+                    if (strpos($productValue, 'legacy:') === 0) {
+                        $legacyValue = trim(substr($productValue, 7));
+                        if ($legacyValue !== '') {
+                            $legacyProducts[] = $legacyValue;
+                        }
+                    } elseif (ctype_digit($productValue)) {
+                        $selectedProductIds[] = (int) $productValue;
+                    }
+                }
+
+                $validProductIds = Product::whereIn('id', array_unique($selectedProductIds))
+                    ->pluck('id')
+                    ->map(function ($id) {
+                        return (string) $id;
+                    })
+                    ->all();
+
+                $combined = array_values(array_unique(array_merge($validProductIds, $legacyProducts)));
+                $encodedProducts[$productField] = !empty($combined)
+                    ? json_encode($combined, JSON_UNESCAPED_UNICODE)
+                    : null;
+            } else {
+                $encodedProducts[$productField] = $rawProducts !== '' ? $rawProducts : null;
+            }
+        }
+
         // Create user with a temporary placeholder password
         $user = User::create([
             'email' => $request['email'],
             'name' => $request['name'],
             'customerno' => $request['customerno'],
             'phoneno' => $request['phoneno'],
-            'company' => $request['company'],
+            'company' => $request->filled('company') ? $request['company'] : $request['name'],
+            'city' => $request['city'],
+            'province' => $request['province'],
             'customertype' => $customertype,
             'parent_name' => $request['parent_name'],
             'segment' => $request['segment'],
-            'target_product' => $request['target_product'],
+            'products_sold' => $encodedProducts['products_sold'],
+            'target_product' => $encodedProducts['target_product'],
             'plan_notes' => $request['plan_notes'],
             'status' => $status,
             'password' => Hash::make(Str::random(32)),
             'discount' => $discount,
             'is_credit_approve' => $request->boolean('is_credit_approve') ? 'approved' : 'none',
         ]);
+
+        if ($request->filled('customerno')) {
+            $customerCode = trim((string) $request['customerno']);
+            if ($customerCode !== '' && !User::where('username', $customerCode)->exists()) {
+                $user->username = $customerCode;
+            }
+        }
 
         $user->email_verified_at = now();
         $user->save();
