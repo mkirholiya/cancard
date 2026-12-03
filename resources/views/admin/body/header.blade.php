@@ -316,7 +316,7 @@
         <div data-simplebar class="h-100">
 
             <!--- Sidemenu -->
-            <div id="sidebar-menu" class="sidebar-menu-renewed">
+            <div id="sidebar-menu" class="sidebar-menu-renewed" style="border-right: solid 1px #ebebeb;">
                 <ul class="metismenu list-unstyled" id="side-menu">
 
                     @can('admin.dashboard.index')
@@ -637,7 +637,7 @@
     </div>
     <!-- Left Sidebar End -->
 
-    <div class="main-content">
+    <div class="main-content" style="background-color:#fff;">
 
         <div class="page-content">
             <div class="container-fluid">

@@ -6,7 +6,7 @@
     {{-- ═══ Modern Header Banner ══════════════════════════════════════════ --}}
     <div class="row mb-3">
         <div class="col-12">
-            <div class="card border shadow-sm overflow-hidden" style="border-radius:.75rem; background: #ffffff;">
+            <div class="overflow-hidden" style="border-radius:.75rem; background: #ffffff;">
                 <div class="position-relative" style="padding:1.25rem 1.5rem;">
                     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
                         <div class="d-flex align-items-center gap-3">

@@ -17,7 +17,7 @@
         })();
     </script>
     @include('admin.body.header')
-    <div class="pcoded-main-container">
+    <div class="pcoded-main-container bg-white">
         <div class="pcoded-content">
             @yield('admincontent')
         </div>

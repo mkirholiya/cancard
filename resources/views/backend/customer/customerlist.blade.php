@@ -79,7 +79,7 @@
         {{-- ═══ Unified Customer List Card ═══════════════════════════════════ --}}
         <div class="row">
             <div class="col-12">
-                <div class="card border shadow-sm overflow-hidden" style="border-radius:.75rem; background: #ffffff;">
+                <div class="overflow-hidden" style="border-radius:.75rem; background: #ffffff;">
                     {{-- Clean White Banner --}}
                     <div class="position-relative border-bottom" style="padding:.85rem 1rem;">
 
