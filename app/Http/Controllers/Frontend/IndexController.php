@@ -8,6 +8,7 @@ use App\Http\Requests\Frontend\BlogContactFormRequest;
 use App\Http\Requests\Frontend\StoreProductSearchRequest;
 use App\Http\Requests\Frontend\RuralHealthDemoRequest;
 use App\Http\Requests\ServiceSupportRequest;
+use App\Rules\Frontend\RecaptchaRule;
 use App\Support\RedirectMap;
 use App\Models\Admin;
 use App\Models\News;
@@ -548,16 +549,24 @@ class IndexController extends Controller
 
     public function ajaxcontactrequest(Request $request){
 
-        $validation = Validator::make($request->all(), [
-                            'fullname' => 'required',
-                            'message' => 'required',
-                            'email' => 'required|email',
-                            'phoneno' => 'nullable|numeric',
-                        ],
-                        [
-                            'name.required'=>'Please enter your full name',
-                            'message.required'=>'Please your message',
-                        ]);
+        $rules = [
+            'fullname' => 'required',
+            'message' => 'required',
+            'email' => 'required|email',
+            'phoneno' => 'nullable|numeric',
+        ];
+
+        $messages = [
+            'fullname.required' => 'Please enter your full name',
+            'message.required' => 'Please enter your message',
+        ];
+
+        if (config("app.env")!=='production') {
+            $rules['g-recaptcha-response'] = ['required', new RecaptchaRule()];
+            $messages['g-recaptcha-response.required'] = 'Please complete the reCAPTCHA verification.';
+        }
+
+        $validation = Validator::make($request->all(), $rules, $messages);
 
         if ($validation->fails())  {
             $errorsmessage = '';

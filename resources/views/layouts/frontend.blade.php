@@ -1829,43 +1829,261 @@
     </div>
 
     <!-- Contact Us Popup Modal -->
+    <style>
+        #contactuspopup .modal-dialog {
+            max-width: 500px;
+            margin: 0.75rem auto;
+        }
+        #contactuspopup .modal-content {
+            border: none;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 24px 48px rgba(16, 49, 120, 0.22);
+            font-family: 'Inter', sans-serif;
+        }
+        #contactuspopup .contactus-modal-header {
+            background: linear-gradient(135deg, #0b5cab 0%, #103178 100%);
+            color: #ffffff;
+            padding: 14px 22px 12px;
+            position: relative;
+        }
+        #contactuspopup .contactus-modal-header h4 {
+            color: #ffffff !important;
+            font-size: 18px !important;
+            font-weight: 700;
+            margin: 0 0 2px;
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        #contactuspopup .contactus-modal-header .contactus-icon-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.16);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        #contactuspopup .contactus-modal-header p {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 12px;
+            margin: 0;
+            line-height: 1.35;
+        }
+        #contactuspopup .contactus-close-btn {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            font-size: 18px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.15s ease;
+            opacity: 1;
+            text-shadow: none;
+            padding: 0;
+        }
+        #contactuspopup .contactus-close-btn:hover {
+            background: rgba(255, 255, 255, 0.28);
+            transform: scale(1.05);
+            color: #ffffff;
+        }
+        #contactuspopup .contactus-modal-body {
+            padding: 16px 22px 14px;
+            background: #ffffff;
+        }
+        #contactuspopup .contactus-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 4px;
+        }
+        #contactuspopup .contactus-label .req {
+            color: #dc2626;
+            margin-left: 2px;
+        }
+        #contactuspopup .form-group {
+            margin-bottom: 10px;
+        }
+        #contactuspopup .form-control {
+            height: 36px;
+            padding: 6px 11px;
+            font-size: 13.5px;
+            color: #1f2937;
+            background-color: #f9fafb;
+            border: 1px solid #d1d5db;
+            border-radius: 7px;
+            box-shadow: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+        #contactuspopup .form-control::placeholder {
+            color: #9ca3af;
+            font-size: 13px;
+        }
+        #contactuspopup .form-control:focus {
+            background-color: #ffffff;
+            border-color: #0b5cab;
+            box-shadow: 0 0 0 3px rgba(11, 92, 171, 0.14);
+            outline: none;
+        }
+        #contactuspopup textarea.form-control {
+            height: auto;
+            min-height: 64px;
+            resize: vertical;
+            line-height: 1.4;
+        }
+        #contactuspopup #contactuspopup-recaptcha {
+            margin-top: 2px;
+        }
+        #contactuspopup .contactus-submit-btn {
+            width: 100%;
+            height: 38px;
+            border: none;
+            border-radius: 7px;
+            background: linear-gradient(135deg, #0b5cab 0%, #103178 100%);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+            box-shadow: 0 4px 12px rgba(11, 92, 171, 0.24);
+        }
+        #contactuspopup .contactus-submit-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(11, 92, 171, 0.34);
+            color: #ffffff;
+        }
+        #contactuspopup .contactus-submit-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        #contactuspopup #ajaxcontacterrors:empty,
+        #contactuspopup #ajaxcontactresults:empty {
+            display: none;
+        }
+        #contactuspopup #ajaxcontacterrors {
+            margin-top: 8px;
+            padding: 8px 12px;
+            border-radius: 7px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            font-size: 12.5px;
+            line-height: 1.4;
+        }
+        #contactuspopup #ajaxcontactresults {
+            margin-top: 8px;
+            padding: 8px 12px;
+            border-radius: 7px;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            font-size: 12.5px;
+            line-height: 1.4;
+        }
+        #contactuspopup .contactus-modal-footer-note {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #f3f4f6;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 12px;
+            color: #6b7280;
+        }
+        #contactuspopup .contactus-modal-footer-note a {
+            color: #0b5cab;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        #contactuspopup .contactus-modal-footer-note a:hover {
+            text-decoration: underline;
+        }
+        @media (max-width: 575.98px) {
+            #contactuspopup .modal-dialog {
+                margin: 0.5rem;
+            }
+            #contactuspopup .contactus-modal-header {
+                padding: 12px 16px 10px;
+            }
+            #contactuspopup .contactus-modal-body {
+                padding: 14px 16px 12px;
+            }
+        }
+    </style>
     <div class="modal fade" id="contactuspopup" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered ps-quickview">
+        <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <div class="modal-body">
-                    <div class="wrap-modal-slider container-fluid ps-quickview__body p-0">
-                        <button class="close ps-quickview__close" type="button" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                        <div class="ps-product--detail">
-                            <div class="row">
-                                <div class="col-12 col-xl-12 contactuspopupform">
-                                    <h4>Contact Us</h4>
-                                    <div class="text contact-form-block">
-                                        <div class="contactform">
-                                            <form method="post" action="{{route('ajaxcontactrequest')}}" id="ajaxcontactus">
-                                                @csrf
-                                                <div class="form-group">
-                                                    <input class="form-control" type="text" name="fullname" placeholder="Your name*" required>
-                                                </div>
-                                                <div class="form-group">
-                                                    <input class="form-control" type="email" name="email" placeholder="Your email*" required>
-                                                </div>
-                                                <div class="form-group">
-                                                    <input class="form-control" type="tel" name="phoneno" placeholder="Your Phone">
-                                                </div>
-                                                <div class="form-group">
-                                                    <textarea class="form-control textarea" name="message" placeholder="Your message*" required></textarea>
-                                                </div>
-                                                <div class="form-group">
-                                                    <input class="btn btn-primary contact-btn" type="submit" name="" value="Submit">
-                                                </div>
-                                                <div id='ajaxcontacterrors'></div>
-                                                <div id='ajaxcontactresults'></div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                </div>
+                <div class="contactus-modal-header">
+                    <button class="contactus-close-btn" type="button" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4>
+                        <span class="contactus-icon-badge"><i class="icon-envelope"></i></span>
+                        Contact Us
+                    </h4>
+                    <p>Send us a message and our team will respond promptly.</p>
+                </div>
+                <div class="contactus-modal-body">
+                    <form method="post" action="{{route('ajaxcontactrequest')}}" id="ajaxcontactus">
+                        @csrf
+                        <div class="form-group">
+                            <label class="contactus-label" for="popup_fullname">Full Name<span class="req">*</span></label>
+                            <input class="form-control" id="popup_fullname" type="text" name="fullname" placeholder="Enter your full name" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label class="contactus-label" for="popup_email">Email Address<span class="req">*</span></label>
+                                <input class="form-control" id="popup_email" type="email" name="email" placeholder="you@company.com" required>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label class="contactus-label" for="popup_phoneno">Phone Number</label>
+                                <input class="form-control" id="popup_phoneno" type="tel" name="phoneno" placeholder="Optional">
                             </div>
                         </div>
+                        <div class="form-group">
+                            <label class="contactus-label" for="popup_message">Message<span class="req">*</span></label>
+                            <textarea class="form-control textarea" id="popup_message" name="message" rows="2" placeholder="How can we help you?" required></textarea>
+                        </div>
+                        @php $showContactPopupCaptcha = config('app.env') == 'production'; @endphp
+                        @if ($showContactPopupCaptcha)
+                            <div class="form-group">
+                                <div id="contactuspopup-recaptcha"></div>
+                            </div>
+                        @endif
+                        <div class="form-group mb-0">
+                            <button class="contactus-submit-btn" type="submit" id="ajaxcontactsubmitbtn">
+                                <span class="btn-label">Send Message</span>
+                            </button>
+                        </div>
+                        <div id='ajaxcontacterrors'></div>
+                        <div id='ajaxcontactresults'></div>
+                    </form>
+                    <div class="contactus-modal-footer-note">
+                        <span>Need immediate help?</span>
+                        <span>
+                            <a href="tel:+18559491110"><i class="icon-phone"></i> 855-949-1110</a>
+                            &nbsp;&middot;&nbsp;
+                            <a href="mailto:sales@cancard.com" class="notranslate">sales@cancard.com</a>
+                        </span>
                     </div>
                 </div>
             </div>
@@ -2934,11 +3152,46 @@
     <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit2"></script>
 
     <!-- Contact Us Form Script -->
+    @if (!empty($showContactPopupCaptcha))
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    @endif
     <script>
+        var contactPopupRecaptchaWidgetId = null;
+
+        function renderContactPopupRecaptcha() {
+            var container = document.getElementById('contactuspopup-recaptcha');
+            if (!container || contactPopupRecaptchaWidgetId !== null) {
+                return;
+            }
+            if (typeof grecaptcha !== 'undefined' && typeof grecaptcha.ready === 'function') {
+                grecaptcha.ready(function () {
+                    if (contactPopupRecaptchaWidgetId === null && container.innerHTML.trim() === '') {
+                        contactPopupRecaptchaWidgetId = grecaptcha.render(container, {
+                            'sitekey': @json(config('services.recaptcha.site_key'))
+                        });
+                    }
+                });
+            } else {
+                setTimeout(renderContactPopupRecaptcha, 300);
+            }
+        }
+
+        if (document.getElementById('contactuspopup-recaptcha')) {
+            $('#contactuspopup').on('shown.bs.modal', function () {
+                renderContactPopupRecaptcha();
+            });
+        }
+
         $("#ajaxcontactus").on("submit", function(e) {
             e.preventDefault();
             $("#ajaxcontactresults").html('');
             $("#ajaxcontacterrors").html('');
+            if (document.getElementById('contactuspopup-recaptcha') && typeof grecaptcha !== 'undefined' && contactPopupRecaptchaWidgetId !== null && !grecaptcha.getResponse(contactPopupRecaptchaWidgetId)) {
+                $("#ajaxcontacterrors").html('Please complete the reCAPTCHA verification.');
+                return;
+            }
+            var $submitBtn = $("#ajaxcontactsubmitbtn");
+            $submitBtn.prop('disabled', true).find('.btn-label').text('Sending...');
             $.ajax({
                 data:$('#ajaxcontactus').serialize(),
                 dataType: "json",
@@ -2948,10 +3201,21 @@
                     if(response.errors) {
                         $("#ajaxcontactresults").html('');
                         $("#ajaxcontacterrors").html(response.errors);
+                        $submitBtn.prop('disabled', false).find('.btn-label').text('Send Message');
+                        if (typeof grecaptcha !== 'undefined' && contactPopupRecaptchaWidgetId !== null) {
+                            grecaptcha.reset(contactPopupRecaptchaWidgetId);
+                        }
                     }
                     if(response.success) {
                         $("#ajaxcontactresults").html(response.success);
                         window.location.href = response.redirecturl;
+                    }
+                },
+                error:function(){
+                    $("#ajaxcontacterrors").html('Something went wrong. Please try again');
+                    $submitBtn.prop('disabled', false).find('.btn-label').text('Send Message');
+                    if (typeof grecaptcha !== 'undefined' && contactPopupRecaptchaWidgetId !== null) {
+                        grecaptcha.reset(contactPopupRecaptchaWidgetId);
                     }
                 }
             });
