@@ -26,7 +26,7 @@ class SpireService
         'IND' => 'IN',
         'ARE' => 'AE',
     ];
-    private const SYNC_FIELDS       = 'id,customerNo,name,lastInvoiceDate,address';
+    private const SYNC_FIELDS       = 'id,customerNo,name,lastInvoiceDate,address,created,modified';
     private const SYNC_COLUMNS      = [
         'city',
         'province',
@@ -70,12 +70,362 @@ class SpireService
     public function getCustomerCommunications(string $customerId): array
     {
         $path = $this->customersPath() . rawurlencode($customerId) . '/communications/';
-        $data = $this->request($path, [], 'customer communications', ['customer_id' => $customerId]);
+        $data = $this->request($path, ['start' => 0, 'limit' => 0], 'customer communications', ['customer_id' => $customerId]);
 
         return array_values(array_filter(
             $this->extractRecords($data, 'customer communications'),
             'is_array'
         ));
+    }
+
+    /**
+     * Fetch all customer-linked CRM notes from Spire (`linkTable = CUST`).
+     */
+    public function getCompanyCustomerNotes(): array
+    {
+        return $this->fetchPaginated(
+            $this->companyPath() . 'crm/notes/',
+            ['filter' => json_encode(['linkTable' => 'CUST'])],
+            'customer notes'
+        );
+    }
+
+    /**
+     * Fetch all customer-linked email messages from Spire (`source.linkTable = CUST`).
+     */
+    public function getCompanyCustomerEmails(): array
+    {
+        return $this->fetchPaginated(
+            $this->companyPath() . 'email/messages/',
+            ['filter' => json_encode(['source.linkTable' => 'CUST'])],
+            'customer emails'
+        );
+    }
+
+    /**
+     * Import Spire communications (MAIL) and notes (NOTE) into `customer_communications`,
+     * keyed by `(user_id, type, spire_communication_id)`.
+     *
+     * Manually added rows (`spire_communication_id = NULL`) are never touched.
+     *
+     * @param  object|null  $onlyUser  A User model to sync just that customer; null syncs all customers.
+     */
+    public function syncCustomerCommunications($onlyUser = null): array
+    {
+        @set_time_limit(0);
+        @ini_set('memory_limit', '512M');
+
+        $stats = [
+            'fetched'        => 0,
+            'communications' => 0,
+            'notes'          => 0,
+            'unchanged'      => 0,
+            'removed'        => 0,
+            'skipped'        => 0,
+        ];
+
+        $now         = now()->format('Y-m-d H:i:s');
+        $rows        = [];
+        $rowModified = [];
+        $syncedUsers = [];
+        $syncedIdsByType = [
+            \App\Models\CustomerCommunication::TYPE_COMMUNICATION => [],
+            \App\Models\CustomerCommunication::TYPE_NOTE          => [],
+        ];
+
+        if ($onlyUser !== null) {
+            $spireCustomerId = trim((string) ($onlyUser->customerno ?? ''));
+            if ($spireCustomerId === '') {
+                throw new RuntimeException('This customer is not linked to Spire (no Spire customer ID).');
+            }
+
+            $records = $this->getCustomerCommunications($spireCustomerId);
+            $stats['fetched'] = count($records);
+            $syncedUsers[(int) $onlyUser->id] = true;
+
+            foreach ($records as $record) {
+                $type = \App\Models\CustomerCommunication::SPIRE_TYPE_MAP[strtoupper((string) ($record['recordType'] ?? ''))] ?? null;
+                if ($type === null) {
+                    $stats['skipped']++;
+                    continue;
+                }
+
+                $email = is_array($record['email'] ?? null) ? $record['email'] : [];
+                $note  = is_array($record['note'] ?? null) ? $record['note'] : [];
+
+                // Spire nests the record's own ID under `email.id` (MAIL) or `note.id` (NOTE)
+                $spireId = $type === \App\Models\CustomerCommunication::TYPE_NOTE
+                    ? ($note['id'] ?? $record['id'] ?? null)
+                    : ($email['id'] ?? $record['id'] ?? null);
+
+                if (!is_numeric($spireId) || (int) $spireId <= 0) {
+                    $stats['skipped']++;
+                    continue;
+                }
+
+                $spireId = (int) $spireId;
+                $key     = (int) $onlyUser->id . ':' . $type . ':' . $spireId;
+
+                $rows[$key]        = $this->buildSpireCommunicationRow((int) $onlyUser->id, $spireId, $type, $email, $note, $record, $now);
+                $rowModified[$key] = $this->spireModifiedDate($record);
+                $syncedIdsByType[$type][$spireId] = true;
+            }
+        } else {
+            // Bulk sync across all customers (matched by Spire linkNo -> users.username)
+            $userMap = [];
+            foreach (DB::table('users')->select('id', 'username')->whereNotNull('username')->cursor() as $row) {
+                $key = strtoupper(trim((string) $row->username));
+                if ($key !== '' && !isset($userMap[$key])) {
+                    $userMap[$key] = (int) $row->id;
+                }
+            }
+
+            $noteRecords  = $this->getCompanyCustomerNotes();
+            $emailRecords = $this->getCompanyCustomerEmails();
+            $stats['fetched'] = count($noteRecords) + count($emailRecords);
+
+            foreach ($noteRecords as $note) {
+                $spireId = $note['id'] ?? null;
+                $userId  = $userMap[strtoupper(trim((string) ($note['linkNo'] ?? '')))] ?? null;
+
+                if (!$userId || !is_numeric($spireId) || (int) $spireId <= 0) {
+                    $stats['skipped']++;
+                    continue;
+                }
+
+                $spireId = (int) $spireId;
+                $type    = \App\Models\CustomerCommunication::TYPE_NOTE;
+                $key     = $userId . ':' . $type . ':' . $spireId;
+
+                $rows[$key]           = $this->buildSpireCommunicationRow($userId, $spireId, $type, [], $note, $note, $now);
+                $rowModified[$key]    = $this->spireModifiedDate($note);
+                $syncedUsers[$userId] = true;
+            }
+
+            foreach ($emailRecords as $email) {
+                $spireId = $email['id'] ?? null;
+                $source  = is_array($email['source'] ?? null) ? $email['source'] : [];
+                $userId  = $userMap[strtoupper(trim((string) ($source['linkNo'] ?? '')))] ?? null;
+
+                if (!$userId || !is_numeric($spireId) || (int) $spireId <= 0) {
+                    $stats['skipped']++;
+                    continue;
+                }
+
+                $spireId = (int) $spireId;
+                $type    = \App\Models\CustomerCommunication::TYPE_COMMUNICATION;
+                $key     = $userId . ':' . $type . ':' . $spireId;
+
+                $rows[$key]           = $this->buildSpireCommunicationRow($userId, $spireId, $type, $email, [], $email, $now);
+                $rowModified[$key]    = $this->spireModifiedDate($email);
+                $syncedUsers[$userId] = true;
+            }
+        }
+
+        $syncedUserIds = array_keys($syncedUsers);
+
+        DB::transaction(function () use ($onlyUser, $rows, $rowModified, $syncedUserIds, $syncedIdsByType, &$stats) {
+            // Load existing Spire rows' updated_at so we only update when Spire's modified date is newer
+            $existingUpdatedAt = [];
+            foreach (array_chunk($syncedUserIds, self::DB_CHUNK_SIZE) as $chunk) {
+                foreach (DB::table('customer_communications')
+                    ->whereIn('user_id', $chunk)
+                    ->whereNotNull('spire_communication_id')
+                    ->select('user_id', 'type', 'spire_communication_id', 'updated_at')
+                    ->get() as $existing) {
+                    $existingKey = (int) $existing->user_id . ':' . $existing->type . ':' . (int) $existing->spire_communication_id;
+                    $existingUpdatedAt[$existingKey] = $existing->updated_at;
+                }
+            }
+
+            $rowsToWrite = [];
+            foreach ($rows as $key => $row) {
+                if (array_key_exists($key, $existingUpdatedAt)
+                    && !$this->isSpireRecordNewer($rowModified[$key] ?? null, $existingUpdatedAt[$key])) {
+                    $stats['unchanged']++;
+                    continue;
+                }
+
+                $rowsToWrite[] = $row;
+                $stats[$row['type'] === \App\Models\CustomerCommunication::TYPE_NOTE ? 'notes' : 'communications']++;
+            }
+
+            $updateColumns = [
+                'subject', 'body', 'sent_by', 'recipients',
+                'email_id', 'meta', 'communicated_at', 'updated_at',
+            ];
+            foreach (array_chunk($rowsToWrite, self::INSERT_BATCH_SIZE) as $chunk) {
+                DB::table('customer_communications')->upsert(
+                    $chunk,
+                    ['user_id', 'type', 'spire_communication_id'],
+                    $updateColumns
+                );
+            }
+
+            // In single-customer mode, remove Spire records for this customer that no longer exist in Spire.
+            // Manual records (spire_communication_id IS NULL) are never touched.
+            if ($onlyUser !== null) {
+                foreach (\App\Models\CustomerCommunication::TYPES as $type) {
+                    $keepIds = array_keys($syncedIdsByType[$type] ?? []);
+                    $stale   = DB::table('customer_communications')
+                        ->where('user_id', $onlyUser->id)
+                        ->where('type', $type)
+                        ->whereNotNull('spire_communication_id');
+                    if ($keepIds !== []) {
+                        $stale->whereNotIn('spire_communication_id', $keepIds);
+                    }
+                    $stats['removed'] += $stale->delete();
+                }
+            }
+        });
+
+        Log::info('Spire communication sync completed', $stats + ['user_id' => $onlyUser->id ?? null]);
+
+        return $stats;
+    }
+
+    protected function buildSpireCommunicationRow(
+        int $userId,
+        int $spireId,
+        string $type,
+        array $email,
+        array $note,
+        array $record,
+        string $now
+    ): array {
+        $isNote = $type === \App\Models\CustomerCommunication::TYPE_NOTE;
+
+        $recipients = $isNote ? [] : array_filter([
+            'to'  => $this->spireRecipients($email['to'] ?? []),
+            'cc'  => $this->spireRecipients($email['cc'] ?? []),
+            'bcc' => $this->spireRecipients($email['bcc'] ?? []),
+        ]);
+
+        $assignedTo = is_array($note['assignedTo'] ?? null) ? ($note['assignedTo']['username'] ?? null) : null;
+        $meta       = !$isNote ? [] : array_filter([
+            'due_date'       => $this->spireString($note['dueDate'] ?? null),
+            'completed_date' => $this->spireString($note['completedDate'] ?? null),
+            'attention'      => $this->spireString($note['attention'] ?? null),
+            'display_type'   => $this->spireString($note['displayType'] ?? null),
+            'group_type'     => $this->spireString($note['groupType'] ?? null),
+            'qty'            => $this->spireString($note['qty'] ?? null),
+            'assigned_to'    => $this->spireString($assignedTo),
+        ], fn ($value) => $value !== null);
+
+        return [
+            'user_id'                => $userId,
+            'spire_communication_id' => $spireId,
+            'type'                   => $type,
+            'subject'                => $this->spireLimit($this->spireString($email['subject'] ?? $note['subject'] ?? $record['subject'] ?? null), 255),
+            'body'                   => (string) ($email['body'] ?? $note['body'] ?? $record['body'] ?? ''),
+            'sent_by'                => $this->spireLimit($this->spireString($email['sentBy'] ?? $record['sentBy'] ?? $note['createdBy'] ?? $record['createdBy'] ?? null), 255),
+            'recipients'             => $recipients !== [] ? json_encode($recipients) : null,
+            'email_id'               => $isNote ? null : $this->spireLimit($this->spireString($email['id'] ?? $spireId), 255),
+            'meta'                   => $meta !== [] ? json_encode($meta) : null,
+            'communicated_at'        => $this->spireDate($email['sent'] ?? $record['sent'] ?? $note['created'] ?? $record['created'] ?? null),
+            'created_at'             => $now,
+            'updated_at'             => $now,
+        ];
+    }
+
+    protected function fetchPaginated(string $path, array $baseQuery, string $label): array
+    {
+        $records = [];
+        $start   = 0;
+
+        do {
+            $data = $this->request($path, $baseQuery + [
+                'start' => $start,
+                'limit' => self::CONTACT_PAGE_SIZE,
+            ], $label, ['start' => $start]);
+
+            $page  = $this->extractRecords($data, $label);
+            $total = (int) ($data['count'] ?? 0);
+
+            foreach ($page as $record) {
+                if (is_array($record)) {
+                    $records[] = $record;
+                }
+            }
+
+            $start += count($page);
+        } while ($page !== [] && $start < $total);
+
+        return $records;
+    }
+
+    /**
+     * Normalise Spire recipients ([{name, email}] or ["a@b.com"]) to [{name, email}].
+     */
+    protected function spireRecipients($people): array
+    {
+        if (!is_array($people)) {
+            return [];
+        }
+
+        $result = [];
+        foreach ($people as $person) {
+            if (is_array($person)) {
+                $name  = $this->spireString($person['name'] ?? null);
+                $email = $this->spireString($person['email'] ?? null);
+            } else {
+                $name  = null;
+                $email = $this->spireString($person);
+            }
+            if ($name !== null || $email !== null) {
+                $result[] = ['name' => $name, 'email' => $email];
+            }
+        }
+
+        return $result;
+    }
+
+    protected function spireDate($value): ?string
+    {
+        $value = $this->spireString($value);
+        if ($value === null) {
+            return null;
+        }
+
+        try {
+            return \Carbon\Carbon::parse($value)->format('Y-m-d H:i:s');
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    protected function spireModifiedDate(array $record): ?string
+    {
+        return $this->spireDate($record['modified'] ?? $record['created'] ?? null);
+    }
+
+    protected function isSpireRecordNewer(?string $apiModified, $localUpdatedAt): bool
+    {
+        if ($apiModified === null || $apiModified === '') {
+            return false;
+        }
+
+        if ($localUpdatedAt === null || $localUpdatedAt === '') {
+            return true;
+        }
+
+        try {
+            return \Carbon\Carbon::parse($apiModified)->gt(\Carbon\Carbon::parse((string) $localUpdatedAt));
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    protected function latestDate(?string $a, ?string $b): ?string
+    {
+        if ($a === null) {
+            return $b;
+        }
+        if ($b === null) {
+            return $a;
+        }
+
+        return strcmp($a, $b) >= 0 ? $a : $b;
     }
 
     public function syncCustomerNumbers(?callable $progress = null): array
@@ -140,10 +490,15 @@ class SpireService
                 continue;
             }
 
-            // Existing user by Spire ID -> check metadata updates
+            // Existing user by Spire ID -> only update when Spire's modified date is newer than local updated_at
             if (isset($existingIds[$spireCustomerId])) {
                 $seenIds[$spireCustomerId] = true;
                 $seenNumbers[$customerNo]  = true;
+
+                if (!$this->isSpireRecordNewer($this->spireModifiedDate($record), $existingIds[$spireCustomerId]['updated_at'] ?? null)) {
+                    $stats['unchanged']++;
+                    continue;
+                }
 
                 $diff = $this->buildChangedSyncRow($record, $existingIds[$spireCustomerId]);
                 if ($diff !== null) {
@@ -309,9 +664,11 @@ class SpireService
         $stats['contacts_fetched'] = count($records);
         [$countryIds, $provinceIds] = $this->loadGeoMaps();
 
-        $addresses = [];
-        $contacts  = [];
-        $userIds   = [];
+        $addresses       = [];
+        $addressModified = [];
+        $contacts        = [];
+        $contactModified = [];
+        $userIds         = [];
 
         foreach ($records as $record) {
             $address        = is_array($record['address'] ?? null) ? $record['address'] : [];
@@ -327,10 +684,12 @@ class SpireService
 
             $userIds[$userId] = true;
             $addressType      = strtoupper(trim((string) ($address['type'] ?? 'B'))) === 'S' ? 'shipping' : 'billing';
+            $recordModified   = $this->spireModifiedDate($record);
 
             if (!isset($addresses[$spireAddressId])) {
                 $addresses[$spireAddressId] = $this->buildSpireAddressRow($address, $userId, $addressType, $countryIds, $provinceIds);
             }
+            $addressModified[$spireAddressId] = $this->latestDate($addressModified[$spireAddressId] ?? null, $recordModified);
 
             $type        = is_array($record['type'] ?? null) ? $record['type'] : [];
             $name        = $this->spireString($record['name'] ?? null);
@@ -365,12 +724,22 @@ class SpireService
                 'fax'              => $this->spireLimit($fax, 50),
                 'email'            => $this->spireLimit($email, 255),
             ];
+            $contactModified[$spireContactId] = $recordModified;
         }
 
         $userIds = array_keys($userIds);
 
-        DB::transaction(function () use ($addresses, $contacts, $userIds, &$stats) {
+        DB::transaction(function () use ($addresses, $addressModified, $contacts, $contactModified, $userIds, &$stats) {
             $now = now()->format('Y-m-d H:i:s');
+
+            // Load existing Spire addresses' updated_at so we only update when Spire's modified date is newer
+            $existingAddressUpdatedAt = [];
+            foreach (array_chunk(array_keys($addresses), self::DB_CHUNK_SIZE) as $chunk) {
+                foreach (DB::table('addresses')->whereIn('spire_address_id', $chunk)
+                    ->select('spire_address_id', 'updated_at')->get() as $existing) {
+                    $existingAddressUpdatedAt[(int) $existing->spire_address_id] = $existing->updated_at;
+                }
+            }
 
             // Users that already have a default billing / shipping address keep it
             $hasDefaultBilling  = [];
@@ -387,7 +756,12 @@ class SpireService
             }
 
             $addressRows = [];
-            foreach ($addresses as $row) {
+            foreach ($addresses as $spireAddressId => $row) {
+                if (array_key_exists($spireAddressId, $existingAddressUpdatedAt)
+                    && !$this->isSpireRecordNewer($addressModified[$spireAddressId] ?? null, $existingAddressUpdatedAt[$spireAddressId])) {
+                    continue;
+                }
+
                 $isDefault = 0;
                 if ($row['address_type'] === 'billing' && !isset($hasDefaultBilling[$row['user_id']])) {
                     $isDefault = 1;
@@ -424,8 +798,22 @@ class SpireService
                 }
             }
 
+            // Load existing Spire contacts' updated_at so we only update when Spire's modified date is newer
+            $existingContactUpdatedAt = [];
+            foreach (array_chunk(array_keys($contacts), self::DB_CHUNK_SIZE) as $chunk) {
+                foreach (DB::table('customer_contacts')->whereIn('spire_contact_id', $chunk)
+                    ->select('spire_contact_id', 'updated_at')->get() as $existing) {
+                    $existingContactUpdatedAt[(int) $existing->spire_contact_id] = $existing->updated_at;
+                }
+            }
+
             $contactRows = [];
-            foreach ($contacts as $row) {
+            foreach ($contacts as $spireContactId => $row) {
+                if (array_key_exists($spireContactId, $existingContactUpdatedAt)
+                    && !$this->isSpireRecordNewer($contactModified[$spireContactId] ?? null, $existingContactUpdatedAt[$spireContactId])) {
+                    continue;
+                }
+
                 $contactRows[] = $row + [
                     'address_id' => $localAddressIds[$row['spire_address_id']] ?? null,
                     'created_at' => $now,
@@ -617,7 +1005,7 @@ class SpireService
 
     protected function loadExistingUsers(): array
     {
-        $select = array_merge(['id', 'customerno', 'username', 'email'], self::SYNC_COLUMNS);
+        $select = array_merge(['id', 'customerno', 'username', 'email', 'updated_at'], self::SYNC_COLUMNS);
 
         $ids     = [];
         $numbers = [];
@@ -628,6 +1016,7 @@ class SpireService
             if ($row->customerno !== null && $row->customerno !== '') {
                 $ids[(string) $row->customerno] = [
                     'id'                 => (int) $row->id,
+                    'updated_at'         => $row->updated_at,
                     'city'               => $row->city,
                     'province'           => $row->province,
                     'spire_salesperson'  => $row->spire_salesperson,

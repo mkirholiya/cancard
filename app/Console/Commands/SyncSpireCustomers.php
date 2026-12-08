@@ -21,6 +21,13 @@ class SyncSpireCustomers extends Command
         $contactStats = $spire->syncCustomerContacts();
         $stats = array_merge($stats, $contactStats);
 
+        $this->info('Syncing customer communications and notes from Spire...');
+        $commStats = $spire->syncCustomerCommunications();
+        $stats = array_merge($stats, [
+            'communications_synced' => $commStats['communications'],
+            'notes_synced'          => $commStats['notes'],
+        ]);
+
         $this->info('Done.');
         $this->table(array_keys($stats), [array_values($stats)]);
 

@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\Address;
 use App\Models\Country;
 use App\Models\CustomerContact;
+use App\Models\CustomerCommunication;
 use App\Models\Province;
 use App\Models\CreditApproval;
 use App\Http\Requests\Backend\CustomerRequest;
@@ -49,10 +50,17 @@ class CustomerController extends Controller
             'loginAsUser',
             'syncSpireCustomers',
             'syncSingleCustomerSpireContacts',
+            'storeCustomerContact',
+            'updateCustomerContact',
+            'destroyCustomerContact',
             'storeCustomerAddress',
             'updateCustomerAddress',
             'destroyCustomerAddress',
             'setDefaultCustomerAddress',
+            'syncSingleCustomerSpireCommunications',
+            'storeCustomerCommunication',
+            'updateCustomerCommunication',
+            'destroyCustomerCommunication',
         ]]);
         $this->middleware('permission:admin.customers.export,admin', ['only' => ['exportcustomers']]);
         $this->middleware('permission:admin.credit-approvals.index|admin.customers.index,admin', ['only' => ['creditApprovalList']]);
@@ -258,7 +266,11 @@ class CustomerController extends Controller
         try {
             $customerStats = $spireService->syncCustomerNumbers();
             $contactStats  = $spireService->syncCustomerContacts();
-            $stats         = array_merge($customerStats, $contactStats);
+            $commStats     = $spireService->syncCustomerCommunications();
+            $stats         = array_merge($customerStats, $contactStats, [
+                'communications_synced' => $commStats['communications'],
+                'notes_synced'          => $commStats['notes'],
+            ]);
         } catch (\Throwable $e) {
             Log::error('Spire customer sync failed: ' . $e->getMessage());
             return response()->json([
@@ -269,7 +281,7 @@ class CustomerController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Spire sync complete. {$stats['inserted']} customer(s), {$stats['addresses_saved']} address(es), {$stats['contacts_saved']} contact(s) synced.",
+            'message' => "Spire sync complete. {$stats['inserted']} customer(s), {$stats['addresses_saved']} address(es), {$stats['contacts_saved']} contact(s), {$stats['communications_synced']} communication(s), {$stats['notes_synced']} note(s) synced.",
             'stats'   => $stats,
         ]);
     }
@@ -638,7 +650,7 @@ class CustomerController extends Controller
 
         return redirect()->route('allcustomers')->with($notification);
     }
-    public function editcustomer($id){
+    public function editcustomer($id, SpireService $spireService){
         $customerdetails= User::with('orders','applications')->visibleToAdmin(Auth::guard('admin')->user())->findorfail($id);
         $customertypes=Customertype::latest()->get();
         $applications=Application::where('status', '1')->latest()->get();
@@ -688,6 +700,7 @@ class CustomerController extends Controller
         $provinces = Province::orderBy('title')->get();
         $countryNames = $countries->pluck('title', 'id')->toArray();
         $provinceNames = $provinces->pluck('title', 'id')->toArray();
+        [$communications, $notes] = $this->loadCustomerCommunications($customerdetails);
 
         return view('backend.customer.editcustomer',compact(
             'customerdetails',
@@ -706,7 +719,9 @@ class CustomerController extends Controller
             'selectedTargetProducts',
             'legacyTargetProducts',
             'selectedSoldProducts',
-            'legacySoldProducts'
+            'legacySoldProducts',
+            'communications',
+            'notes'
         ));
     }
 
@@ -732,6 +747,99 @@ class CustomerController extends Controller
             'success' => true,
             'message' => "Synced {$stats['addresses_saved']} address(es) and {$stats['contacts_saved']} contact(s) from Spire.",
             'stats'   => $stats,
+        ]);
+    }
+
+    public function storeCustomerContact(Request $request, $id)
+    {
+        $user = User::visibleToAdmin(Auth::guard('admin')->user())->findOrFail($id);
+        $data = $this->validateCustomerContact($request);
+
+        $contact = CustomerContact::create([
+            'user_id'          => $user->id,
+            'address_id'       => null,
+            'spire_contact_id' => null,
+            'spire_address_id' => null,
+            'address_type'     => $data['address_type'] ?? 'billing',
+            'ship_id'          => $data['ship_id'] ?? null,
+            'name'             => $data['name'],
+            'contact_type'     => $data['contact_type'] ?? null,
+            'phone'            => $data['phone'] ?? null,
+            'cell'             => $data['cell'] ?? null,
+            'fax'              => $data['fax'] ?? null,
+            'email'            => $data['email'] ?? null,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Contact added successfully.',
+            'contact' => $contact,
+        ]);
+    }
+
+    public function updateCustomerContact(Request $request, $id, $contactId)
+    {
+        $user    = User::visibleToAdmin(Auth::guard('admin')->user())->findOrFail($id);
+        $contact = CustomerContact::where('user_id', $user->id)->findOrFail($contactId);
+
+        if ($contact->isFromSpire()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Contacts imported from Spire are read-only. Update them in Spire and sync again.',
+            ], 422);
+        }
+
+        $data = $this->validateCustomerContact($request);
+
+        $contact->update([
+            'address_type' => $data['address_type'] ?? 'billing',
+            'ship_id'      => $data['ship_id'] ?? null,
+            'name'         => $data['name'],
+            'contact_type' => $data['contact_type'] ?? null,
+            'phone'        => $data['phone'] ?? null,
+            'cell'         => $data['cell'] ?? null,
+            'fax'          => $data['fax'] ?? null,
+            'email'        => $data['email'] ?? null,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Contact updated successfully.',
+            'contact' => $contact->fresh(),
+        ]);
+    }
+
+    public function destroyCustomerContact($id, $contactId)
+    {
+        $user    = User::visibleToAdmin(Auth::guard('admin')->user())->findOrFail($id);
+        $contact = CustomerContact::where('user_id', $user->id)->findOrFail($contactId);
+
+        if ($contact->isFromSpire()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Contacts imported from Spire cannot be deleted here; they would be re-imported on the next sync.',
+            ], 422);
+        }
+
+        $contact->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Contact deleted successfully.',
+        ]);
+    }
+
+    protected function validateCustomerContact(Request $request): array
+    {
+        return $request->validate([
+            'name'         => 'required|string|max:255',
+            'contact_type' => 'nullable|string|max:100',
+            'address_type' => 'nullable|in:billing,shipping',
+            'ship_id'      => 'nullable|string|max:100',
+            'phone'        => 'nullable|string|max:50',
+            'cell'         => 'nullable|string|max:50',
+            'fax'          => 'nullable|string|max:50',
+            'email'        => 'nullable|email|max:255',
         ]);
     }
 
@@ -1483,8 +1591,10 @@ class CustomerController extends Controller
             ->orderBy('ship_id')
             ->orderBy('id')
             ->get();
-        $countryNames      = Country::pluck('title', 'id')->toArray();
-        $provinceNames     = Province::pluck('title', 'id')->toArray();
+        $countries         = Country::orderByRaw("status = 'active' DESC")->orderBy('title')->get();
+        $provinces         = Province::orderBy('title')->get();
+        $countryNames      = $countries->pluck('title', 'id')->toArray();
+        $provinceNames     = $provinces->pluck('title', 'id')->toArray();
         $totalOrders       = $customerdetails->orders->count();
         $totalSpent        = $customerdetails->orders->sum('totalamount');
         $latestOrder       = $customerdetails->orders->sortByDesc('id')->first();
@@ -1522,29 +1632,7 @@ class CustomerController extends Controller
         $productsSoldLabel  = $formatProfileProducts($customerdetails->products_sold);
         $targetProductLabel = $formatProfileProducts($customerdetails->target_product);
 
-        $communications    = [];
-        $notes             = [];
-        $communicationsError = null;
-
-        if ($customerdetails->customerno) {
-            try {
-                $records = $spireService->getCustomerCommunications((string) $customerdetails->customerno);
-                $communications = array_values(array_filter($records, static function ($record) {
-                    return ($record['recordType'] ?? null) === 'MAIL';
-                }));
-                $notes = array_values(array_filter($records, static function ($record) {
-                    return ($record['recordType'] ?? null) === 'NOTE';
-                }));
-            } catch (\RuntimeException $e) {
-                Log::warning('Unable to load customer communications from Spire', [
-                    'spire_customer_id' => $customerdetails->customerno,
-                    'error'       => $e->getMessage(),
-                ]);
-                $communicationsError = 'Customer communications could not be loaded from Spire.';
-            }
-        } else {
-            $communicationsError = 'No Spire customer ID is linked to this account.';
-        }
+        [$communications, $notes] = $this->loadCustomerCommunications($customerdetails);
 
         return view('backend.customer.customerprofile', compact(
             'customerdetails',
@@ -1553,6 +1641,8 @@ class CustomerController extends Controller
             'billingAddresses',
             'shippingAddresses',
             'customerContacts',
+            'countries',
+            'provinces',
             'countryNames',
             'provinceNames',
             'totalOrders',
@@ -1561,9 +1651,165 @@ class CustomerController extends Controller
             'productsSoldLabel',
             'targetProductLabel',
             'communications',
-            'notes',
-            'communicationsError'
+            'notes'
         ));
+    }
+
+    /**
+     * Load locally stored communications and notes for a customer
+     * (manual entries + rows imported via "Sync from Spire").
+     *
+     * @return array{0: \Illuminate\Support\Collection, 1: \Illuminate\Support\Collection}
+     */
+    private function loadCustomerCommunications(User $customerdetails): array
+    {
+        $records = CustomerCommunication::where('user_id', $customerdetails->id)
+            ->orderByRaw('communicated_at IS NULL')
+            ->orderByDesc('communicated_at')
+            ->orderByDesc('id')
+            ->get();
+
+        return [
+            $records->where('type', CustomerCommunication::TYPE_COMMUNICATION)->values(),
+            $records->where('type', CustomerCommunication::TYPE_NOTE)->values(),
+        ];
+    }
+
+    public function syncSingleCustomerSpireCommunications($id, SpireService $spireService)
+    {
+        $user = User::visibleToAdmin(Auth::guard('admin')->user())->findOrFail($id);
+
+        try {
+            $stats = $spireService->syncCustomerCommunications($user);
+        } catch (\Throwable $e) {
+            Log::error('Single customer Spire communication sync failed', [
+                'user_id' => $user->id,
+                'error'   => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => "Synced {$stats['communications']} communication(s) and {$stats['notes']} note(s) from Spire.",
+            'stats'   => $stats,
+        ]);
+    }
+
+    public function storeCustomerCommunication(Request $request, $id)
+    {
+        $user = User::visibleToAdmin(Auth::guard('admin')->user())->findOrFail($id);
+        $data = $this->validateCustomerCommunication($request);
+        $admin = Auth::guard('admin')->user();
+
+        $record = CustomerCommunication::create($this->buildCommunicationAttributes($data) + [
+            'user_id'                => $user->id,
+            'spire_communication_id' => null,
+            'email_id'               => null,
+            'sent_by'                => $admin->name ?? $admin->email ?? null,
+            'created_by'             => $admin->id ?? null,
+        ]);
+
+        return response()->json([
+            'success'       => true,
+            'message'       => $this->communicationLabel($record->type) . ' added successfully.',
+            'communication' => $record,
+        ]);
+    }
+
+    public function updateCustomerCommunication(Request $request, $id, $communicationId)
+    {
+        $user   = User::visibleToAdmin(Auth::guard('admin')->user())->findOrFail($id);
+        $record = CustomerCommunication::where('user_id', $user->id)->findOrFail($communicationId);
+
+        if ($record->isFromSpire()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Records imported from Spire are read-only. Update them in Spire and sync again.',
+            ], 422);
+        }
+
+        $data = $this->validateCustomerCommunication($request);
+        $record->update($this->buildCommunicationAttributes($data));
+
+        return response()->json([
+            'success'       => true,
+            'message'       => $this->communicationLabel($record->type) . ' updated successfully.',
+            'communication' => $record->fresh(),
+        ]);
+    }
+
+    public function destroyCustomerCommunication($id, $communicationId)
+    {
+        $user   = User::visibleToAdmin(Auth::guard('admin')->user())->findOrFail($id);
+        $record = CustomerCommunication::where('user_id', $user->id)->findOrFail($communicationId);
+
+        if ($record->isFromSpire()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Records imported from Spire cannot be deleted here; they would be re-imported on the next sync.',
+            ], 422);
+        }
+
+        $label = $this->communicationLabel($record->type);
+        $record->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => $label . ' deleted successfully.',
+        ]);
+    }
+
+    protected function validateCustomerCommunication(Request $request): array
+    {
+        return $request->validate([
+            'type'            => 'required|in:' . implode(',', CustomerCommunication::TYPES),
+            'subject'         => 'required|string|max:255',
+            'body'            => 'required|string|max:65000',
+            'recipient_to'    => 'nullable|string|max:1000',
+            'communicated_at' => 'nullable|date',
+            'due_date'        => 'nullable|date',
+        ]);
+    }
+
+    protected function buildCommunicationAttributes(array $data): array
+    {
+        $isNote = $data['type'] === CustomerCommunication::TYPE_NOTE;
+
+        $recipients = null;
+        if (!$isNote && !empty($data['recipient_to'])) {
+            $to = collect(preg_split('/[,;]+/', $data['recipient_to']))
+                ->map(fn ($email) => trim($email))
+                ->filter()
+                ->map(fn ($email) => ['name' => null, 'email' => $email])
+                ->values()
+                ->all();
+            $recipients = $to !== [] ? ['to' => $to] : null;
+        }
+
+        $meta = ($isNote && !empty($data['due_date']))
+            ? ['due_date' => \Carbon\Carbon::parse($data['due_date'])->format('Y-m-d')]
+            : null;
+
+        return [
+            'type'            => $data['type'],
+            'subject'         => $data['subject'],
+            'body'            => $data['body'],
+            'recipients'      => $recipients,
+            'meta'            => $meta,
+            'communicated_at' => !empty($data['communicated_at'])
+                ? \Carbon\Carbon::parse($data['communicated_at'])
+                : now(),
+        ];
+    }
+
+    protected function communicationLabel(string $type): string
+    {
+        return $type === CustomerCommunication::TYPE_NOTE ? 'Note' : 'Communication';
     }
 
     /**

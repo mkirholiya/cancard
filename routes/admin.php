@@ -206,10 +206,17 @@ Route::middleware(['auth:admin', 'admin.status'])->prefix('admin')->group(functi
         Route::get('search', [CustomerController::class, 'search'])->name('customers.search');
         Route::post('sync-spire', [CustomerController::class, 'syncSpireCustomers'])->name('customers.sync.spire');
         Route::post('{id}/sync-spire-contacts', [CustomerController::class, 'syncSingleCustomerSpireContacts'])->name('admin.customer.sync.spire.contacts');
+        Route::post('{id}/contacts', [CustomerController::class, 'storeCustomerContact'])->name('admin.customer.contacts.store');
+        Route::put('{id}/contacts/{contactId}', [CustomerController::class, 'updateCustomerContact'])->name('admin.customer.contacts.update');
+        Route::delete('{id}/contacts/{contactId}', [CustomerController::class, 'destroyCustomerContact'])->name('admin.customer.contacts.destroy');
         Route::post('{id}/addresses', [CustomerController::class, 'storeCustomerAddress'])->name('admin.customer.addresses.store');
         Route::put('{id}/addresses/{addressId}', [CustomerController::class, 'updateCustomerAddress'])->name('admin.customer.addresses.update');
         Route::delete('{id}/addresses/{addressId}', [CustomerController::class, 'destroyCustomerAddress'])->name('admin.customer.addresses.destroy');
         Route::patch('{id}/addresses/{addressId}/default', [CustomerController::class, 'setDefaultCustomerAddress'])->name('admin.customer.addresses.default');
+        Route::post('{id}/sync-spire-communications', [CustomerController::class, 'syncSingleCustomerSpireCommunications'])->name('admin.customer.sync.spire.communications');
+        Route::post('{id}/communications', [CustomerController::class, 'storeCustomerCommunication'])->name('admin.customer.communications.store');
+        Route::put('{id}/communications/{communicationId}', [CustomerController::class, 'updateCustomerCommunication'])->name('admin.customer.communications.update');
+        Route::delete('{id}/communications/{communicationId}', [CustomerController::class, 'destroyCustomerCommunication'])->name('admin.customer.communications.destroy');
     });
 
     Route::prefix('news')->group(function () {

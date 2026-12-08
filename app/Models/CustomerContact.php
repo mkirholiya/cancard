@@ -35,4 +35,9 @@ class CustomerContact extends Model
     {
         return $this->belongsTo(Address::class);
     }
+
+    public function isFromSpire(): bool
+    {
+        return $this->spire_contact_id !== null;
+    }
 }
