@@ -34,9 +34,12 @@ class ContactMail extends Mailable
         $appName = config('app.name', 'Cancard');
         $defaultSubject = 'We received your message - ' . $appName;
 
+        $company = trim((string) ($this->details['company'] ?? ''));
+
         $rendered = EmailTemplateService::render('contact_request', [
             'customer_name'  => $name,
             'user_name'      => $name,
+            'company'        => $company !== '' ? $company : 'N/A',
             'customer_email' => $this->details['email'] ?? '',
             'phone'          => $this->details['phoneno'] ?? 'N/A',
             'message'        => $this->details['comment'] ?? '',

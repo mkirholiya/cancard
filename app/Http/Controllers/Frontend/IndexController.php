@@ -551,6 +551,7 @@ class IndexController extends Controller
 
         $rules = [
             'fullname' => 'required',
+            'company' => 'nullable|string|max:255',
             'message' => 'required',
             'email' => 'required|email',
             'phoneno' => 'nullable|numeric',
@@ -561,7 +562,7 @@ class IndexController extends Controller
             'message.required' => 'Please enter your message',
         ];
 
-        if (config("app.env")!=='production') {
+        if (config('app.env') === 'production') {
             $rules['g-recaptcha-response'] = ['required', new RecaptchaRule()];
             $messages['g-recaptcha-response.required'] = 'Please complete the reCAPTCHA verification.';
         }
@@ -585,6 +586,7 @@ class IndexController extends Controller
         try {
             $details = [
                 'fullname' => $request->fullname,
+                'company' => $request->company,
                 'email' => $request->email,
                 'phoneno' => $request->phoneno,
                 'comment' => $request->message,
@@ -633,6 +635,7 @@ class IndexController extends Controller
     {
         $details = [
             'fullname' => $request->fullname,
+            'company' => $request->company,
             'email' => $request->email,
             'phoneno' => $request->phoneno,
             'comment' => $request->message,

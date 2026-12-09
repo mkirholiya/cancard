@@ -154,6 +154,11 @@
             }
         }
 
+        .icon-phone {
+            display: inline-block;
+            transform: scaleX(-1);
+        }
+
         /* User account blocks: Ensure right content takes full column width */
         .myaccount-content-block .right-con {
             width: 100% !important;
@@ -2045,9 +2050,15 @@
                 <div class="contactus-modal-body">
                     <form method="post" action="{{route('ajaxcontactrequest')}}" id="ajaxcontactus">
                         @csrf
-                        <div class="form-group">
-                            <label class="contactus-label" for="popup_fullname">Full Name<span class="req">*</span></label>
-                            <input class="form-control" id="popup_fullname" type="text" name="fullname" placeholder="Enter your full name" required>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label class="contactus-label" for="popup_fullname">Full Name<span class="req">*</span></label>
+                                <input class="form-control" id="popup_fullname" type="text" name="fullname" placeholder="Enter your full name" required>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label class="contactus-label" for="popup_company">Company</label>
+                                <input class="form-control" id="popup_company" type="text" name="company" placeholder="Optional">
+                            </div>
                         </div>
                         <div class="form-row">
                             <div class="form-group col-md-6">
@@ -2063,7 +2074,10 @@
                             <label class="contactus-label" for="popup_message">Message<span class="req">*</span></label>
                             <textarea class="form-control textarea" id="popup_message" name="message" rows="2" placeholder="How can we help you?" required></textarea>
                         </div>
-                        @php $showContactPopupCaptcha = config('app.env') == 'production'; @endphp
+                        @php
+                            $showContactPopupCaptcha = config('app.env') === 'production'
+                                && !in_array(request()->getHost(), ['localhost', '127.0.0.1'], true);
+                        @endphp
                         @if ($showContactPopupCaptcha)
                             <div class="form-group">
                                 <div id="contactuspopup-recaptcha"></div>
