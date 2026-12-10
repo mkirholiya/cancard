@@ -530,23 +530,29 @@ Please use the credentials below to login.</p>
   ),
   1 =>
   array (
+    'key' => 'company',
+    'description' => 'Sender company name (optional)',
+    'example' => 'Acme Corp',
+  ),
+  2 =>
+  array (
     'key' => 'customer_email',
     'description' => 'Sender email address',
     'example' => 'emily@example.com',
   ),
-  2 =>
+  3 =>
   array (
     'key' => 'phone',
     'description' => 'Sender phone number',
     'example' => '+1 (555) 019-2834',
   ),
-  3 =>
+  4 =>
   array (
     'key' => 'message',
     'description' => 'Message submitted by user',
     'example' => 'We are interested in purchasing ID card printers.',
   ),
-  4 =>
+  5 =>
   array (
     'key' => 'app_name',
     'description' => 'Application name',
@@ -573,6 +579,10 @@ Please use the credentials below to login.</p>
         <tr style="border-bottom: 1px solid #edf2f7;">
             <td style="padding: 8px 0; color: #64748b; width: 130px; font-weight: 500;">Name:</td>
             <td style="padding: 8px 0; color: #0f172a; font-weight: 600;">{{customer_name}}</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #edf2f7;">
+            <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Company:</td>
+            <td style="padding: 8px 0; color: #0f172a; font-weight: 600;">{{company}}</td>
         </tr>
         <tr style="border-bottom: 1px solid #edf2f7;">
             <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Email:</td>

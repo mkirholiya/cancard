@@ -198,7 +198,7 @@
                 'advlist autolink lists link image charmap',
                 'searchreplace wordcount visualblocks visualchars fullscreen',
                 'insertdatetime media nonbreaking save table contextmenu directionality',
-                'emoticons template paste textcolor colorpicker textpattern imagetools codesample toc'
+                'emoticons template paste textcolor colorpicker textpattern imagetools codesample toc code'
             ],
             toolbar1: 'undo redo | insert | styleselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image media | forecolor backcolor | code',
             toolbar2: '',

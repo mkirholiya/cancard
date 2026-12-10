@@ -97,6 +97,16 @@
                                             </span>
                                             @enderror
                                         </div>
+                                                                                <div class="form-group">
+                                            <input class="form-control @error('company') is-invalid @enderror"
+                                                   type="text" name="company" placeholder="Your company (optional)"
+                                                   value="{{ old('company') }}">
+                                            @error('company')
+                                            <span class="text-danger small">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
+                                            @enderror
+                                        </div>
                                     <div class="form-group">
                                         <input class="form-control @error('phoneno') is-invalid @enderror"
                                                type="tel" name="phoneno" placeholder="Your Phone*"

@@ -25,6 +25,7 @@ class ContactFormRequest extends FormRequest
     {
         $rules = [
             'fullname'  => ['required', 'string', 'min:3', 'max:255'],
+            'company'   => ['nullable', 'string', 'max:255'],
             'email'     => ['required', 'email', 'not_disposable'],
             'phoneno'   => ['required', 'string', 'min:8', 'max:20'],
             'message'   => ['required', 'string', 'max:2000'],
@@ -44,6 +45,9 @@ class ContactFormRequest extends FormRequest
             'fullname.string' => 'Name must be a string.',
             'fullname.min' => 'Name must be at least 3 characters.',
             'fullname.max' => 'Max 255 characters allowed.',
+
+            'company.string' => 'Company must be a string.',
+            'company.max' => 'Max 255 characters allowed.',
 
             'email.required' => 'Email is required field.',
             'email.email' => 'Please provide valid email',

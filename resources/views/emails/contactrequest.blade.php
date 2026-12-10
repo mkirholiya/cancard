@@ -5,6 +5,11 @@
         $fullname = 'Website Visitor';
     }
     $comment = nl2br(e($data['comment'] ?? ($data['message'] ?? '')));
+    $company = trim((string) ($data['company'] ?? ''));
+    $companyRow = '<tr style="border-bottom: 1px solid #edf2f7;">
+            <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Company:</td>
+            <td style="padding: 8px 0; color: #0f172a; font-weight: 600;">' . e($company) . '</td>
+        </tr>';
     $phoneno = $data['phoneno'] ?? ($data['phone'] ?? 'N/A');
     $appName = config('app.name', 'Cancard');
     $subject = 'New lead from ' . $fullname;
@@ -42,7 +47,9 @@
             <td style="padding: 8px 0; color: #0f172a; font-weight: 600;">' .
         e($fullname) .
         '</td>
-        </tr>
+        </tr>' .
+        $companyRow .
+        '
         <tr style="border-bottom: 1px solid #edf2f7;">
             <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Email:</td>
             <td style="padding: 8px 0; color: #005dab; font-weight: 600;"><a href="mailto:' .

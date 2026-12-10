@@ -30,6 +30,7 @@ class ContactRequestNotification extends Notification
             $name = 'Website Visitor';
         }
         $email = $this->details['email'] ?? '';
+        $company = trim((string) ($this->details['company'] ?? ''));
         $phone = $this->details['phoneno'] ?? ($this->details['phone'] ?? 'N/A');
         $message = $this->details['comment'] ?? ($this->details['message'] ?? '');
         $appName = config('app.name', 'Cancard');
@@ -38,6 +39,7 @@ class ContactRequestNotification extends Notification
         $rendered = EmailTemplateService::render('contact_request', [
             'customer_name'  => $name,
             'user_name'      => $name,
+            'company'        => $company !== '' ? $company : 'N/A',
             'customer_email' => $email,
             'phone'          => $phone,
             'message'        => nl2br(e($message)),
@@ -63,6 +65,7 @@ class ContactRequestNotification extends Notification
     {
         return [
             'fullname' => $this->details['fullname'] ?? null,
+            'company' => $this->details['company'] ?? null,
             'email' => $this->details['email'] ?? null,
             'phoneno' => $this->details['phoneno'] ?? null,
             'message' => $this->details['comment'] ?? null,

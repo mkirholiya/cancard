@@ -372,7 +372,7 @@
         <div class="row">
           <div class="col-4">
             <div class="stat-item">
-              <h3 class="text-danger poppins-font bold h1 mb-0"><span class="stat-number">36</span><span>+</span></h3>
+              <h3 class="text-danger poppins-font bold h1 mb-0"><span class="stat-number">37</span><span>+</span></h3>
               <p class="stat-label">Years of Experience</p>
             </div>
           </div>
