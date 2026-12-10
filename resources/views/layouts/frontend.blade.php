@@ -318,6 +318,20 @@
             background-color: #eff6fe;
             color: #0b5cab !important;
         }
+        /* Scrollable main navigation dropdowns */
+        .desktop-header .navbar-nav .dropdown-menu {
+            max-height: calc(100vh - 160px);
+            overflow-y: auto;
+            overflow-x: hidden;
+            scrollbar-width: thin;
+        }
+        @media (min-width: 992px) {
+            .desktop-header .navbar-nav .dropdown-submenu > .dropdown-menu {
+                position: fixed !important;
+                margin-top: 0 !important;
+                z-index: 1050;
+            }
+        }
     </style>
 </head>
 
@@ -3602,6 +3616,14 @@
             });
             return currency.currency_symbol + (amount * currency.exchange_rate).toFixed(2);
         }
+    </script>
+
+    <script>
+        $(document).on('mouseenter', '.desktop-header .navbar-nav .dropdown-submenu', function() {
+            if (window.innerWidth < 992) return;
+            var r = this.getBoundingClientRect();
+            $(this).children('.dropdown-menu').css({ top: (r.top - 8) + 'px', left: (r.right - 2) + 'px' });
+        });
     </script>
 
     @stack('scripts')
