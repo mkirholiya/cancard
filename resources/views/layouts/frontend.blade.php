@@ -326,10 +326,13 @@
             scrollbar-width: thin;
         }
         @media (min-width: 992px) {
-            .desktop-header .navbar-nav .dropdown-submenu > .dropdown-menu {
+            .desktop-header .navbar-nav .dropdown-submenu > .dropdown-menu,
+            .desktop-header .navbar-nav .dropdown-submenu:hover > .dropdown-menu {
                 position: fixed !important;
                 margin-top: 0 !important;
                 z-index: 1050;
+                left: auto;
+                top: auto;
             }
         }
     </style>
@@ -3603,6 +3606,77 @@
                 switchCurrencyAjax(currencyCode, function() {
                     $select.find('option[value="' + currencyCode + '"]').text(originalText);
                 });
+            });
+
+            // Position fixed submenus next to their trigger inside scrollable desktop dropdowns
+            function positionDesktopSubmenu($submenuItem) {
+                if (window.innerWidth < 992) {
+                    return;
+                }
+                var $submenu = $submenuItem.children('.dropdown-menu');
+                if (!$submenu.length) {
+                    return;
+                }
+
+                var itemRect = $submenuItem[0].getBoundingClientRect();
+                var submenuEl = $submenu[0];
+                var prevVisibility = submenuEl.style.visibility;
+
+                if (window.getComputedStyle(submenuEl).display === 'none') {
+                    submenuEl.style.visibility = 'hidden';
+                    submenuEl.style.display = 'block';
+                }
+
+                // Measure containing block offset (viewport vs ancestor with backdrop-filter like .navbar-scrolled)
+                submenuEl.style.top = '0px';
+                submenuEl.style.left = '0px';
+                var baseRect = submenuEl.getBoundingClientRect();
+                var submenuWidth = submenuEl.offsetWidth || 200;
+                var submenuHeight = submenuEl.offsetHeight || 0;
+
+                var viewportWidth = window.innerWidth;
+                var viewportHeight = window.innerHeight;
+                var margin = 12;
+
+                var targetLeft = itemRect.right - 1;
+                if (targetLeft + submenuWidth > viewportWidth - margin) {
+                    targetLeft = Math.max(margin, itemRect.left - submenuWidth + 1);
+                }
+
+                var targetTop = itemRect.top;
+                if (targetTop + submenuHeight > viewportHeight - margin) {
+                    targetTop = Math.max(margin, viewportHeight - margin - submenuHeight);
+                }
+
+                submenuEl.style.top = (targetTop - baseRect.top) + 'px';
+                submenuEl.style.left = (targetLeft - baseRect.left) + 'px';
+                submenuEl.style.visibility = prevVisibility;
+            }
+
+            $('.desktop-header .navbar-nav').on('mouseenter', '.dropdown-submenu', function() {
+                positionDesktopSubmenu($(this));
+            });
+
+            $('.desktop-header .navbar-nav .nav-item.dropdown > .dropdown-menu').on('scroll', function() {
+                var parentRect = this.getBoundingClientRect();
+                var $hovered = $(this).find('.dropdown-submenu:hover');
+                if ($hovered.length) {
+                    var itemRect = $hovered[0].getBoundingClientRect();
+                    if (itemRect.bottom > parentRect.top && itemRect.top < parentRect.bottom) {
+                        positionDesktopSubmenu($hovered);
+                    } else {
+                        $hovered.children('.dropdown-menu').hide();
+                    }
+                } else {
+                    $(this).find('.dropdown-submenu > .dropdown-menu').hide();
+                }
+            });
+
+            $(window).on('scroll resize', function() {
+                var $hovered = $('.desktop-header .navbar-nav .dropdown-submenu:hover');
+                if ($hovered.length) {
+                    positionDesktopSubmenu($hovered);
+                }
             });
         });
     </script>
