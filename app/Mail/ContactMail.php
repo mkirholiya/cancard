@@ -39,9 +39,9 @@ class ContactMail extends Mailable
         $rendered = EmailTemplateService::render('contact_request', [
             'customer_name'  => $name,
             'user_name'      => $name,
-            'company'        => $company !== '' ? $company : 'N/A',
+            'company'        => $company !== '' ? $company : '',
             'customer_email' => $this->details['email'] ?? '',
-            'phone'          => $this->details['phoneno'] ?? 'N/A',
+            'phone'          => $this->details['phoneno'] ?? '',
             'message'        => $this->details['comment'] ?? '',
             'app_name'       => $appName,
         ], $defaultSubject);
