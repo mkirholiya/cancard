@@ -6,6 +6,16 @@
 @push('gtag_config')
     gtag('config', 'AW-17116067338');
 @endpush
+@push('gtag_events')
+    <!-- Event snippet for CareBooth Quote Request conversion page -->
+    <script>
+        gtag('event', 'conversion', {
+            'send_to': 'AW-17116067338/X2KqCIXCksodEIrsyeE_',
+            'value': 1.0,
+            'currency': 'INR'
+        });
+    </script>
+@endpush
 @section('content')
 <div class="maininnerpage">
     <!-- Hero Section -->
