@@ -3,7 +3,7 @@
 @section('title', 'CareBooth Telehealth Booth - Request a Quote | Cancard Inc.')
 @section('description', 'CareBooth is a fully enclosed, sound-insulated telemedicine booth that lets patients see a provider by HD video and check their own vital signs, all in one private space.')
 @section('robots')
-    <meta name="robots" content="noindex">
+    <meta name="robots" content="noindex, follow">
 @endsection
 @push('styles')
 <style>
