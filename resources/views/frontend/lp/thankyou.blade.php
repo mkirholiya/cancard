@@ -1,7 +1,11 @@
 @extends('layouts.frontend')
+@section('title', 'Thank You – CareBooth Quote Request | Cancard')
 @section('robots')
     <meta name="robots" content="noindex, follow">
 @endsection
+@push('gtag_config')
+    gtag('config', 'AW-17116067338');
+@endpush
 @section('content')
 <div class="maininnerpage">
     <!-- Hero Section -->

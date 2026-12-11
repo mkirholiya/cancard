@@ -5,6 +5,9 @@
 @section('robots')
     <meta name="robots" content="noindex, follow">
 @endsection
+@push('gtag_config')
+    gtag('config', 'AW-17116067338');
+@endpush
 @push('styles')
 <style>
     .spec { width: 100%; border-collapse: separate; border-spacing: 0; overflow: clip; border: 1px solid #D5E0E8; border-radius: 12px; }

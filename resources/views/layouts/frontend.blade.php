@@ -91,7 +91,9 @@
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
             gtag('config', 'G-L3WPDVKZH3');
+            @stack('gtag_config')
         </script>
+        @stack('gtag_events')
     @endif
 
 
