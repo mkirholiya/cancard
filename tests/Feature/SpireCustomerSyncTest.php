@@ -97,6 +97,190 @@ class SpireCustomerSyncTest extends TestCase
         $this->assertSame(2, $stats['inserted']);
     }
 
+    public function test_it_imports_a_real_spire_record_with_no_email_as_a_placeholder_user(): void
+    {
+        config([
+            'services.spire.base_url' => 'https://spire.example.test/api',
+            'services.spire.company' => 'test-company',
+            'services.spire.auth_token' => 'test-token',
+        ]);
+
+        // Shape taken from a real Spire v2 /customers/ response
+        Http::fake([
+            'https://spire.example.test/api/companies/test-company/customers/*' => Http::response([
+                'records' => [[
+                    'id' => 2025,
+                    'customerNo' => 'ACME',
+                    'name' => 'Acme Supply',
+                    'hold' => false,
+                    'status' => 'A',
+                    'lastInvoiceDate' => '2024-09-21',
+                    'specialCode' => ' ',
+                    'paymentTerms' => ['code' => 'NET30', 'description' => 'Net 30 Days'],
+                    'lastModified' => '2026-01-03T15:39:41.622542',
+                    'address' => [
+                        'line1' => '100 Main St',
+                        'line2' => '',
+                        'city' => 'Vancouver',
+                        'postalCode' => 'V6B 1A1',
+                        'provState' => 'BC',
+                        'country' => 'CAN',
+                        'phone' => ['number' => '+16045550100', 'format' => 1],
+                        'fax' => ['number' => '', 'format' => 1],
+                        'contacts' => [['name' => ''], ['name' => ''], ['name' => '']],
+                        'territory' => ['code' => 'INDUSTRIAL', 'description' => 'Industrial'],
+                        'salesperson' => ['code' => 'DAVID', 'name' => 'David'],
+                        'salesTaxes' => [['code' => 3, 'exempt' => ''], ['code' => 0, 'exempt' => '']],
+                        'priceLevel' => ['id' => 1, 'code' => '01', 'description' => 'Price Level 1'],
+                        'email' => '',
+                        'defaultWarehouse' => 'VA',
+                    ],
+                    'created' => '2014-08-25T17:00:57.490000',
+                    'modified' => '2021-05-10T18:57:36.917954',
+                ]],
+                'start' => 0,
+                'limit' => 10,
+                'count' => 1,
+            ]),
+        ]);
+
+        $stats = app(SpireService::class)->syncCustomerNumbers();
+
+        $user = User::where('customerno', '2025')->first();
+        $this->assertNotNull($user);
+        $this->assertSame('ACME', $user->username);
+        $this->assertSame('Acme Supply', $user->company);
+        $this->assertStringEndsWith('@example.invalid', $user->email);
+        $this->assertSame(1, $stats['inserted']);
+        $this->assertSame(1, $stats['missing_email']);
+
+        // A second run must not create a duplicate
+        $again = app(SpireService::class)->syncCustomerNumbers();
+        $this->assertSame(0, $again['inserted']);
+        $this->assertSame(1, User::where('customerno', '2025')->count());
+    }
+
+    public function test_it_updates_an_existing_customer_when_only_last_modified_is_newer(): void
+    {
+        config([
+            'services.spire.base_url' => 'https://spire.example.test/api',
+            'services.spire.company' => 'test-company',
+            'services.spire.auth_token' => 'test-token',
+        ]);
+
+        $user = User::factory()->create(['email' => 'acme@example.com']);
+        $user->forceFill([
+            'customerno' => '2025',
+            'username' => 'ACME',
+            'city' => 'Old City',
+            'updated_at' => '2025-06-01 00:00:00',
+        ])->save();
+
+        Http::fake([
+            'https://spire.example.test/api/companies/test-company/customers/*' => Http::response([
+                'records' => [[
+                    'id' => 2025,
+                    'customerNo' => 'ACME',
+                    'name' => 'Acme Supply',
+                    'address' => ['email' => 'acme@example.com', 'city' => 'Vancouver'],
+                    'created' => '2014-08-25T17:00:57.490000',
+                    'modified' => '2021-05-10T18:57:36.917954',
+                    'lastModified' => '2026-01-03T15:39:41.622542',
+                ]],
+                'count' => 1,
+            ]),
+        ]);
+
+        $stats = app(SpireService::class)->syncCustomerNumbers();
+
+        $this->assertSame('Vancouver', $user->fresh()->city);
+        $this->assertSame(1, $stats['updated']);
+    }
+
+    public function test_contact_sync_replaces_a_placeholder_email_with_the_billing_main_contact_email(): void
+    {
+        $user = $this->placeholderCustomer('ACME');
+        $this->fakeSpireContacts([
+            $this->spireContact(1, 10, 'ACME', 'S', 0, 'ship@acme.example'),
+            $this->spireContact(2, 11, 'ACME', 'B', 5, 'ap@acme.example'),
+            $this->spireContact(3, 11, 'ACME', 'B', 0, 'Not given; Billing@Acme.example'),
+        ]);
+
+        $stats = app(SpireService::class)->syncCustomerContacts();
+
+        $this->assertSame('billing@acme.example', $user->fresh()->email);
+        $this->assertSame(1, $stats['emails_filled']);
+    }
+
+    public function test_contact_sync_keeps_the_placeholder_when_the_contact_email_belongs_to_another_account(): void
+    {
+        $user = $this->placeholderCustomer('ACME');
+        User::factory()->create(['email' => 'billing@acme.example']);
+        $this->fakeSpireContacts([$this->spireContact(1, 10, 'ACME', 'B', 0, 'billing@acme.example')]);
+
+        $stats = app(SpireService::class)->syncCustomerContacts();
+
+        $this->assertStringEndsWith('@example.invalid', $user->fresh()->email);
+        $this->assertSame(0, $stats['emails_filled']);
+    }
+
+    public function test_contact_sync_never_changes_a_real_account_email(): void
+    {
+        $user = User::factory()->create(['email' => 'owner@acme.example']);
+        $user->forceFill(['customerno' => '2025', 'username' => 'ACME'])->save();
+        $this->fakeSpireContacts([$this->spireContact(1, 10, 'ACME', 'B', 0, 'billing@acme.example')]);
+
+        $stats = app(SpireService::class)->syncCustomerContacts();
+
+        $this->assertSame('owner@acme.example', $user->fresh()->email);
+        $this->assertSame(0, $stats['emails_filled']);
+    }
+
+    private function placeholderCustomer(string $customerNo): User
+    {
+        $user = User::factory()->create(['email' => 'temp1700000000000001@example.invalid']);
+        $user->forceFill(['customerno' => '2025', 'username' => $customerNo])->save();
+
+        return $user;
+    }
+
+    private function spireContact(int $id, int $addressId, string $customerNo, string $addressType, int $typeId, string $email): array
+    {
+        return [
+            'id' => $id,
+            'name' => 'Contact ' . $id,
+            'email' => $email,
+            'phone' => ['number' => '+16045550100', 'format' => 1],
+            'type' => ['id' => $typeId, 'name' => $typeId === 0 ? 'Main' : 'Accounts Payable'],
+            'address' => [
+                'id' => $addressId,
+                'linkNo' => $customerNo,
+                'linkType' => 'CUST',
+                'type' => $addressType,
+                'line1' => '100 Main St',
+                'city' => 'Vancouver',
+                'provState' => 'BC',
+                'country' => 'CAN',
+            ],
+        ];
+    }
+
+    private function fakeSpireContacts(array $contacts): void
+    {
+        config([
+            'services.spire.base_url' => 'https://spire.example.test/api',
+            'services.spire.company' => 'test-company',
+            'services.spire.auth_token' => 'test-token',
+        ]);
+
+        Http::fake([
+            'https://spire.example.test/api/companies/test-company/contacts/*' => Http::response([
+                'records' => $contacts,
+                'count' => count($contacts),
+            ]),
+        ]);
+    }
+
     private function fakeSpireCustomer(string $email, string $name): void
     {
         config([

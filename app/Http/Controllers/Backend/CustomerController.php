@@ -281,7 +281,7 @@ class CustomerController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Spire sync complete. {$stats['inserted']} new customer(s), {$stats['linked']} existing customer(s) linked, {$stats['updated']} updated, {$stats['addresses_saved']} address(es), {$stats['contacts_saved']} contact(s), {$stats['communications_synced']} communication(s), {$stats['notes_synced']} note(s) synced.",
+            'message' => "Spire sync complete. {$stats['inserted']} new customer(s), {$stats['linked']} existing customer(s) linked, {$stats['updated']} updated, {$stats['addresses_saved']} address(es), {$stats['contacts_saved']} contact(s), {$stats['emails_filled']} email(s) filled from contacts, {$stats['communications_synced']} communication(s), {$stats['notes_synced']} note(s) synced.",
             'stats'   => $stats,
         ]);
     }
@@ -745,7 +745,7 @@ class CustomerController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Synced {$stats['addresses_saved']} address(es) and {$stats['contacts_saved']} contact(s) from Spire.",
+            'message' => "Synced {$stats['addresses_saved']} address(es) and {$stats['contacts_saved']} contact(s) from Spire" . ($stats['emails_filled'] ? ", and filled in the customer's email from Spire contacts." : '.'),
             'stats'   => $stats,
         ]);
     }

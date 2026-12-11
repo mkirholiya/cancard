@@ -55,11 +55,13 @@ The fields used by the import include:
 
 The sync requests every customer (`limit=0`). If Spire reports a `count` larger than the records returned, the remaining records are fetched in pages of 1000. Each record is then handled as follows:
 
-1. **Already linked** (Spire ID found in `users.customerno`): the Spire-owned columns (city, province, salesperson name/code, last invoice) are updated, but only when Spire's `modified` date is newer than the local `updated_at`.
+1. **Already linked** (Spire ID found in `users.customerno`): the Spire-owned columns (city, province, salesperson name/code, last invoice) are updated, but only when Spire's change date (the later of `modified` and `lastModified`) is newer than the local `updated_at`.
 2. **Existing local customer with the same email** and no Spire link yet: the account is linked instead of duplicated. `customerno`, `customer_id`, `company` and the Spire columns are set. `username` is set to the customer number only if the account has no username and no other account uses that number; otherwise the username is left unchanged and the record is counted under `username_conflicts`.
 3. **New customer**: a user is inserted with the customer number as `customer_id` and `username`, the Spire ID as `customerno`, the Spire name as `name` and `company`, the Spire columns, status `2` (pending) and the shared import password.
 
 Customer numbers are compared case-insensitively, matching MySQL's unique index on `users.username`. Emails come from the address email or the first contact email. The first valid address is used when the field holds several addresses or free text. When a new customer has no valid email, or the email already belongs to an account that is linked to a different Spire customer, a placeholder `temp…@example.invalid` address is used. Rows still rejected by a unique index at insert time are counted as skipped.
+
+The contact sync (`syncCustomerContacts`) later replaces a placeholder email with a real one from the customer's Spire contacts. It prefers billing contacts over shipping ones, and the "Main" contact first. An email is not used if another account already has it, or if several placeholder customers share it. The number replaced is returned as `emails_filled` in the contact sync stats.
 
 ## Admin sync endpoint
 
