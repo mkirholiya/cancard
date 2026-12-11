@@ -917,6 +917,7 @@
                                Updated: <strong>${s.updated ?? 0}</strong><br>
                                Addresses synced: <strong>${s.addresses_saved ?? 0}</strong><br>
                                Contacts synced: <strong>${s.contacts_saved ?? 0}</strong><br>
+                               Emails filled from contacts: <strong>${s.emails_filled ?? 0}</strong><br>
                                Skipped: <strong>${s.skipped ?? 0}</strong><br>
                                Duplicate customer number: <strong>${s.duplicate_customer_no ?? 0}</strong><br>
                                Missing email: <strong>${s.missing_email ?? 0}</strong><br>

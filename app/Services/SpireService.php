@@ -26,7 +26,8 @@ class SpireService
         'IND' => 'IN',
         'ARE' => 'AE',
     ];
-    private const SYNC_FIELDS       = 'id,customerNo,name,lastInvoiceDate,address,created,modified';
+    private const PLACEHOLDER_EMAIL_DOMAIN = '@example.invalid';
+    private const SYNC_FIELDS       = 'id,customerNo,name,lastInvoiceDate,address,created,modified,lastModified';
     private const SYNC_COLUMNS      = [
         'city',
         'province',
@@ -40,6 +41,7 @@ class SpireService
     protected ?string $authToken;
     protected string $username;
     protected string $password;
+    protected int $timeout;
 
     public function __construct()
     {
@@ -50,6 +52,7 @@ class SpireService
         $this->authToken = $config['auth_token'] ?? null;
         $this->username  = (string) ($config['username'] ?? '');
         $this->password  = (string) ($config['password'] ?? '');
+        $this->timeout   = max(1, (int) ($config['timeout'] ?? 30));
     }
 
     public function getCustomers(int $start = 0, int $limit = 0, ?string $fields = null): array
@@ -64,7 +67,23 @@ class SpireService
 
     public function getAllCustomers(?string $fields = null): array
     {
-        return $this->extractRecords($this->getCustomers(0, 0, $fields), 'customer records');
+        $data    = $this->getCustomers(0, 0, $fields);
+        $records = $this->extractRecords($data, 'customer records');
+        $total   = (int) ($data['count'] ?? 0);
+
+        // `limit=0` is not guaranteed to return every record; page through whatever is left.
+        while ($total > count($records)) {
+            $page = $this->extractRecords(
+                $this->getCustomers(count($records), self::CONTACT_PAGE_SIZE, $fields),
+                'customer records'
+            );
+            if ($page === []) {
+                break;
+            }
+            array_push($records, ...$page);
+        }
+
+        return $records;
     }
 
     public function getCustomerCommunications(string $customerId): array
@@ -394,9 +413,18 @@ class SpireService
         }
     }
 
+    /**
+     * Spire records carry both `modified` (last edit of the record) and `lastModified`
+     * (last change of any kind); they can differ by years, so use the most recent one.
+     */
     protected function spireModifiedDate(array $record): ?string
     {
-        return $this->spireDate($record['modified'] ?? $record['created'] ?? null);
+        $dates = array_filter([
+            $this->spireDate($record['modified'] ?? null),
+            $this->spireDate($record['lastModified'] ?? null),
+        ]);
+
+        return $dates ? max($dates) : $this->spireDate($record['created'] ?? null);
     }
 
     protected function isSpireRecordNewer(?string $apiModified, $localUpdatedAt): bool
@@ -441,6 +469,7 @@ class SpireService
         $stats = [
             'spire_records'         => count($records),
             'inserted'              => 0,
+            'linked'                => 0,
             'updated'               => 0,
             'unchanged'             => 0,
             'skipped'               => 0,
@@ -449,6 +478,7 @@ class SpireService
             'duplicate_email'       => 0,
             'missing_email'         => 0,
             'invalid_records'       => 0,
+            'username_conflicts'    => 0,
         ];
 
         if ($records === []) {
@@ -463,6 +493,8 @@ class SpireService
         $seenEmails   = [];
         $insertRows   = [];
         $updateRows   = [];
+        $linkRows     = [];
+        $linkedUsers  = [];
         $passwordHash = null;
         $now          = now()->format('Y-m-d H:i:s');
         $tempBase     = (int) (microtime(true) * 1000000);
@@ -476,6 +508,7 @@ class SpireService
             }
 
             $customerNo      = trim((string) ($record['customerNo'] ?? ''));
+            $numberKey       = strtoupper($customerNo);
             $spireCustomerId = trim((string) ($record['id'] ?? ''));
 
             if ($customerNo === '' || $spireCustomerId === '') {
@@ -493,7 +526,7 @@ class SpireService
             // Existing user by Spire ID -> only update when Spire's modified date is newer than local updated_at
             if (isset($existingIds[$spireCustomerId])) {
                 $seenIds[$spireCustomerId] = true;
-                $seenNumbers[$customerNo]  = true;
+                $seenNumbers[$numberKey]   = true;
 
                 if (!$this->isSpireRecordNewer($this->spireModifiedDate($record), $existingIds[$spireCustomerId]['updated_at'] ?? null)) {
                     $stats['unchanged']++;
@@ -509,26 +542,59 @@ class SpireService
                 continue;
             }
 
-            // Duplicate username / customerNo
-            if (isset($existingNumbers[$customerNo]) || isset($seenNumbers[$customerNo])) {
-                $stats['skipped']++;
-                $stats['duplicate_customer_no']++;
-                $seenIds[$spireCustomerId] = true;
-                $seenNumbers[$customerNo]  = true;
+            $email     = $this->getCustomerEmail($record);
+            $spireName = trim((string) ($record['name'] ?? ''));
+
+            // Existing local customer (e.g. registered on the website) with the same email and
+            // no Spire link yet: link it instead of creating a duplicate account.
+            $match = $email !== '' ? ($existingEmails[$email] ?? null) : null;
+            if ($match !== null && $match['customerno'] === '' && !isset($linkedUsers[$match['id']])) {
+                $numberTaken = isset($existingNumbers[$numberKey]) || isset($seenNumbers[$numberKey]);
+                $ownsNumber  = strtoupper($match['username']) === $numberKey;
+
+                $link = [
+                    'customerno'  => $spireCustomerId,
+                    'customer_id' => $customerNo,
+                ] + array_filter($this->extractSpireMetadata($record), fn ($value) => $value !== null);
+
+                if ($spireName !== '') {
+                    $link['company'] = $spireName;
+                }
+
+                if ($match['username'] === '' && !$numberTaken) {
+                    $link['username'] = $customerNo;
+                } elseif (!$ownsNumber) {
+                    // Never overwrite an existing login username or steal one from another account
+                    $stats['username_conflicts']++;
+                }
+
+                $linkRows[$match['id']]      = $link;
+                $linkedUsers[$match['id']]   = true;
+                $seenIds[$spireCustomerId]   = true;
+                $seenNumbers[$numberKey]     = true;
+                $seenEmails[$email]          = true;
+                $stats['linked']++;
                 continue;
             }
 
-            $email = $this->getCustomerEmail($record);
+            // Duplicate username / customerNo
+            if (isset($existingNumbers[$numberKey]) || isset($seenNumbers[$numberKey])) {
+                $stats['skipped']++;
+                $stats['duplicate_customer_no']++;
+                $seenIds[$spireCustomerId] = true;
+                $seenNumbers[$numberKey]   = true;
+                continue;
+            }
+
             if ($email === '') {
-                $email = 'temp' . ($tempBase + (++$tempSeq)) . '@example.invalid';
+                $email = 'temp' . ($tempBase + (++$tempSeq)) . self::PLACEHOLDER_EMAIL_DOMAIN;
                 $stats['missing_email']++;
             } elseif (isset($existingEmails[$email]) || isset($seenEmails[$email])) {
-                $email = 'temp' . ($tempBase + (++$tempSeq)) . '@example.invalid';
+                $email = 'temp' . ($tempBase + (++$tempSeq)) . self::PLACEHOLDER_EMAIL_DOMAIN;
                 $stats['duplicate_email']++;
             }
 
             $passwordHash ??= Hash::make(self::IMPORT_PASSWORD);
-            $spireName       = trim((string) ($record['name'] ?? ''));
             $meta            = $this->extractSpireMetadata($record);
 
             $insertRows[] = [
@@ -551,13 +617,25 @@ class SpireService
             ];
 
             $seenIds[$spireCustomerId] = true;
-            $seenNumbers[$customerNo]  = true;
+            $seenNumbers[$numberKey]   = true;
             $seenEmails[$email]        = true;
         }
 
-        DB::transaction(function () use ($insertRows, $updateRows, $now, &$stats) {
+        DB::transaction(function () use ($insertRows, $updateRows, $linkRows, $now, &$stats) {
+            foreach ($linkRows as $userId => $link) {
+                DB::table('users')->where('id', $userId)->update($link + ['updated_at' => $now]);
+            }
+
             foreach (array_chunk($insertRows, self::INSERT_BATCH_SIZE) as $chunk) {
-                $stats['inserted'] += DB::table('users')->insertOrIgnore($chunk);
+                $inserted = DB::table('users')->insertOrIgnore($chunk);
+                $ignored  = count($chunk) - $inserted;
+
+                $stats['inserted'] += $inserted;
+                if ($ignored > 0) {
+                    // Rows rejected by a unique index (email / username) are skipped, not lost silently
+                    $stats['skipped'] += $ignored;
+                    Log::warning('Spire customer sync: rows ignored by unique constraints', ['ignored' => $ignored]);
+                }
             }
 
             if ($updateRows !== []) {
@@ -588,25 +666,28 @@ class SpireService
     public function getCustomerContacts(?string $spireCustomerId = null): array
     {
         if ($spireCustomerId !== null) {
-            $path = $this->customersPath() . rawurlencode($spireCustomerId) . '/contacts/';
-            $data = $this->request($path, ['start' => 0, 'limit' => 0], 'customer contacts', ['customer_id' => $spireCustomerId]);
-
-            return array_values(array_filter($this->extractRecords($data, 'customer contacts'), 'is_array'));
+            $path    = $this->customersPath() . rawurlencode($spireCustomerId) . '/contacts/';
+            $params  = [];
+            $label   = 'customer contacts';
+            $context = ['customer_id' => $spireCustomerId];
+        } else {
+            $path    = $this->companyPath() . 'contacts/';
+            $params  = ['filter' => json_encode(['address.linkType' => 'CUST'])];
+            $label   = 'contacts';
+            $context = [];
         }
 
-        $path    = $this->companyPath() . 'contacts/';
-        $filter  = json_encode(['address.linkType' => 'CUST']);
+        // Spire returns 10 records per page unless asked otherwise: always page through
         $records = [];
         $start   = 0;
 
         do {
-            $data = $this->request($path, [
-                'start'  => $start,
-                'limit'  => self::CONTACT_PAGE_SIZE,
-                'filter' => $filter,
-            ], 'contacts', ['start' => $start]);
+            $data = $this->request($path, $params + [
+                'start' => $start,
+                'limit' => self::CONTACT_PAGE_SIZE,
+            ], $label, $context + ['start' => $start]);
 
-            $page  = $this->extractRecords($data, 'contacts');
+            $page  = $this->extractRecords($data, $label);
             $total = (int) ($data['count'] ?? 0);
 
             foreach ($page as $record) {
@@ -641,6 +722,7 @@ class SpireService
             'contacts_removed'   => 0,
             'addresses_saved'    => 0,
             'unmatched_contacts' => 0,
+            'emails_filled'      => 0,
         ];
 
         $userMap = [];
@@ -669,6 +751,7 @@ class SpireService
         $contacts        = [];
         $contactModified = [];
         $userIds         = [];
+        $userEmails      = []; // user_id => [rank, email]: best real email found in the user's Spire contacts
 
         foreach ($records as $record) {
             $address        = is_array($record['address'] ?? null) ? $record['address'] : [];
@@ -698,6 +781,15 @@ class SpireService
             $fax         = $this->spirePhone($record['fax'] ?? null);
             $email       = $this->spireString($record['email'] ?? null);
             $contactType = $this->spireString($type['name'] ?? null);
+
+            // Candidate to replace a placeholder account email: billing before shipping, "Main" contact first
+            $validEmail = $this->firstValidEmail($email);
+            if ($validEmail !== '') {
+                $rank = ($addressType === 'billing' ? 0 : 2) + ((int) ($type['id'] ?? -1) === 0 ? 0 : 1);
+                if (!isset($userEmails[$userId]) || $rank < $userEmails[$userId][0]) {
+                    $userEmails[$userId] = [$rank, $validEmail];
+                }
+            }
 
             // The "Main" contact (type id 0) carries the address' own phone / fax / email
             if ((int) ($type['id'] ?? -1) === 0) {
@@ -729,7 +821,7 @@ class SpireService
 
         $userIds = array_keys($userIds);
 
-        DB::transaction(function () use ($addresses, $addressModified, $contacts, $contactModified, $userIds, &$stats) {
+        DB::transaction(function () use ($addresses, $addressModified, $contacts, $contactModified, $userIds, $userEmails, &$stats) {
             $now = now()->format('Y-m-d H:i:s');
 
             // Load existing Spire addresses' updated_at so we only update when Spire's modified date is newer
@@ -843,11 +935,57 @@ class SpireService
             foreach (array_chunk($staleIds, self::DB_CHUNK_SIZE) as $chunk) {
                 $stats['contacts_removed'] += DB::table('customer_contacts')->whereIn('id', $chunk)->delete();
             }
+
+            $stats['emails_filled'] = $this->fillPlaceholderEmails($userEmails, $now);
         });
 
         Log::info('Spire contact sync completed', $stats + ['user_id' => $onlyUser->id ?? null]);
 
         return $stats;
+    }
+
+    /**
+     * Customers imported without an email get a placeholder (temp…@example.invalid).
+     * Replace it with a real email from their Spire contacts, unless another account already uses it.
+     *
+     * @param  array<int, array{0:int, 1:string}>  $userEmails  user_id => [rank, email]
+     */
+    protected function fillPlaceholderEmails(array $userEmails, string $now): int
+    {
+        if ($userEmails === []) {
+            return 0;
+        }
+
+        $placeholderIds = [];
+        foreach (array_chunk(array_keys($userEmails), self::DB_CHUNK_SIZE) as $chunk) {
+            foreach (DB::table('users')->whereIn('id', $chunk)->where('email', 'like', '%' . self::PLACEHOLDER_EMAIL_DOMAIN)
+                ->pluck('id') as $id) {
+                $placeholderIds[] = (int) $id;
+            }
+        }
+
+        $wanted = [];
+        foreach ($placeholderIds as $id) {
+            $wanted[$userEmails[$id][1]][] = $id;
+        }
+
+        $taken = [];
+        foreach (array_chunk(array_keys($wanted), self::DB_CHUNK_SIZE) as $chunk) {
+            foreach (DB::table('users')->whereIn('email', $chunk)->pluck('email') as $email) {
+                $taken[strtolower((string) $email)] = true;
+            }
+        }
+
+        $filled = 0;
+        foreach ($wanted as $email => $ids) {
+            // Skip emails already used by another account, and emails shared by several placeholder customers
+            if (isset($taken[$email]) || count($ids) > 1) {
+                continue;
+            }
+            $filled += DB::table('users')->where('id', $ids[0])->update(['email' => $email, 'updated_at' => $now]);
+        }
+
+        return $filled;
     }
 
     protected function buildSpireAddressRow(array $address, int $userId, string $addressType, array $countryIds, array $provinceIds): array
@@ -951,7 +1089,7 @@ class SpireService
 
     protected function client(): PendingRequest
     {
-        $request = Http::baseUrl($this->baseUrl)->acceptJson();
+        $request = Http::baseUrl($this->baseUrl)->acceptJson()->timeout($this->timeout);
 
         if (!empty($this->authToken)) {
             return $request->withHeaders(['Authorization' => 'Basic ' . $this->authToken]);
@@ -1025,12 +1163,17 @@ class SpireService
                 ];
             }
 
+            // MySQL's default collation compares these case-insensitively
             if ($row->username !== null && $row->username !== '') {
-                $numbers[(string) $row->username] = true;
+                $numbers[strtoupper(trim((string) $row->username))] = true;
             }
 
             if ($row->email !== null && $row->email !== '') {
-                $emails[strtolower(trim((string) $row->email))] = true;
+                $emails[strtolower(trim((string) $row->email))] = [
+                    'id'         => (int) $row->id,
+                    'customerno' => trim((string) $row->customerno),
+                    'username'   => trim((string) $row->username),
+                ];
             }
         }
 
@@ -1107,21 +1250,37 @@ class SpireService
 
     protected function getCustomerEmail(array $record): string
     {
-        $address = is_array($record['address'] ?? null) ? $record['address'] : [];
+        $address    = is_array($record['address'] ?? null) ? $record['address'] : [];
+        $candidates = [$address['email'] ?? null];
 
-        if (is_scalar($address['email'] ?? null)) {
-            $primary = strtolower(trim((string) $address['email']));
-            if ($primary !== '') {
-                return $primary;
+        foreach (is_array($address['contacts'] ?? null) ? $address['contacts'] : [] as $contact) {
+            if (is_array($contact)) {
+                $candidates[] = $contact['email'] ?? null;
             }
         }
 
-        foreach ($address['contacts'] ?? [] as $contact) {
-            if (is_array($contact) && is_scalar($contact['email'] ?? null)) {
-                $email = strtolower(trim((string) $contact['email']));
-                if ($email !== '') {
-                    return $email;
-                }
+        foreach ($candidates as $value) {
+            $email = $this->firstValidEmail($value);
+            if ($email !== '') {
+                return $email;
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * Spire email fields are free text: may hold several addresses ("a@x.com; b@x.com") or junk.
+     */
+    protected function firstValidEmail($value): string
+    {
+        if (!is_scalar($value)) {
+            return '';
+        }
+
+        foreach (preg_split('/[\s,;]+/', strtolower(trim((string) $value)), -1, PREG_SPLIT_NO_EMPTY) as $part) {
+            if (strlen($part) <= 255 && filter_var($part, FILTER_VALIDATE_EMAIL)) {
+                return $part;
             }
         }
 
