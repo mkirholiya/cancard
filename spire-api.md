@@ -63,6 +63,8 @@ Customer numbers are compared case-insensitively, matching MySQL's unique index 
 
 The contact sync (`syncCustomerContacts`) later replaces a placeholder email with a real one from the customer's Spire contacts. It prefers billing contacts over shipping ones, and the "Main" contact first. An email is not used if another account already has it, or if several placeholder customers share it. The number replaced is returned as `emails_filled` in the contact sync stats.
 
+Contacts are read from `/contacts/` (filtered to `address.linkType` = `CUST`, matched to users by `address.linkNo`) for a full sync, or from `/customers/{id}/contacts/` for one customer. Both are paged through, because Spire returns 10 records per page by default.
+
 ## Admin sync endpoint
 
 The customer-list **Spire Sync** button calls:

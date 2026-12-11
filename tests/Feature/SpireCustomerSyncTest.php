@@ -236,6 +236,79 @@ class SpireCustomerSyncTest extends TestCase
         $this->assertSame(0, $stats['emails_filled']);
     }
 
+    public function test_contact_sync_with_a_real_spire_contacts_response(): void
+    {
+        $user = $this->placeholderCustomer('ACME');
+
+        $address = [
+            'id' => 8781, 'linkType' => 'CUST', 'linkNo' => 'ACME', 'shipId' => '', 'type' => 'B',
+            'name' => 'Acme Ltd', 'line1' => '100 Main St', 'line2' => '', 'line3' => '', 'line4' => '',
+            'city' => 'Vancouver', 'postalCode' => 'V6B 1A1', 'provState' => 'BC', 'country' => 'CAN',
+            'salesperson' => ['code' => '', 'name' => ''], 'territory' => ['code' => '', 'description' => ''],
+            'sellLevel' => null, 'website' => '', 'shipCode' => '', 'shipDescription' => '',
+            'glAccount' => '41100', 'taxCodes' => [3], 'defaultWarehouse' => 'VA',
+        ];
+
+        // Shape taken from a real Spire v2 contacts response
+        $this->fakeSpireContacts([
+            [
+                'id' => 3550, 'name' => '', 'type' => ['id' => 0, 'name' => 'Main'],
+                'phone' => '+16045550100', 'cell' => '', 'fax' => '', 'email' => 'sales@example.com',
+                'address' => $address,
+                'created' => '2026-10-15T20:35:12', 'modified' => '2026-10-15T20:35:12',
+            ],
+            [
+                'id' => 3575, 'name' => 'Jane Smith', 'type' => ['id' => 3, 'name' => 'Employee'],
+                'phone' => '+16045550100', 'cell' => '', 'fax' => '', 'email' => 'jane@example.com',
+                'address' => $address,
+                'created' => '2026-10-15T20:35:12', 'modified' => '2026-10-15T20:35:12',
+            ],
+        ]);
+
+        $stats = app(SpireService::class)->syncCustomerContacts();
+
+        $this->assertSame('sales@example.com', $user->fresh()->email);
+        $this->assertSame(1, $stats['emails_filled']);
+        $this->assertSame(1, $stats['addresses_saved']);
+        $this->assertSame(2, $stats['contacts_saved']);
+        $this->assertSame(0, $stats['unmatched_contacts']);
+
+        $billing = \DB::table('addresses')->where('spire_address_id', 8781)->first();
+        $this->assertSame($user->id, (int) $billing->user_id);
+        $this->assertSame('billing', $billing->address_type);
+        $this->assertSame('sales@example.com', $billing->email);
+        $this->assertSame('+16045550100', $billing->phone);
+        $this->assertSame('Jane Smith', \DB::table('customer_contacts')->where('spire_contact_id', 3575)->value('name'));
+    }
+
+    public function test_single_customer_contact_sync_fetches_every_page(): void
+    {
+        $user = $this->placeholderCustomer('ACME');
+        config([
+            'services.spire.base_url' => 'https://spire.example.test/api',
+            'services.spire.company' => 'test-company',
+            'services.spire.auth_token' => 'test-token',
+        ]);
+
+        Http::fake(function ($request) {
+            $this->assertStringContainsString('/customers/2025/contacts/', $request->url());
+            parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $query);
+            $start = (int) ($query['start'] ?? 0);
+
+            return Http::response([
+                'records' => [$this->spireContact(100 + $start, 8781, 'ACME', 'B', $start === 0 ? 3 : 0, 'c' . $start . '@acme.example')],
+                'start' => $start,
+                'count' => 2,
+            ]);
+        });
+
+        $stats = app(SpireService::class)->syncCustomerContacts($user);
+
+        $this->assertSame(2, $stats['contacts_fetched']);
+        $this->assertSame(2, $stats['contacts_saved']);
+        $this->assertSame('c1@acme.example', $user->fresh()->email);
+    }
+
     private function placeholderCustomer(string $customerNo): User
     {
         $user = User::factory()->create(['email' => 'temp1700000000000001@example.invalid']);

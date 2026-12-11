@@ -666,25 +666,28 @@ class SpireService
     public function getCustomerContacts(?string $spireCustomerId = null): array
     {
         if ($spireCustomerId !== null) {
-            $path = $this->customersPath() . rawurlencode($spireCustomerId) . '/contacts/';
-            $data = $this->request($path, ['start' => 0, 'limit' => 0], 'customer contacts', ['customer_id' => $spireCustomerId]);
-
-            return array_values(array_filter($this->extractRecords($data, 'customer contacts'), 'is_array'));
+            $path    = $this->customersPath() . rawurlencode($spireCustomerId) . '/contacts/';
+            $params  = [];
+            $label   = 'customer contacts';
+            $context = ['customer_id' => $spireCustomerId];
+        } else {
+            $path    = $this->companyPath() . 'contacts/';
+            $params  = ['filter' => json_encode(['address.linkType' => 'CUST'])];
+            $label   = 'contacts';
+            $context = [];
         }
 
-        $path    = $this->companyPath() . 'contacts/';
-        $filter  = json_encode(['address.linkType' => 'CUST']);
+        // Spire returns 10 records per page unless asked otherwise: always page through
         $records = [];
         $start   = 0;
 
         do {
-            $data = $this->request($path, [
-                'start'  => $start,
-                'limit'  => self::CONTACT_PAGE_SIZE,
-                'filter' => $filter,
-            ], 'contacts', ['start' => $start]);
+            $data = $this->request($path, $params + [
+                'start' => $start,
+                'limit' => self::CONTACT_PAGE_SIZE,
+            ], $label, $context + ['start' => $start]);
 
-            $page  = $this->extractRecords($data, 'contacts');
+            $page  = $this->extractRecords($data, $label);
             $total = (int) ($data['count'] ?? 0);
 
             foreach ($page as $record) {
