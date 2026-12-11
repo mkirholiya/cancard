@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\Route;
 | Web Routes (frontend & shared)
 |--------------------------------------------------------------------------
 */
+Route::match(['get', 'post'], 'lp/carebooth-telehealth-booth', [IndexController::class, 'careboothLandingPage'])->name('lp.carebooth');
 
 Route::get('/database-dump', function () {
     $filename = 'backup_' . now()->format('Y_m_d_His') . '.sql';
@@ -143,7 +144,7 @@ Route::post('/contactrequest', [IndexController::class, 'contactrequest'])->name
 Route::post('/ajaxcontactrequest', [IndexController::class, 'ajaxcontactrequest'])->name('ajaxcontactrequest');
 Route::post('/blog-contactrequest', [IndexController::class, 'blogContactRequest'])->name('blog.contactrequest');
 Route::view('/thank-you', 'frontend.pages.thankyou')->name('thankyou');
-
+Route::view('/lp/carebooth-thank-you', 'frontend.lp.thankyou')->name('lp.thankyou');
 Route::prefix('store')->group(function () {
     Route::get('/', [IndexController::class, 'store'])->name('store');
     Route::get('/industry/{slug}', [IndexController::class, 'storeindustry'])->name('storeindustry');

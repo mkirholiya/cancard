@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Frontend\CareboothQuoteRequest;
 use App\Http\Requests\Frontend\ContactFormRequest;
 use App\Http\Requests\Frontend\BlogContactFormRequest;
 use App\Http\Requests\Frontend\StoreProductSearchRequest;
@@ -13,6 +14,7 @@ use App\Support\RedirectMap;
 use App\Models\Admin;
 use App\Models\News;
 use App\Models\Category;
+use App\Models\Country;
 use App\Models\Customerpricing;
 use App\Models\Application;
 use App\Models\Product;
@@ -599,7 +601,7 @@ class IndexController extends Controller
              \Log::error('Ajax contact request failed: ' . $ex->getMessage());
              return response()->json(['errors' => 'Something went wrong. Please try again']);
          }
-        return response()->json(['success' => 'Request successfully submitted','redirecturl'=>route('thankyou')]);
+        return response()->json(['success' => 'Request successfully submitted','redirecturl'=>route('lp.thankyou')]);
     }
 
 
@@ -915,5 +917,68 @@ private function verifyRecaptcha($recaptchaResponse, $recaptchaSecret)
 
         return array_values(array_unique($catids));
     }
+
+    public function careboothLandingPage(Request $request)
+    {
+        if (!$request->isMethod('post')) {
+            $usCountry = Country::where('iso_code', 'US')->first();
+            $usProvinces = $usCountry
+                ? $usCountry->provinces()->active()->orderBy('title')->get()
+                : collect();
+
+            return view('frontend.lp.carebooth-telehealth-booth', compact('usCountry', 'usProvinces'));
+        }
+
+        $validated = app(CareboothQuoteRequest::class)->validated();
+
+        $commentLines = [
+            'Source: CareBooth Telehealth Booth Landing Page (lp/carebooth-telehealth-booth)',
+            'Organization Type: ' . $validated['organization_type'],
+            'Country: United States',
+            'State: ' . $validated['state'],
+            'Number of Booths: ' . ($validated['booth_count'] ?? '1'),
+        ];
+
+        if (!empty(trim((string) ($validated['project_details'] ?? '')))) {
+            $commentLines[] = '';
+            $commentLines[] = 'Project Details:';
+            $commentLines[] = trim($validated['project_details']);
+        }
+
+        $details = [
+            'fullname' => $validated['fullname'],
+            'company'  => $validated['organization_name'],
+            'email'    => $validated['email'],
+            'phoneno'  => $validated['phoneno'],
+            'comment'  => implode("\n", $commentLines),
+        ];
+
+        try {
+            $adminEmail = config('mail.admin_email', env('ADMIN_EMAIL', 'sales@cancard.com'));
+            $otherEmail = config('mail.other_email', env('OTHER_EMAIL', 'gmodak@cancard.com'));
+
+            Notification::route('mail', $adminEmail)->notify(new ContactRequestNotification($details));
+            if (!empty($otherEmail) && $otherEmail !== $adminEmail) {
+                Notification::route('mail', $otherEmail)->notify(new ContactRequestNotification($details));
+            }
+
+            return response()->json([
+                'success'     => 'Thank you! Your CareBooth quote request has been submitted.',
+                'redirecturl' => route('lp.thankyou'),
+            ]);
+        } catch (\Exception $ex) {
+            Log::error('CareBooth landing page quote request failed: ' . $ex->getMessage());
+
+            return response()->json([
+                'message' => 'Something went wrong while submitting your request. Please try again or call 855-949-1110.',
+            ], 500);
+        }
+    }
+
+    public function Lpthankyou () {
+        return view('frontend.lp.carebooth-thank-you');      
+    }
+
+
 
 }
