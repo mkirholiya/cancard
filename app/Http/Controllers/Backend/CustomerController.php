@@ -281,7 +281,7 @@ class CustomerController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Spire sync complete. {$stats['inserted']} customer(s), {$stats['addresses_saved']} address(es), {$stats['contacts_saved']} contact(s), {$stats['communications_synced']} communication(s), {$stats['notes_synced']} note(s) synced.",
+            'message' => "Spire sync complete. {$stats['inserted']} new customer(s), {$stats['linked']} existing customer(s) linked, {$stats['updated']} updated, {$stats['addresses_saved']} address(es), {$stats['contacts_saved']} contact(s), {$stats['communications_synced']} communication(s), {$stats['notes_synced']} note(s) synced.",
             'stats'   => $stats,
         ]);
     }

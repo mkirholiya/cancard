@@ -14,7 +14,7 @@ class SyncSpireCustomers extends Command
     public function handle(SpireService $spire): int
     {
         $stats = $spire->syncCustomerNumbers(function ($s) {
-            $this->line("Processed {$s['spire_records']} | inserted {$s['inserted']} | skipped {$s['skipped']}");
+            $this->line("Processed {$s['spire_records']} | inserted {$s['inserted']} | linked {$s['linked']} | updated {$s['updated']} | skipped {$s['skipped']}");
         });
 
         $this->info('Syncing customer addresses and contacts from Spire...');

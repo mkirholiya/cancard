@@ -72,6 +72,10 @@ return [
         'company'    => env('SPIRE_COMPANY', 'testcancard'),
         // Base64 "username:password" token, as used in the "Authorization: Basic ..." header
         'auth_token' => env('SPIRE_AUTH_TOKEN'),
+        // Used only when SPIRE_AUTH_TOKEN is empty
+        'username'   => env('SPIRE_USERNAME'),
+        'password'   => env('SPIRE_PASSWORD'),
+        'timeout'    => (int) env('SPIRE_TIMEOUT', 30),
     ],
 
 ];
