@@ -601,7 +601,7 @@ class IndexController extends Controller
              \Log::error('Ajax contact request failed: ' . $ex->getMessage());
              return response()->json(['errors' => 'Something went wrong. Please try again']);
          }
-        return response()->json(['success' => 'Request successfully submitted','redirecturl'=>route('lp.thankyou')]);
+        return response()->json(['success' => 'Request successfully submitted','redirecturl'=>route('thankyou')]);
     }
 
 
