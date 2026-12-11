@@ -1,4 +1,7 @@
 @extends('layouts.frontend')
+@section('robots')
+    <meta name="robots" content="noindex, follow">
+@endsection
 @section('content')
 <div class="maininnerpage">
     <!-- Hero Section -->

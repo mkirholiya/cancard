@@ -601,7 +601,7 @@ class IndexController extends Controller
              \Log::error('Ajax contact request failed: ' . $ex->getMessage());
              return response()->json(['errors' => 'Something went wrong. Please try again']);
          }
-        return response()->json(['success' => 'Request successfully submitted','redirecturl'=>route('lp.thankyou')]);
+        return response()->json(['success' => 'Request successfully submitted','redirecturl'=>route('thankyou')]);
     }
 
 
@@ -964,7 +964,7 @@ private function verifyRecaptcha($recaptchaResponse, $recaptchaSecret)
 
             return response()->json([
                 'success'     => 'Thank you! Your CareBooth quote request has been submitted.',
-                'redirecturl' => route('lp.thankyou'),
+                'redirecturl' => route('thankyou'),
             ]);
         } catch (\Exception $ex) {
             Log::error('CareBooth landing page quote request failed: ' . $ex->getMessage());

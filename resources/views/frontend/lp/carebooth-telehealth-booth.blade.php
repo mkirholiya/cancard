@@ -342,7 +342,7 @@
                     success: function (res) {
                         toastr.success(res.success || 'Quote request submitted!');
                         setTimeout(function () {
-                            window.location.href = res.redirecturl || "{{ route('lp.thankyou') }}";
+                            window.location.href = res.redirecturl || "{{ route('thankyou') }}";
                         }, 1000);
                     },
                     error: function (xhr) {
