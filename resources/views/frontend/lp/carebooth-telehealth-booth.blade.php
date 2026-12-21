@@ -164,21 +164,21 @@
                 <div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:28px">
                     <h2 style="margin:0;font-size:clamp(28px, 5vw, 40px);line-height:1.15;letter-spacing:-0.5px">How CareBooth Works</h2>
                     <div style="display:flex;gap:20px;align-items:flex-start">
-                        <div style="flex:none;width:48px;height:48px;border-radius:999px;background:#0B2545;color:#FFFFFF;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center">1</div>
+                        <div style="flex:none;width:48px;height:48px;border-radius:999px;background:#0B2545;color:#FFFFFF;font-family:'Poppins',sans-serif;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center">1</div>
                         <div style="display:flex;flex-direction:column;gap:6px">
                             <h3 style="margin:0;font-size:22px">Step In</h3>
                             <p style="margin:0;font-size:16px;line-height:1.6;color:#3A5068">The patient enters the booth and signs in securely on the medical-grade touchscreen.</p>
                         </div>
                     </div>
                     <div style="display:flex;gap:20px;align-items:flex-start">
-                        <div style="flex:none;width:48px;height:48px;border-radius:999px;background:#0B2545;color:#FFFFFF;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center">2</div>
+                        <div style="flex:none;width:48px;height:48px;border-radius:999px;background:#0B2545;color:#FFFFFF;font-family:'Poppins',sans-serif;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center">2</div>
                         <div style="display:flex;flex-direction:column;gap:6px">
                             <h3 style="margin:0;font-size:22px">Check Vitals</h3>
                             <p style="margin:0;font-size:16px;line-height:1.6;color:#3A5068">Built-in devices guide the patient through blood pressure, pulse, SpO2, temperature and weight.</p>
                         </div>
                     </div>
                     <div style="display:flex;gap:20px;align-items:flex-start">
-                        <div style="flex:none;width:48px;height:48px;border-radius:999px;background:#0B2545;color:#FFFFFF;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center">3</div>
+                        <div style="flex:none;width:48px;height:48px;border-radius:999px;background:#0B2545;color:#FFFFFF;font-family:'Poppins',sans-serif;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center">3</div>
                         <div style="display:flex;flex-direction:column;gap:6px">
                             <h3 style="margin:0;font-size:22px">See a Provider</h3>
                             <p style="margin:0;font-size:16px;line-height:1.6;color:#3A5068">An HD video visit connects the patient with a clinician, who sees the readings live.</p>
@@ -332,6 +332,7 @@
         $(document).ready(function () {
             const $form = $('#careboothQuoteForm');
             const $btn = $('#careboothSubmitBtn');
+            const thankYouUrl = @json(route('lp.thankyou'));
 
             function submitQuote() {
                 $btn.prop('disabled', true).css('opacity', '0.75').text('Submitting...');
@@ -345,7 +346,7 @@
                     success: function (res) {
                         toastr.success(res.success || 'Quote request submitted!');
                         setTimeout(function () {
-                            window.location.href = res.redirecturl || "{{ route('lp.thankyou') }}";
+                            window.location.href = thankYouUrl;
                         }, 1000);
                     },
                     error: function (xhr) {

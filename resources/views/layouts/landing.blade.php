@@ -11,15 +11,15 @@
     @endif
     <link rel="canonical" href="{{ rtrim(config('app.url'), '/') . '/' . ltrim(request()->path(), '/') }}" />
     @yield('robots')
-   
+
 
     <link href="{{ asset('assets/images/icons/favicon.ico') }}" rel="apple-touch-icon-precomposed">
     <link href="{{ asset('assets/images/icons/favicon.ico') }}" rel="shortcut icon" type="image/png">
 
-    <!-- Google Fonts: Inter & Space Grotesk -->
+    <!-- Match the main website typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- Microsoft Clarity -->
     @if(request()->getHost() == 'cancard.com')
@@ -50,10 +50,19 @@
         body { margin: 0; background: #FFFFFF; font-family: 'Inter', system-ui, -apple-system, sans-serif; color: #0B2545; }
         a { color: #0E6E6D; }
         a:hover { color: #0B2545; }
-        h1, h2, h3 { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+        h1, h2, h3 { font-family: 'Poppins', 'Inter', sans-serif; }
         input, select, textarea { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-size: 15px; color: #0B2545; }
         input:focus, select:focus, textarea:focus { outline: 2px solid #0E7C7B; outline-offset: 1px; border-color: #0E7C7B; }
         .mbar { display: none; }
+        .landing-logo { position: relative; display: inline-flex; }
+        .landing-santa-hat { position: absolute;
+            top: 5px;
+            right: -8px;
+            width: 24px;
+            height: auto;
+            transform: rotate(5deg);
+            pointer-events: none;
+        }
         .lp-alert-error { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; border-radius: 8px; padding: 12px 14px; font-size: 14px; line-height: 1.5; }
         .lp-alert-error ul { margin: 4px 0 0; padding-left: 18px; }
         .invalid-feedback, .error-help-block { display: block; color: #DC2626; font-size: 12.5px; font-weight: 400; margin-top: 2px; line-height: 1.4; }
@@ -74,8 +83,9 @@
         <!-- Landing Page Header -->
         <header style="background:#FFFFFF;border-bottom:1px solid #E3EAF0">
             <div style="max-width:1200px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
-                <a href="{{ route('homepage') }}" aria-label="Cancard Home">
+                <a href="{{ route('homepage') }}" class="landing-logo" aria-label="Cancard Home">
                     <img src="{{ asset('frontend/img/lp/carebooth/cancard-logo.png') }}" alt="Cancard" style="height:clamp(30px, 5vw, 38px);width:auto;display:block">
+                    <img src="{{ asset('assets/images/santa/hat.png') }}" class="landing-santa-hat" alt="" aria-hidden="true">
                 </a>
                 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px">
                     <a href="tel:8559491110" class="hdr-phone" style="text-decoration:none;font-weight:600;font-size:15px;color:#0B2545">Call 855-949-1110</a>

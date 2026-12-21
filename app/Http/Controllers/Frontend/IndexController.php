@@ -956,10 +956,15 @@ private function verifyRecaptcha($recaptchaResponse, $recaptchaSecret)
         try {
             $adminEmail = config('mail.admin_email', env('ADMIN_EMAIL', 'sales@cancard.com'));
             $otherEmail = config('mail.other_email', env('OTHER_EMAIL', 'gmodak@cancard.com'));
+            $seoEmail = config('mail.seo_email', env('SEO_EMAIL', 'amans@cancard.com'));
+            $recipientEmails = array_unique(array_filter([
+                $adminEmail,
+                $otherEmail,
+                $seoEmail,
+            ]));
 
-            Notification::route('mail', $adminEmail)->notify(new ContactRequestNotification($details));
-            if (!empty($otherEmail) && $otherEmail !== $adminEmail) {
-                Notification::route('mail', $otherEmail)->notify(new ContactRequestNotification($details));
+            foreach ($recipientEmails as $recipientEmail) {
+                Notification::route('mail', $recipientEmail)->notify(new ContactRequestNotification($details));
             }
 
             return response()->json([
@@ -976,7 +981,7 @@ private function verifyRecaptcha($recaptchaResponse, $recaptchaSecret)
     }
 
     public function Lpthankyou () {
-        return view('frontend.lp.carebooth-thank-you');      
+        return view('frontend.lp.carebooth-thank-you');
     }
 
 

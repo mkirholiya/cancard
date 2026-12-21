@@ -119,6 +119,16 @@
     @stack('styles')
     @stack('markup')
     <style>
+        .santa-hat {
+            max-width: 33px;
+            position: absolute;
+            top: 2px;
+            right: -10px;
+            transform: rotate(5deg);
+            height: auto;
+            pointer-events: none;
+        }
+
         /* Frontend Common Responsive Breakpoints: Reduce side container space */
         @media (min-width: 1200px) {
             .container {
@@ -479,7 +489,7 @@
                             Rural Health
                         </a>
                     </li>
-                    
+
                     {{-- Static Menus --}}
                     <li class="mb-2">
                         <a href="{{ route('servicesupport') }}" class="d-flex justify-content-between align-items-center py-2 font-weight-medium">
@@ -668,7 +678,7 @@
             height: 18px;
             stroke: currentColor;
         }
-        
+
         /* Search Form Restructuring & Expansion */
         .desktop-header .header-search-form {
             flex-grow: 0 !important;
@@ -895,7 +905,7 @@
             text-decoration: none !important;
             transition: all 0.2s ease;
         }
-        .desktop-header .header-lang-toggle:hover, 
+        .desktop-header .header-lang-toggle:hover,
         .desktop-header .header-lang-toggle:focus {
             background-color: #e5e7eb;
             border-color: #d1d5db;
@@ -969,7 +979,7 @@
             transition: all 0.2s ease;
             cursor: pointer;
         }
-        .desktop-header .header-curr-toggle:hover, 
+        .desktop-header .header-curr-toggle:hover,
         .desktop-header .header-curr-toggle:focus {
             background-color: #e5e7eb;
             border-color: #d1d5db;
@@ -1415,10 +1425,11 @@
         <div class="topbar py-2">
             <div class="container">
                 <div class="d-flex justify-content-between align-items-center flex-nowrap">
-                    <a href="{{ route('homepage') }}" class="d-inline-flex align-items-center flex-shrink-0">
+                    <a href="{{ route('homepage') }}" class="d-inline-flex align-items-center flex-shrink-0 position-relative main-logo-wrapper" aria-label="Cancard Homepage">
                         <img src="{{ asset('assets/images/logo.webp') }}" class="main-logo" alt="Cancard Logo" width="118" height="34" fetchpriority="high" decoding="async">
+                        <img src="{{ asset('assets/images/santa/hat.png') }}" class="position-absolute santa-hat" alt="" aria-hidden="true" width="33" height="38" fetchpriority="high" decoding="async">
                     </a>
-                    
+
                     <form method="POST" action="{{ route('product.search') }}" class="form-inline mb-0 ml-2 position-relative header-search-form" id="searchform">
                         @csrf
                         <div class="position-relative w-100">

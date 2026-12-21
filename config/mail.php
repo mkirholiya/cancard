@@ -21,6 +21,8 @@ return [
 
     'other_email' => env('OTHER_EMAIL', 'gmodak@cancard.com'),
 
+    'seo_email' => env('SEO_EMAIL'),
+
     /*
     |--------------------------------------------------------------------------
     | Mailer Configurations
