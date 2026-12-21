@@ -1,5 +1,9 @@
 @extends('layouts.landing')
 
+@php
+    $captchaRequired = !in_array(request()->getHost(), ['localhost', '127.0.0.1'], true);
+@endphp
+
 @section('title', 'CareBooth Telehealth Booth - Request a Quote | Cancard Inc.')
 @section('description', 'CareBooth is a fully enclosed, sound-insulated telemedicine booth that lets patients see a provider by HD video and check their own vital signs, all in one private space.')
 @section('robots')
@@ -109,6 +113,14 @@
                         Tell us about your project (optional)
                         <textarea name="project_details" class="form-control" rows="3" style="padding:10px 12px;border:1px solid #B9C8D4;border-radius:8px;resize:vertical">{{ old('project_details') }}</textarea>
                     </label>
+                    @if ($captchaRequired)
+                        <div>
+                            <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
+                            @error('g-recaptcha-response')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                            @enderror
+                        </div>
+                    @endif
                     <button type="submit" id="careboothSubmitBtn" style="height:52px;border:0;border-radius:8px;background:#0E7C7B;color:#FFFFFF;font-size:17px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer">Request My Quote</button>
                 </form>
                 <p style="margin:0;font-size:13px;line-height:1.5;color:#4A6078">Your information is kept private. We never share it with third parties. <a href="{{ route('privacypolicy') }}">Privacy Policy</a></p>
@@ -327,14 +339,23 @@
 @endsection
 
 @push('scripts')
+    @if ($captchaRequired)
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    @endif
     {!! JsValidator::formRequest('App\Http\Requests\Frontend\CareboothQuoteRequest', '#careboothQuoteForm') !!}
     <script>
         $(document).ready(function () {
             const $form = $('#careboothQuoteForm');
             const $btn = $('#careboothSubmitBtn');
             const thankYouUrl = @json(route('lp.thankyou'));
+            const captchaRequired = @json($captchaRequired);
 
             function submitQuote() {
+                if (captchaRequired && (!window.grecaptcha || !grecaptcha.getResponse())) {
+                    toastr.error('Please complete the reCAPTCHA verification.');
+                    return;
+                }
+
                 $btn.prop('disabled', true).css('opacity', '0.75').text('Submitting...');
 
                 $.ajax({
@@ -351,6 +372,9 @@
                     },
                     error: function (xhr) {
                         $btn.prop('disabled', false).css('opacity', '1').text('Request My Quote');
+                        if (captchaRequired && window.grecaptcha) {
+                            grecaptcha.reset();
+                        }
                         if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors) {
                             const msgs = Object.values(xhr.responseJSON.errors).map(function (e) { return e[0]; });
                             toastr.error(msgs.join('<br>'));

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Frontend;
 
+use App\Rules\Frontend\RecaptchaRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class CareboothQuoteRequest extends FormRequest
@@ -22,7 +23,7 @@ class CareboothQuoteRequest extends FormRequest
 
     public function rules()
     {
-        return [
+        $rules = [
             'fullname'          => ['required', 'string', 'min:2', 'max:255'],
             'email'             => ['required', 'email', 'max:255'],
             'phoneno'           => ['required', 'string', 'min:8', 'max:50'],
@@ -32,6 +33,12 @@ class CareboothQuoteRequest extends FormRequest
             'booth_count'       => ['nullable', 'string', 'max:50'],
             'project_details'   => ['nullable', 'string', 'max:3000'],
         ];
+
+        if (! in_array(request()->getHost(), ['localhost', '127.0.0.1'], true)) {
+            $rules['g-recaptcha-response'] = ['required', new RecaptchaRule()];
+        }
+
+        return $rules;
     }
 
     public function withValidator($validator)
@@ -76,6 +83,8 @@ class CareboothQuoteRequest extends FormRequest
             'state.required'             => 'Please select your state.',
 
             'project_details.max'        => 'Project details cannot exceed 3000 characters.',
+            'g-recaptcha-response.required' => 'Please complete the reCAPTCHA verification.',
+            'g-recaptcha-response.recaptcha' => 'reCAPTCHA verification failed. Please try again.',
         ];
     }
 
